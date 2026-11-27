@@ -25,7 +25,7 @@ import { isRequired, notEmpty } from '@navikt/fp-validation';
 import { useUttaksplanData } from '../context/UttaksplanDataContext';
 import { getForelderVisningsnavnForFarOgFar, getStønadskvoteNavnSimple } from '../liste/utils/uttaksplanListeUtils';
 import { useBlokkerendeAlert, useSkjemaKontekstuelleAlerts } from '../regler/alert/skjemaAlerts';
-import { useFeltSynlighet } from '../regler/synlighet/feltSynlighet';
+import { kanOverføringKombineresMedGradering, useFeltSynlighet } from '../regler/synlighet/feltSynlighet';
 import { useForelderValgSynlighet } from '../regler/synlighet/forelderValg';
 import { ForelderValg } from '../regler/synlighet/types';
 import { erSamtidigUttakMedSøker, getAktivitetskravOptions, getAktivitetskravTekst } from '../utils/periodeUtils';
@@ -311,6 +311,7 @@ export const LeggTilEllerEndrePeriodeFellesForm = ({ valgtePerioder, resetFormVa
         skalDuKombinereArbeidOgUttakFarMedmor,
         ønskerFlerbarnsdager,
         morsAktivitet,
+        overføringsårsak,
     } = formMethods.watch();
 
     const feltSynlighet = useFeltSynlighet(valgtePerioder, {
@@ -320,6 +321,7 @@ export const LeggTilEllerEndrePeriodeFellesForm = ({ valgtePerioder, resetFormVa
         ønskerFlerbarnsdager,
         samtidigUttaksprosentMor,
         stillingsprosentMor,
+        overføringsårsak,
     });
 
     const forelderValgSynlighet = useForelderValgSynlighet(valgtePerioder, {
@@ -379,23 +381,31 @@ export const LeggTilEllerEndrePeriodeFellesForm = ({ valgtePerioder, resetFormVa
         }
     };
 
+    const nullstillGraderingFelterForMor = () => {
+        formMethods.resetField('skalDuKombinereArbeidOgUttakMor', { defaultValue: undefined });
+        formMethods.resetField('stillingsprosentMor', { defaultValue: undefined });
+        if (søker === 'MOR') {
+            formMethods.resetField('hvorSkalDuJobbe', { defaultValue: undefined });
+        }
+    };
+
+    const nullstillGraderingFelterForFarMedmor = () => {
+        formMethods.resetField('skalDuKombinereArbeidOgUttakFarMedmor', { defaultValue: undefined });
+        formMethods.resetField('stillingsprosentFarMedmor', { defaultValue: undefined });
+        if (søker === 'FAR_MEDMOR') {
+            formMethods.resetField('hvorSkalDuJobbe', { defaultValue: undefined });
+        }
+    };
+
     const resetGraderingFelterForMor = (nyKontoType: KontoTypeUttak | undefined) => {
         if (nyKontoType === 'FEDREKVOTE') {
-            formMethods.resetField('skalDuKombinereArbeidOgUttakMor', { defaultValue: undefined });
-            formMethods.resetField('stillingsprosentMor', { defaultValue: undefined });
-            if (søker === 'MOR') {
-                formMethods.resetField('hvorSkalDuJobbe', { defaultValue: undefined });
-            }
+            nullstillGraderingFelterForMor();
         }
     };
 
     const resetGraderingFelterForFarMedmor = (nyKontoType: KontoTypeUttak | undefined) => {
         if (nyKontoType === 'MØDREKVOTE') {
-            formMethods.resetField('skalDuKombinereArbeidOgUttakFarMedmor', { defaultValue: undefined });
-            formMethods.resetField('stillingsprosentFarMedmor', { defaultValue: undefined });
-            if (søker === 'FAR_MEDMOR') {
-                formMethods.resetField('hvorSkalDuJobbe', { defaultValue: undefined });
-            }
+            nullstillGraderingFelterForFarMedmor();
         }
 
         // Nullstill aktivitetskravsvaret (morsAktivitet) når kontotypen endres. Uten dette
@@ -405,6 +415,21 @@ export const LeggTilEllerEndrePeriodeFellesForm = ({ valgtePerioder, resetFormVa
         // vises og kreves på nytt dersom den nye kontotypen faktisk har aktivitetskrav (f.eks.
         // fedrekvote i de første seks ukene etter fødsel).
         formMethods.resetField('morsAktivitet', { defaultValue: undefined });
+    };
+
+    // Gradering ved overføring er bare tillatt når den andre forelderen er syk eller innlagt.
+    const resetGraderingFelterVedEndretOverføringsårsakMor = (nyÅrsak: UttakOverføringÅrsak_fpoversikt | undefined) => {
+        if (!kanOverføringKombineresMedGradering(nyÅrsak)) {
+            nullstillGraderingFelterForMor();
+        }
+    };
+
+    const resetGraderingFelterVedEndretOverføringsårsakFarMedmor = (
+        nyÅrsak: UttakOverføringÅrsak_fpoversikt | undefined,
+    ) => {
+        if (!kanOverføringKombineresMedGradering(nyÅrsak)) {
+            nullstillGraderingFelterForFarMedmor();
+        }
     };
 
     return (
@@ -573,6 +598,7 @@ export const LeggTilEllerEndrePeriodeFellesForm = ({ valgtePerioder, resetFormVa
                             ),
                         ]}
                         label={getOverføringsårsakLabel(intl, 'MOR', erFarOgFar, navnPåForeldre, erMedmorDelAvSøknaden)}
+                        onChange={resetGraderingFelterVedEndretOverføringsårsakMor}
                     >
                         <Radio value="INSTITUSJONSOPPHOLD_ANNEN_FORELDER">
                             {getOverføringsårsakInnlagt(intl, 'MOR', erFarOgFar, navnPåForeldre, erMedmorDelAvSøknaden)}
@@ -637,6 +663,7 @@ export const LeggTilEllerEndrePeriodeFellesForm = ({ valgtePerioder, resetFormVa
                             navnPåForeldre,
                             erMedmorDelAvSøknaden,
                         )}
+                        onChange={resetGraderingFelterVedEndretOverføringsårsakFarMedmor}
                     >
                         <Radio value="INSTITUSJONSOPPHOLD_ANNEN_FORELDER">
                             {getOverføringsårsakInnlagt(
@@ -954,12 +981,13 @@ const mapMorsUttakFraFormValues = (
     kanVelgeArbeidsgiver: boolean,
 ): UttakDto => {
     const erOverføringMor = values.kontoTypeMor === 'FEDREKVOTE';
+    const kanGraderes = !erOverføringMor || kanOverføringKombineresMedGradering(values.overføringsårsak);
     return {
         forelder: 'MOR',
         kontoType: values.kontoTypeMor === 'AKTIVITETSFRI_KVOTE' ? 'FORELDREPENGER' : values.kontoTypeMor,
         morsAktivitet: values.morsAktivitet || undefined,
         gradering:
-            !erOverføringMor && values.skalDuKombinereArbeidOgUttakMor
+            kanGraderes && values.skalDuKombinereArbeidOgUttakMor
                 ? getGradering(
                       søker === 'MOR',
                       values.stillingsprosentMor,
@@ -979,13 +1007,14 @@ const mapFarMedmorsUttakFraFormValues = (
     kanVelgeArbeidsgiver: boolean,
 ): UttakDto => {
     const erOverføringFarMedmor = values.kontoTypeFarMedmor === 'MØDREKVOTE';
+    const kanGraderes = !erOverføringFarMedmor || kanOverføringKombineresMedGradering(values.overføringsårsak);
     return {
         forelder: 'FAR_MEDMOR',
         kontoType: values.kontoTypeFarMedmor === 'AKTIVITETSFRI_KVOTE' ? 'FORELDREPENGER' : values.kontoTypeFarMedmor,
         morsAktivitet:
             values.kontoTypeFarMedmor === 'AKTIVITETSFRI_KVOTE' ? 'IKKE_OPPGITT' : values.morsAktivitet || undefined,
         gradering:
-            !erOverføringFarMedmor && values.skalDuKombinereArbeidOgUttakFarMedmor
+            kanGraderes && values.skalDuKombinereArbeidOgUttakFarMedmor
                 ? getGradering(
                       søker === 'FAR_MEDMOR',
                       values.stillingsprosentFarMedmor,

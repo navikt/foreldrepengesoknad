@@ -5,7 +5,13 @@ import { describe, expect, it } from 'vitest';
 import { BarnType } from '@navikt/fp-constants';
 
 import { UttaksplanDataProvider } from '../../context/UttaksplanDataContext';
-import { VIS_FLERBARNSDAGER_SPØRSMÅL, VIS_INFO_FEDREKVOTE_RUNDT_FØDSEL, useFeltSynlighet } from './feltSynlighet';
+import {
+    VIS_FLERBARNSDAGER_SPØRSMÅL,
+    VIS_INFO_FEDREKVOTE_RUNDT_FØDSEL,
+    VIS_KOMBINERE_ARBEID_OG_UTTAK_FAR_MEDMOR,
+    VIS_KOMBINERE_ARBEID_OG_UTTAK_MOR,
+    useFeltSynlighet,
+} from './feltSynlighet';
 
 type Kontekst = Parameters<typeof VIS_FLERBARNSDAGER_SPØRSMÅL.skalVises>[0];
 
@@ -180,5 +186,52 @@ describe('spørsmålet om flerbarnsdager', () => {
         { kontoTypeFarMedmor: 'AKTIVITETSFRI_KVOTE' },
     ] satisfies Array<Partial<Kontekst>>)('beholder eksisterende avgrensning %j', (overstyringer) => {
         expect(VIS_FLERBARNSDAGER_SPØRSMÅL.skalVises(lagKontekst(overstyringer))).toBe(false);
+    });
+});
+
+describe('spørsmålet om å kombinere arbeid og uttak ved overføring', () => {
+    it.each([
+        { overføringsårsak: 'SYKDOM_ANNEN_FORELDER', forventet: true },
+        { overføringsårsak: 'INSTITUSJONSOPPHOLD_ANNEN_FORELDER', forventet: true },
+        { overføringsårsak: 'ALENEOMSORG', forventet: false },
+        { overføringsårsak: 'IKKE_RETT_ANNEN_FORELDER', forventet: false },
+        { overføringsårsak: undefined, forventet: false },
+    ] satisfies Array<Pick<Kontekst, 'overføringsårsak'> & { forventet: boolean }>)(
+        'vises $forventet for mor som overtar fedrekvote med årsak $overføringsårsak',
+        ({ overføringsårsak, forventet }) => {
+            expect(
+                VIS_KOMBINERE_ARBEID_OG_UTTAK_MOR.skalVises(
+                    lagKontekst({ forelder: 'MOR', søker: 'MOR', kontoTypeMor: 'FEDREKVOTE', overføringsårsak }),
+                ),
+            ).toBe(forventet);
+        },
+    );
+
+    it.each([
+        { overføringsårsak: 'SYKDOM_ANNEN_FORELDER', forventet: true },
+        { overføringsårsak: 'INSTITUSJONSOPPHOLD_ANNEN_FORELDER', forventet: true },
+        { overføringsårsak: 'ALENEOMSORG', forventet: false },
+        { overføringsårsak: 'IKKE_RETT_ANNEN_FORELDER', forventet: false },
+        { overføringsårsak: undefined, forventet: false },
+    ] satisfies Array<Pick<Kontekst, 'overføringsårsak'> & { forventet: boolean }>)(
+        'vises $forventet for far/medmor som overtar mødrekvote med årsak $overføringsårsak',
+        ({ overføringsårsak, forventet }) => {
+            expect(
+                VIS_KOMBINERE_ARBEID_OG_UTTAK_FAR_MEDMOR.skalVises(
+                    lagKontekst({ forelder: 'FAR_MEDMOR', kontoTypeFarMedmor: 'MØDREKVOTE', overføringsårsak }),
+                ),
+            ).toBe(forventet);
+        },
+    );
+
+    it('vises uavhengig av overføringsårsak når det ikke er overføring', () => {
+        expect(
+            VIS_KOMBINERE_ARBEID_OG_UTTAK_MOR.skalVises(lagKontekst({ forelder: 'MOR', kontoTypeMor: 'MØDREKVOTE' })),
+        ).toBe(true);
+        expect(
+            VIS_KOMBINERE_ARBEID_OG_UTTAK_FAR_MEDMOR.skalVises(
+                lagKontekst({ forelder: 'FAR_MEDMOR', kontoTypeFarMedmor: 'FEDREKVOTE' }),
+            ),
+        ).toBe(true);
     });
 });

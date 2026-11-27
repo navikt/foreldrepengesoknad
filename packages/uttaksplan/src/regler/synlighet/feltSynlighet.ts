@@ -3,6 +3,7 @@ import type {
     Familiesituasjon,
     KontoTypeUttak,
     RettighetType_fpoversikt,
+    UttakOverføringÅrsak_fpoversikt,
 } from '@navikt/fp-types';
 import { getFloatFromString } from '@navikt/fp-utils';
 
@@ -48,7 +49,16 @@ type FeltSynlighetKontekst = {
     familiehendelsedato: string;
     termindato?: string;
     erFarOgFar?: boolean;
+    overføringsårsak?: UttakOverføringÅrsak_fpoversikt;
 };
+
+const OVERFØRINGSÅRSAKER_SOM_TILLATER_GRADERING = new Set<UttakOverføringÅrsak_fpoversikt>([
+    'SYKDOM_ANNEN_FORELDER',
+    'INSTITUSJONSOPPHOLD_ANNEN_FORELDER',
+]);
+
+export const kanOverføringKombineresMedGradering = (overføringsårsak: UttakOverføringÅrsak_fpoversikt | undefined) =>
+    overføringsårsak !== undefined && OVERFØRINGSÅRSAKER_SOM_TILLATER_GRADERING.has(overføringsårsak);
 
 const morSøkerOmOverføring = (k: FeltSynlighetKontekst) => k.kontoTypeMor === 'FEDREKVOTE' && k.forelder === 'MOR';
 
@@ -156,16 +166,23 @@ export const VIS_KOMBINERE_ARBEID_OG_UTTAK_MOR: Synlighetsregel<FeltSynlighetKon
     id: 'feltSynlighet.visKombinereArbeidOgUttakMor',
     beskrivelse:
         'Spørsmålet om mor skal kombinere arbeid og uttak vises når mor er valgt forelder (Mor eller Begge), ' +
-        'kvotetype er valgt, og mor ikke søker om overføring av fedrekvote.',
-    skalVises: (k) => k.kontoTypeMor !== undefined && k.forelder !== 'FAR_MEDMOR' && !morSøkerOmOverføring(k),
+        'kvotetype er valgt. Søker mor om overføring av fedrekvote, vises spørsmålet bare når overføringsårsaken ' +
+        'er at den andre forelderen er for syk eller innlagt på helseinstitusjon (gradert overføring).',
+    skalVises: (k) =>
+        k.kontoTypeMor !== undefined &&
+        k.forelder !== 'FAR_MEDMOR' &&
+        (!morSøkerOmOverføring(k) || kanOverføringKombineresMedGradering(k.overføringsårsak)),
 };
 
 export const VIS_KOMBINERE_ARBEID_OG_UTTAK_FAR_MEDMOR: Synlighetsregel<FeltSynlighetKontekst> = {
     id: 'feltSynlighet.visKombinereArbeidOgUttakFarMedmor',
     beskrivelse:
         'Spørsmålet om far/medmor skal kombinere arbeid og uttak vises når far/medmor er valgt forelder ' +
-        '(Far/medmor eller Begge), og far/medmor ikke søker om overføring av mødrekvote.',
-    skalVises: (k) => k.forelder !== 'MOR' && !farMedmorSøkerOmOverføring(k),
+        '(Far/medmor eller Begge). Søker far/medmor om overføring av mødrekvote, vises spørsmålet bare når ' +
+        'overføringsårsaken er at mor er for syk eller innlagt på helseinstitusjon (gradert overføring).',
+    skalVises: (k) =>
+        k.forelder !== 'MOR' &&
+        (!farMedmorSøkerOmOverføring(k) || kanOverføringKombineresMedGradering(k.overføringsårsak)),
 };
 
 const erValgtPeriodeInnenforToUkerFørFødselTilSeksUkerEtterFødsel = (k: FeltSynlighetKontekst) =>
@@ -214,4 +231,5 @@ type FormVerdier = {
     ønskerFlerbarnsdager: boolean | undefined;
     samtidigUttaksprosentMor: string | undefined;
     stillingsprosentMor: string | undefined;
+    overføringsårsak?: UttakOverføringÅrsak_fpoversikt;
 };
