@@ -6,7 +6,7 @@ import { useEffect, useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 import { Navigate, Route, Routes, useNavigate } from 'react-router';
 
-import { Alert, Button, VStack } from '@navikt/ds-react';
+import { LocalAlert, VStack } from '@navikt/ds-react';
 
 import { EsPersonopplysningerDto_fpoversikt } from '@navikt/fp-types';
 import { ErrorPage } from '@navikt/fp-ui';
@@ -64,14 +64,17 @@ export const EngangsstønadRoutes = ({ personinfo, mellomlagretData }: Props) =>
             {antallLagringsfeil > 0 && (
                 <VStack align="center" paddingBlock="space-16" paddingInline="space-16">
                     <VStack maxWidth="600px" width="100%">
-                        <Alert key={antallLagringsfeil} variant="error" ref={fokuser} tabIndex={-1}>
-                            <VStack align="start" gap="space-8">
+                        <LocalAlert key={antallLagringsfeil} status="error" ref={fokuser} tabIndex={-1}>
+                            <LocalAlert.Header>
+                                <LocalAlert.Title>
+                                    <FormattedMessage id="Mellomlagring.FeiletVedFortsettSenere.Tittel" />
+                                </LocalAlert.Title>
+                                <LocalAlert.CloseButton onClick={nullstillLagringFeilet} />
+                            </LocalAlert.Header>
+                            <LocalAlert.Content>
                                 <FormattedMessage id="Mellomlagring.FeiletVedFortsettSenere" />
-                                <Button type="button" variant="secondary" size="small" onClick={nullstillLagringFeilet}>
-                                    <FormattedMessage id="Mellomlagring.FeiletVedFortsettSenere.Lukk" />
-                                </Button>
-                            </VStack>
-                        </Alert>
+                            </LocalAlert.Content>
+                        </LocalAlert>
                     </VStack>
                 </VStack>
             )}

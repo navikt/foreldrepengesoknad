@@ -176,7 +176,7 @@ describe('<UttaksplanSteg>', () => {
         // Lukk aksjonspanel for dag
         await userEvent.click(within(juni).getByTestId('day:10;dayColor:DARKBLUE'));
 
-        await userEvent.click(screen.getAllByText('Du kan velge datoer i kalenderen')[0]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Utvid panel' }));
 
         await userEvent.click(screen.getByText('Fjern alt'));
 
@@ -191,6 +191,67 @@ describe('<UttaksplanSteg>', () => {
         await userEvent.click(screen.getByText('Neste steg'));
 
         expect(await screen.findByText('Du har ikke lagt til noen perioder i planen')).toBeInTheDocument();
+    });
+
+    it('skal bare vise gult varsel når søker mangler graderingsaktivitet og prøver å gå videre', async () => {
+        const gåTilNesteSide = vi.fn();
+        const varseltekst = 'Du må velge hvor du skal jobbe samtidig som du har foreldrepenger i de markerte periodene';
+
+        await FødselFarSøkerEtterAtMorHarSøkt.run({
+            args: {
+                ...FødselFarSøkerEtterAtMorHarSøkt.args,
+                gåTilNesteSide,
+                uttaksplan: [
+                    {
+                        fom: '2024-08-05',
+                        tom: '2024-08-09',
+                        søker: {
+                            forelder: 'FAR_MEDMOR',
+                            kontoType: 'FEDREKVOTE',
+                            gradering: { arbeidstidprosent: 50 },
+                            flerbarnsdager: false,
+                        },
+                    },
+                ],
+            },
+        });
+
+        expect(await screen.findByText(varseltekst)).toBeInTheDocument();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Neste steg' }));
+
+        expect(screen.getAllByText(varseltekst)).toHaveLength(1);
+        expect(gåTilNesteSide.mock.calls.some(([action]) => action.key === ContextDataType.APP_ROUTE)).toBe(false);
+    });
+
+    it('skal bare vise gult varsel når søker mangler mors aktivitet og prøver å gå videre', async () => {
+        const gåTilNesteSide = vi.fn();
+        const varseltekst = 'Du må fylle ut informasjon om mors aktivitet i de markerte periodene';
+
+        await FødselFarSøkerEtterAtMorHarSøkt.run({
+            args: {
+                ...FødselFarSøkerEtterAtMorHarSøkt.args,
+                gåTilNesteSide,
+                uttaksplan: [
+                    {
+                        fom: '2024-08-05',
+                        tom: '2024-08-09',
+                        søker: {
+                            forelder: 'FAR_MEDMOR',
+                            kontoType: 'FELLESPERIODE',
+                            flerbarnsdager: false,
+                        },
+                    },
+                ],
+            },
+        });
+
+        expect(await screen.findByText(varseltekst)).toBeInTheDocument();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Neste steg' }));
+
+        expect(screen.getAllByText(varseltekst)).toHaveLength(1);
+        expect(gåTilNesteSide.mock.calls.some(([action]) => action.key === ContextDataType.APP_ROUTE)).toBe(false);
     });
 
     it('skal generere uttaksplan og gå videre når annen part har et vedtak med tomme perioder', async () => {
@@ -272,7 +333,7 @@ describe('<UttaksplanSteg>', () => {
 
         // Gå til redigeringsmodus og ekspander mobilpanelet
         await userEvent.click(screen.getByText('Start redigering'));
-        await userEvent.click(screen.getAllByText('Du kan velge datoer i kalenderen')[0]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Utvid panel' }));
 
         // Fjern alt for å aktivere 'Tilbakestill plan'-knappen
         await userEvent.click(screen.getByText('Fjern alt'));
@@ -313,7 +374,7 @@ describe('<UttaksplanSteg>', () => {
 
         // Gå til redigeringsmodus og ekspander mobilpanelet
         await userEvent.click(screen.getByText('Start redigering'));
-        await userEvent.click(screen.getAllByText('Du kan velge datoer i kalenderen')[0]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Utvid panel' }));
 
         // Fjern alt for å aktivere 'Tilbakestill plan'-knappen
         await userEvent.click(screen.getByText('Fjern alt'));
@@ -401,7 +462,7 @@ describe('<UttaksplanSteg>', () => {
 
         expect(await screen.findAllByText('Din plan med foreldrepenger')).toHaveLength(2);
         await userEvent.click(screen.getByText('Start redigering'));
-        await userEvent.click(screen.getAllByText('Du kan velge datoer i kalenderen')[0]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Utvid panel' }));
         await userEvent.click(screen.getByRole('button', { name: 'Fjern alt' }));
         await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Fjern alt' }));
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
@@ -515,7 +576,7 @@ describe('<UttaksplanSteg>', () => {
 
         // Gå til redigeringsmodus og ekspander mobilpanelet
         await userEvent.click(screen.getByText('Start redigering'));
-        await userEvent.click(screen.getAllByText('Du kan velge datoer i kalenderen')[0]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Utvid panel' }));
 
         // Den overførte planen er utgangspunktet, så "Tilbakestill plan" er deaktivert frå start
         expect(screen.getByRole('button', { name: 'Tilbakestill plan' })).toBeDisabled();
@@ -567,7 +628,7 @@ describe('<UttaksplanSteg>', () => {
             });
             expect(await screen.findAllByText('Din plan med foreldrepenger')).toHaveLength(2);
             await userEvent.click(screen.getByText('Start redigering'));
-            await userEvent.click(screen.getAllByText('Du kan velge datoer i kalenderen')[0]!);
+            await userEvent.click(screen.getByRole('button', { name: 'Utvid panel' }));
             await userEvent.click(screen.getByRole('button', { name: 'Fjern alt' }));
             await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Fjern alt' }));
             await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
@@ -609,7 +670,7 @@ describe('<UttaksplanSteg>', () => {
 
         expect(
             await screen.findAllByText('Du må fylle ut informasjon om mors aktivitet i de markerte periodene'),
-        ).toHaveLength(2);
+        ).toHaveLength(1);
     });
 
     it('skal vise to uker ved termin og resten etter mors siste dag i fars forslag', async () => {

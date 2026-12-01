@@ -1,6 +1,6 @@
 {
-    "Mellomlagring.FeiletVedFortsettSenere": "Søknaden din vart ikkje lagra. Prøv «Fortsett seinare» igjen. Viss du lukkar sida no, kan du miste det du har fylt ut.",
-    "Mellomlagring.FeiletVedFortsettSenere.Lukk": "Lukk",
+    "Mellomlagring.FeiletVedFortsettSenere": "Prøv «Fortsett seinare» igjen. Viss du lukkar sida no, kan du miste det du har fylt ut.",
+    "Mellomlagring.FeiletVedFortsettSenere.Tittel": "Søknaden vart ikkje lagra",
     "søknad.pagetitle": "Søknad om foreldrepengar",
     "søknad.pageheading": "Søknad om foreldrepengar",
     "fødselsdato": "fødselsdato",
