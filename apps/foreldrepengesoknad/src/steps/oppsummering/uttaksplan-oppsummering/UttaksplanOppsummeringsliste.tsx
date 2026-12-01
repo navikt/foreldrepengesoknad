@@ -28,7 +28,7 @@ import {
 import { erSamtidigUttakMedSøker } from '@navikt/fp-uttaksplan/periode-utils';
 import { notEmpty } from '@navikt/fp-validation';
 
-import { uttaksperiodeKanJusteresVedFødsel } from './OppsummeringUtils';
+import { harEndretAnnenPartsUttak, uttaksperiodeKanJusteresVedFødsel } from './OppsummeringUtils';
 import { Overføringsperiodedetaljer } from './detaljer/Overføringsperiodedetaljer';
 import { Uttaksperiodedetaljer } from './detaljer/Uttaksperiodedetaljer';
 import { Utsettelsesperiodedetaljer } from './detaljer/Uttsettelsesperiodedetaljer';
@@ -36,10 +36,13 @@ import { Utsettelsesperiodedetaljer } from './detaljer/Uttsettelsesperiodedetalj
 interface Props {
     navnPåForeldre: NavnPåForeldre;
     registrerteArbeidsforhold: EksternArbeidsforholdDto_fpoversikt[];
+    erEndringssøknad: boolean;
 }
 
-export const UttaksplanOppsummeringsliste = ({ navnPåForeldre, registrerteArbeidsforhold }: Props) => {
+export const UttaksplanOppsummeringsliste = ({ navnPåForeldre, registrerteArbeidsforhold, erEndringssøknad }: Props) => {
     const uttaksplan = notEmpty(useContextGetData(ContextDataType.UTTAKSPLAN));
+    const opprinneligUttaksplan = useContextGetData(ContextDataType.OPPRINNELIG_UTTAKSPLAN);
+    const valgtEksisterendeSaksnr = useContextGetData(ContextDataType.VALGT_EKSISTERENDE_SAKSNR);
 
     const søkersPerioder = uttaksplan.filter((periode) => periode.søker !== undefined);
     const annenPartsPerioder = uttaksplan.filter((periode) => periode.annenPart !== undefined);
@@ -51,8 +54,14 @@ export const UttaksplanOppsummeringsliste = ({ navnPåForeldre, registrerteArbei
         ...useUttaksplanOptions(),
         select: (plan) => finnAnnenPartsPlanSomPasserSøknaden(plan, { dekningsgrad, annenForelder, barn }) !== undefined,
     });
-    const søkerHarLagtTilPerioderForAnnenPart =
-        annenPartsPlanQuery.isSuccess && !annenPartsPlanQuery.data && annenPartsPerioder.length > 0;
+    const søkerHarLagtTilPerioderForAnnenPart = erEndringssøknad
+        ? harEndretAnnenPartsUttak(
+              opprinneligUttaksplan !== undefined && opprinneligUttaksplan.saksnummer === valgtEksisterendeSaksnr
+                  ? opprinneligUttaksplan.perioder
+                  : [],
+              uttaksplan,
+          )
+        : annenPartsPlanQuery.isSuccess && !annenPartsPlanQuery.data && annenPartsPerioder.length > 0;
 
     return (
         <>

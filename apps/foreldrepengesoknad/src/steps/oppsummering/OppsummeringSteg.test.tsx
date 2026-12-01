@@ -33,6 +33,8 @@ const {
     FarErSøkerOgMorHarSøktUtenVedtak,
     ManglerUttaksplan,
     ManglerUttaksperioderVedInnsending,
+    EndringssøknadMorHarLagtInnPerioderForFar,
+    EndringssøknadMedUendredePerioderForFar,
 } = composeStories(stories);
 
 describe('<Oppsummering>', () => {
@@ -575,6 +577,24 @@ describe('<Oppsummering>', () => {
                 screen.queryByText('Har den andre forelderen rett til foreldrepenger i Norge?'),
             ).not.toBeInTheDocument(),
         );
+        expect(
+            screen.queryByText('Den andre forelderen må selv sende oss en søknad for sine perioder.'),
+        ).not.toBeInTheDocument();
+    });
+
+    it('Skal vise advarsel når mor har lagt inn perioder for far i endringssøknaden', async () => {
+        await EndringssøknadMorHarLagtInnPerioderForFar.run();
+
+        expect(await screen.findByText('Periodene med foreldrepenger til den andre forelderen')).toBeInTheDocument();
+        expect(
+            screen.getByText('Den andre forelderen må selv sende oss en søknad for sine perioder.'),
+        ).toBeInTheDocument();
+    });
+
+    it('Skal ikke vise advarsel når fars perioder i endringssøknaden bare er delt opp', async () => {
+        await EndringssøknadMedUendredePerioderForFar.run();
+
+        expect(await screen.findByText('Periodene med foreldrepenger til den andre forelderen')).toBeInTheDocument();
         expect(
             screen.queryByText('Den andre forelderen må selv sende oss en søknad for sine perioder.'),
         ).not.toBeInTheDocument();

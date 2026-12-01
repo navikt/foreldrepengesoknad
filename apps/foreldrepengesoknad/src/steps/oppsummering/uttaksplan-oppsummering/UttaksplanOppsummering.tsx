@@ -15,9 +15,15 @@ interface Props {
     navnPåForeldre: NavnPåForeldre;
     registrerteArbeidsforhold: EksternArbeidsforholdDto_fpoversikt[];
     onVilEndreSvar: () => void;
+    erEndringssøknad: boolean;
 }
 
-export const UttaksplanOppsummering = ({ navnPåForeldre, registrerteArbeidsforhold, onVilEndreSvar }: Props) => {
+export const UttaksplanOppsummering = ({
+    navnPåForeldre,
+    registrerteArbeidsforhold,
+    onVilEndreSvar,
+    erEndringssøknad,
+}: Props) => {
     const dekningsgrad = notEmpty(useContextGetData(ContextDataType.PERIODE_MED_FORELDREPENGER));
 
     const harJustertUttakVedFødsel = useContextGetData(ContextDataType.HAR_JUSTERT_UTTAK_VED_FØDSEL);
@@ -52,6 +58,7 @@ export const UttaksplanOppsummering = ({ navnPåForeldre, registrerteArbeidsforh
                 <UttaksplanOppsummeringsliste
                     navnPåForeldre={navnPåForeldre}
                     registrerteArbeidsforhold={registrerteArbeidsforhold}
+                    erEndringssøknad={erEndringssøknad}
                 />
                 {harJustertUttakVedFødsel !== undefined && (
                     <FormSummary.Answer>

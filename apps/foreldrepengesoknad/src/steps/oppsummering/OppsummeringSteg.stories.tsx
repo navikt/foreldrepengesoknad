@@ -306,6 +306,7 @@ type StoryArgs = {
     andreInntekter?: AndreInntektskilder[];
     vedlegg?: VedleggDataType;
     uttaksplan?: UttakPeriodeDto[];
+    opprinneligUttaksplan?: UttakPeriodeDto[];
     manglerUttaksplan?: boolean;
     gåTilNesteSide?: (action: Action) => void;
 } & ComponentProps<typeof OppsummeringSteg>;
@@ -341,6 +342,7 @@ const meta = {
         gåTilNesteSide,
         vedlegg = defaultVedlegg,
         uttaksplan = defaultUttaksplan,
+        opprinneligUttaksplan,
         manglerUttaksplan = false,
         ...rest
     }) => {
@@ -370,6 +372,13 @@ const meta = {
                             [ContextDataType.UTENLANDSOPPHOLD_TIDLIGERE]: utenlandsoppholdTidligere,
                             [ContextDataType.PERIODE_MED_FORELDREPENGER]: '100',
                             [ContextDataType.UTTAKSPLAN]: manglerUttaksplan ? undefined : uttaksplan,
+                            ...(opprinneligUttaksplan && {
+                                [ContextDataType.VALGT_EKSISTERENDE_SAKSNR]: '1',
+                                [ContextDataType.OPPRINNELIG_UTTAKSPLAN]: {
+                                    saksnummer: '1',
+                                    perioder: opprinneligUttaksplan,
+                                },
+                            }),
                             [ContextDataType.VEDLEGG]: vedlegg,
                         }}
                     >
@@ -1331,5 +1340,72 @@ export const HarPerioderForBådeMorOgFar: Story = {
                 },
             },
         ] satisfies UttakPeriodeDto[],
+    },
+};
+
+const morsPerioderIEndringssøknad = [
+    {
+        fom: '2021-11-24',
+        tom: '2021-12-14',
+        søker: { forelder: 'MOR', kontoType: 'FORELDREPENGER_FØR_FØDSEL', flerbarnsdager: false },
+    },
+    {
+        fom: '2021-12-15',
+        tom: '2022-03-29',
+        søker: { forelder: 'MOR', kontoType: 'MØDREKVOTE', flerbarnsdager: false },
+    },
+] satisfies UttakPeriodeDto[];
+
+const farsPeriodeIEndringssøknad = {
+    fom: '2022-03-30',
+    tom: '2022-05-10',
+    annenPart: { forelder: 'FAR_MEDMOR', kontoType: 'FEDREKVOTE', flerbarnsdager: false },
+} satisfies UttakPeriodeDto;
+
+const opprinneligPlanIEndringssøknad = [...morsPerioderIEndringssøknad, farsPeriodeIEndringssøknad];
+
+const EndringssøknadMedFarsPerioder: Story = {
+    args: {
+        ...ErEndringssøknad.args,
+        opprinneligUttaksplan: opprinneligPlanIEndringssøknad,
+    },
+    beforeEach({ msw }) {
+        msw.use(
+            http.post(API_URLS.uttaksplan, () =>
+                HttpResponse.json({
+                    annenPartRedigerbar: true,
+                    antallBarn: 1,
+                    dekningsgrad: 'HUNDRE',
+                    perioder: opprinneligPlanIEndringssøknad,
+                } satisfies FellesUttaksplanDto),
+            ),
+        );
+    },
+};
+
+export const EndringssøknadMorHarLagtInnPerioderForFar: Story = {
+    ...EndringssøknadMedFarsPerioder,
+    args: {
+        ...EndringssøknadMedFarsPerioder.args,
+        uttaksplan: [
+            ...opprinneligPlanIEndringssøknad,
+            {
+                fom: '2022-05-11',
+                tom: '2022-06-07',
+                annenPart: { forelder: 'FAR_MEDMOR', kontoType: 'FELLESPERIODE', flerbarnsdager: false },
+            },
+        ],
+    },
+};
+
+export const EndringssøknadMedUendredePerioderForFar: Story = {
+    ...EndringssøknadMedFarsPerioder,
+    args: {
+        ...EndringssøknadMedFarsPerioder.args,
+        uttaksplan: [
+            ...morsPerioderIEndringssøknad,
+            { ...farsPeriodeIEndringssøknad, tom: '2022-04-19' },
+            { ...farsPeriodeIEndringssøknad, fom: '2022-04-20' },
+        ],
     },
 };
