@@ -39,9 +39,9 @@ export const getSaksoversiktHeading = (ytelse: Ytelse | undefined, intl: ReturnT
     return intl.formatMessage({ id: 'header.dinSak' });
 };
 
-function SideOverskrift({ children, flyttFokus = true }: { children: ReactNode; flyttFokus?: boolean }) {
+function SideOverskrift({ children }: { children: ReactNode }) {
     const { pathname } = useLocation();
-    const overskriftRef = useFokusVedNavigasjon<HTMLHeadingElement>(flyttFokus ? pathname : undefined);
+    const overskriftRef = useFokusVedNavigasjon<HTMLHeadingElement>(pathname);
     return (
         <Heading ref={overskriftRef} level="1" size="medium">
             {children}
@@ -159,32 +159,38 @@ export function EttersendingHeader() {
 export const InntektsmeldingHeader = ({
     inntektsmelding,
 }: {
-    inntektsmelding: FpOversiktInntektsmeldingDto_fpoversikt;
+    inntektsmelding: FpOversiktInntektsmeldingDto_fpoversikt | undefined;
 }) => {
     return (
         <SimpleHeaderWrapper>
             <SideOverskrift>
-                <FormattedMessage
-                    id="header.dinInntekt"
-                    values={{
-                        arbeidsgiverNavn: capitalizeFirstLetterInEveryWordOnly(inntektsmelding.arbeidsgiverNavn),
-                    }}
-                />
+                {inntektsmelding ? (
+                    <FormattedMessage
+                        id="header.dinInntekt"
+                        values={{
+                            arbeidsgiverNavn: capitalizeFirstLetterInEveryWordOnly(inntektsmelding.arbeidsgiverNavn),
+                        }}
+                    />
+                ) : (
+                    <FormattedMessage id="header.inntektRapportert" />
+                )}
             </SideOverskrift>
-            <Detail textColor="subtle">
-                <FormattedMessage
-                    id="header.endret"
-                    values={{ dato: formatDateMedUkedag(inntektsmelding.mottattTidspunkt) }}
-                />
-            </Detail>
+            {inntektsmelding && (
+                <Detail textColor="subtle">
+                    <FormattedMessage
+                        id="header.endret"
+                        values={{ dato: formatDateMedUkedag(inntektsmelding.mottattTidspunkt) }}
+                    />
+                </Detail>
+            )}
         </SimpleHeaderWrapper>
     );
 };
 
-export const InntektsmeldingOversiktHeader = ({ flyttFokus }: { flyttFokus?: boolean }) => {
+export const InntektsmeldingOversiktHeader = () => {
     return (
         <SimpleHeaderWrapper>
-            <SideOverskrift flyttFokus={flyttFokus}>
+            <SideOverskrift>
                 <FormattedMessage id="header.inntektRapportert" />
             </SideOverskrift>
         </SimpleHeaderWrapper>

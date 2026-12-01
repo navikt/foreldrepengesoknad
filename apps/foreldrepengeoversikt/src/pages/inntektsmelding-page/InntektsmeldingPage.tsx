@@ -16,7 +16,7 @@ import { useSidetittel } from '@navikt/fp-ui';
 import { capitalizeFirstLetterInEveryWordOnly, formatCurrencyWithKr, formatDate } from '@navikt/fp-utils';
 
 import { hentInntektsmelding, hentSakerOptions } from '../../api/queries.ts';
-import { InntektsmeldingHeader, InntektsmeldingOversiktHeader } from '../../components/header/Header';
+import { InntektsmeldingHeader } from '../../components/header/Header';
 import { PageRouteLayout } from '../../routes/ForeldrepengeoversiktRoutes';
 import { OversiktRoutes } from '../../routes/routes';
 import { getAlleYtelser, mapSakerDTOToSaker } from '../../utils/sakerUtils';
@@ -58,8 +58,7 @@ export const InntektsmeldingPage = () => {
 
     if (inntektsmeldingerQuery.isPending) {
         return (
-            // Overskriften byttes ut når inntektsmeldingen er lastet. Fokus skal derfor flyttes til den endelige overskriften, ikke denne.
-            <PageRouteLayout header={<InntektsmeldingOversiktHeader flyttFokus={false} />}>
+            <PageRouteLayout header={<InntektsmeldingHeader inntektsmelding={undefined} />}>
                 <div className="flex flex-col items-center justify-center gap-4">
                     <Loader size="2xlarge" />
                     <BodyShort>
@@ -71,7 +70,7 @@ export const InntektsmeldingPage = () => {
     }
     if (inntektsmeldingerQuery.isError) {
         return (
-            <PageRouteLayout header={<InntektsmeldingOversiktHeader />}>
+            <PageRouteLayout header={<InntektsmeldingHeader inntektsmelding={undefined} />}>
                 <Alert variant="error">
                     <FormattedMessage id={'felles.feil.prøvSenere'} />
                 </Alert>

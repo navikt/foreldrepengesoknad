@@ -110,4 +110,14 @@ describe('<InntektsmeldingPage>', () => {
             screen.getByRole('heading', { level: 1, name: 'Inntekt rapportert av dine arbeidsgivere' }),
         ).toBeInTheDocument();
     });
+
+    it('skal beholde samme h1 når inntektsmeldingen er lastet, slik at fokus ikke forsvinner', async () => {
+        await UtenRefusjon.run();
+
+        const lasteoverskrift = await screen.findByRole('heading', {
+            level: 1,
+            name: 'Inntekt rapportert av dine arbeidsgivere',
+        });
+        expect(await screen.findByText('Din inntekt rapportert av Laksinor')).toBe(lasteoverskrift);
+    });
 });
