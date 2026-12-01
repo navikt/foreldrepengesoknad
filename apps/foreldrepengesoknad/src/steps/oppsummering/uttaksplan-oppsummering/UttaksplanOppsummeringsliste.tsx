@@ -54,13 +54,10 @@ export const UttaksplanOppsummeringsliste = ({ navnPåForeldre, registrerteArbei
         ...useUttaksplanOptions(),
         select: (plan) => finnAnnenPartsPlanSomPasserSøknaden(plan, { dekningsgrad, annenForelder, barn }) !== undefined,
     });
+    const opprinneligePerioder =
+        opprinneligUttaksplan?.saksnummer === valgtEksisterendeSaksnr ? (opprinneligUttaksplan?.perioder ?? []) : [];
     const søkerHarLagtTilPerioderForAnnenPart = erEndringssøknad
-        ? harEndretAnnenPartsUttak(
-              opprinneligUttaksplan !== undefined && opprinneligUttaksplan.saksnummer === valgtEksisterendeSaksnr
-                  ? opprinneligUttaksplan.perioder
-                  : [],
-              uttaksplan,
-          )
+        ? harEndretAnnenPartsUttak(opprinneligePerioder, uttaksplan)
         : annenPartsPlanQuery.isSuccess && !annenPartsPlanQuery.data && annenPartsPerioder.length > 0;
 
     return (
