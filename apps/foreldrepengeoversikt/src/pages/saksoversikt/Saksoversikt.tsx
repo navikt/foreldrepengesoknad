@@ -6,7 +6,7 @@ import { Suspense, lazy } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useParams } from 'react-router';
 
-import { Alert, BodyShort, HGrid, HStack, Heading, Skeleton, VStack } from '@navikt/ds-react';
+import { Alert, BodyShort, HGrid, HStack, Skeleton, VStack } from '@navikt/ds-react';
 
 import { DEFAULT_SATSER } from '@navikt/fp-constants';
 import { SkyraSurvey } from '@navikt/fp-observability';
@@ -240,7 +240,7 @@ const SaksoversiktInner = ({ søkerinfo }: Props) => {
 
                                 <VStack gap="space-8">
                                     {ENGANGSTØNAD && (
-                                        <Heading size="small" as="p">
+                                        <BodyShort size="large" weight="semibold">
                                             <FormattedMessage
                                                 id="saksoversikt.engangsstonad"
                                                 values={{
@@ -248,7 +248,7 @@ const SaksoversiktInner = ({ søkerinfo }: Props) => {
                                                     antallBarn,
                                                 }}
                                             />
-                                        </Heading>
+                                        </BodyShort>
                                     )}
                                     {søkerinfo.kontonummer && (
                                         <BodyShort>
