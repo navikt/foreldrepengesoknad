@@ -17,7 +17,7 @@ const fortsettSenere = async () => {
     await userEvent.click(screen.getByRole('button', { name: 'Ok' }));
 };
 
-const finnFeilmelding = () => screen.getByText(/Vi klarte ikke å lagre søknaden din nå/).closest('[tabindex="-1"]');
+const finnFeilmelding = () => screen.getByText(/Søknaden din ble ikke lagret/).closest('[tabindex="-1"]');
 
 describe('<AppContainer>', () => {
     afterEach(() => {
