@@ -52,4 +52,24 @@ describe('useEsMellomlagring', () => {
         expect(onFerdigNeste).toHaveBeenCalledWith('ok');
         expect(onFerdigFortsettSenere).toHaveBeenCalledWith('ok');
     });
+
+    it('skal fjerne feilmeldingen når en senere lagring går bra', async () => {
+        vi.spyOn(ky, 'post')
+            .mockRejectedValueOnce(new Error('Lagring feilet'))
+            .mockResolvedValue({} as unknown as KyResponse);
+        const { result } = renderHook(() => useEsMellomlagring(PERSONINFO, vi.fn()), { wrapper });
+        const lagre = async (options?: Parameters<typeof result.current.mellomlagreOgNaviger>[0]) => {
+            let forespørsel = Promise.resolve();
+            act(() => {
+                forespørsel = result.current.mellomlagreOgNaviger(options);
+            });
+            await act(() => forespørsel);
+        };
+
+        await lagre({ naviger: false, visFeilTilBruker: true });
+        expect(result.current.antallLagringsfeil).toBe(1);
+
+        await lagre();
+        expect(result.current.antallLagringsfeil).toBe(0);
+    });
 });

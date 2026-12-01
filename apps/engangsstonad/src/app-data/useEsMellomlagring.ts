@@ -62,7 +62,7 @@ export const useEsMellomlagring = (
     const state = useContextComplete();
     const resetState = useContextReset();
 
-    const [lagringFeilet, setLagringFeilet] = useState(false);
+    const [antallLagringsfeil, setAntallLagringsfeil] = useState(0);
 
     // Forespurte lagringer ligger i en ref-kø, ikke i state: flere kall kan komme før
     // effekten rekker å kjøre (f.eks. «neste steg» og «fortsett senere» rett etter hverandre),
@@ -123,7 +123,9 @@ export const useEsMellomlagring = (
 
         const fullfør = (resultat: MellomlagringResultat) => {
             if (resultat === 'feilet' && forespørsler.some((f) => f.visFeilTilBruker)) {
-                setLagringFeilet(true);
+                setAntallLagringsfeil((antall) => antall + 1);
+            } else if (resultat === 'ok') {
+                setAntallLagringsfeil(0);
             }
             for (const forespørsel of forespørsler) {
                 forespørsel.onFerdig?.(resultat);
@@ -168,7 +170,7 @@ export const useEsMellomlagring = (
         [],
     );
 
-    const nullstillLagringFeilet = useCallback(() => setLagringFeilet(false), []);
+    const nullstillLagringFeilet = useCallback(() => setAntallLagringsfeil(0), []);
 
-    return { mellomlagreOgNaviger, lagringFeilet, nullstillLagringFeilet };
+    return { mellomlagreOgNaviger, antallLagringsfeil, nullstillLagringFeilet };
 };

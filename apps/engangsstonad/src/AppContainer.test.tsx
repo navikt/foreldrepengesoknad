@@ -17,6 +17,8 @@ const fortsettSenere = async () => {
     await userEvent.click(screen.getByRole('button', { name: 'Ok' }));
 };
 
+const finnFeilmelding = () => screen.getByText(/Vi klarte ikke å lagre søknaden din nå/).closest('[tabindex="-1"]');
+
 describe('<AppContainer>', () => {
     afterEach(() => {
         vi.mocked(forlatSøknaden).mockClear();
@@ -34,7 +36,7 @@ describe('<AppContainer>', () => {
         await waitFor(() => expect(forlatSøknaden).toHaveBeenCalled());
     });
 
-    it('skal bli værende i søknaden og vise feilmelding ved «Fortsett senere» når mellomlagringen feiler', async () => {
+    it('skal bli værende i søknaden og flytte fokus til feilmeldingen hver gang «Fortsett senere» feiler', async () => {
         await MellomlagringFeiler.run();
 
         await userEvent.click(await screen.findByText('Ja, jeg har forstått mine plikter.'));
@@ -43,12 +45,14 @@ describe('<AppContainer>', () => {
 
         await fortsettSenere();
 
-        expect(
-            await screen.findByText(/Vi klarte ikke å lagre søknaden din nå/, undefined, { timeout: 5000 }),
-        ).toBeInTheDocument();
-        expect(document.activeElement).toHaveTextContent(/Vi klarte ikke å lagre søknaden din nå/);
+        await waitFor(() => expect(finnFeilmelding()).toHaveFocus(), { timeout: 5000 });
         expect(forlatSøknaden).not.toHaveBeenCalled();
         expect(screen.getByText('Steg 1 av 4')).toBeInTheDocument();
+
+        await fortsettSenere();
+
+        await waitFor(() => expect(finnFeilmelding()).toHaveFocus(), { timeout: 5000 });
+        expect(forlatSøknaden).not.toHaveBeenCalled();
     });
 
     it('skal gå raskeste vei gjennom applikasjonen og så tilbake', async () => {

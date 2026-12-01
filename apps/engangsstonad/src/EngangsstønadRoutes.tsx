@@ -21,7 +21,7 @@ import { TidligereUtenlandsoppholdSteg } from './steg/utenlandsopphold-tidligere
 import { UtenlandsoppholdSteg } from './steg/utenlandsopphold/UtenlandsoppholdSteg';
 import { Velkommen } from './velkommen/Velkommen';
 
-// Definert utenfor komponenten slik at fokus bare settes når feilmeldingen vises, ikke ved hver rendring.
+// Stabil ref-callback: fokus settes bare når feilmeldingen monteres. key gir ny montering ved hver nye feil.
 const fokuser = (element: HTMLDivElement | null) => element?.focus();
 
 export const ApiErrorHandler = ({ error }: { error: Error }) => {
@@ -39,7 +39,7 @@ export const EngangsstønadRoutes = ({ personinfo, mellomlagretData }: Props) =>
     const [erVelkommen, setErVelkommen] = useState(false);
 
     const { sendSøknad, errorSendSøknad } = useEsSendSøknad(personinfo);
-    const { mellomlagreOgNaviger, lagringFeilet, nullstillLagringFeilet } = useEsMellomlagring(
+    const { mellomlagreOgNaviger, antallLagringsfeil, nullstillLagringFeilet } = useEsMellomlagring(
         personinfo,
         setErVelkommen,
     );
@@ -61,10 +61,10 @@ export const EngangsstønadRoutes = ({ personinfo, mellomlagretData }: Props) =>
 
     return (
         <VStack gap="space-16">
-            {lagringFeilet && (
+            {antallLagringsfeil > 0 && (
                 <VStack align="center" paddingBlock="space-16" paddingInline="space-16">
                     <VStack maxWidth="600px" width="100%">
-                        <Alert variant="error" ref={fokuser} tabIndex={-1}>
+                        <Alert key={antallLagringsfeil} variant="error" ref={fokuser} tabIndex={-1}>
                             <VStack align="start" gap="space-8">
                                 <FormattedMessage id="Mellomlagring.FeiletVedFortsettSenere" />
                                 <Button type="button" variant="secondary" size="small" onClick={nullstillLagringFeilet}>

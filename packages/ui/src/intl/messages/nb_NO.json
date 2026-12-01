@@ -37,7 +37,7 @@
     "AvsluttModal.Cancel": "Avbryt",
     "AvsluttModal.Delete": "Slett søknaden",
     "FortsettSenereModal.Tittel": "Fortsett senere",
-    "FortsettSenereModal.Info": "Søknaden er lagret, og du kan fullføre den senere. Søknaden blir lagret i en uke.",
+    "FortsettSenereModal.Info": "Når du trykker Ok, lagrer vi søknaden, og du kan fullføre den senere. Søknaden blir lagret i en uke.",
     "FortsettSenereModal.Ok": "Ok",
     "SimpleErrorPage.ErrorHeader": "Beklager, det ser ut som at noe har gått galt på grunn av en teknisk feil hos Nav",
     "SimpleErrorPage.ErrorBody": "Du kan prøve å planlegge på nytt, og dersom du fortsatt får en feil kan du vente litt og komme tilbake senere.",

@@ -30,7 +30,7 @@ import { TidligereUtenlandsoppholdSteg } from './steps/utenlandsopphold-tidliger
 import { UtenlandsoppholdSteg } from './steps/utenlandsopphold/UtenlandsoppholdSteg';
 import { VelgArbeidSteg } from './steps/velg-arbeidsforhold/VelgArbeidSteg';
 
-// Definert utenfor komponenten slik at fokus bare settes når feilmeldingen vises, ikke ved hver rendring.
+// Stabil ref-callback: fokus settes bare når feilmeldingen monteres. key gir ny montering ved hver nye feil.
 const fokuser = (element: HTMLDivElement | null) => element?.focus();
 
 export const ApiErrorHandler = ({ error }: { error: Error }) => {
@@ -261,11 +261,15 @@ export const SvangerskapspengesøknadRoutes = ({ søkerInfo, mellomlagretData }:
     const [harGodkjentVilkår, setHarGodkjentVilkår] = useState(false);
 
     const { sendSøknad, errorSendSøknad } = useSendSøknad(søkerInfo);
-    const { mellomlagreOgNaviger, lagringFeilet, nullstillLagringFeilet } = useMellomlagreSøknad(
+    const { mellomlagreOgNaviger, antallLagringsfeil, nullstillLagringFeilet } = useMellomlagreSøknad(
         søkerInfo,
         setHarGodkjentVilkår,
     );
-    const avbrytSøknad = useAvbrytSøknad(setHarGodkjentVilkår);
+    const avbrytOgSlettSøknad = useAvbrytSøknad(setHarGodkjentVilkår);
+    const avbrytSøknad = () => {
+        nullstillLagringFeilet();
+        avbrytOgSlettSøknad();
+    };
 
     useEffect(() => {
         const appRoute = mellomlagretData?.[ContextDataType.APP_ROUTE];
@@ -284,10 +288,10 @@ export const SvangerskapspengesøknadRoutes = ({ søkerInfo, mellomlagretData }:
 
     return (
         <VStack gap="space-16">
-            {lagringFeilet && (
+            {antallLagringsfeil > 0 && (
                 <VStack align="center" paddingBlock="space-16" paddingInline="space-16">
                     <VStack maxWidth="600px" width="100%">
-                        <Alert variant="error" ref={fokuser} tabIndex={-1}>
+                        <Alert key={antallLagringsfeil} variant="error" ref={fokuser} tabIndex={-1}>
                             <VStack align="start" gap="space-8">
                                 <FormattedMessage id="Mellomlagring.FeiletVedFortsettSenere" />
                                 <Button type="button" variant="secondary" size="small" onClick={nullstillLagringFeilet}>
