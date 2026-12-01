@@ -5,7 +5,10 @@ import { SvpMellomlagretData, useMellomlagreSøknad } from 'appData/useMellomlag
 import { useSendSøknad } from 'appData/useSendSøknad';
 import { useStepConfig } from 'appData/useStepConfig';
 import { ReactNode, useEffect, useState } from 'react';
+import { FormattedMessage } from 'react-intl';
 import { Navigate, Route, Routes, useNavigate } from 'react-router';
+
+import { LocalAlert, VStack } from '@navikt/ds-react';
 
 import { EksternArbeidsforholdDto_fpoversikt, SvpPersonopplysningerDto_fpoversikt } from '@navikt/fp-types';
 import { ErrorPage } from '@navikt/fp-ui';
@@ -26,6 +29,9 @@ import { SenereUtenlandsoppholdSteg } from './steps/utenlandsopphold-senere/Sene
 import { TidligereUtenlandsoppholdSteg } from './steps/utenlandsopphold-tidligere/TidligereUtenlandsoppholdSteg';
 import { UtenlandsoppholdSteg } from './steps/utenlandsopphold/UtenlandsoppholdSteg';
 import { VelgArbeidSteg } from './steps/velg-arbeidsforhold/VelgArbeidSteg';
+
+// Stabil ref-callback: fokus settes bare når feilmeldingen monteres. key gir ny montering ved hver nye feil.
+const fokuser = (element: HTMLDivElement | null) => element?.focus();
 
 export const ApiErrorHandler = ({ error }: { error: Error }) => {
     return (
@@ -255,8 +261,15 @@ export const SvangerskapspengesøknadRoutes = ({ søkerInfo, mellomlagretData }:
     const [harGodkjentVilkår, setHarGodkjentVilkår] = useState(false);
 
     const { sendSøknad, errorSendSøknad } = useSendSøknad(søkerInfo);
-    const mellomlagreOgNaviger = useMellomlagreSøknad(søkerInfo, setHarGodkjentVilkår);
-    const avbrytSøknad = useAvbrytSøknad(setHarGodkjentVilkår);
+    const { mellomlagreOgNaviger, antallLagringsfeil, nullstillLagringFeilet } = useMellomlagreSøknad(
+        søkerInfo,
+        setHarGodkjentVilkår,
+    );
+    const avbrytOgSlettSøknad = useAvbrytSøknad(setHarGodkjentVilkår);
+    const avbrytSøknad = () => {
+        nullstillLagringFeilet();
+        avbrytOgSlettSøknad();
+    };
 
     useEffect(() => {
         const appRoute = mellomlagretData?.[ContextDataType.APP_ROUTE];
@@ -274,19 +287,38 @@ export const SvangerskapspengesøknadRoutes = ({ søkerInfo, mellomlagretData }:
     }
 
     return (
-        <Routes>
-            <Route
-                path={SøknadRoute.FORSIDE}
-                element={
-                    <Forside
-                        mellomlagreSøknadOgNaviger={mellomlagreOgNaviger}
-                        setHarGodkjentVilkår={setHarGodkjentVilkår}
-                        harGodkjentVilkår={harGodkjentVilkår}
-                    />
-                }
-            />
+        <VStack gap="space-16">
+            {antallLagringsfeil > 0 && (
+                <VStack align="center" paddingBlock="space-16" paddingInline="space-16">
+                    <VStack maxWidth="600px" width="100%">
+                        <LocalAlert key={antallLagringsfeil} status="error" ref={fokuser} tabIndex={-1}>
+                            <LocalAlert.Header>
+                                <LocalAlert.Title>
+                                    <FormattedMessage id="Mellomlagring.FeiletVedFortsettSenere.Tittel" />
+                                </LocalAlert.Title>
+                                <LocalAlert.CloseButton onClick={nullstillLagringFeilet} />
+                            </LocalAlert.Header>
+                            <LocalAlert.Content>
+                                <FormattedMessage id="Mellomlagring.FeiletVedFortsettSenere" />
+                            </LocalAlert.Content>
+                        </LocalAlert>
+                    </VStack>
+                </VStack>
+            )}
+            <Routes>
+                <Route
+                    path={SøknadRoute.FORSIDE}
+                    element={
+                        <Forside
+                            mellomlagreSøknadOgNaviger={mellomlagreOgNaviger}
+                            setHarGodkjentVilkår={setHarGodkjentVilkår}
+                            harGodkjentVilkår={harGodkjentVilkår}
+                        />
+                    }
+                />
 
-            {renderSøknadRoutes(harGodkjentVilkår, søkerInfo, mellomlagreOgNaviger, avbrytSøknad, sendSøknad)}
-        </Routes>
+                {renderSøknadRoutes(harGodkjentVilkår, søkerInfo, mellomlagreOgNaviger, avbrytSøknad, sendSøknad)}
+            </Routes>
+        </VStack>
     );
 };
