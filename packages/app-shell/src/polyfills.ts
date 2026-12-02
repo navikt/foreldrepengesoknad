@@ -1,3 +1,20 @@
 // Vite transpilerer bare syntaks, ikke API-er. Safari 15 (iPhone/iPad som ikke kan få iOS 16) mangler disse.
-import 'core-js/actual/array/to-reversed';
-import 'core-js/actual/array/to-sorted';
+const definerArrayMetode = (
+    navn: 'toSorted' | 'toReversed',
+    metode: (this: unknown[], ...args: never[]) => unknown[],
+) => {
+    if (typeof Array.prototype[navn] !== 'function') {
+        Object.defineProperty(Array.prototype, navn, { value: metode, writable: true, configurable: true });
+    }
+};
+
+export const installerPolyfills = () => {
+    definerArrayMetode('toSorted', function (this: unknown[], compareFn?: (a: unknown, b: unknown) => number) {
+        return Array.from(this).sort(compareFn);
+    });
+    definerArrayMetode('toReversed', function (this: unknown[]) {
+        return Array.from(this).reverse();
+    });
+};
+
+installerPolyfills();
