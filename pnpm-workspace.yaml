@@ -24,6 +24,7 @@ catalog:
   '@types/node': 26.6.6
   '@types/react': 19.3.0
   '@types/react-dom': 19.3.0
+  core-js: 3.51.0
   dayjs: 1.11.23
   es-toolkit: 1.53.2
   esbuild: 0.28.2

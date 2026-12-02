@@ -23,6 +23,7 @@
         "@navikt/nav-dekoratoren-moduler": "catalog:",
         "@tanstack/react-query": "catalog:",
         "@tanstack/react-query-devtools": "catalog:",
+        "core-js": "catalog:",
         "dayjs": "catalog:",
         "i18n-iso-countries": "catalog:",
         "ky": "catalog:",
