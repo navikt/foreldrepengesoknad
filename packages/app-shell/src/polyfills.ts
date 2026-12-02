@@ -4,7 +4,8 @@ const definerArrayMetode = (
     metode: (this: unknown[], ...args: never[]) => unknown[],
 ) => {
     if (typeof Array.prototype[navn] !== 'function') {
-        Object.defineProperty(Array.prototype, navn, { value: metode, writable: true, configurable: true });
+        // Polyfill må utvide prototypen, og legger bare til metoden når nettleseren mangler den.
+        Object.defineProperty(Array.prototype, navn, { value: metode, writable: true, configurable: true }); // NOSONAR
     }
 };
 
