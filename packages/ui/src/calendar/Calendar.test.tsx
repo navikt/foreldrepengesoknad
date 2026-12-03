@@ -2,10 +2,18 @@ import { composeStories } from '@storybook/react-vite';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
+import { IntlProvider } from '../intl/IntlProvider';
+import nbMessages from '../intl/messages/nb_NO.json';
 import { Calendar } from './Calendar';
 import * as stories from './Calendar.stories';
 
-const { Default, PeriodsThatSpanOverAYear } = composeStories(stories);
+const { Default, IkkeVisUkenr, PeriodsThatSpanOverAYear } = composeStories(stories);
+
+const MedIntl = ({ children }: { children: React.ReactNode }) => (
+    <IntlProvider locale="nb" messagesGroupedByLocale={{ nb: nbMessages }}>
+        {children}
+    </IntlProvider>
+);
 
 const finnDagerMedTabIndex0 = (container: HTMLElement) => container.querySelectorAll('button[tabindex="0"]');
 
@@ -13,6 +21,7 @@ describe('<Calendar>', () => {
     it('skal ikke flytte fokus inn i kalenderen når den vises', () => {
         const { rerender } = render(
             <Calendar periods={[]} firstDateInCalendar="2024-01-01" setSelectedPeriods={() => undefined} />,
+            { wrapper: MedIntl },
         );
 
         expect(document.body).toHaveFocus();
@@ -36,18 +45,19 @@ describe('<Calendar>', () => {
                 lastDateInCalendar="2024-08-31"
                 setSelectedPeriods={() => undefined}
             />,
+            { wrapper: MedIntl },
         );
 
         expect(finnDagerMedTabIndex0(container)).toHaveLength(1);
-        expect(finnDagerMedTabIndex0(container)[0]).toHaveAccessibleName('3. juni 2024');
+        expect(finnDagerMedTabIndex0(container)[0]).toHaveAccessibleName('3. juni 2024, uke 23');
 
         await userEvent.tab();
-        expect(screen.getByRole('button', { name: '3. juni 2024' })).toHaveFocus();
+        expect(screen.getByRole('button', { name: '3. juni 2024, uke 23' })).toHaveFocus();
 
-        fireEvent.focus(screen.getByRole('button', { name: '1. juli 2024' }));
+        fireEvent.focus(screen.getByRole('button', { name: '1. juli 2024, uke 27' }));
 
         expect(finnDagerMedTabIndex0(container)).toHaveLength(1);
-        expect(finnDagerMedTabIndex0(container)[0]).toHaveAccessibleName('1. juli 2024');
+        expect(finnDagerMedTabIndex0(container)[0]).toHaveAccessibleName('1. juli 2024, uke 27');
     });
 
     it('skal ha én dag i tab-rekkefølgen når måneden med aktiv dag forsvinner', () => {
@@ -58,9 +68,10 @@ describe('<Calendar>', () => {
                 lastDateInCalendar="2024-03-31"
                 setSelectedPeriods={() => undefined}
             />,
+            { wrapper: MedIntl },
         );
 
-        fireEvent.focus(screen.getByRole('button', { name: '1. mars 2024' }));
+        fireEvent.focus(screen.getByRole('button', { name: '1. mars 2024, uke 9' }));
 
         rerender(
             <Calendar
@@ -72,7 +83,7 @@ describe('<Calendar>', () => {
         );
 
         expect(finnDagerMedTabIndex0(container)).toHaveLength(1);
-        expect(finnDagerMedTabIndex0(container)[0]).toHaveAccessibleName('1. januar 2024');
+        expect(finnDagerMedTabIndex0(container)[0]).toHaveAccessibleName('1. januar 2024, uke 1');
         expect(document.body).toHaveFocus();
     });
 
@@ -84,36 +95,40 @@ describe('<Calendar>', () => {
                 lastDateInCalendar="2024-02-29"
                 setSelectedPeriods={() => undefined}
             />,
+            { wrapper: MedIntl },
         );
 
         await userEvent.tab();
-        expect(screen.getByRole('button', { name: '1. januar 2024' })).toHaveFocus();
+        expect(screen.getByRole('button', { name: '1. januar 2024, uke 1' })).toHaveFocus();
 
         await userEvent.keyboard('{ArrowRight}');
-        expect(screen.getByRole('button', { name: '2. januar 2024' })).toHaveFocus();
+        expect(screen.getByRole('button', { name: '2. januar 2024, uke 1' })).toHaveFocus();
 
-        screen.getByRole('button', { name: '31. januar 2024' }).focus();
+        screen.getByRole('button', { name: '31. januar 2024, uke 5' }).focus();
         await userEvent.keyboard('{ArrowDown}');
-        expect(screen.getByRole('button', { name: '7. februar 2024' })).toHaveFocus();
+        expect(screen.getByRole('button', { name: '7. februar 2024, uke 6' })).toHaveFocus();
     });
 
     it('skal beholde fokus når piltast peker utenfor kalenderen', async () => {
         const { container } = render(
             <Calendar periods={[]} firstDateInCalendar="2024-01-01" setSelectedPeriods={() => undefined} />,
+            { wrapper: MedIntl },
         );
 
         await userEvent.tab();
         await userEvent.keyboard('{ArrowUp}');
 
-        expect(screen.getByRole('button', { name: '1. januar 2024' })).toHaveFocus();
+        expect(screen.getByRole('button', { name: '1. januar 2024, uke 1' })).toHaveFocus();
         expect(finnDagerMedTabIndex0(container)).toHaveLength(1);
     });
 
     it('lar nettleseren håndtere zoom og andre snarveier når første kalenderdag har fokus', async () => {
-        render(<Calendar periods={[]} firstDateInCalendar="2024-01-01" setSelectedPeriods={() => undefined} />);
+        render(<Calendar periods={[]} firstDateInCalendar="2024-01-01" setSelectedPeriods={() => undefined} />, {
+            wrapper: MedIntl,
+        });
 
         await userEvent.tab();
-        const førsteDag = screen.getByRole('button', { name: '1. januar 2024' });
+        const førsteDag = screen.getByRole('button', { name: '1. januar 2024, uke 1' });
         expect(førsteDag).toHaveFocus();
 
         for (const options of [
@@ -140,7 +155,10 @@ describe('<Calendar>', () => {
         expect(container.querySelectorAll('[data-periode-color="GRAY"]')).toHaveLength(69);
         expect(container.querySelectorAll('[data-periode-color="BLUE"]')).toHaveLength(68);
         expect(container.querySelectorAll('[data-periode-color="LIGHTGREEN"]')).toHaveLength(85);
-        expect(screen.getByLabelText('21. februar 2024, Termindato')).toHaveAttribute('data-periode-color', 'BLUE');
+        expect(screen.getByLabelText('21. februar 2024, Termindato, uke 8')).toHaveAttribute(
+            'data-periode-color',
+            'BLUE',
+        );
     });
 
     it('skal vise korrekt navn på måneder når perioden går over to år', () => {
@@ -164,5 +182,19 @@ describe('<Calendar>', () => {
             .map((el) => el.textContent);
 
         expect(ukenummer).toEqual(['1', '2', '3', '4', '5']);
+    });
+
+    it('skal skjule ukenummer for skjermleser og lese uke på datoene i stedet', () => {
+        const { unmount } = render(<Default />);
+
+        for (const ukenummer of screen.getAllByTestId('ukenummer')) {
+            expect(ukenummer).toHaveAttribute('aria-hidden', 'true');
+        }
+        expect(screen.getByRole('button', { name: '1. mars 2024, Mors periode, uke 9' })).toBeInTheDocument();
+
+        unmount();
+        render(<IkkeVisUkenr />);
+
+        expect(screen.getByRole('button', { name: '1. mars 2024, Mors periode' })).toBeInTheDocument();
     });
 });

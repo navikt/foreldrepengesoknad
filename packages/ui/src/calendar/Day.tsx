@@ -15,6 +15,7 @@ type Props = {
     isActive: boolean;
     shouldMoveFocus: boolean;
     srText?: string;
+    weekLabel?: string;
     isUpdated?: boolean;
     isHoverPreview?: boolean;
     Icon?: ReactElement;
@@ -34,6 +35,7 @@ export const Day = React.memo(
         isActive,
         shouldMoveFocus,
         srText,
+        weekLabel,
         isUpdated,
         isHoverPreview,
         Icon,
@@ -85,7 +87,7 @@ export const Day = React.memo(
                               )
                         : undefined
                 }
-                aria-label={formaterDatoUtenDag(date) + (srText ? `, ${srText}` : '')}
+                aria-label={[formaterDatoUtenDag(date), srText, weekLabel].filter(Boolean).join(', ')}
             >
                 {(!Icon || (!iconFull && periodeColor === 'GRAY')) && <span>{day}</span>}
 
