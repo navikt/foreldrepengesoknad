@@ -119,6 +119,26 @@ describe('UttaksplanKalender', () => {
         expect(screen.getByLabelText('Hvor mange prosent til far?')).toHaveValue('100');
     });
 
+    it('skal lese opp valgte dager og fortelle at Tab går til endringspanelet', async () => {
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering />);
+
+        const april = screen.getByTestId('year:2024;month:3');
+        await userEvent.click(within(april).getByTestId('day:10;dayColor:BLUE'));
+
+        expect(
+            screen.getByText(
+                /^10\. april 2024 er valgt\. Velg en sluttdato hvis du vil velge en periode, eller trykk Tab/,
+            ),
+        ).toBeInTheDocument();
+
+        await userEvent.click(within(april).getByTestId('day:12;dayColor:BLUE'));
+
+        expect(
+            screen.getByText('3 dager valgt, fra 10. april 2024 til 12. april 2024. Trykk Tab for å endre.'),
+        ).toBeInTheDocument();
+        expect(screen.getByRole('region', { name: 'Hva vil du endre til?' })).toBeInTheDocument();
+    });
+
     it('skal vise medmorkvote for medmor som annen part i samtidig uttak', async () => {
         render(
             <MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering

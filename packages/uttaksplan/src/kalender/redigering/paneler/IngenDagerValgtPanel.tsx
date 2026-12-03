@@ -43,7 +43,7 @@ export const IngenDagerValgtPanel = ({ scrollToKvoteOppsummering, labels }: Prop
                             setErMinimert={setErMinimert}
                             kontrollerer={innholdId}
                         />
-                        <Heading size="small">
+                        <Heading size="small" level="3">
                             <HStack gap="space-4" align="center">
                                 <NotePencilIcon aria-hidden height={16} width={16} />
                                 <FormattedMessage id="RedigeringKalenderIndex.VelgDatoerIKalender" />
