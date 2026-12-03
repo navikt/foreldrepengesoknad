@@ -1395,6 +1395,9 @@ importers:
 
   packages/config-vite:
     devDependencies:
+      '@navikt/browserslist-config-public':
+        specifier: ^1.0.1
+        version: 1.0.1
       '@navikt/nav-dekoratoren-moduler':
         specifier: 'catalog:'
         version: 4.6.1(html-react-parser@6.1.1(@types/react@19.3.0)(react@19.3.1))(react@19.3.1)
@@ -3472,6 +3475,10 @@ packages:
   '@navikt/analytics-types@0.0.9':
     resolution: {integrity: sha512-bopCvqEogyFcmrJiBxK/Mr25d6yPKF7GR36MGrJqiHCPJYf1rDu6lK4cpooTG4Q//D/1xTkHRom8ZH5BI6dTew==, tarball: https://npm.pkg.github.com/download/@navikt/analytics-types/0.0.9/5919241a6dbb782eb101fff3234ce5c36d16e942}
     engines: {node: '>=20.0.0', npm: '>=9.0.0'}
+
+  '@navikt/browserslist-config-public@1.0.1':
+    resolution: {integrity: sha512-+2/FDapYJnsIiaMpkIcmDp2FCEBRkyYCDwXer20OcxdePzEX/sUWT5u9pgnNaZX2caPG6dyMO3vGy0xKoaMtMA==, tarball: https://npm.pkg.github.com/download/@navikt/browserslist-config-public/1.0.1/816ff0885a9db807068afaec197a7d8ec194d258}
+    engines: {node: '>=24'}
 
   '@navikt/ds-css@8.23.2':
     resolution: {integrity: sha512-rpENJsItsRplriuvuipTQDPF/JKgp2Vmp1940nCUcnN+V/++DvQ9jFUXJ1YsQoysaJF6Fl8oMSI1rNn2eVZVZA==, tarball: https://npm.pkg.github.com/download/@navikt/ds-css/8.23.2/33564fb91d614933a702d75f70301ef0139a1885}
@@ -8192,6 +8199,8 @@ snapshots:
   '@navikt/aksel-icons@8.23.2': {}
 
   '@navikt/analytics-types@0.0.9': {}
+
+  '@navikt/browserslist-config-public@1.0.1': {}
 
   '@navikt/ds-css@8.23.2': {}
 
