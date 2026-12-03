@@ -22,8 +22,8 @@ export const RegisterdataUtdatert = ({ slettMellomlagringOgLastSidePåNytt, appN
     useEffect(() => {
         loggUmamiEvent({
             origin: appName,
-            eventName: 'registerdata utdatert',
-            eventData: { ...(avvik ? { avvik } : {}) },
+            eventName: 'besøk',
+            eventData: { tittel: 'registerdataUtdatert', ...(avvik ? { avvik } : {}) },
         });
     }, [appName, avvik]);
 

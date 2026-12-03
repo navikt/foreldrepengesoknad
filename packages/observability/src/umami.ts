@@ -26,7 +26,6 @@ type CustomEvents = {
     'skjema fortsett senere': undefined;
     'skjema avbrutt': undefined;
     'uttaksplan endret': { visning: 'kalender' | 'liste' };
-    'registerdata utdatert': { avvik?: string };
 };
 
 type EventDataMap = StandardEvents & CustomEvents;
@@ -35,8 +34,14 @@ type LegacyVeiviserBesok = {
     eventName: 'besøk';
     eventData: { tittel: string };
 };
+type LegacyRegisterdataBesok = {
+    origin: AppName;
+    eventName: 'besøk';
+    eventData: { tittel: 'registerdataUtdatert'; avvik?: string };
+};
 type UmamiEvent =
     | LegacyVeiviserBesok
+    | LegacyRegisterdataBesok
     | {
           [Name in keyof EventDataMap]: {
               origin: AppName;
