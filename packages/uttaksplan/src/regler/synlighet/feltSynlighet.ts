@@ -43,6 +43,7 @@ type FeltSynlighetKontekst = {
     antallBarn: number;
     samtidigUttaksprosentMor: string | undefined;
     stillingsprosentMor: string | undefined;
+    skalDuKombinereArbeidOgUttakMor: boolean | undefined;
     familiesituasjon: Familiesituasjon;
     valgtePerioder: Periode[];
     familiehendelsedato: string;
@@ -61,10 +62,16 @@ const erFarMedmorUtenAleneomsorg = (k: FeltSynlighetKontekst) =>
     (k.kontoTypeFarMedmor === 'FORELDREPENGER' || k.kontoTypeFarMedmor === 'FELLESPERIODE') &&
     !k.ønskerFlerbarnsdager;
 
-const morsTotaleProsent = (k: FeltSynlighetKontekst) => {
-    const samtidigUttak = k.forelder === 'BEGGE' ? (getFloatFromString(k.samtidigUttaksprosentMor) ?? 0) : 0;
-    const stilling = k.forelder === 'BEGGE' ? (getFloatFromString(k.stillingsprosentMor) ?? 0) : 0;
-    return samtidigUttak + stilling;
+const morsTotaleProsent = (k: FeltSynlighetKontekst): number | undefined => {
+    const samtidigUttak = getFloatFromString(k.samtidigUttaksprosentMor);
+    if (samtidigUttak === undefined || k.skalDuKombinereArbeidOgUttakMor === undefined) {
+        return undefined;
+    }
+    if (!k.skalDuKombinereArbeidOgUttakMor) {
+        return samtidigUttak;
+    }
+    const stilling = getFloatFromString(k.stillingsprosentMor);
+    return stilling === undefined ? undefined : samtidigUttak + stilling;
 };
 
 export const VIS_FLERBARNSDAGER_SPØRSMÅL: Synlighetsregel<FeltSynlighetKontekst> = {
@@ -102,13 +109,17 @@ export const VIS_MORS_AKTIVITETSKRAV_VED_SAMTIDIG_UTTAK: Synlighetsregel<FeltSyn
     id: 'feltSynlighet.visMorsAktivitetskravVedSamtidigUttak',
     beskrivelse:
         'Ved samtidig uttak (forelder = Begge) på fellesperiode må mor utløse aktivitetskravet dersom hun ikke ' +
-        'samlet er minst 100 % på arbeid + samtidig uttak. Vises ikke hvis flerbarnsdager er valgt — da gjelder ' +
-        'ikke aktivitetskravet på samme måte.',
-    skalVises: (k) =>
-        !k.ønskerFlerbarnsdager &&
-        k.forelder === 'BEGGE' &&
-        k.kontoTypeFarMedmor === 'FELLESPERIODE' &&
-        morsTotaleProsent(k) < 100,
+        'samlet er minst 100 % på arbeid + samtidig uttak. Feltet er skjult til mors samtidige uttaksprosent er ' +
+        'fylt ut og spørsmålet om mor skal kombinere med arbeid er besvart (ved «Ja» må også stillingsprosent ' +
+        'være fylt ut). «Arbeid» er ikke et valg her, siden mors arbeid allerede er oppgitt som stillingsprosent. ' +
+        'Vises ikke hvis flerbarnsdager er valgt — da gjelder ikke aktivitetskravet på samme måte.',
+    skalVises: (k) => {
+        if (k.ønskerFlerbarnsdager || k.forelder !== 'BEGGE' || k.kontoTypeFarMedmor !== 'FELLESPERIODE') {
+            return false;
+        }
+        const totalProsent = morsTotaleProsent(k);
+        return totalProsent !== undefined && totalProsent < 100;
+    },
 };
 
 const erValgtPeriodeInnenforFørsteSeksUkerEtterFødsel = (k: FeltSynlighetKontekst) =>
@@ -214,4 +225,5 @@ type FormVerdier = {
     ønskerFlerbarnsdager: boolean | undefined;
     samtidigUttaksprosentMor: string | undefined;
     stillingsprosentMor: string | undefined;
+    skalDuKombinereArbeidOgUttakMor: boolean | undefined;
 };
