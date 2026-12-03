@@ -851,6 +851,46 @@ describe('UttaksplanKalender', () => {
         expect(within(september).getByTestId('day:7;dayColor:LIGHTGREENBLUE')).toBeInTheDocument();
     });
 
+    it('mor og far tar samtidig uttak - lagret ARBEID som mors aktivitet må velges på nytt ved endring', async () => {
+        render(
+            <SamtidigUttak
+                perioder={[
+                    ...SamtidigUttak.args.perioder!.slice(0, 3),
+                    {
+                        fom: '2026-08-26',
+                        tom: '2026-09-04',
+                        annenPart: { forelder: 'FAR_MEDMOR', kontoType: 'FEDREKVOTE', flerbarnsdager: false },
+                    },
+                    {
+                        fom: '2026-09-07',
+                        tom: '2026-09-11',
+                        søker: { forelder: 'MOR', kontoType: 'MØDREKVOTE', samtidigUttak: 50, flerbarnsdager: false },
+                        annenPart: {
+                            forelder: 'FAR_MEDMOR',
+                            kontoType: 'FELLESPERIODE',
+                            samtidigUttak: 50,
+                            morsAktivitet: 'ARBEID',
+                            flerbarnsdager: false,
+                        },
+                    },
+                ]}
+            />,
+        );
+
+        const september = screen.getByTestId('year:2026;month:8');
+
+        await userEvent.click(within(september).getByText('7', { exact: true }));
+
+        await userEvent.click(screen.getByRole('button', { name: 'Utvid panel' }));
+        await userEvent.click(screen.getAllByText('Endre')[0]!);
+
+        expect(screen.getByLabelText('Hva skal mor gjøre i denne perioden?')).toHaveValue('');
+
+        await userEvent.click(screen.getByText('Fortsett'));
+
+        expect(screen.getByText('Du må oppgi hva mor skal gjøre i denne perioden')).toBeInTheDocument();
+    });
+
     it('mor og far tar samtidig uttak - mindre enn 100 % samtidig uttak skal trigge krav om gradering', async () => {
         render(<SamtidigUttak />);
 

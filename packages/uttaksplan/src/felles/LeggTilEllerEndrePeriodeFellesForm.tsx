@@ -350,14 +350,26 @@ export const LeggTilEllerEndrePeriodeFellesForm = ({ valgtePerioder, resetFormVa
         }
     }, [forelder, enesteMuligeForelder, formMethods]);
 
-    // Aktivitetskravet kan slutte å gjelde uten at kontotypen endres, f.eks. når tidsperioden flyttes
-    // til før fødsel. Da er feltet skjult, men svaret ligger igjen i form-state og lagres på perioden.
-    const visAktivitetskravFelt = feltSynlighet.visAktivitetskravFelt;
+    const {
+        visAktivitetskravFelt,
+        visMorsAktivitetskravVedSamtidigUttak,
+        erValgtPeriodeInnenforFørsteSeksUkerEtterFødsel,
+    } = feltSynlighet;
+    const aktivitetskravOptions = getAktivitetskravOptions(
+        visMorsAktivitetskravVedSamtidigUttak,
+        erValgtPeriodeInnenforFørsteSeksUkerEtterFødsel,
+    );
+    const erMorsAktivitetGyldig =
+        morsAktivitet === undefined || (visAktivitetskravFelt && aktivitetskravOptions.includes(morsAktivitet));
+
+    // Svaret ligger igjen i form-state og lagres på perioden når feltet skjules (f.eks. når perioden flyttes
+    // til før fødsel), eller når en lagret periode har et valg som ikke lenger tilbys (f.eks. ARBEID ved
+    // samtidig uttak).
     useEffect(() => {
-        if (!visAktivitetskravFelt && formMethods.getValues('morsAktivitet') !== undefined) {
+        if (!erMorsAktivitetGyldig) {
             formMethods.setValue('morsAktivitet', undefined, { shouldDirty: true });
         }
-    }, [visAktivitetskravFelt, formMethods]);
+    }, [erMorsAktivitetGyldig, formMethods]);
 
     const blokkerendeAlert = useBlokkerendeAlert({
         valgtePerioder,
@@ -897,10 +909,7 @@ export const LeggTilEllerEndrePeriodeFellesForm = ({ valgtePerioder, resetFormVa
                             { erFarEllerMedmor: søker === 'FAR_MEDMOR', erMedmor: erMedmorDelAvSøknaden },
                         )}
                     >
-                        {getAktivitetskravOptions(
-                            feltSynlighet.visMorsAktivitetskravVedSamtidigUttak,
-                            feltSynlighet.erValgtPeriodeInnenforFørsteSeksUkerEtterFødsel,
-                        ).map((value) => {
+                        {aktivitetskravOptions.map((value) => {
                             return (
                                 <option key={value} value={value}>
                                     {getAktivitetskravTekst(value, intl)}
