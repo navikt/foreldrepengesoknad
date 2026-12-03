@@ -1,17 +1,29 @@
 import { composeStories } from '@storybook/react-vite';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { ReactElement } from 'react';
 
 import { Calendar } from './Calendar';
+import { IntlProvider } from '../intl/IntlProvider';
+import nbMessages from '../intl/messages/nb_NO.json';
 import * as stories from './Calendar.stories';
 
 const { Default, PeriodsThatSpanOverAYear } = composeStories(stories);
 
 const finnDagerMedTabIndex0 = (container: HTMLElement) => container.querySelectorAll('button[tabindex="0"]');
 
+const renderMedIntl = (ui: ReactElement) =>
+    render(ui, {
+        wrapper: ({ children }) => (
+            <IntlProvider locale="nb" messagesGroupedByLocale={{ nb: nbMessages }}>
+                {children}
+            </IntlProvider>
+        ),
+    });
+
 describe('<Calendar>', () => {
     it('skal ikke flytte fokus inn i kalenderen når den vises', () => {
-        const { rerender } = render(
+        const { rerender } = renderMedIntl(
             <Calendar periods={[]} firstDateInCalendar="2024-01-01" setSelectedPeriods={() => undefined} />,
         );
 
@@ -29,7 +41,7 @@ describe('<Calendar>', () => {
     });
 
     it('skal ha nøyaktig én dag i tab-rekkefølgen på tvers av måneder', async () => {
-        const { container } = render(
+        const { container } = renderMedIntl(
             <Calendar
                 periods={[]}
                 firstDateInCalendar="2024-06-01"
@@ -51,7 +63,7 @@ describe('<Calendar>', () => {
     });
 
     it('skal ha én dag i tab-rekkefølgen når måneden med aktiv dag forsvinner', () => {
-        const { container, rerender } = render(
+        const { container, rerender } = renderMedIntl(
             <Calendar
                 periods={[]}
                 firstDateInCalendar="2024-01-01"
@@ -77,7 +89,7 @@ describe('<Calendar>', () => {
     });
 
     it('skal flytte fokus med piltaster, også til neste måned', async () => {
-        render(
+        renderMedIntl(
             <Calendar
                 periods={[]}
                 firstDateInCalendar="2024-01-01"
@@ -97,8 +109,47 @@ describe('<Calendar>', () => {
         expect(screen.getByRole('button', { name: '7. februar 2024' })).toHaveFocus();
     });
 
+    it('skal gå innom helgedager med piltaster, forklare dem for skjermleser og ikke la dem velges', async () => {
+        const setSelectedPeriods = vi.fn();
+        renderMedIntl(
+            <Calendar
+                periods={[]}
+                firstDateInCalendar="2024-01-01"
+                getSrTextForSelectedPeriod={() => ''}
+                setSelectedPeriods={setSelectedPeriods}
+            />,
+        );
+
+        screen.getByRole('button', { name: '5. januar 2024' }).focus();
+        await userEvent.keyboard('{ArrowRight}');
+
+        const lørdag = screen.getByRole('button', {
+            name: 'lørdag 6. januar 2024, helg. Helgedager teller ikke med og kan ikke velges.',
+        });
+        expect(lørdag).toHaveFocus();
+        expect(lørdag).toHaveAttribute('aria-disabled', 'true');
+
+        await userEvent.keyboard('{Enter}');
+        await userEvent.keyboard(' ');
+        expect(setSelectedPeriods).not.toHaveBeenCalled();
+
+        await userEvent.keyboard('{ArrowRight}');
+        expect(screen.getByRole('button', { name: /^søndag 7\. januar 2024, helg/ })).toHaveFocus();
+
+        await userEvent.keyboard('{ArrowRight}');
+        expect(screen.getByRole('button', { name: '8. januar 2024' })).toHaveFocus();
+    });
+
+    it('skal kalle helgedager bare helg i lesemodus', () => {
+        renderMedIntl(<Calendar periods={[]} firstDateInCalendar="2024-01-01" />);
+
+        expect(screen.getByRole('button', { name: 'lørdag 6. januar 2024, helg' })).not.toHaveAttribute(
+            'aria-disabled',
+        );
+    });
+
     it('skal beholde fokus når piltast peker utenfor kalenderen', async () => {
-        const { container } = render(
+        const { container } = renderMedIntl(
             <Calendar periods={[]} firstDateInCalendar="2024-01-01" setSelectedPeriods={() => undefined} />,
         );
 
@@ -110,7 +161,7 @@ describe('<Calendar>', () => {
     });
 
     it('lar nettleseren håndtere zoom og andre snarveier når første kalenderdag har fokus', async () => {
-        render(<Calendar periods={[]} firstDateInCalendar="2024-01-01" setSelectedPeriods={() => undefined} />);
+        renderMedIntl(<Calendar periods={[]} firstDateInCalendar="2024-01-01" setSelectedPeriods={() => undefined} />);
 
         await userEvent.tab();
         const førsteDag = screen.getByRole('button', { name: '1. januar 2024' });
