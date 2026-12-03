@@ -23,6 +23,7 @@ import { UttaksplanperiodeMedKunTapteDager, erPeriodeDto, erTapteDagerHull } fro
 import { useAlleUttakPerioderInklTapteDager } from '../../utils/lagHullPerioder';
 import {
     erAvslåttPeriode,
+    erSamtidigUttakMedSøker,
     erUttaksperiode,
     finnUttakForForelder,
     harPeriodeDerMorsAktivitetIkkeErValgt,
@@ -211,10 +212,7 @@ export const getKalenderFargeForPeriode = (
 
     // Samtidig uttak kjem no ferdig utfylt på begge partar frå backend, ingen kryss-oppslag mot
     // andre rader trengst lenger (jf. Uttaksperioden.erSamtidigUttak).
-    if (
-        erUttaksperiode(periode) &&
-        (periode.søker?.samtidigUttak !== undefined || periode.annenPart?.samtidigUttak !== undefined)
-    ) {
+    if (erUttaksperiode(periode) && erSamtidigUttakMedSøker(periode)) {
         return erFarEllerMedmor ? 'LIGHTBLUEGREEN' : 'LIGHTGREENBLUE';
     }
 
@@ -319,6 +317,10 @@ const getKalenderSkjermleserPeriodetekst = (
         return periodenTilhører + intl.formatMessage({ id: 'kalender.srText.TapteDager' });
     }
 
+    if (erPeriodeDto(periode) && erSamtidigUttakMedSøker(periode)) {
+        return intl.formatMessage({ id: 'kalender.srText.SamtidigUttaksperiode' });
+    }
+
     const kontoType = visning?.uttak.kontoType;
     if (kontoType) {
         switch (kontoType) {
@@ -362,10 +364,6 @@ const finnSkjermleserTekstForKvoteForeldrepenger = (
         }
 
         return periodenTilhører + intl.formatMessage({ id: 'kalender.srText.AktivitetsfrieIkkeGradert' });
-    }
-
-    if (uttak.samtidigUttak && uttak.samtidigUttak > 0) {
-        return intl.formatMessage({ id: 'kalender.srText.SamtidigUttaksperiode' });
     }
 
     if (uttak.gradering?.arbeidstidprosent) {

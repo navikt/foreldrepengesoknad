@@ -28,7 +28,7 @@ import { useBlokkerendeAlert, useSkjemaKontekstuelleAlerts } from '../regler/ale
 import { useFeltSynlighet } from '../regler/synlighet/feltSynlighet';
 import { useForelderValgSynlighet } from '../regler/synlighet/forelderValg';
 import { ForelderValg } from '../regler/synlighet/types';
-import { getAktivitetskravOptions, getAktivitetskravTekst } from '../utils/periodeUtils';
+import { erSamtidigUttakMedSøker, getAktivitetskravOptions, getAktivitetskravTekst } from '../utils/periodeUtils';
 import { prosentValideringGradering, valideringSamtidigUttak } from './uttaksplanValidatorer';
 
 dayjs.extend(isSameOrBefore);
@@ -284,6 +284,11 @@ export type LeggTilEllerEndrePeriodeFormFormValues = {
     ønskerFlerbarnsdager?: boolean;
 };
 
+export const finnUnikeArbeidsgivere = <T extends { arbeidsgiverId: string }>(arbeidsforhold: T[] | undefined): T[] =>
+    (arbeidsforhold ?? []).filter(
+        (a, index, alle) => alle.findIndex((b) => b.arbeidsgiverId === a.arbeidsgiverId) === index,
+    );
+
 interface Props {
     valgtePerioder: Array<{ fom: string; tom: string }>;
     resetFormValuesVedEndringAvForelder: (forelder: ForelderValg) => void;
@@ -298,6 +303,8 @@ export const LeggTilEllerEndrePeriodeFellesForm = ({ valgtePerioder, resetFormVa
     } = useUttaksplanData();
 
     const formMethods = useFormContext<LeggTilEllerEndrePeriodeFormFormValues>();
+    // Gradering velges per arbeidsgiver, så flere arbeidsforhold hos samme arbeidsgiver skal gi ett valg.
+    const unikeArbeidsgivere = finnUnikeArbeidsgivere(aktiveArbeidsforhold);
 
     const {
         forelder,
@@ -802,7 +809,7 @@ export const LeggTilEllerEndrePeriodeFellesForm = ({ valgtePerioder, resetFormVa
                                         ]}
                                     >
                                         <>
-                                            {aktiveArbeidsforhold.map((a) => (
+                                            {unikeArbeidsgivere.map((a) => (
                                                 <Radio key={a.arbeidsgiverId} value={a.arbeidsgiverId}>
                                                     {a.arbeidsgiverNavn}
                                                 </Radio>
@@ -888,7 +895,7 @@ export const LeggTilEllerEndrePeriodeFellesForm = ({ valgtePerioder, resetFormVa
                                         ]}
                                     >
                                         <>
-                                            {aktiveArbeidsforhold.map((a) => (
+                                            {unikeArbeidsgivere.map((a) => (
                                                 <Radio key={a.arbeidsgiverId} value={a.arbeidsgiverId}>
                                                     {a.arbeidsgiverNavn}
                                                 </Radio>
@@ -1098,8 +1105,8 @@ export const lagDefaultValuesLeggTilEllerEndrePeriodeFellesForm = (
     }
 
     if (morsUttak && farMedmorUttak) {
-        if (!morsUttak.samtidigUttak || !farMedmorUttak.samtidigUttak) {
-            throw new Error('Forventer samtidig uttak på begge partar når søker og annenPart er valgt samtidig.');
+        if (!erSamtidigUttakMedSøker(periode)) {
+            return undefined;
         }
 
         const søkersUttak = søker === 'MOR' ? morsUttak : farMedmorUttak;
@@ -1120,7 +1127,7 @@ export const lagDefaultValuesLeggTilEllerEndrePeriodeFellesForm = (
             skalDuKombinereArbeidOgUttakFarMedmor: !!farMedmorUttak.gradering,
             stillingsprosentMor: morsUttak.gradering?.arbeidstidprosent.toString(),
             stillingsprosentFarMedmor: farMedmorUttak.gradering?.arbeidstidprosent.toString(),
-            morsAktivitet: morsUttak.morsAktivitet,
+            morsAktivitet: farMedmorUttak.morsAktivitet ?? morsUttak.morsAktivitet,
             hvorSkalDuJobbe:
                 søkersUttak.gradering?.aktivitet?.arbeidsgiver?.id ?? søkersUttak.gradering?.aktivitet?.type,
             ønskerFlerbarnsdager: morsUttak.flerbarnsdager || farMedmorUttak.flerbarnsdager,

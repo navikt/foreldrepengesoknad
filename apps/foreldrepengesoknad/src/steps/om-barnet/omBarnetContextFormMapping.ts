@@ -1,3 +1,4 @@
+import { AdopsjonFraPlanlegger } from 'appData/FpDataContext';
 import { getAktiveArbeidsforhold } from 'utils/arbeidsforholdUtils';
 import { isFarEllerMedmor } from 'utils/isFarEllerMedmor';
 
@@ -133,8 +134,9 @@ export const mapOmBarnetFormDataToState = (
     throw new Error('Unreachable code');
 };
 
-const getAntallBarn = (erFlereEnnToBarn: boolean, barn: Barn): number => (erFlereEnnToBarn ? 3 : barn.antallBarn);
-const getAntallBarnSelect = (erFlereEnnToBarn: boolean, barn: Barn): string | undefined =>
+const getAntallBarn = (erFlereEnnToBarn: boolean, barn: { antallBarn: number }): number =>
+    erFlereEnnToBarn ? 3 : barn.antallBarn;
+const getAntallBarnSelect = (erFlereEnnToBarn: boolean, barn: { antallBarn: number }): string | undefined =>
     erFlereEnnToBarn ? barn.antallBarn.toString() : undefined;
 
 // Sikrer at skjemaet aldri får et tomt fødselsdatoer-array som defaultValue. Et tomt array er
@@ -145,13 +147,29 @@ const getAntallBarnSelect = (erFlereEnnToBarn: boolean, barn: Barn): string | un
 const mapFødselsdatoer = (fødselsdatoer: string[]): Array<{ dato?: string }> =>
     fødselsdatoer.length > 0 ? fødselsdatoer.map((f) => ({ dato: f })) : [{ dato: undefined }];
 
-export const getOmBarnetInitialValues = (
-    arbeidsforhold: EksternArbeidsforholdDto_fpoversikt[],
-    søkersituasjon: SøkersituasjonFp,
-    barn?: Barn,
-    termindatoFraVedtak?: string,
-): BarnetFormValues => {
+export const getOmBarnetInitialValues = ({
+    arbeidsforhold,
+    søkersituasjon,
+    barn,
+    termindatoFraVedtak,
+    adopsjonFraPlanlegger,
+}: {
+    arbeidsforhold: EksternArbeidsforholdDto_fpoversikt[];
+    søkersituasjon: SøkersituasjonFp;
+    barn: Barn | undefined;
+    termindatoFraVedtak?: string;
+    adopsjonFraPlanlegger?: AdopsjonFraPlanlegger;
+}): BarnetFormValues => {
     if (!barn) {
+        if (adopsjonFraPlanlegger && søkersituasjon.situasjon === 'adopsjon') {
+            const erFlereEnnToBarn = adopsjonFraPlanlegger.antallBarn > 2;
+            return {
+                adopsjonsdato: adopsjonFraPlanlegger.adopsjonsdato,
+                antallBarn: getAntallBarn(erFlereEnnToBarn, adopsjonFraPlanlegger),
+                antallBarnSelect: getAntallBarnSelect(erFlereEnnToBarn, adopsjonFraPlanlegger),
+                fødselsdatoer: mapFødselsdatoer(adopsjonFraPlanlegger.fødselsdatoer),
+            };
+        }
         return { fødselsdatoer: [{ dato: undefined }] };
     }
 
