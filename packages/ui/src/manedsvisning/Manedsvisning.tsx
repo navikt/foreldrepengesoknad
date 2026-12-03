@@ -1,7 +1,7 @@
 import dayjs, { Dayjs } from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import { KeyboardEvent, MutableRefObject, useMemo, useRef } from 'react';
-import { useIntl } from 'react-intl';
+import { FormattedMessage } from 'react-intl';
 
 import { BodyShort } from '@navikt/ds-react';
 
@@ -254,7 +254,6 @@ const UkeRad = ({
     dagKnappRef: MutableRefObject<Map<string, HTMLButtonElement>>;
     onTastetrykk: (event: KeyboardEvent<HTMLButtonElement>) => void;
 }) => {
-    const intl = useIntl();
     const mergeFormer = useMemo(() => finnMergeFormerForUke(uke.dager), [uke.dager]);
 
     return (
@@ -271,7 +270,7 @@ const UkeRad = ({
                         {uke.ukenummer}
                     </span>
                     <span className="sr-only">
-                        {intl.formatMessage({ id: 'Month.Uke' }, { ukenummer: uke.ukenummer })}
+                        <FormattedMessage id="Month.Uke" values={{ ukenummer: uke.ukenummer }} />
                     </span>
                 </div>
             )}

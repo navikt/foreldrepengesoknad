@@ -1,7 +1,7 @@
 import dayjs, { Dayjs } from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import React, { useMemo } from 'react';
-import { useIntl } from 'react-intl';
+import { FormattedMessage } from 'react-intl';
 
 import { Box, HGrid, Heading, VStack } from '@navikt/ds-react';
 
@@ -46,7 +46,6 @@ export const Month = React.memo(
         onKeyboardNavigation,
     }: Props) => {
         logOnLocalhost(`Rendering Month: ${month}-${year}`);
-        const intl = useIntl();
 
         const periodMap = useMemo(() => buildPeriodMap(periods), [periods]);
 
@@ -125,7 +124,7 @@ export const Month = React.memo(
                                                 {weekNr}
                                             </span>
                                             <span className="sr-only">
-                                                {intl.formatMessage({ id: 'Month.Uke' }, { ukenummer: weekNr })}
+                                                <FormattedMessage id="Month.Uke" values={{ ukenummer: weekNr }} />
                                             </span>
                                         </div>
                                     )}
