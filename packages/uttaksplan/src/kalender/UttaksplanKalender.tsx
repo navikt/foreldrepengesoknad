@@ -226,9 +226,8 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
                             <FormattedMessage id="UttaksplanKalender.LeggTilMåneder" />
                         </Button>
                     )}
-                    <div
+                    <section
                         className="ax-md:col-start-1"
-                        role="group"
                         aria-label={intl.formatMessage({ id: 'UttaksplanKalender.KalenderLabel' })}
                         aria-describedby={readOnly ? undefined : tastaturinstruksjonId}
                     >
@@ -237,9 +236,9 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
                                 <div id={tastaturinstruksjonId} hidden>
                                     <FormattedMessage id="UttaksplanKalender.Tastaturinstruksjon" />
                                 </div>
-                                <div role="status" className="sr-only">
+                                <output aria-live="polite" className="sr-only">
                                     {lagStatusForValgteDager(valgtePerioder, isRangeSelection, intl)}
-                                </div>
+                                </output>
                             </>
                         )}
                         <Calendar
@@ -251,7 +250,7 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
                             firstDateInCalendar={førsteDatoIKalender}
                             lastDateInCalendar={sisteDatoIKalender}
                         />
-                    </div>
+                    </section>
                     {!readOnly && !erRedigeringInaktiv && uttaksplanRedigering && scrollToKvoteOppsummering && (
                         <div
                             className={[
