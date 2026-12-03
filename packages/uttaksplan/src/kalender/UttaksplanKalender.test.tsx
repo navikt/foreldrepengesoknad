@@ -2090,6 +2090,25 @@ describe('UttaksplanKalender', () => {
         expect(screen.queryByText('Hvem skal ha foreldrepenger?')).not.toBeInTheDocument();
     });
 
+    it('skal vise melding om at far ikke kan søke tidligere enn to uker før fødsel', async () => {
+        render(<KunFarHarRettOgHarPauseperiode />);
+
+        const mars = screen.getByTestId('year:2024;month:2');
+
+        await userEvent.click(within(mars).getByText('18', { exact: true }));
+        await userEvent.click(within(mars).getByText('19', { exact: true }));
+
+        await userEvent.click(screen.getByRole('button', { name: 'Utvid panel' }));
+        await userEvent.click(screen.getByText('Ny periode'));
+
+        expect(
+            screen.getByText('Du kan ikke søke om foreldrepenger tidligere enn to uker før fødsels- eller termindato'),
+        ).toBeInTheDocument();
+        expect(
+            screen.queryByText('Du har valgt en kombinasjon av dager som ikke er gyldig for noen foreldre.'),
+        ).not.toBeInTheDocument();
+    });
+
     it('skal vise avslåtte periode korrekt og så markere som hull når en sletter', async () => {
         render(<SkalViseAvslåttPeriodeKorrekt />);
 
