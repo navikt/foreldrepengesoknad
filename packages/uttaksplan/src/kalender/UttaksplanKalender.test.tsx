@@ -641,7 +641,7 @@ describe('UttaksplanKalender', () => {
 
         await userEvent.click(screen.getByText('Endre uten å flytte resten av planen'));
 
-        await userEvent.click(screen.getByText('Legg til'));
+        await userEvent.click(screen.getByText('Lagre'));
 
         expect(within(juni).getByTestId('day:10;dayColor:LIGHTGREENBLUE')).toBeInTheDocument();
         expect(within(juni).getByTestId('day:11;dayColor:LIGHTGREENBLUE')).toBeInTheDocument();
@@ -703,7 +703,7 @@ describe('UttaksplanKalender', () => {
 
         await userEvent.click(screen.getByText('Endre uten å flytte resten av planen'));
 
-        await userEvent.click(screen.getByText('Legg til'));
+        await userEvent.click(screen.getByText('Lagre'));
 
         expect(within(september).getByTestId('day:7;dayColor:BLUE')).toBeInTheDocument();
         expect(within(september).getAllByTestId('dayColor:BLUE', { exact: false })).toHaveLength(10);
@@ -843,7 +843,7 @@ describe('UttaksplanKalender', () => {
 
         await userEvent.click(screen.getByText('Endre uten å flytte resten av planen'));
 
-        await userEvent.click(screen.getByText('Legg til'));
+        await userEvent.click(screen.getByText('Lagre'));
 
         expect(within(september).getByTestId('day:7;dayColor:LIGHTGREENBLUE')).toBeInTheDocument();
     });
@@ -908,7 +908,7 @@ describe('UttaksplanKalender', () => {
 
         await userEvent.click(screen.getByText('Endre uten å flytte resten av planen'));
 
-        await userEvent.click(screen.getByText('Legg til'));
+        await userEvent.click(screen.getByText('Lagre'));
 
         expect(within(september).getByTestId('day:7;dayColor:LIGHTGREENBLUE')).toBeInTheDocument();
     });
@@ -980,7 +980,7 @@ describe('UttaksplanKalender', () => {
 
         await userEvent.click(screen.getByText('Endre uten å flytte resten av planen'));
 
-        await userEvent.click(screen.getByText('Legg til'));
+        await userEvent.click(screen.getByText('Lagre'));
 
         expect(within(september).getByTestId('day:7;dayColor:LIGHTGREENBLUE')).toBeInTheDocument();
     });
@@ -1031,7 +1031,7 @@ describe('UttaksplanKalender', () => {
 
         await userEvent.click(screen.getByText('Endre uten å flytte resten av planen'));
 
-        await userEvent.click(screen.getByText('Legg til'));
+        await userEvent.click(screen.getByText('Lagre'));
 
         expect(within(september).getByTestId('day:7;dayColor:LIGHTGREENBLUE')).toBeInTheDocument();
     });
@@ -1058,7 +1058,7 @@ describe('UttaksplanKalender', () => {
 
         await userEvent.selectOptions(screen.getByLabelText('Hva skal mor gjøre i denne perioden?'), 'ARBEID');
 
-        await userEvent.click(screen.getByText('Legg til'));
+        await userEvent.click(screen.getByText('Lagre'));
 
         expect(screen.getByText('16 uker og 4 dager til mor')).toBeInTheDocument();
         expect(screen.getByText('19 uker til far')).toBeInTheDocument();
@@ -1182,7 +1182,7 @@ describe('UttaksplanKalender', () => {
         expect(screen.getAllByText('Nei')).toHaveLength(2);
         await userEvent.click(screen.getAllByText('Nei')[1]!);
 
-        await userEvent.click(screen.getByText('Legg til'));
+        await userEvent.click(screen.getByText('Lagre'));
 
         // Mor sine senere perioder er låst, så «Endre uten å flytte resten av
         // planen» er eneste mulige valg. Da skal spørsmålet ikke vises, og
@@ -1242,7 +1242,7 @@ describe('UttaksplanKalender', () => {
 
         await userEvent.click(screen.getByText('Endre og flytt resten av planen'));
 
-        await userEvent.click(screen.getByText('Legg til'));
+        await userEvent.click(screen.getByText('Lagre'));
 
         expect(within(juni).getByTestId('day:3;dayColor:BLUEOUTLINE')).toBeInTheDocument();
         expect(within(juni).getByTestId('day:14;dayColor:BLUE')).toBeInTheDocument();
@@ -1260,7 +1260,7 @@ describe('UttaksplanKalender', () => {
 
         const valg = skalForskyve ? 'Endre og flytt resten av planen' : 'Endre uten å flytte resten av planen';
         await userEvent.click(screen.getByText(valg));
-        await userEvent.click(screen.getByText('Legg til'));
+        await userEvent.click(screen.getByText('Lagre'));
         expect(screen.getByRole('dialog')).toBeInTheDocument();
 
         await userEvent.keyboard('{Escape}');
@@ -1268,7 +1268,7 @@ describe('UttaksplanKalender', () => {
         expect(screen.getByRole('radio', { name: new RegExp(valg) })).toBeChecked();
         expect(within(juni).getByTestId('day:7;dayColor:DARKBLUE')).toBeInTheDocument();
 
-        await userEvent.click(screen.getByText('Legg til'));
+        await userEvent.click(screen.getByText('Lagre'));
         await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Endre' }));
 
         expect(within(juni).getByTestId('day:7;dayColor:BLUEOUTLINE')).toBeInTheDocument();
@@ -1301,7 +1301,7 @@ describe('UttaksplanKalender', () => {
             await userEvent.click(screen.getByRole('button', { name: 'Utvid panel' }));
             await userEvent.click(screen.getByText('Endre til ferie'));
             await userEvent.click(screen.getByText('Endre og flytt resten av planen'));
-            await userEvent.click(screen.getByText('Legg til'));
+            await userEvent.click(screen.getByText('Lagre'));
 
             expect(screen.getByRole('dialog')).toBeInTheDocument();
             await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Avbryt' }));
@@ -1362,7 +1362,7 @@ describe('UttaksplanKalender', () => {
 
         await userEvent.click(screen.getByText('Endre og flytt resten av planen'));
 
-        await userEvent.click(screen.getByText('Legg til'));
+        await userEvent.click(screen.getByText('Lagre'));
 
         expect(within(april).getByTestId('day:16;dayColor:GREEN')).toBeInTheDocument();
         expect(within(april).getByTestId('day:17;dayColor:GREEN')).toBeInTheDocument();
@@ -1423,7 +1423,7 @@ describe('UttaksplanKalender', () => {
 
         await userEvent.click(screen.getByText('Endre uten å flytte resten av planen'));
 
-        await userEvent.click(screen.getByText('Legg til'));
+        await userEvent.click(screen.getByText('Lagre'));
 
         await userEvent.click(within(juni).getByTestId('day:3;dayColor:BLUESTRIPED'));
         await userEvent.click(within(juni).getByTestId('day:13;dayColor:BLUESTRIPED'));
@@ -1451,7 +1451,7 @@ describe('UttaksplanKalender', () => {
         expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
         await userEvent.click(screen.getByText('Fortsett'));
         await userEvent.click(screen.getByText('Endre uten å flytte resten av planen'));
-        await userEvent.click(screen.getByText('Legg til'));
+        await userEvent.click(screen.getByText('Lagre'));
 
         expect(screen.getByRole('dialog')).toHaveTextContent(
             'Er du sikker på at du skal endre foreldrepenger tilbake i tid?',
@@ -1467,7 +1467,7 @@ describe('UttaksplanKalender', () => {
 
         await userEvent.click(screen.getByText('Fortsett'));
         await userEvent.click(screen.getByText('Endre uten å flytte resten av planen'));
-        await userEvent.click(screen.getByText('Legg til'));
+        await userEvent.click(screen.getByText('Lagre'));
         await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Endre' }));
 
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
@@ -1644,7 +1644,7 @@ describe('UttaksplanKalender', () => {
         await userEvent.type(screen.getByLabelText('Hvor mange prosent til mor?'), '50');
         await userEvent.type(screen.getByLabelText('Hvor mange prosent til far?'), '50');
         await userEvent.click(screen.getAllByRole('radio', { name: 'Nei' })[1]!);
-        await userEvent.click(screen.getByRole('button', { name: 'Legg til' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Lagre' }));
 
         expect(await within(juni).findByTestId('day:3;dayColor:LIGHTBLUEGREEN')).toBeInTheDocument();
     });
@@ -1732,7 +1732,7 @@ describe('UttaksplanKalender', () => {
 
         await userEvent.selectOptions(screen.getByLabelText('Velg hvorfor du skal utsette'), 'SØKER_SYKDOM');
 
-        await userEvent.click(screen.getByText('Legg til'));
+        await userEvent.click(screen.getByText('Lagre'));
 
         expect(within(januar).getByTestId('day:22;dayColor:BEIGEOUTLINE')).toBeInTheDocument();
     });
@@ -1914,7 +1914,7 @@ describe('UttaksplanKalender', () => {
 
         await userEvent.click(screen.getByText('Endre uten å flytte resten av planen'));
 
-        await userEvent.click(screen.getByText('Legg til'));
+        await userEvent.click(screen.getByText('Lagre'));
 
         expect(await within(juni).findByTestId('day:8;dayColor:LIGHTGREENBLUE')).toBeInTheDocument();
     });
@@ -2021,7 +2021,7 @@ describe('UttaksplanKalender', () => {
         await user.click(screen.getByRole('button', { name: 'Utvid panel' }));
         await user.click(screen.getByText('Legg til pause'));
         await user.selectOptions(screen.getByLabelText('Hva gjør mor i denne perioden?'), 'ARBEID');
-        await user.click(screen.getByRole('button', { name: 'Legg til' }));
+        await user.click(screen.getByRole('button', { name: 'Lagre' }));
 
         expect(screen.getByRole('dialog')).toHaveTextContent(
             'Er du sikker på at du skal endre foreldrepenger tilbake i tid?',
@@ -2032,7 +2032,7 @@ describe('UttaksplanKalender', () => {
         expect(screen.getByLabelText('Hva gjør mor i denne perioden?')).toHaveValue('ARBEID');
         expect(within(september).getByTestId('day:14;dayColor:DARKBLUE')).toBeInTheDocument();
 
-        await user.click(screen.getByRole('button', { name: 'Legg til' }));
+        await user.click(screen.getByRole('button', { name: 'Lagre' }));
         await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Endre' }));
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
         expect(within(september).getAllByTestId('dayColor:BEIGEOUTLINE', { exact: false })).toHaveLength(5);
@@ -2067,7 +2067,7 @@ describe('UttaksplanKalender', () => {
         const aktivitetskravSelect = screen.getByLabelText('Hva gjør mor i denne perioden?');
         await userEvent.selectOptions(aktivitetskravSelect, 'ARBEID');
 
-        await userEvent.click(screen.getByText('Legg til'));
+        await userEvent.click(screen.getByText('Lagre'));
 
         expect(within(mai).getAllByTestId('dayColor:BEIGEOUTLINE', { exact: false })).toHaveLength(4);
     });
