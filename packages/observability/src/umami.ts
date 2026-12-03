@@ -30,16 +30,23 @@ type CustomEvents = {
 };
 
 type EventDataMap = StandardEvents & CustomEvents;
-type UmamiEvent = {
-    [Name in keyof EventDataMap]: {
-        origin: AppName;
-        eventName: Name;
-    } & (undefined extends EventDataMap[Name]
-        ? { eventData?: never }
-        : Record<string, never> extends EventDataMap[Name]
-          ? { eventData?: EventDataMap[Name] }
-          : { eventData: EventDataMap[Name] });
-}[keyof EventDataMap];
+type LegacyVeiviserBesok = {
+    origin: 'veiviser-hvor-mye';
+    eventName: 'besøk';
+    eventData: { tittel: string };
+};
+type UmamiEvent =
+    | LegacyVeiviserBesok
+    | {
+          [Name in keyof EventDataMap]: {
+              origin: AppName;
+              eventName: Name;
+          } & (undefined extends EventDataMap[Name]
+              ? { eventData?: never }
+              : Record<string, never> extends EventDataMap[Name]
+                ? { eventData?: EventDataMap[Name] }
+                : { eventData: EventDataMap[Name] });
+      }[keyof EventDataMap];
 
 export const loggUmamiEvent = ({ origin, eventName, eventData }: UmamiEvent) => {
     if (import.meta.env.MODE === 'production') {
