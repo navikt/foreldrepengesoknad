@@ -159,24 +159,30 @@ export function EttersendingHeader() {
 export const InntektsmeldingHeader = ({
     inntektsmelding,
 }: {
-    inntektsmelding: FpOversiktInntektsmeldingDto_fpoversikt;
+    inntektsmelding: FpOversiktInntektsmeldingDto_fpoversikt | undefined;
 }) => {
     return (
         <SimpleHeaderWrapper>
             <SideOverskrift>
-                <FormattedMessage
-                    id="header.dinInntekt"
-                    values={{
-                        arbeidsgiverNavn: capitalizeFirstLetterInEveryWordOnly(inntektsmelding.arbeidsgiverNavn),
-                    }}
-                />
+                {inntektsmelding ? (
+                    <FormattedMessage
+                        id="header.dinInntekt"
+                        values={{
+                            arbeidsgiverNavn: capitalizeFirstLetterInEveryWordOnly(inntektsmelding.arbeidsgiverNavn),
+                        }}
+                    />
+                ) : (
+                    <FormattedMessage id="header.inntektRapportert" />
+                )}
             </SideOverskrift>
-            <Detail textColor="subtle">
-                <FormattedMessage
-                    id="header.endret"
-                    values={{ dato: formatDateMedUkedag(inntektsmelding.mottattTidspunkt) }}
-                />
-            </Detail>
+            {inntektsmelding && (
+                <Detail textColor="subtle">
+                    <FormattedMessage
+                        id="header.endret"
+                        values={{ dato: formatDateMedUkedag(inntektsmelding.mottattTidspunkt) }}
+                    />
+                </Detail>
+            )}
         </SimpleHeaderWrapper>
     );
 };
@@ -274,5 +280,11 @@ export function DinSakHeader({ sak }: { sak?: Sak }) {
                   </HeaderWrapper>
               );
           })()
-        : null;
+        : (
+              <SimpleHeaderWrapper>
+                  <SideOverskrift>
+                      <FormattedMessage id="header.dinSak" />
+                  </SideOverskrift>
+              </SimpleHeaderWrapper>
+          );
 }
