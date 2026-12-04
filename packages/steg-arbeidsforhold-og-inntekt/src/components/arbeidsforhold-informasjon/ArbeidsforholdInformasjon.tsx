@@ -18,6 +18,7 @@ import { AndreInntektskilderBox } from './AndreInntektskilderBox';
 import { FrilansOppdrag } from './FrilansOppdrag.tsx';
 import { HarArbeidsforhold } from './HarArbeidsforhold';
 import { HarIkkeArbeidsforhold } from './HarIkkeArbeidsforhold';
+import { HarIkkeNæring } from './HarIkkeNæring';
 import { ManueltLagtTilNæring } from './ManueltLagtTilNæring';
 import { SelvstendigNæring } from './SelvstendigNæring.tsx';
 
@@ -180,6 +181,7 @@ export const ArbeidsforholdInformasjon = ({
                 </ReadMore>
             )}
             <FrilansOppdrag frilansoppdrag={frilansoppdrag} />
+            <HarIkkeNæring harNæring={registrerteNæringer.length > 0} />
             <SelvstendigNæring registrerteNæringer={registrerteNæringer} />
             <ManueltLagtTilNæring egenNæring={egenNæring} onRemove={onRemoveEgenNæring} />
             <AndreInntektskilderBox andreInntektskilder={andreInntektskilder} onRemove={onRemoveAndreInntekt} />
@@ -194,9 +196,17 @@ export const ArbeidsforholdInformasjon = ({
                 }
                 header={intl.formatMessage({ id: 'inntektsinformasjon.arbeidsforhold.info' })}
             >
-                <BodyShort>
-                    <FormattedMessage id="inntektsinformasjon.arbeidsforhold.tekst" />
-                </BodyShort>
+                <VStack gap="space-12">
+                    <BodyShort>
+                        <FormattedMessage id="inntektsinformasjon.arbeidsforhold.tekst" />
+                    </BodyShort>
+                    <BodyShort>
+                        <FormattedMessage id="inntektsinformasjon.næring.tekst" />
+                    </BodyShort>
+                    <BodyShort>
+                        <FormattedMessage id="inntektsinformasjon.næring.flereForetak" />
+                    </BodyShort>
+                </VStack>
             </ReadMore>
         </VStack>
     );
