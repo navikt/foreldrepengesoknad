@@ -109,6 +109,45 @@ describe('<Calendar>', () => {
         expect(screen.getByRole('button', { name: 'onsdag 7. februar 2024' })).toHaveFocus();
     });
 
+    it('skal gå innom helgedager med piltaster, forklare dem for skjermleser og ikke la dem velges', async () => {
+        const setSelectedPeriods = vi.fn();
+        renderMedIntl(
+            <Calendar
+                periods={[]}
+                firstDateInCalendar="2024-01-01"
+                getSrTextForSelectedPeriod={() => ''}
+                setSelectedPeriods={setSelectedPeriods}
+            />,
+        );
+
+        screen.getByRole('button', { name: 'fredag 5. januar 2024' }).focus();
+        await userEvent.keyboard('{ArrowRight}');
+
+        const lørdag = screen.getByRole('button', {
+            name: 'lørdag 6. januar 2024, helg. Helgedager teller ikke med og kan ikke velges.',
+        });
+        expect(lørdag).toHaveFocus();
+        expect(lørdag).toHaveAttribute('aria-disabled', 'true');
+
+        await userEvent.keyboard('{Enter}');
+        await userEvent.keyboard(' ');
+        expect(setSelectedPeriods).not.toHaveBeenCalled();
+
+        await userEvent.keyboard('{ArrowRight}');
+        expect(screen.getByRole('button', { name: /^søndag 7\. januar 2024, helg/ })).toHaveFocus();
+
+        await userEvent.keyboard('{ArrowRight}');
+        expect(screen.getByRole('button', { name: 'mandag 8. januar 2024' })).toHaveFocus();
+    });
+
+    it('skal kalle helgedager bare helg i lesemodus', () => {
+        renderMedIntl(<Calendar periods={[]} firstDateInCalendar="2024-01-01" />);
+
+        expect(screen.getByRole('button', { name: 'lørdag 6. januar 2024, helg' })).not.toHaveAttribute(
+            'aria-disabled',
+        );
+    });
+
     it('skal beholde fokus når piltast peker utenfor kalenderen', async () => {
         const { container } = renderMedIntl(
             <Calendar periods={[]} firstDateInCalendar="2024-01-01" setSelectedPeriods={() => undefined} />,
