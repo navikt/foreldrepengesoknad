@@ -84,7 +84,10 @@ export const Month = React.memo(
 
         const nrOfColumns = showWeekNumbers ? 8 : 7;
 
-        const weekdayHeaders = Array.from({ length: 7 }, (_, i) => firstDayOfMonth.isoWeekday(i + 1).format('dd'));
+        const weekdayHeaders = Array.from({ length: 7 }, (_, i) => {
+            const weekday = firstDayOfMonth.isoWeekday(i + 1);
+            return { short: weekday.format('dd'), full: weekday.format('dddd') };
+        });
 
         return (
             <Box
@@ -104,9 +107,10 @@ export const Month = React.memo(
                     <div>
                         <HGrid columns={nrOfColumns}>
                             {showWeekNumbers && <div className={styles.weeknr} />}
-                            {weekdayHeaders.map((dayLabel) => (
-                                <div key={dayLabel} className={styles.weekday}>
-                                    {dayLabel}
+                            {weekdayHeaders.map(({ short, full }) => (
+                                <div key={short} className={styles.weekday}>
+                                    <span aria-hidden>{short}</span>
+                                    <span className="sr-only">{full}</span>
                                 </div>
                             ))}
                         </HGrid>
@@ -114,7 +118,7 @@ export const Month = React.memo(
                         {Array.from({ length: nrOfWeeks }).map((_, week) => {
                             const weekNr = firstDayOfMonth.add(week * 7 - (startWeekDay - 1), 'day').isoWeek();
                             const weekLabel = showWeekNumbers
-                                ? intl.formatMessage({ id: 'Calendar.Uke' }, { ukenummer: weekNr })
+                                ? intl.formatMessage({ id: 'Month.Uke' }, { ukenummer: weekNr })
                                 : undefined;
                             return (
                                 <HGrid key={`week-${weekNr}`} columns={nrOfColumns}>

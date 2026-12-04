@@ -62,6 +62,10 @@
 
     &[data-clickable='false'] {
         cursor: default;
+
+        &:focus-visible {
+            border-color: var(--ax-border-focus);
+        }
     }
 
     &[data-fade-in='true'] {

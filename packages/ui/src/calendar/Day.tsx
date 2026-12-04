@@ -1,5 +1,6 @@
 import dayjs, { Dayjs } from 'dayjs';
 import React, { ReactElement } from 'react';
+import { useIntl } from 'react-intl';
 
 import { ISO_DATE_FORMAT } from '@navikt/fp-constants';
 import { formaterDatoUtenDag } from '@navikt/fp-utils';
@@ -47,8 +48,10 @@ export const Day = React.memo(
         onDayFocus,
         onKeyboardNavigation,
     }: Props) => {
+        const intl = useIntl();
         const date = dayjs(isoDate);
         const day = date.date();
+        const erHelg = isWeekend(date);
 
         const buttonRef = React.useRef<HTMLButtonElement>(null);
 
@@ -58,7 +61,20 @@ export const Day = React.memo(
             }
         }, [shouldMoveFocus]);
 
-        const isClickable = !!dateClickCallback && !isWeekend(date);
+        const isClickable = !!dateClickCallback && !erHelg;
+
+        const helgSrText = dateClickCallback
+            ? intl.formatMessage({ id: 'Calendar.Helg.KanIkkeVelges' })
+            : intl.formatMessage({ id: 'Calendar.Helg' });
+
+        const ariaLabel = [
+            `${date.format('dddd')} ${formaterDatoUtenDag(date)}`,
+            srText,
+            weekLabel,
+            erHelg ? helgSrText : undefined,
+        ]
+            .filter(Boolean)
+            .join(', ');
 
         return (
             <button
@@ -69,10 +85,10 @@ export const Day = React.memo(
                 data-clickable={isClickable}
                 data-fade-in={isUpdated}
                 data-periode-color={periodeColor}
-                data-hover-preview={isHoverPreview && !isWeekend(date) && periodeColor !== 'DARKBLUE'}
+                data-hover-preview={isHoverPreview && !erHelg && periodeColor !== 'DARKBLUE'}
                 tabIndex={isActive ? 0 : -1}
                 className={styles.days}
-                onFocus={isClickable ? () => onDayFocus(date) : undefined}
+                onFocus={() => onDayFocus(date)}
                 onMouseEnter={onDateHover && isClickable ? () => onDateHover(isoDate) : undefined}
                 onClick={isClickable ? () => dateClickCallback(isoDate) : undefined}
                 onKeyDown={
@@ -87,7 +103,8 @@ export const Day = React.memo(
                               )
                         : undefined
                 }
-                aria-label={[formaterDatoUtenDag(date), srText, weekLabel].filter(Boolean).join(', ')}
+                aria-disabled={dateClickCallback && erHelg ? true : undefined}
+                aria-label={ariaLabel}
             >
                 {(!Icon || (!iconFull && periodeColor === 'GRAY')) && <span>{day}</span>}
 
@@ -118,14 +135,6 @@ export const logOnLocalhost = (message: string) => {
     }
 };
 
-const skipWeekends = (date: Dayjs, direction: 1 | -1): Dayjs => {
-    let next = date.add(direction, 'day');
-    while (isWeekend(next)) {
-        next = next.add(direction, 'day');
-    }
-    return next;
-};
-
 const handleKeyNavigationAndSelection = (
     e: React.KeyboardEvent,
     date: Dayjs,
@@ -152,10 +161,10 @@ const handleKeyNavigationAndSelection = (
 
     switch (e.key) {
         case 'ArrowLeft':
-            navigateTo(skipWeekends(date, -1));
+            navigateTo(date.subtract(1, 'day'));
             break;
         case 'ArrowRight':
-            navigateTo(skipWeekends(date, 1));
+            navigateTo(date.add(1, 'day'));
             break;
         case 'ArrowUp':
             navigateTo(date.subtract(7, 'day'));

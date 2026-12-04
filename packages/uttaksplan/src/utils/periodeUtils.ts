@@ -391,7 +391,7 @@ export const getAktivitetskravOptions = (
     }
 
     return skalViseMorsAktivitetskravVedSamtidigUttak
-        ? aktivitetsKrav.filter((k) => k !== 'INNLAGT' && k !== 'TRENGER_HJELP')
+        ? aktivitetsKrav.filter((k) => k !== 'INNLAGT' && k !== 'TRENGER_HJELP' && k !== 'ARBEID')
         : aktivitetsKrav;
 };
 
