@@ -21,6 +21,7 @@ export const useBlokkerendeAlert = (input: {
     const {
         foreldreInfo: { rettighetType, søker },
         familiehendelsedato,
+        termindato,
         familiesituasjon,
         erPeriodeneTilAnnenPartLåst,
     } = useUttaksplanData();
@@ -28,6 +29,7 @@ export const useBlokkerendeAlert = (input: {
     const treff = finnFørsteBlokkerendeAlert({
         valgtePerioder: input.valgtePerioder,
         familiehendelsedato,
+        termindato,
         familiesituasjon,
         søker,
         rettighetType,
@@ -89,6 +91,7 @@ export const useSkjemaKontekstuelleAlerts = (
 type BlokkerendeAlertKontekst = {
     valgtePerioder: Periode[];
     familiehendelsedato: string;
+    termindato: string | undefined;
     familiesituasjon: Familiesituasjon;
     søker: BrukerRolleSak_fpoversikt;
     rettighetType: RettighetType_fpoversikt;
@@ -144,6 +147,32 @@ export const BLOKKERENDE_ALERTS: ReadonlyArray<Alertregel<BlokkerendeAlertKontek
                 )
             );
         },
+    }),
+    lagAlertregel<BlokkerendeAlertKontekst>({
+        id: 'blokkerendeAlerts.farMedmorFørToUkerFørFamiliehendelse',
+        beskrivelse:
+            'Far/medmor har markert dager tidligere enn to uker før fødsel/termin, og ingen forelder ' +
+            'har gyldige stønadskontoer for den valgte perioden. Skjemaet blokkeres med en melding om ' +
+            'at far/medmor ikke kan søke foreldrepenger så tidlig.',
+        visningssteder: SKJEMA_VISNINGSSTEDER,
+        meldinger: [
+            <FormattedMessage
+                key="LeggTilEllerEndrePeriodeForm.FarMedmor.FørToUkerFørFamiliehendelse"
+                id="LeggTilEllerEndrePeriodeForm.FarMedmor.FørToUkerFørFamiliehendelse"
+            />,
+        ],
+        variant: 'info',
+        type: 'blokkerende',
+        skalVises: (ctx) =>
+            ctx.søker === 'FAR_MEDMOR' &&
+            ctx.familiesituasjon !== 'adopsjon' &&
+            !ctx.erMorGyldigForelder &&
+            !ctx.erFarMedmorGyldigForelder &&
+            UttaksperiodeValidatorer.erNoenPerioderFørToUkerFørFamiliehendelsesdato(
+                ctx.valgtePerioder,
+                ctx.familiehendelsedato,
+                ctx.termindato,
+            ),
     }),
     lagAlertregel<BlokkerendeAlertKontekst>({
         id: 'blokkerendeAlerts.ugyldigForelderKombinasjon',

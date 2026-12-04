@@ -410,6 +410,7 @@
     "LeggTilEllerEndrePeriodeForm.KryssetFamiliehendelse.termin": "Du kan ikke endre planen når du markerer dager både før og etter termindato. Du må først endre planen før termindato, og så endre planen fra og med termindatoen.",
     "LeggTilEllerEndrePeriodeForm.KryssetFamiliehendelse.adopsjon": "Du kan ikke endre planen når du markerer dager både før og etter omsorgsovertakelsen. Du må først endre planen før omsorgsovertakelsen, og så endre planen fra og med omsorgsovertakelsen.",
     "LeggTilEllerEndrePeriodeForm.Forelder.AnnenPartLåst": "Du har valgt en kombinasjon av dager som inkluderer en periode som kun annen part kan endre.",
+    "LeggTilEllerEndrePeriodeForm.FarMedmor.FørToUkerFørFamiliehendelse": "Du kan ikke søke om foreldrepenger tidligere enn to uker før fødsels- eller termindato",
     "LeggTilEllerEndrePeriodeForm.FarMedmor.MerEnnToUkerRundtFamiliehendelse": "Du kan ikke velge mer enn to uker totalt i perioden to uker før og seks uker etter fødsel/termin",
     "LeggTilEllerEndrePeriodeForm.SamtidigUttakValidering.MindreEnn100Prosent": "Når dere har mindre enn 100 % foreldrepenger til sammen, må dere også jobbe slik at summen av arbeid og foreldrepenger blir 100 % per forelder",
     "LeggTilEllerEndrePeriodeForm.SamtidigUttakValidering.Nøyaktig100ProsentMorsAktivitet": "Mor må arbeide og ha foreldrepenger til sammen 100 %, eller være i annen godkjent aktivitet",
