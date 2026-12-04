@@ -312,21 +312,21 @@ describe('UttaksplanKalender', () => {
         ).not.toBeInTheDocument();
 
         const fpFørFødselPeriode = within(screen.getByTestId(`eksisterende-periode-2024-03-14-2024-04-03`));
-        expect(fpFørFødselPeriode.getAllByText('Mor')).toHaveLength(2);
+        expect(fpFørFødselPeriode.getByText('Mor')).toBeInTheDocument();
         expect(fpFørFødselPeriode.getByText('Foreldrepenger før fødsel')).toBeInTheDocument();
         expect(fpFørFødselPeriode.getByText('3 uker')).toBeInTheDocument();
 
         const foreldrepengerPeriode = within(screen.getByTestId(`eksisterende-periode-2024-04-04-2024-04-18`));
-        expect(foreldrepengerPeriode.getAllByText('Mor')).toHaveLength(2);
+        expect(foreldrepengerPeriode.getByText('Mor')).toBeInTheDocument();
         expect(foreldrepengerPeriode.getByText('Mors kvote')).toBeInTheDocument();
         expect(foreldrepengerPeriode.getByText('2 uker 1 dag')).toBeInTheDocument();
 
         const arbeidPeriode = within(screen.getByTestId(`eksisterende-periode-2024-05-17-2024-05-23`));
-        expect(arbeidPeriode.getAllByText('Ferie')).toHaveLength(2);
+        expect(arbeidPeriode.getByText('Ferie')).toBeInTheDocument();
         expect(arbeidPeriode.getByText('1 uke')).toBeInTheDocument();
 
         const fellesperiode = within(screen.getByTestId(`eksisterende-periode-2024-05-31-2024-06-13`));
-        expect(fellesperiode.getAllByText('Mor')).toHaveLength(2);
+        expect(fellesperiode.getByText('Mor')).toBeInTheDocument();
         expect(fellesperiode.getByText('Fellesperiode')).toBeInTheDocument();
         expect(fellesperiode.getByText('1 dag')).toBeInTheDocument();
     });
@@ -397,7 +397,7 @@ describe('UttaksplanKalender', () => {
         await userEvent.click(screen.getAllByText('Endre')[0]!);
 
         expect(await screen.findByText('Hvem skal ha foreldrepenger?')).toBeInTheDocument();
-        expect(screen.getAllByLabelText('Mor')[1]).toBeChecked();
+        expect(screen.getByLabelText('Mor')).toBeChecked();
 
         expect(screen.getByText('Mor skal ha?')).toBeInTheDocument();
         expect(screen.getByLabelText('Mors kvote')).toBeChecked();
@@ -1989,7 +1989,7 @@ describe('UttaksplanKalender', () => {
 
         await userEvent.click(screen.getByRole('button', { name: 'Utvid panel' }));
 
-        expect(screen.getAllByText('Far')).toHaveLength(2);
+        expect(screen.getByText('Far')).toBeInTheDocument();
         expect(screen.getByText('Fars kvote')).toBeInTheDocument();
     });
 
