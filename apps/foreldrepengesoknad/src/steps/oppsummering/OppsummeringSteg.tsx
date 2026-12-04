@@ -186,6 +186,7 @@ export const OppsummeringSteg = (props: Props) => {
                     navnPåForeldre={navnPåForeldre}
                     registrerteArbeidsforhold={aktiveArbeidsforhold}
                     onVilEndreSvar={() => navigator.goToStep(SøknadRoutes.UTTAKSPLAN)}
+                    erEndringssøknad={erEndringssøknad}
                 />
                 <DokumentasjonOppsummering
                     onVilEndreSvar={() => navigator.goToStep(SøknadRoutes.DOKUMENTASJON)}

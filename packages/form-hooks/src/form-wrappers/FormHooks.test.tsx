@@ -124,7 +124,7 @@ describe('<FormHooks>', () => {
 
         await userEvent.clear(datofelt);
         await userEvent.type(datofelt, '1.2.20');
-        expect(screen.getByText('datepickerField: "1.2.20"')).toBeInTheDocument();
+        expect(screen.getByText('datepickerField: "2020-02-01"')).toBeInTheDocument();
     });
 
     it('skal tolke dato uten innledende null i datoperiode', async () => {

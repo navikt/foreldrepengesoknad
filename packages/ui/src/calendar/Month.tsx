@@ -1,6 +1,7 @@
 import dayjs, { Dayjs } from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import React, { useMemo } from 'react';
+import { FormattedMessage } from 'react-intl';
 
 import { Box, HGrid, Heading, VStack } from '@navikt/ds-react';
 
@@ -17,32 +18,32 @@ dayjs.extend(isoWeek);
 interface Props {
     year: number;
     month: number;
-    isFirstMonth: boolean;
     showWeekNumbers: boolean;
     periods: CalendarPeriod[];
-    focusedDate: Dayjs | undefined;
+    activeDate: Dayjs | undefined;
+    moveFocusToActiveDate: boolean;
     pendingFom: string | undefined;
     hoverDate: string | undefined;
-    dateTooltipCallback?: (date: string) => React.ReactElement | string;
     dateClickCallback?: (date: string) => void;
     onDateHover?: (date: string | undefined) => void;
-    setFocusedDate: (date: Dayjs) => void;
+    onDayFocus: (date: Dayjs) => void;
+    onKeyboardNavigation: (date: Dayjs) => void;
 }
 
 export const Month = React.memo(
     ({
         year,
         month,
-        isFirstMonth,
         showWeekNumbers,
         periods,
-        focusedDate,
+        activeDate,
+        moveFocusToActiveDate,
         pendingFom,
         hoverDate,
-        dateTooltipCallback,
         dateClickCallback,
         onDateHover,
-        setFocusedDate,
+        onDayFocus,
+        onKeyboardNavigation,
     }: Props) => {
         logOnLocalhost(`Rendering Month: ${month}-${year}`);
 
@@ -82,7 +83,10 @@ export const Month = React.memo(
 
         const nrOfColumns = showWeekNumbers ? 8 : 7;
 
-        const weekdayHeaders = Array.from({ length: 7 }, (_, i) => firstDayOfMonth.isoWeekday(i + 1).format('dd'));
+        const weekdayHeaders = Array.from({ length: 7 }, (_, i) => {
+            const weekday = firstDayOfMonth.isoWeekday(i + 1);
+            return { short: weekday.format('dd'), full: weekday.format('dddd') };
+        });
 
         return (
             <Box
@@ -102,9 +106,10 @@ export const Month = React.memo(
                     <div>
                         <HGrid columns={nrOfColumns}>
                             {showWeekNumbers && <div className={styles.weeknr} />}
-                            {weekdayHeaders.map((dayLabel) => (
-                                <div key={dayLabel} className={styles.weekday}>
-                                    {dayLabel}
+                            {weekdayHeaders.map(({ short, full }) => (
+                                <div key={short} className={styles.weekday}>
+                                    <span aria-hidden>{short}</span>
+                                    <span className="sr-only">{full}</span>
                                 </div>
                             ))}
                         </HGrid>
@@ -114,8 +119,13 @@ export const Month = React.memo(
                             return (
                                 <HGrid key={`week-${weekNr}`} columns={nrOfColumns}>
                                     {showWeekNumbers && (
-                                        <div key={`weeknr-${weekNr}`} className={styles.weeknr} data-testid="ukenummer">
-                                            {weekNr}
+                                        <div key={`weeknr-${weekNr}`} className={styles.weeknr}>
+                                            <span aria-hidden data-testid="ukenummer">
+                                                {weekNr}
+                                            </span>
+                                            <span className="sr-only">
+                                                <FormattedMessage id="Month.Uke" values={{ ukenummer: weekNr }} />
+                                            </span>
                                         </div>
                                     )}
                                     {Array.from({ length: 7 }).map((__, day) => {
@@ -130,6 +140,7 @@ export const Month = React.memo(
                                         const date = firstDayOfMonth.add(cellIndex - (startWeekDay - 1), 'day');
 
                                         const period = periodMap.get(formatDateIso(date));
+                                        const isActive = !!activeDate?.isSame(date, 'day');
 
                                         return (
                                             <Day
@@ -143,15 +154,12 @@ export const Month = React.memo(
                                                 iconFull={period?.iconFull}
                                                 CornerIcon={period?.cornerIcon}
                                                 shape={getDayShape(date, periodMap, hoverPreviewSet)}
-                                                dateTooltipCallback={dateTooltipCallback}
                                                 dateClickCallback={dateClickCallback}
                                                 onDateHover={onDateHover}
-                                                isFocused={
-                                                    focusedDate?.isSame(date, 'day') ??
-                                                    (isFirstMonth && cellIndex === startWeekDay - 1) ??
-                                                    false
-                                                }
-                                                setFocusedDate={setFocusedDate}
+                                                isActive={isActive}
+                                                shouldMoveFocus={isActive && moveFocusToActiveDate}
+                                                onDayFocus={onDayFocus}
+                                                onKeyboardNavigation={onKeyboardNavigation}
                                             />
                                         );
                                     })}

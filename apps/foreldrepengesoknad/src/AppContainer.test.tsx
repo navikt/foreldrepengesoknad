@@ -322,6 +322,33 @@ describe('<AppContainer>', () => {
         expect(slettUtkast).not.toHaveBeenCalled();
     });
 
+    it('skal varsle skjermleser med alert når lagring feiler ved fortsett senere', async () => {
+        const Historie = composeStory(
+            {
+                ...stories.MedMellomlagretSøknad,
+                beforeEach: [
+                    ...[stories.MedMellomlagretSøknad.beforeEach ?? []].flat(),
+                    ({ msw }) => {
+                        msw.use(http.post(API_URLS.mellomlagring, () => new HttpResponse(null, { status: 400 })));
+                    },
+                ],
+            },
+            stories.default,
+        );
+        await Historie.run();
+
+        await userEvent.click(await screen.findByRole('button', { name: 'Fortsett senere' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Ok' }));
+
+        const varsel = await screen.findByRole('alert');
+        expect(varsel).toHaveTextContent(messages['Mellomlagring.FeiletVedFortsettSenere.Tittel']);
+        expect(varsel).toHaveTextContent(messages['Mellomlagring.FeiletVedFortsettSenere']);
+
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+        await userEvent.click(within(varsel).getByRole('button', { name: 'Lukk' }));
+        expect(screen.queryByText(messages['Mellomlagring.FeiletVedFortsettSenere'])).not.toBeInTheDocument();
+    });
+
     it('skal forkaste importen og lagret saksinformasjon når brukeren velger et annet barn', async () => {
         const { Historie, lagreUtkast } = lagOppstartshistorie(stories.MedMellomlagretEndringssøknad, importUrl);
         await Historie.run();
@@ -599,6 +626,49 @@ describe('<AppContainer>', () => {
 
         await waitFor(() => expect(screen.getAllByText('Oppsummering')).toHaveLength(2));
         expect(screen.getByText('Steg 9 av 9')).toBeInTheDocument();
+    });
+
+    it('skal forhåndsutfylle adopsjon fra planleggeren uten å svare på stebarnsadopsjon', async () => {
+        const adopsjonUrl = `/?${new URLSearchParams({
+            planleggerData: compressToUrl(
+                JSON.stringify({
+                    OM_BARNET: {
+                        erFødsel: false,
+                        antallBarn: '2',
+                        overtakelsesdato: '2026-05-05',
+                        fødselsdato: '2024-01-10',
+                    },
+                    HVOR_LANG_PERIODE: { dekningsgrad: '100' },
+                }),
+            ),
+        })}`;
+        const { Historie } = lagOppstartshistorie(stories.SøkerErKvinne, adopsjonUrl);
+
+        await Historie.run();
+
+        await userEvent.click(await screen.findByText('Det planlagte barnet fra planleggeren'));
+        await userEvent.click(screen.getByText('Jeg bekrefter at jeg har lest og forstått'));
+        await userEvent.click(screen.getByText('Start søknaden'));
+
+        await waitFor(() => expect(screen.getAllByText('Din situasjon')).toHaveLength(2));
+        expect(screen.getByLabelText('Adopsjon')).toBeChecked();
+        await userEvent.click(screen.getByText('Mor'));
+        await userEvent.click(screen.getByText('Neste steg'));
+
+        await waitFor(() => expect(screen.getAllByText('Barnet')).toHaveLength(2));
+        expect(await screen.findByDisplayValue('05.05.2026')).toBeInTheDocument();
+        expect(screen.getByDisplayValue('10.01.2024')).toBeInTheDocument();
+        expect(screen.getByLabelText('To barn')).toBeChecked();
+        const stebarnsadopsjon = screen.getByRole('radiogroup', { name: 'Gjelder søknaden din stebarnsadopsjon?' });
+        expect(within(stebarnsadopsjon).getByLabelText('Ja')).not.toBeChecked();
+        expect(within(stebarnsadopsjon).getByLabelText('Nei')).not.toBeChecked();
+
+        await userEvent.click(screen.getByText('Neste steg'));
+
+        expect(
+            await screen.findAllByText('Du må oppgi om søknaden gjelder stebarnsadopsjon'),
+        ).not.toHaveLength(0);
+        expect(screen.getAllByText('Barnet')).toHaveLength(2);
     });
 
     it('skal gå gjennom applikasjonen med forhåndsutfylte data fra planleggeren', async () => {

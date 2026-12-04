@@ -6,6 +6,7 @@ import { harPeriodeMedUkjentGraderingsaktivitet } from '../utils/periodeUtils';
 import {
     LeggTilEllerEndrePeriodeFormFormValues,
     beholdLåstAnnenPartsSamtidigeUttak,
+    finnUnikeArbeidsgivere,
     lagDefaultValuesForValgtePerioder,
     lagDefaultValuesLeggTilEllerEndrePeriodeFellesForm,
     mapFraFormValuesTilPeriodeDto,
@@ -254,6 +255,110 @@ describe('mapFraFormValuesTilPeriodeDto', () => {
     });
 });
 
+describe('lagDefaultValuesLeggTilEllerEndrePeriodeFellesForm med samtidig uttak', () => {
+    const periode: UttakPeriodeDto = {
+        fom: '2027-03-15',
+        tom: '2027-04-02',
+        søker: {
+            forelder: 'FAR_MEDMOR',
+            kontoType: 'FELLESPERIODE',
+            morsAktivitet: 'ARBEID',
+            samtidigUttak: 50,
+            flerbarnsdager: false,
+        },
+        annenPart: {
+            forelder: 'MOR',
+            kontoType: 'FELLESPERIODE',
+            samtidigUttak: 50,
+            flerbarnsdager: false,
+        },
+    };
+
+    it.each([false, true])(
+        'forhåndsfyller mors aktivitet oppgitt av far/medmor når annen part er låst: %s',
+        (erLåst) => {
+            expect(
+                lagDefaultValuesLeggTilEllerEndrePeriodeFellesForm([periode], periode, 'FAR_MEDMOR', erLåst)
+                    ?.morsAktivitet,
+            ).toBe('ARBEID');
+        },
+    );
+
+    it('bruker mors aktivitet når far/medmor ikke har oppgitt den', () => {
+        const periodeMedAktivitetHosMor: UttakPeriodeDto = {
+            ...periode,
+            søker: { ...periode.søker!, morsAktivitet: undefined },
+            annenPart: { ...periode.annenPart!, morsAktivitet: 'UTDANNING' },
+        };
+
+        expect(
+            lagDefaultValuesLeggTilEllerEndrePeriodeFellesForm(
+                [periodeMedAktivitetHosMor],
+                periodeMedAktivitetHosMor,
+                'FAR_MEDMOR',
+                false,
+            )?.morsAktivitet,
+        ).toBe('UTDANNING');
+    });
+
+    it('prioriterer fars/medmors oppgitte mors aktivitet når begge har verdi', () => {
+        const periodeMedUlikeAktiviteter: UttakPeriodeDto = {
+            ...periode,
+            annenPart: { ...periode.annenPart!, morsAktivitet: 'UTDANNING' },
+        };
+
+        expect(
+            lagDefaultValuesLeggTilEllerEndrePeriodeFellesForm(
+                [periodeMedUlikeAktiviteter],
+                periodeMedUlikeAktiviteter,
+                'FAR_MEDMOR',
+                false,
+            )?.morsAktivitet,
+        ).toBe('ARBEID');
+    });
+
+    it('gir ingen startverdier når den andre forelderen har utsettelse i perioden', () => {
+        const periodeMedUtsettelse: UttakPeriodeDto = {
+            ...periode,
+            annenPart: { forelder: 'MOR', utsettelseÅrsak: 'ARBEID', flerbarnsdager: false },
+        };
+
+        expect(
+            lagDefaultValuesLeggTilEllerEndrePeriodeFellesForm(
+                [periodeMedUtsettelse],
+                periodeMedUtsettelse,
+                'FAR_MEDMOR',
+                false,
+            ),
+        ).toBeUndefined();
+    });
+
+    it('forhåndsfyller ikke prosent som mangler, slik at den ikke lagres uten at brukeren oppgir den', () => {
+        const periodeUtenSøkersProsent: UttakPeriodeDto = {
+            ...periode,
+            søker: { ...periode.søker!, samtidigUttak: undefined },
+        };
+
+        const defaultValues = lagDefaultValuesLeggTilEllerEndrePeriodeFellesForm(
+            [periodeUtenSøkersProsent],
+            periodeUtenSøkersProsent,
+            'FAR_MEDMOR',
+            true,
+        );
+
+        expect(defaultValues?.samtidigUttaksprosentFarMedmor).toBeUndefined();
+        expect(defaultValues?.samtidigUttaksprosentMor).toBe('50');
+        expect(
+            mapFraFormValuesTilPeriodeDto(
+                { ...defaultValues, morsAktivitet: 'UTDANNING' },
+                periodeUtenSøkersProsent,
+                'FAR_MEDMOR',
+                false,
+            )[0]?.søker?.samtidigUttak,
+        ).toBeUndefined();
+    });
+});
+
 describe('lagDefaultValuesLeggTilEllerEndrePeriodeFellesForm med låst annen part', () => {
     const morsPeriode: UttakPeriodeDto = {
         ...PERIODE,
@@ -364,5 +469,21 @@ describe('beholdLåstAnnenPartsSamtidigeUttak', () => {
 
     it('endrer ingenting når annen parts perioder ikke er låst', () => {
         expect(beholdLåstAnnenPartsSamtidigeUttak([nyPeriode], eksisterende, false)).toEqual([nyPeriode]);
+    });
+});
+
+describe('finnUnikeArbeidsgivere', () => {
+    it('skal gi ett valg per arbeidsgiver når søker har flere arbeidsforhold hos samme arbeidsgiver', () => {
+        const arbeidsforhold = [
+            { arbeidsgiverId: '889640782', arbeidsgiverNavn: 'ARBEIDS- OG VELFERDSETATEN', stillingsprosent: 50 },
+            { arbeidsgiverId: '889640782', arbeidsgiverNavn: 'ARBEIDS- OG VELFERDSETATEN', stillingsprosent: 50 },
+            { arbeidsgiverId: '990983666', arbeidsgiverNavn: 'ANNEN ARBEIDSGIVER', stillingsprosent: 100 },
+        ];
+
+        expect(finnUnikeArbeidsgivere(arbeidsforhold).map((a) => a.arbeidsgiverId)).toEqual(['889640782', '990983666']);
+    });
+
+    it('skal gi tom liste når arbeidsforhold mangler', () => {
+        expect(finnUnikeArbeidsgivere(undefined)).toEqual([]);
     });
 });

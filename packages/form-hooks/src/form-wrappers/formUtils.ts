@@ -9,8 +9,31 @@ dayjs.extend(customParseFormat);
 export type ValidationReturnType = string | null;
 
 const DATO_INPUT_FORMATER = [DDMMYYYY_DATE_FORMAT, 'D.M.YYYY', 'D.MM.YYYY', 'DD.M.YYYY'];
+const DATO_INPUT_FORMATER_TOSIFRET_AAR = ['DD.MM.YY', 'D.M.YY', 'D.MM.YY', 'DD.M.YY', 'DDMMYY'];
+const MAKS_AAR_FREM_I_TID_FOR_TOSIFRET_AAR = 20;
 
-export const parseDatoInput = (verdi: string): Dayjs => dayjs(verdi, DATO_INPUT_FORMATER, true);
+// dayjs tolker 69–99 som 19xx uansett dagens dato. Vi velger heller 20xx med mindre året da havner langt frem i tid.
+const finnFirsifretAar = (tosifretAar: number): number => {
+    const aarIDetteAarhundret = 2000 + tosifretAar;
+    return aarIDetteAarhundret > dayjs().year() + MAKS_AAR_FREM_I_TID_FOR_TOSIFRET_AAR
+        ? aarIDetteAarhundret - 100
+        : aarIDetteAarhundret;
+};
+
+export const parseDatoInput = (verdi: string): Dayjs => {
+    const dato = dayjs(verdi, DATO_INPUT_FORMATER, true);
+    if (dato.isValid()) {
+        return dato;
+    }
+
+    const datoMedTosifretAar = dayjs(verdi, DATO_INPUT_FORMATER_TOSIFRET_AAR, true);
+    if (!datoMedTosifretAar.isValid()) {
+        return datoMedTosifretAar;
+    }
+
+    const aar = finnFirsifretAar(datoMedTosifretAar.year() % 100);
+    return dayjs(`${datoMedTosifretAar.format('DD.MM.')}${aar}`, DDMMYYYY_DATE_FORMAT, true);
+};
 
 export const getValidationRules = <T>(validate: Array<(value: T) => ValidationReturnType>) =>
     validate.reduce(

@@ -28,6 +28,7 @@ import { UttakPeriodeMedAntallDager } from '../../../../../kalender/redigering/u
 import { getForelderVisningsnavnForFarOgFar } from '../../../../../liste/utils/uttaksplanListeUtils';
 import { useEksisterendeValgtePeriodeAlerts } from '../../../../../regler/alert/informasjonsAlertHooks';
 import { getVarighetString } from '../../../../../utils/dateUtils';
+import { erSamtidigUttakMedSøker, finnSamtidigUttaksprosent } from '../../../../../utils/periodeUtils';
 import { useKalenderRedigeringContext } from '../../../context/KalenderRedigeringContext';
 
 interface Props {
@@ -54,7 +55,7 @@ export const EksisterendeValgtePerioder = ({ perioder }: Props) => {
             {perioder.map((p) => {
                 const uttak = p.søker ?? p.annenPart;
 
-                const erSamtidigUttak = p.søker?.samtidigUttak !== undefined;
+                const erSamtidigUttak = erSamtidigUttakMedSøker(p);
 
                 const erAnnenPartsPeriodeLåst = erPeriodeneTilAnnenPartLåst && uttak?.forelder !== søker;
 
@@ -80,7 +81,6 @@ export const EksisterendeValgtePerioder = ({ perioder }: Props) => {
                             søker={søker}
                             erMedmorDelAvSøknaden={erMedmorDelAvSøknaden}
                             erFarOgFar={erFarOgFar}
-                            navnPåForeldre={navnPåForeldre}
                         />
 
                         <VStack gap="space-0">
@@ -223,7 +223,7 @@ const SamtidigUttak = ({
                         id="RedigeringPanel.SamtidigUttak"
                         values={{
                             kvote: søker.kontoType,
-                            prosent: søker.samtidigUttak,
+                            prosent: finnSamtidigUttaksprosent(søker),
                             erMedmor: søker.forelder === 'FAR_MEDMOR' && erMedmorDelAvSøknaden,
                         }}
                     />
@@ -242,8 +242,8 @@ const SamtidigUttak = ({
                         id="RedigeringPanel.SamtidigUttak"
                         values={{
                             kvote: annenPart.kontoType,
-                            prosent: annenPart.samtidigUttak,
-                            erMedmor: søker?.forelder === 'FAR_MEDMOR' && erMedmorDelAvSøknaden,
+                            prosent: finnSamtidigUttaksprosent(annenPart),
+                            erMedmor: annenPart.forelder === 'FAR_MEDMOR' && erMedmorDelAvSøknaden,
                         }}
                     />
                 </BodyShort>
@@ -307,21 +307,18 @@ const PeriodeIkon = ({
     erMedmorDelAvSøknaden,
     søker,
     erFarOgFar,
-    navnPåForeldre,
 }: {
     periode: UttakPeriodeMedAntallDager;
     erMedmorDelAvSøknaden: boolean;
     søker: BrukerRolleSak_fpoversikt;
     erFarOgFar?: boolean;
-    navnPåForeldre: NavnPåForeldre;
 }) => {
-    const intl = useIntl();
     const uttak = periode.søker ?? periode.annenPart;
 
-    if (uttak?.samtidigUttak !== undefined && uttak.samtidigUttak > 0) {
+    if (erSamtidigUttakMedSøker(periode)) {
         return (
             <PersonGroupIcon
-                title={intl.formatMessage({ id: 'RedigeringPanel.Mor' })}
+                aria-hidden
                 fontSize="1.5rem"
                 height="35px"
                 width="35px"
@@ -333,7 +330,7 @@ const PeriodeIkon = ({
     if (uttak?.utsettelseÅrsak === 'FERIE') {
         return (
             <ParasolBeachIcon
-                title={intl.formatMessage({ id: 'RedigeringPanel.Ferie' })}
+                aria-hidden
                 fontSize="1.5rem"
                 height="35px"
                 width="35px"
@@ -345,7 +342,7 @@ const PeriodeIkon = ({
     if (uttak?.utsettelseÅrsak) {
         return (
             <ArrowRightIcon
-                title={intl.formatMessage({ id: 'RedigeringPanel.Utsettelse' })}
+                aria-hidden
                 fontSize="1.5rem"
                 height="35px"
                 width="35px"
@@ -358,7 +355,7 @@ const PeriodeIkon = ({
         if (erFarOgFar) {
             return (
                 <PersonSuitFillIcon
-                    title={getForelderVisningsnavnForFarOgFar(søker === 'MOR' ? 'FAR_MEDMOR' : 'MOR', navnPåForeldre)}
+                    aria-hidden
                     fontSize="1.5rem"
                     height="35px"
                     width="35px"
@@ -370,7 +367,7 @@ const PeriodeIkon = ({
             if (erMedmorDelAvSøknaden) {
                 return (
                     <PersonCircleFillIcon
-                        title={intl.formatMessage({ id: 'RedigeringPanel.Medmor' })}
+                        aria-hidden
                         fontSize="1.5rem"
                         height="35px"
                         width="35px"
@@ -380,7 +377,7 @@ const PeriodeIkon = ({
             }
             return (
                 <PersonSuitFillIcon
-                    title={intl.formatMessage({ id: 'RedigeringPanel.Far' })}
+                    aria-hidden
                     fontSize="1.5rem"
                     height="35px"
                     width="35px"
@@ -390,7 +387,7 @@ const PeriodeIkon = ({
         }
         return (
             <PersonPregnantFillIcon
-                title={intl.formatMessage({ id: 'RedigeringPanel.Mor' })}
+                aria-hidden
                 fontSize="1.5rem"
                 height="35px"
                 width="35px"
@@ -402,7 +399,7 @@ const PeriodeIkon = ({
     if (erFarOgFar && (uttak?.forelder === 'MOR' || uttak?.forelder === 'FAR_MEDMOR')) {
         return (
             <PersonSuitFillIcon
-                title={getForelderVisningsnavnForFarOgFar(uttak.forelder, navnPåForeldre)}
+                aria-hidden
                 fontSize="1.5rem"
                 height="35px"
                 width="35px"
@@ -414,7 +411,7 @@ const PeriodeIkon = ({
     if (uttak?.forelder === 'MOR' || (uttak?.forelder === 'FAR_MEDMOR' && erMedmorDelAvSøknaden)) {
         return (
             <PersonPregnantFillIcon
-                title={intl.formatMessage({ id: 'RedigeringPanel.Mor' })}
+                aria-hidden
                 fontSize="1.5rem"
                 height="35px"
                 width="35px"
@@ -426,7 +423,7 @@ const PeriodeIkon = ({
     if (uttak?.forelder === 'FAR_MEDMOR' && !erMedmorDelAvSøknaden) {
         return (
             <PersonSuitFillIcon
-                title={intl.formatMessage({ id: 'RedigeringPanel.Far' })}
+                aria-hidden
                 fontSize="1.5rem"
                 height="35px"
                 width="35px"
@@ -476,7 +473,7 @@ const PeriodeHeaderText = ({
             render: () => <FormattedMessage id="RedigeringPanel.Far" />,
         },
         {
-            gjelder: !erEøs && uttak?.samtidigUttak !== undefined,
+            gjelder: !erEøs && erSamtidigUttakMedSøker(periode),
             render: () => <FormattedMessage id="RedigeringPanel.Begge" />,
         },
         {

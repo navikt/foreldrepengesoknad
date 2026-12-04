@@ -6,12 +6,13 @@ import { Suspense, lazy } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { useParams } from 'react-router';
 
-import { Alert, BodyShort, HGrid, HStack, Heading, Skeleton, VStack } from '@navikt/ds-react';
+import { Alert, BodyShort, HGrid, HStack, Skeleton, VStack } from '@navikt/ds-react';
 
 import { DEFAULT_SATSER } from '@navikt/fp-constants';
 import { SkyraSurvey } from '@navikt/fp-observability';
 import { OversiktPersonopplysningerDto_fpoversikt, Satser, TidslinjeHendelseDto_fpoversikt } from '@navikt/fp-types';
-import { formatCurrencyWithKr, getLenker, useDocumentTitle } from '@navikt/fp-utils';
+import { useSidetittel } from '@navikt/fp-ui';
+import { formatCurrencyWithKr, getLenker } from '@navikt/fp-utils';
 
 import {
     hentDokumenterOptions,
@@ -91,9 +92,7 @@ const SaksoversiktInner = ({ søkerinfo }: Props) => {
 
     const gjeldendeSak = useGetSelectedSak();
 
-    useDocumentTitle(
-        `${getSaksoversiktHeading(gjeldendeSak?.ytelse, intl)} - ${intl.formatMessage({ id: 'dineForeldrepenger' })}`,
-    );
+    useSidetittel(getSaksoversiktHeading(gjeldendeSak?.ytelse, intl));
 
     const tidslinjeHendelserQuery = useQuery(hentTidslinjehendelserOptions(params.saksnummer!));
     const manglendeVedleggQuery = useQuery(hentManglendeVedleggOptions(params.saksnummer!));
@@ -122,6 +121,7 @@ const SaksoversiktInner = ({ søkerinfo }: Props) => {
     }
 
     const harMinstEttArbeidsforhold = søkerinfo.harArbeidsforhold;
+    const antallBarn = gjeldendeSak.familiehendelse.antallBarn || 1;
 
     // "Dette skjer i saken" er misvisende når tidslinjen kun består av hendelser tilbake i tid, f.eks. for
     // saker med dødt barn der vi ikke viser den fremtidige "barnet fyller 3 år"-hendelsen. Vi kan aldri vite
@@ -240,12 +240,15 @@ const SaksoversiktInner = ({ søkerinfo }: Props) => {
 
                                 <VStack gap="space-8">
                                     {ENGANGSTØNAD && (
-                                        <Heading size="small">
+                                        <BodyShort size="large" weight="semibold">
                                             <FormattedMessage
                                                 id="saksoversikt.engangsstonad"
-                                                values={{ sum: formatCurrencyWithKr(ENGANGSTØNAD) }}
+                                                values={{
+                                                    sum: formatCurrencyWithKr(ENGANGSTØNAD * antallBarn),
+                                                    antallBarn,
+                                                }}
                                             />
-                                        </Heading>
+                                        </BodyShort>
                                     )}
                                     {søkerinfo.kontonummer && (
                                         <BodyShort>

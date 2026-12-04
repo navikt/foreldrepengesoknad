@@ -37,13 +37,14 @@
     "AvsluttModal.Cancel": "Avbryt",
     "AvsluttModal.Delete": "Slett søknaden",
     "FortsettSenereModal.Tittel": "Fortsett senere",
-    "FortsettSenereModal.Info": "Søknaden er lagret, og du kan fullføre den senere. Søknaden blir lagret i en uke.",
+    "FortsettSenereModal.Info": "Når du trykker Ok, lagrer vi søknaden, og du kan fullføre den senere. Søknaden blir lagret i en uke.",
     "FortsettSenereModal.Ok": "Ok",
     "SimpleErrorPage.ErrorHeader": "Beklager, det ser ut som at noe har gått galt på grunn av en teknisk feil hos Nav",
     "SimpleErrorPage.ErrorBody": "Du kan prøve å planlegge på nytt, og dersom du fortsatt får en feil kan du vente litt og komme tilbake senere.",
     "SimpleErrorPage.TryAgain": "Planlegg på nytt",
     "Step.HarValgfrieFelt": "Alle felt må fylles ut, unntatt felt markert med (valgfritt).",
     "Step.HarObligatoriskeFelt": "Alle felt må fylles ut.",
+    "Step.Sidetittel": "{stegnavn} – Steg {stegnummer} av {antallSteg}",
     "FrontPage.Start": "Start",
     "RegisterdataUtdatert.Engangsstønad": "Engangsstønad",
     "RegisterdataUtdatert.Foreldrepenger": "Foreldrepenger",
@@ -68,5 +69,6 @@
     "DekningsgradUtbetalingEksempel.Atti.PerMåned": "40 000 kr",
     "DekningsgradUtbetalingEksempel.Atti.Totalt": "564 876 kr",
     "DekningsgradUtbetalingEksempel.Fotnote": "Med denne lønnen er forskjellen 584 kroner. Feriepengene er også tilnærmet lik for begge alternativene.",
-    "DekningsgradUtbetalingEksempel.Link": "Beregn hvor mye du kan få på nav.no"
+    "DekningsgradUtbetalingEksempel.Link": "Beregn hvor mye du kan få på nav.no",
+    "Month.Uke": "Uke {ukenummer}"
 }
