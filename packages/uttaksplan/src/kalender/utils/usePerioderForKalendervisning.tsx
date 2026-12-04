@@ -75,7 +75,7 @@ export const usePerioderForKalendervisning = (
         const color = getKalenderFargeForPeriode(periode, erFarEllerMedmor);
         const isUpdated = endredePerioder.some((p) => p.fom === periode.fom && p.tom === periode.tom);
 
-        const varselikon = leggTilVarselikonVedManglendeObligatoriskeValg(
+        const varsel = finnVarselVedManglendeObligatoriskeValg(
             rettighetType,
             periode,
             perioder,
@@ -92,7 +92,7 @@ export const usePerioderForKalendervisning = (
             familiehendelsedato,
             barnehagestartdato,
             periode,
-            varselikon.icon,
+            varsel,
         );
 
         if (dayjs(familiehendelsedato).isBetween(periode.fom, periode.tom, 'day', '[]')) {
@@ -104,14 +104,10 @@ export const usePerioderForKalendervisning = (
                     familiehendelsedato,
                     color,
                     navnPåForeldre,
+                    søker,
                     intl,
                     isUpdated,
-                    rettighetType,
-                    perioder,
-                    kanVelgeArbeidsgiver,
-                    søker,
-                    erIkkeSøkerSpesifisert ?? false,
-                    erFarOgFar,
+                    varsel,
                 ),
             ];
         }
@@ -128,14 +124,10 @@ export const usePerioderForKalendervisning = (
                     barnehagestartdato,
                     color,
                     navnPåForeldre,
+                    søker,
                     intl,
                     isUpdated,
-                    rettighetType,
-                    perioder,
-                    kanVelgeArbeidsgiver,
-                    søker,
-                    erIkkeSøkerSpesifisert ?? false,
-                    erFarOgFar,
+                    varsel,
                 ),
             ];
         }
@@ -147,9 +139,13 @@ export const usePerioderForKalendervisning = (
                 fom: periode.fom,
                 tom: periode.tom,
                 color,
-                srText: getKalenderSkjermlesertekstForPeriode(periode, navnPåForeldre, intl),
+                srText: leggTilVarseltekst(
+                    getKalenderSkjermlesertekstForPeriode(periode, navnPåForeldre, søker, intl),
+                    varsel,
+                    intl,
+                ),
                 isUpdated,
-                ...varselikon,
+                ...lagVarselikonProps(varsel),
             } satisfies CalendarPeriod,
         ];
     }, []);
@@ -176,15 +172,15 @@ const lagBarnehageOgfamiliehendelsePeriode = (
     familiehendelsedato: string,
     barnehagedato?: string,
     periode?: UttaksplanperiodeMedKunTapteDager,
-    varselikon?: ReactElement,
+    varsel?: Varsel,
 ): CalendarPeriod[] => {
     const perioder: CalendarPeriod[] = [];
     if (barnehagedato !== undefined && (!periode || Tidsperioden.forPeriode(periode).inneholderDato(barnehagedato))) {
-        perioder.push(lagBarnehagedatoPeriode(barnehagedato, color, intl, varselikon));
+        perioder.push(lagBarnehagedatoPeriode(barnehagedato, color, intl, varsel));
     }
 
     if (!periode || Tidsperioden.forPeriode(periode).inneholderDato(familiehendelsedato)) {
-        perioder.push(lagFamiliehendelseDato(familiehendelsedato, color, barn, intl, varselikon));
+        perioder.push(lagFamiliehendelseDato(familiehendelsedato, color, barn, intl, varsel));
     }
 
     return perioder;
@@ -277,9 +273,10 @@ const getSkjermlesertekstForFamiliehendelse = (barn: Barn, intl: IntlShape): str
 const getKalenderSkjermlesertekstForPeriode = (
     periode: UttaksplanperiodeMedKunTapteDager,
     navnPåForeldre: NavnPåForeldre,
+    søker: BrukerRolleSak_fpoversikt,
     intl: IntlShape,
 ): string => {
-    const periodeNavn = getKalenderSkjermleserPeriodetekst(periode, navnPåForeldre, intl);
+    const periodeNavn = getKalenderSkjermleserPeriodetekst(periode, navnPåForeldre, søker, intl);
     return intl.formatMessage(
         { id: 'kalender.skjermleser.periode' },
         {
@@ -293,15 +290,20 @@ const getKalenderSkjermlesertekstForPeriode = (
 const getKalenderSkjermleserPeriodetekst = (
     periode: UttaksplanperiodeMedKunTapteDager,
     navnPåForeldre: NavnPåForeldre,
+    søker: BrukerRolleSak_fpoversikt,
     intl: IntlShape,
 ): string => {
-    const visning = finnVisningsUttak(periode);
-    const erEøs = visning?.type === 'EØS';
+    if (erTapteDagerHull(periode)) {
+        return intl.formatMessage(
+            { id: 'kalender.srText.TapteDager' },
+            { navn: getNavnForRolle(periode.forelder, navnPåForeldre) },
+        );
+    }
 
-    // NB: EØS-sida har ikkje noko eige `forelder`-felt i DTO-en (ho gjeld alltid annenPart, men
-    // ikkje kva rolle annenPart har) – held difor same forenkling som før migreringa og syner
-    // farMedmor sitt namn for EØS-periodar. Sjå oppsummeringa for meir kontekst.
-    const navn = erEøs || visning?.uttak.forelder === 'FAR_MEDMOR' ? navnPåForeldre.farMedmor : navnPåForeldre.mor;
+    const visning = finnVisningsUttak(periode);
+    // EØS-perioden gjelder alltid annen part, som tegnforklaringen (getLegendLabelFromPeriode).
+    const forelder = visning?.type === 'EØS' ? getAnnenPartsRolle(søker) : visning?.uttak.forelder;
+    const navn = getNavnForRolle(forelder ?? 'MOR', navnPåForeldre);
 
     const periodenTilhører = intl.formatMessage({ id: 'kalender.srText.PeriodenTil' }, { navn });
 
@@ -311,10 +313,6 @@ const getKalenderSkjermleserPeriodetekst = (
             return periodenTilhører + intl.formatMessage({ id: 'kalender.avslagFratrekkPleiepenger' });
         }
         return periodenTilhører + intl.formatMessage({ id: 'kalender.srText.AvslåttPeriode' });
-    }
-
-    if (erTapteDagerHull(periode)) {
-        return periodenTilhører + intl.formatMessage({ id: 'kalender.srText.TapteDager' });
     }
 
     if (erPeriodeDto(periode) && erSamtidigUttakMedSøker(periode)) {
@@ -378,34 +376,25 @@ const splittPeriodeITo = (
     dato: string,
     color: CalendarPeriodColor,
     navnPåForeldre: NavnPåForeldre,
+    søker: BrukerRolleSak_fpoversikt,
     intl: IntlShape,
     isUpdated: boolean,
-    rettighetType: RettighetType_fpoversikt,
-    allePerioder: UttakPeriodeDto[],
-    kanVelgeArbeidsgiver: boolean,
-    søker: BrukerRolleSak_fpoversikt,
-    erIkkeSøkerSpesifisert: boolean,
-    erFarOgFar: boolean | undefined,
+    varsel: Varsel,
 ): CalendarPeriod[] => {
     const forrige = Uttaksdagen.forrige(dato).getDato();
     const neste = Uttaksdagen.neste(dato).getDato();
-    const ikonProps = leggTilVarselikonVedManglendeObligatoriskeValg(
-        rettighetType,
-        periode,
-        allePerioder,
-        kanVelgeArbeidsgiver,
-        søker,
-        erIkkeSøkerSpesifisert,
-        erFarOgFar,
-    );
 
     const lagPeriode = (fom: string, tom: string): CalendarPeriod => ({
         fom,
         tom,
         color,
-        srText: getKalenderSkjermlesertekstForPeriode({ ...periode, fom, tom }, navnPåForeldre, intl),
+        srText: leggTilVarseltekst(
+            getKalenderSkjermlesertekstForPeriode({ ...periode, fom, tom }, navnPåForeldre, søker, intl),
+            varsel,
+            intl,
+        ),
         isUpdated,
-        ...ikonProps,
+        ...lagVarselikonProps(varsel),
     });
 
     if (dato === periode.fom) {
@@ -419,7 +408,12 @@ const splittPeriodeITo = (
     return [lagPeriode(periode.fom, forrige), lagPeriode(neste, periode.tom)];
 };
 
-const leggTilVarselikonVedManglendeObligatoriskeValg = (
+type Varsel = {
+    manglerMorsAktivitet: boolean;
+    manglerGraderingsaktivitet: boolean;
+};
+
+const finnVarselVedManglendeObligatoriskeValg = (
     rettighetType: RettighetType_fpoversikt,
     periode: UttaksplanperiodeMedKunTapteDager,
     allePerioder: UttakPeriodeDto[],
@@ -427,7 +421,7 @@ const leggTilVarselikonVedManglendeObligatoriskeValg = (
     søker: BrukerRolleSak_fpoversikt,
     erIkkeSøkerSpesifisert: boolean,
     erFarOgFar?: boolean,
-) => {
+): Varsel => {
     // Byggjer syntetiske periodar med KUN mors part, slik at den delte sjekk-funksjonen ikkje
     // ved eit uhell finn far/medmor sine data frå ei anna, urelatert (t.d. samtidig uttak-)rad.
     const morsPerioder: UttakPeriodeDto[] = allePerioder.flatMap((p) => {
@@ -435,39 +429,63 @@ const leggTilVarselikonVedManglendeObligatoriskeValg = (
         return morsUttak ? [{ fom: p.fom, tom: p.tom, søker: morsUttak }] : [];
     });
 
-    if (
-        harPeriodeDerMorsAktivitetIkkeErValgt(
+    return {
+        manglerMorsAktivitet: harPeriodeDerMorsAktivitetIkkeErValgt(
             rettighetType,
             søker,
             erIkkeSøkerSpesifisert,
             [periode, ...morsPerioder],
             erFarOgFar,
-        ) ||
-        (kanVelgeArbeidsgiver && harPeriodeMedUkjentGraderingsaktivitet([periode], søker))
-    ) {
-        return {
-            icon: <ExclamationmarkTriangleFillIcon aria-hidden color="var(--ax-warning-600)" />,
-            iconFull: false,
-        };
-    }
-    return {};
+        ),
+        manglerGraderingsaktivitet: kanVelgeArbeidsgiver && harPeriodeMedUkjentGraderingsaktivitet([periode], søker),
+    };
 };
+
+const harVarsel = (varsel?: Varsel): boolean =>
+    !!varsel && (varsel.manglerMorsAktivitet || varsel.manglerGraderingsaktivitet);
+
+const lagVarselikon = (varsel?: Varsel): ReactElement | undefined =>
+    harVarsel(varsel) ? <ExclamationmarkTriangleFillIcon aria-hidden color="var(--ax-warning-600)" /> : undefined;
+
+const lagVarselikonProps = (varsel: Varsel) => {
+    const icon = lagVarselikon(varsel);
+    return icon ? { icon, iconFull: false } : {};
+};
+
+// Varselikonet er aria-hidden. Uten grunnen i teksten finner ikke skjermleserbrukere
+// «de markerte periodene» som alertene over kalenderen viser til.
+const leggTilVarseltekst = (srText: string, varsel: Varsel | undefined, intl: IntlShape): string => {
+    const varseltekster = [];
+    if (varsel?.manglerMorsAktivitet) {
+        varseltekster.push(intl.formatMessage({ id: 'kalender.srText.varsel.morsAktivitet' }));
+    }
+    if (varsel?.manglerGraderingsaktivitet) {
+        varseltekster.push(intl.formatMessage({ id: 'kalender.srText.varsel.graderingsaktivitet' }));
+    }
+    return [srText, ...varseltekster].join('. ');
+};
+
+const getAnnenPartsRolle = (søker: BrukerRolleSak_fpoversikt): BrukerRolleSak_fpoversikt =>
+    søker === 'FAR_MEDMOR' ? 'MOR' : 'FAR_MEDMOR';
+
+const getNavnForRolle = (forelder: BrukerRolleSak_fpoversikt, navnPåForeldre: NavnPåForeldre): string =>
+    forelder === 'FAR_MEDMOR' ? navnPåForeldre.farMedmor : navnPåForeldre.mor;
 
 const lagFamiliehendelseDato = (
     familiehendelsedato: string,
     color: CalendarPeriodColor,
     barn: Barn,
     intl: IntlShape,
-    varselikon?: ReactElement,
+    varsel?: Varsel,
 ): CalendarPeriod => {
     return {
         fom: familiehendelsedato,
         tom: familiehendelsedato,
         color,
-        srText: getSkjermlesertekstForFamiliehendelse(barn, intl),
+        srText: leggTilVarseltekst(getSkjermlesertekstForFamiliehendelse(barn, intl), varsel, intl),
         icon: <HeartFillIcon aria-hidden color="var(--ax-bg-brand-magenta-strong)" width={25} height={25} />,
         iconFull: true,
-        cornerIcon: varselikon,
+        cornerIcon: lagVarselikon(varsel),
     };
 };
 
@@ -475,15 +493,15 @@ const lagBarnehagedatoPeriode = (
     barnehagedato: string,
     color: CalendarPeriodColor,
     intl: IntlShape,
-    varselikon?: ReactElement,
+    varsel?: Varsel,
 ): CalendarPeriod => {
     return {
         fom: barnehagedato,
         tom: barnehagedato,
         color,
-        srText: intl.formatMessage({ id: 'kalender.barnehageplass' }),
+        srText: leggTilVarseltekst(intl.formatMessage({ id: 'kalender.barnehageplass' }), varsel, intl),
         icon: <TeddyBearFillIcon aria-hidden color="var(--ax-brand-beige-800)" width={25} height={25} />,
         iconFull: true,
-        cornerIcon: varselikon,
+        cornerIcon: lagVarselikon(varsel),
     };
 };
