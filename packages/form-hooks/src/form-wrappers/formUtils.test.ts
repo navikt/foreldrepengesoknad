@@ -1,6 +1,6 @@
 import { FieldErrors } from 'react-hook-form';
 
-import { ValidationReturnType, getError, getValidationRules, trimStringValues } from './formUtils';
+import { ValidationReturnType, getError, getValidationRules, parseDatoInput, trimStringValues } from './formUtils';
 
 interface TestForm {
     navn: string;
@@ -116,5 +116,34 @@ describe('trimStringValues', () => {
         expect(result.dato).toBe(dato);
         expect(result.vedlegg[0]?.file).toBe(fil);
         expect(result.vedlegg[0]?.navn).toBe('test.pdf');
+    });
+});
+
+describe('parseDatoInput', () => {
+    beforeEach(() => {
+        vi.useFakeTimers();
+        vi.setSystemTime(new Date('2026-12-03'));
+    });
+
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
+    it.each([
+        ['02.06.2026', '2026-06-02'],
+        ['2.6.2026', '2026-06-02'],
+        ['020626', '2026-06-02'],
+        ['02.06.26', '2026-06-02'],
+        ['2.6.26', '2026-06-02'],
+        ['01.01.46', '2046-01-01'],
+        ['01.01.47', '1947-01-01'],
+        ['010165', '1965-01-01'],
+        ['29.02.00', '2000-02-29'],
+    ])('skal tolke %s som %s', (input, forventet) => {
+        expect(parseDatoInput(input).format('YYYY-MM-DD')).toBe(forventet);
+    });
+
+    it.each(['31.02.26', '0206', '02062', '29.02.25', '1.2.3'])('skal avvise %s', (input) => {
+        expect(parseDatoInput(input).isValid()).toBe(false);
     });
 });
