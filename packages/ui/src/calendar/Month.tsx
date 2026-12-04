@@ -1,7 +1,7 @@
 import dayjs, { Dayjs } from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import React, { useMemo } from 'react';
-import { FormattedMessage } from 'react-intl';
+import { useIntl } from 'react-intl';
 
 import { Box, HGrid, Heading, VStack } from '@navikt/ds-react';
 
@@ -46,6 +46,7 @@ export const Month = React.memo(
         onKeyboardNavigation,
     }: Props) => {
         logOnLocalhost(`Rendering Month: ${month}-${year}`);
+        const intl = useIntl();
 
         const periodMap = useMemo(() => buildPeriodMap(periods), [periods]);
 
@@ -116,16 +117,21 @@ export const Month = React.memo(
 
                         {Array.from({ length: nrOfWeeks }).map((_, week) => {
                             const weekNr = firstDayOfMonth.add(week * 7 - (startWeekDay - 1), 'day').isoWeek();
+                            const weekLabel = showWeekNumbers
+                                ? intl.formatMessage({ id: 'Month.Uke' }, { ukenummer: weekNr })
+                                : undefined;
                             return (
                                 <HGrid key={`week-${weekNr}`} columns={nrOfColumns}>
                                     {showWeekNumbers && (
-                                        <div key={`weeknr-${weekNr}`} className={styles.weeknr}>
-                                            <span aria-hidden data-testid="ukenummer">
-                                                {weekNr}
-                                            </span>
-                                            <span className="sr-only">
-                                                <FormattedMessage id="Month.Uke" values={{ ukenummer: weekNr }} />
-                                            </span>
+                                        // Skjult for skjermleser fordi uken leses opp på datoknappene. Et eget stopp på
+                                        // ukenummeret gjør at piltaster virker å hoppe til datoer (fokus ligger på en dato).
+                                        <div
+                                            key={`weeknr-${weekNr}`}
+                                            className={styles.weeknr}
+                                            data-testid="ukenummer"
+                                            aria-hidden
+                                        >
+                                            {weekNr}
                                         </div>
                                     )}
                                     {Array.from({ length: 7 }).map((__, day) => {
@@ -148,6 +154,7 @@ export const Month = React.memo(
                                                 isoDate={formatDateIso(date)}
                                                 periodeColor={findDayColor(date, period)}
                                                 srText={period?.srText}
+                                                weekLabel={weekLabel}
                                                 isUpdated={period?.isUpdated}
                                                 isHoverPreview={hoverPreviewSet.has(formatDateIso(date))}
                                                 Icon={period?.icon}
