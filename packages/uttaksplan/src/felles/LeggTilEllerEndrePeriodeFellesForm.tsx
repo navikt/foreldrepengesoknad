@@ -28,7 +28,7 @@ import { useBlokkerendeAlert, useSkjemaKontekstuelleAlerts } from '../regler/ale
 import { useFeltSynlighet } from '../regler/synlighet/feltSynlighet';
 import { useForelderValgSynlighet } from '../regler/synlighet/forelderValg';
 import { ForelderValg } from '../regler/synlighet/types';
-import { erSamtidigUttakMedSøker, getAktivitetskravOptions, getAktivitetskravTekst } from '../utils/periodeUtils';
+import { erSamtidigUttakMedSøker, getAktivitetskravTekst } from '../utils/periodeUtils';
 import { prosentValideringGradering, valideringSamtidigUttak } from './uttaksplanValidatorer';
 
 dayjs.extend(isSameOrBefore);
@@ -327,6 +327,7 @@ export const LeggTilEllerEndrePeriodeFellesForm = ({ valgtePerioder, resetFormVa
         ønskerFlerbarnsdager,
         samtidigUttaksprosentMor,
         stillingsprosentMor,
+        skalDuKombinereArbeidOgUttakMor,
     });
 
     const forelderValgSynlighet = useForelderValgSynlighet(valgtePerioder, {
@@ -349,14 +350,18 @@ export const LeggTilEllerEndrePeriodeFellesForm = ({ valgtePerioder, resetFormVa
         }
     }, [forelder, enesteMuligeForelder, formMethods]);
 
-    // Aktivitetskravet kan slutte å gjelde uten at kontotypen endres, f.eks. når tidsperioden flyttes
-    // til før fødsel. Da er feltet skjult, men svaret ligger igjen i form-state og lagres på perioden.
-    const visAktivitetskravFelt = feltSynlighet.visAktivitetskravFelt;
+    const { visAktivitetskravFelt, aktivitetskravOptions } = feltSynlighet;
+    const erMorsAktivitetGyldig =
+        morsAktivitet === undefined || (visAktivitetskravFelt && aktivitetskravOptions.includes(morsAktivitet));
+
+    // Svaret ligger igjen i form-state og lagres på perioden når feltet skjules (f.eks. når perioden flyttes
+    // til før fødsel), eller når en lagret periode har et valg som ikke lenger tilbys (f.eks. ARBEID ved
+    // samtidig uttak).
     useEffect(() => {
-        if (!visAktivitetskravFelt && formMethods.getValues('morsAktivitet') !== undefined) {
+        if (!erMorsAktivitetGyldig) {
             formMethods.setValue('morsAktivitet', undefined, { shouldDirty: true });
         }
-    }, [visAktivitetskravFelt, formMethods]);
+    }, [erMorsAktivitetGyldig, formMethods]);
 
     const blokkerendeAlert = useBlokkerendeAlert({
         valgtePerioder,
@@ -682,37 +687,6 @@ export const LeggTilEllerEndrePeriodeFellesForm = ({ valgtePerioder, resetFormVa
                 </VStack>
             )}
 
-            {feltSynlighet.visAktivitetskravFelt && (
-                <>
-                    <hr className="text-ax-border-neutral-subtle" />
-                    <RhfSelect
-                        name="morsAktivitet"
-                        label={intl.formatMessage({ id: 'AktivitetskravSpørsmål.Label' })}
-                        control={formMethods.control}
-                        validate={[isRequired(intl.formatMessage({ id: 'AktivitetskravSpørsmål.Påkrevd' }))]}
-                        description={intl.formatMessage(
-                            { id: 'AktivitetskravSpørsmål.Description' },
-                            { erFarEllerMedmor: søker === 'FAR_MEDMOR', erMedmor: erMedmorDelAvSøknaden },
-                        )}
-                    >
-                        {getAktivitetskravOptions(
-                            feltSynlighet.visMorsAktivitetskravVedSamtidigUttak,
-                            feltSynlighet.erValgtPeriodeInnenforFørsteSeksUkerEtterFødsel,
-                        ).map((value) => {
-                            return (
-                                <option key={value} value={value}>
-                                    {getAktivitetskravTekst(value, intl)}
-                                </option>
-                            );
-                        })}
-                    </RhfSelect>
-                    {skjemaKontekstuelleAlerts.aktivitetskravDokumentasjon && (
-                        <Alert variant={skjemaKontekstuelleAlerts.aktivitetskravDokumentasjon.variant}>
-                            {skjemaKontekstuelleAlerts.aktivitetskravDokumentasjon.melding}
-                        </Alert>
-                    )}
-                </>
-            )}
             {forelder === 'BEGGE' && (
                 <>
                     <hr className="text-ax-border-neutral-subtle" />
@@ -912,6 +886,34 @@ export const LeggTilEllerEndrePeriodeFellesForm = ({ valgtePerioder, resetFormVa
                             </>
                         )}
                     </VStack>
+                </>
+            )}
+            {feltSynlighet.visAktivitetskravFelt && (
+                <>
+                    <hr className="text-ax-border-neutral-subtle" />
+                    <RhfSelect
+                        name="morsAktivitet"
+                        label={intl.formatMessage({ id: 'AktivitetskravSpørsmål.Label' })}
+                        control={formMethods.control}
+                        validate={[isRequired(intl.formatMessage({ id: 'AktivitetskravSpørsmål.Påkrevd' }))]}
+                        description={intl.formatMessage(
+                            { id: 'AktivitetskravSpørsmål.Description' },
+                            { erFarEllerMedmor: søker === 'FAR_MEDMOR', erMedmor: erMedmorDelAvSøknaden },
+                        )}
+                    >
+                        {aktivitetskravOptions.map((value) => {
+                            return (
+                                <option key={value} value={value}>
+                                    {getAktivitetskravTekst(value, intl)}
+                                </option>
+                            );
+                        })}
+                    </RhfSelect>
+                    {skjemaKontekstuelleAlerts.aktivitetskravDokumentasjon && (
+                        <Alert variant={skjemaKontekstuelleAlerts.aktivitetskravDokumentasjon.variant}>
+                            {skjemaKontekstuelleAlerts.aktivitetskravDokumentasjon.melding}
+                        </Alert>
+                    )}
                 </>
             )}
         </>
