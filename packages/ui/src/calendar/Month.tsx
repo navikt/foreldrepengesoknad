@@ -160,7 +160,11 @@ export const Month = React.memo(
                                                     key={`${year}-${month}-${date.date()}`}
                                                     isoDate={isoDate}
                                                     periodeColor={findDayColor(date, visiblePeriod)}
-                                                    srText={underlyingPeriod?.srText}
+                                                    srText={
+                                                        isWeekend(date) && !underlyingPeriod?.iconFull
+                                                            ? undefined
+                                                            : underlyingPeriod?.srText
+                                                    }
                                                     weekLabel={weekLabel}
                                                     isUpdated={visiblePeriod?.isUpdated}
                                                     isHoverPreview={hoverPreviewSet.has(isoDate)}

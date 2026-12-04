@@ -66,15 +66,11 @@ export const Day = React.memo(
         const isEditable = !!dateClickCallback;
         const isClickable = isEditable && !erHelg;
 
-        const helgSrText = isEditable
-            ? intl.formatMessage({ id: 'Calendar.Helg.KanIkkeVelges' })
-            : intl.formatMessage({ id: 'Calendar.Helg' });
-
         const srLabel = [
             `${date.format('dddd')} ${formaterDatoUtenDag(date)}`,
             srText,
             weekLabel,
-            erHelg ? helgSrText : undefined,
+            erHelg ? intl.formatMessage({ id: 'Calendar.Helg' }) : undefined,
         ]
             .filter(Boolean)
             .join(', ');

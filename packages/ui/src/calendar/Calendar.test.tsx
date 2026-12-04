@@ -119,7 +119,7 @@ describe('<Calendar>', () => {
         await userEvent.keyboard('{ArrowRight}');
 
         const lørdag = screen.getByRole('gridcell', {
-            name: 'lørdag 6. januar 2024, Uke 1, helg. Helgedager teller ikke med og kan ikke velges.',
+            name: 'lørdag 6. januar 2024, Uke 1, helg',
         });
         expect(lørdag).toHaveFocus();
         expect(lørdag).toHaveAttribute('aria-disabled', 'true');
@@ -142,6 +142,37 @@ describe('<Calendar>', () => {
             'aria-disabled',
         );
     });
+
+    it.each([true, false])(
+        'skal ikke lese periodeteksten på helgedager, men beholde merkedager på helg (redigerbar: %s)',
+        (redigerbar) => {
+            renderMedIntl(
+                <Calendar
+                    periods={[
+                        {
+                            fom: '2024-01-06',
+                            tom: '2024-01-06',
+                            color: 'NONE',
+                            srText: 'Termindato',
+                            icon: <span />,
+                            iconFull: true,
+                        },
+                        { fom: '2024-01-01', tom: '2024-01-31', color: 'BLUE', srText: 'Mors periode' },
+                    ]}
+                    firstDateInCalendar="2024-01-01"
+                    lastDateInCalendar="2024-01-31"
+                    setSelectedPeriods={redigerbar ? () => undefined : undefined}
+                />,
+            );
+
+            const rolle = redigerbar ? 'gridcell' : 'cell';
+            expect(
+                screen.getByRole(rolle, { name: 'lørdag 6. januar 2024, Termindato, Uke 1, helg' }),
+            ).toBeInTheDocument();
+            expect(screen.getByRole(rolle, { name: 'søndag 7. januar 2024, Uke 1, helg' })).toBeInTheDocument();
+            expect(screen.getByRole(rolle, { name: 'mandag 8. januar 2024, Mors periode, Uke 2' })).toBeInTheDocument();
+        },
+    );
 
     it('skal beholde fokus når piltast peker utenfor kalenderen', async () => {
         const { container } = renderMedIntl(

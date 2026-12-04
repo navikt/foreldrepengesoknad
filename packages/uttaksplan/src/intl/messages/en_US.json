@@ -293,7 +293,7 @@
     "UttaksplanKalender.VelgPeriode": "Period (from - to)",
     "UttaksplanKalender.VelgDagEllerPeriode": "Select days or period",
     "UttaksplanKalender.KalenderLabel": "Calendar for the leave plan",
-    "UttaksplanKalender.Tastaturinstruksjon": "Use the arrow keys to move between days, also into the next or previous month, and Enter or Space to select a day. When you have selected days, press Tab to go to «What do you want to change to?».",
+    "UttaksplanKalender.Tastaturinstruksjon": "Use the arrow keys to move between days, also into the next or previous month, and Enter or Space to select a day. When you have selected days, press Tab to go to «What do you want to change to?». Weekend days do not count and cannot be selected.",
     "UttaksplanKalender.Status.EnDagValgtPeriode": "{dato} is selected. Select an end date if you want to select a period, or press Tab to make changes.",
     "UttaksplanKalender.Status.EnDagValgtEnkeltdager": "{dato} is selected. Select more days, or press Tab to make changes.",
     "UttaksplanKalender.Status.PeriodeValgt": "{varighet} selected, from {fom} to {tom}. Press Tab to make changes.",

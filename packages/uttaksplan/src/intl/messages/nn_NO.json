@@ -293,7 +293,7 @@
     "UttaksplanKalender.VelgPeriode": "Periode (fra - til)",
     "UttaksplanKalender.VelgDagEllerPeriode": "Velg dager eller periode",
     "UttaksplanKalender.KalenderLabel": "Kalender for uttaksplanen",
-    "UttaksplanKalender.Tastaturinstruksjon": "Bruk piltastane for å flytta mellom dagane, også over i neste eller førre månad, og Enter eller mellomrom for å velja ein dag. Når du har valt dagar, trykkjer du Tab for å gå til «Kva vil du endra til?».",
+    "UttaksplanKalender.Tastaturinstruksjon": "Bruk piltastane for å flytta mellom dagane, også over i neste eller førre månad, og Enter eller mellomrom for å velja ein dag. Når du har valt dagar, trykkjer du Tab for å gå til «Kva vil du endra til?». Helgedagar tel ikkje med og kan ikkje veljast.",
     "UttaksplanKalender.Status.EnDagValgtPeriode": "{dato} er valt. Vel ein sluttdato viss du vil velja ein periode, eller trykk Tab for å endra.",
     "UttaksplanKalender.Status.EnDagValgtEnkeltdager": "{dato} er valt. Vel fleire dagar, eller trykk Tab for å endra.",
     "UttaksplanKalender.Status.PeriodeValgt": "{varighet} valt, frå {fom} til {tom}. Trykk Tab for å endra.",
