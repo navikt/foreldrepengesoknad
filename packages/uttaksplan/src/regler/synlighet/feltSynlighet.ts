@@ -8,6 +8,7 @@ import { getFloatFromString } from '@navikt/fp-utils';
 
 import { useUttaksplanData } from '../../context/UttaksplanDataContext';
 import { UttaksperiodeValidatorer } from '../../utils/UttaksperiodeValidatorer';
+import { getAktivitetskravOptions } from '../../utils/periodeUtils';
 import { Periode } from '../types';
 import { ForelderValg, Synlighetsregel } from './types';
 
@@ -43,6 +44,7 @@ type FeltSynlighetKontekst = {
     antallBarn: number;
     samtidigUttaksprosentMor: string | undefined;
     stillingsprosentMor: string | undefined;
+    skalDuKombinereArbeidOgUttakMor: boolean | undefined;
     familiesituasjon: Familiesituasjon;
     valgtePerioder: Periode[];
     familiehendelsedato: string;
@@ -61,10 +63,16 @@ const erFarMedmorUtenAleneomsorg = (k: FeltSynlighetKontekst) =>
     (k.kontoTypeFarMedmor === 'FORELDREPENGER' || k.kontoTypeFarMedmor === 'FELLESPERIODE') &&
     !k.ønskerFlerbarnsdager;
 
-const morsTotaleProsent = (k: FeltSynlighetKontekst) => {
-    const samtidigUttak = k.forelder === 'BEGGE' ? (getFloatFromString(k.samtidigUttaksprosentMor) ?? 0) : 0;
-    const stilling = k.forelder === 'BEGGE' ? (getFloatFromString(k.stillingsprosentMor) ?? 0) : 0;
-    return samtidigUttak + stilling;
+const morsTotaleProsent = (k: FeltSynlighetKontekst): number | undefined => {
+    const samtidigUttak = getFloatFromString(k.samtidigUttaksprosentMor);
+    if (samtidigUttak === undefined || k.skalDuKombinereArbeidOgUttakMor === undefined) {
+        return undefined;
+    }
+    if (!k.skalDuKombinereArbeidOgUttakMor) {
+        return samtidigUttak;
+    }
+    const stilling = getFloatFromString(k.stillingsprosentMor);
+    return stilling === undefined ? undefined : samtidigUttak + stilling;
 };
 
 export const VIS_FLERBARNSDAGER_SPØRSMÅL: Synlighetsregel<FeltSynlighetKontekst> = {
@@ -102,13 +110,17 @@ export const VIS_MORS_AKTIVITETSKRAV_VED_SAMTIDIG_UTTAK: Synlighetsregel<FeltSyn
     id: 'feltSynlighet.visMorsAktivitetskravVedSamtidigUttak',
     beskrivelse:
         'Ved samtidig uttak (forelder = Begge) på fellesperiode må mor utløse aktivitetskravet dersom hun ikke ' +
-        'samlet er minst 100 % på arbeid + samtidig uttak. Vises ikke hvis flerbarnsdager er valgt — da gjelder ' +
-        'ikke aktivitetskravet på samme måte.',
-    skalVises: (k) =>
-        !k.ønskerFlerbarnsdager &&
-        k.forelder === 'BEGGE' &&
-        k.kontoTypeFarMedmor === 'FELLESPERIODE' &&
-        morsTotaleProsent(k) < 100,
+        'samlet er minst 100 % på arbeid + samtidig uttak. Feltet er skjult til mors samtidige uttaksprosent er ' +
+        'fylt ut og spørsmålet om mor skal kombinere med arbeid er besvart (ved «Ja» må også stillingsprosent ' +
+        'være fylt ut). «Arbeid» er ikke et valg her, siden mors arbeid allerede er oppgitt som stillingsprosent. ' +
+        'Vises ikke hvis flerbarnsdager er valgt — da gjelder ikke aktivitetskravet på samme måte.',
+    skalVises: (k) => {
+        if (k.ønskerFlerbarnsdager || k.forelder !== 'BEGGE' || k.kontoTypeFarMedmor !== 'FELLESPERIODE') {
+            return false;
+        }
+        const totalProsent = morsTotaleProsent(k);
+        return totalProsent !== undefined && totalProsent < 100;
+    },
 };
 
 const erValgtPeriodeInnenforFørsteSeksUkerEtterFødsel = (k: FeltSynlighetKontekst) =>
@@ -196,7 +208,6 @@ const synlighetForFelter = (kontekst: FeltSynlighetKontekst) => ({
     visFlerbarnsdager: VIS_FLERBARNSDAGER_SPØRSMÅL.skalVises(kontekst),
     visMorOverføring: VIS_MOR_OVERFØRING.skalVises(kontekst),
     visFarMedmorOverføring: VIS_FAR_MEDMOR_OVERFØRING.skalVises(kontekst),
-    visMorsAktivitetskravVedSamtidigUttak: VIS_MORS_AKTIVITETSKRAV_VED_SAMTIDIG_UTTAK.skalVises(kontekst),
     visAktivitetskravFordiFedrekvoteFørsteSeksUker:
         VIS_AKTIVITETSKRAV_FORDI_FEDREKVOTE_FØRSTE_SEKS_UKER.skalVises(kontekst),
     visAktivitetskravFelt: VIS_AKTIVITETSKRAV_FELT.skalVises(kontekst),
@@ -204,7 +215,10 @@ const synlighetForFelter = (kontekst: FeltSynlighetKontekst) => ({
     visKombinereArbeidOgUttakMor: VIS_KOMBINERE_ARBEID_OG_UTTAK_MOR.skalVises(kontekst),
     visKombinereArbeidOgUttakFarMedmor: VIS_KOMBINERE_ARBEID_OG_UTTAK_FAR_MEDMOR.skalVises(kontekst),
     visInfoFedrekvoteRundtFødsel: VIS_INFO_FEDREKVOTE_RUNDT_FØDSEL.skalVises(kontekst),
-    erValgtPeriodeInnenforFørsteSeksUkerEtterFødsel: erValgtPeriodeInnenforFørsteSeksUkerEtterFødsel(kontekst),
+    aktivitetskravOptions: getAktivitetskravOptions(
+        VIS_MORS_AKTIVITETSKRAV_VED_SAMTIDIG_UTTAK.skalVises(kontekst),
+        erValgtPeriodeInnenforFørsteSeksUkerEtterFødsel(kontekst),
+    ),
 });
 
 type FormVerdier = {
@@ -214,4 +228,5 @@ type FormVerdier = {
     ønskerFlerbarnsdager: boolean | undefined;
     samtidigUttaksprosentMor: string | undefined;
     stillingsprosentMor: string | undefined;
+    skalDuKombinereArbeidOgUttakMor: boolean | undefined;
 };

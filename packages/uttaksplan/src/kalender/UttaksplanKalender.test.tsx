@@ -822,10 +822,12 @@ describe('UttaksplanKalender', () => {
         const samtidigprosentFar = screen.getByLabelText('Hvor mange prosent til far?');
         await userEvent.type(samtidigprosentFar, '50');
 
-        expect(screen.getByText('Hva skal mor gjøre i denne perioden?')).toBeInTheDocument();
+        expect(screen.queryByText('Hva skal mor gjøre i denne perioden?')).not.toBeInTheDocument();
 
         expect(screen.getByText('Skal mor kombinere foreldrepenger med arbeid?')).toBeInTheDocument();
         await userEvent.click(screen.getAllByText('Nei')[0]!);
+
+        expect(screen.getByText('Hva skal mor gjøre i denne perioden?')).toBeInTheDocument();
 
         expect(screen.getByText('Skal far kombinere foreldrepenger med arbeid?')).toBeInTheDocument();
         await userEvent.click(screen.getAllByText('Nei')[1]!);
@@ -835,7 +837,8 @@ describe('UttaksplanKalender', () => {
         expect(screen.getByText('Du må oppgi hva mor skal gjøre i denne perioden')).toBeInTheDocument();
 
         const aktivitetskravSelect = screen.getByLabelText('Hva skal mor gjøre i denne perioden?');
-        await userEvent.selectOptions(aktivitetskravSelect, 'Arbeid');
+        expect(within(aktivitetskravSelect).queryByRole('option', { name: 'Arbeid' })).not.toBeInTheDocument();
+        await userEvent.selectOptions(aktivitetskravSelect, 'UTDANNING');
 
         await userEvent.click(screen.getByText('Fortsett'));
 
@@ -846,6 +849,46 @@ describe('UttaksplanKalender', () => {
         await userEvent.click(screen.getByText('Lagre'));
 
         expect(within(september).getByTestId('day:7;dayColor:LIGHTGREENBLUE')).toBeInTheDocument();
+    });
+
+    it('mor og far tar samtidig uttak - lagret ARBEID som mors aktivitet må velges på nytt ved endring', async () => {
+        render(
+            <SamtidigUttak
+                perioder={[
+                    ...SamtidigUttak.args.perioder!.slice(0, 3),
+                    {
+                        fom: '2026-08-26',
+                        tom: '2026-09-04',
+                        annenPart: { forelder: 'FAR_MEDMOR', kontoType: 'FEDREKVOTE', flerbarnsdager: false },
+                    },
+                    {
+                        fom: '2026-09-07',
+                        tom: '2026-09-11',
+                        søker: { forelder: 'MOR', kontoType: 'MØDREKVOTE', samtidigUttak: 50, flerbarnsdager: false },
+                        annenPart: {
+                            forelder: 'FAR_MEDMOR',
+                            kontoType: 'FELLESPERIODE',
+                            samtidigUttak: 50,
+                            morsAktivitet: 'ARBEID',
+                            flerbarnsdager: false,
+                        },
+                    },
+                ]}
+            />,
+        );
+
+        const september = screen.getByTestId('year:2026;month:8');
+
+        await userEvent.click(within(september).getByText('7', { exact: true }));
+
+        await userEvent.click(screen.getByRole('button', { name: 'Utvid panel' }));
+        await userEvent.click(screen.getAllByText('Endre')[0]!);
+
+        expect(screen.getByLabelText('Hva skal mor gjøre i denne perioden?')).toHaveValue('');
+
+        await userEvent.click(screen.getByText('Fortsett'));
+
+        expect(screen.getByText('Du må oppgi hva mor skal gjøre i denne perioden')).toBeInTheDocument();
     });
 
     it('mor og far tar samtidig uttak - mindre enn 100 % samtidig uttak skal trigge krav om gradering', async () => {
@@ -867,8 +910,6 @@ describe('UttaksplanKalender', () => {
         expect(screen.getByText('Far skal ha?')).toBeInTheDocument();
         await userEvent.click(screen.getAllByText('Fellesperiode')[1]!);
 
-        await userEvent.selectOptions(screen.getByLabelText('Hva skal mor gjøre i denne perioden?'), 'ARBEID');
-
         const samtidigprosentMor = screen.getByLabelText('Hvor mange prosent til mor?');
         await userEvent.type(samtidigprosentMor, '40');
 
@@ -877,6 +918,7 @@ describe('UttaksplanKalender', () => {
 
         expect(screen.getByText('Skal mor kombinere foreldrepenger med arbeid?')).toBeInTheDocument();
         await userEvent.click(screen.getAllByText('Nei')[0]!);
+        await userEvent.selectOptions(screen.getByLabelText('Hva skal mor gjøre i denne perioden?'), 'UTDANNING');
 
         expect(screen.getByText('Skal far kombinere foreldrepenger med arbeid?')).toBeInTheDocument();
         await userEvent.click(screen.getAllByText('Nei')[1]!);
@@ -932,8 +974,6 @@ describe('UttaksplanKalender', () => {
         expect(screen.getByText('Far skal ha?')).toBeInTheDocument();
         await userEvent.click(screen.getAllByText('Fellesperiode')[1]!);
 
-        await userEvent.selectOptions(screen.getByLabelText('Hva skal mor gjøre i denne perioden?'), 'ARBEID');
-
         const samtidigprosentMor = screen.getByLabelText('Hvor mange prosent til mor?');
         await userEvent.type(samtidigprosentMor, '60');
 
@@ -942,6 +982,7 @@ describe('UttaksplanKalender', () => {
 
         expect(screen.getByText('Skal mor kombinere foreldrepenger med arbeid?')).toBeInTheDocument();
         await userEvent.click(screen.getAllByText('Nei')[0]!);
+        await userEvent.selectOptions(screen.getByLabelText('Hva skal mor gjøre i denne perioden?'), 'UTDANNING');
 
         expect(screen.getByText('Skal far kombinere foreldrepenger med arbeid?')).toBeInTheDocument();
         await userEvent.click(screen.getAllByText('Nei')[1]!);
