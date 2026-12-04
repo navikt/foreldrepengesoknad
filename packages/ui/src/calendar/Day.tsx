@@ -85,7 +85,7 @@ export const Day = React.memo(
                               )
                         : undefined
                 }
-                aria-label={formaterDatoUtenDag(date) + (srText ? `, ${srText}` : '')}
+                aria-label={`${date.format('dddd')} ${formaterDatoUtenDag(date)}` + (srText ? `, ${srText}` : '')}
             >
                 {(!Icon || (!iconFull && periodeColor === 'GRAY')) && <span>{day}</span>}
 

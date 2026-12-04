@@ -1,6 +1,7 @@
 import dayjs, { Dayjs } from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import { KeyboardEvent, MutableRefObject, useMemo, useRef } from 'react';
+import { FormattedMessage } from 'react-intl';
 
 import { BodyShort } from '@navikt/ds-react';
 
@@ -118,13 +119,10 @@ export const Manedsvisning = ({
 
     const ukedagNavn = useMemo(
         () =>
-            Array.from({ length: 7 }, (_, i) =>
-                capitalizeFirstLetter(
-                    dayjs()
-                        .isoWeekday(i + 1)
-                        .format('dd'),
-                ),
-            ),
+            Array.from({ length: 7 }, (_, i) => {
+                const ukedag = dayjs().isoWeekday(i + 1);
+                return { kort: capitalizeFirstLetter(ukedag.format('dd')), fullt: ukedag.format('dddd') };
+            }),
         [],
     );
 
@@ -208,14 +206,15 @@ export const Manedsvisning = ({
             >
                 <div className="contents">
                     {showWeekNumbers && <div className={cx(GRID_HEAD_KLASSE, 'bg-ax-bg-neutral-soft')} aria-hidden />}
-                    {ukedagNavn.map((navn, i) => {
+                    {ukedagNavn.map(({ kort, fullt }, i) => {
                         const erHelg = i >= 5;
                         if (hideWeekend && erHelg) {
                             return null;
                         }
                         return (
-                            <div key={navn} className={cx(GRID_HEAD_KLASSE, erHelg && 'bg-ax-bg-neutral-soft')}>
-                                {navn}
+                            <div key={kort} className={cx(GRID_HEAD_KLASSE, erHelg && 'bg-ax-bg-neutral-soft')}>
+                                <span aria-hidden>{kort}</span>
+                                <span className="sr-only">{fullt}</span>
                             </div>
                         );
                     })}
@@ -266,9 +265,13 @@ const UkeRad = ({
                         'text-xs font-medium text-ax-text-neutral-subtle',
                         !erSisteRad && 'border-b',
                     )}
-                    data-testid="ukenummer"
                 >
-                    {uke.ukenummer}
+                    <span aria-hidden data-testid="ukenummer">
+                        {uke.ukenummer}
+                    </span>
+                    <span className="sr-only">
+                        <FormattedMessage id="Month.Uke" values={{ ukenummer: uke.ukenummer }} />
+                    </span>
                 </div>
             )}
             {uke.dager.map((dag, dagIndex) => {
@@ -331,7 +334,7 @@ const Dagcelle = ({
                         className={HENDELSEKNAPP_INTERAKTIV_KLASSE}
                         onClick={() => dateClickCallback(dag.iso)}
                         onKeyDown={onTastetrykk}
-                        aria-label={`${dag.dato.format('D. MMMM YYYY')}, ${dag.hendelse.label}`}
+                        aria-label={`${dag.dato.format('dddd D. MMMM YYYY')}, ${dag.hendelse.label}`}
                     >
                         <span className="h-5 w-5" aria-hidden>
                             {dag.hendelse.ikon}
@@ -431,7 +434,7 @@ const MicroCard = ({
                 className={kortKlasse}
                 onClick={() => dateClickCallback(iso)}
                 onKeyDown={onTastetrykk}
-                aria-label={`${dayjs(iso).format('D. MMMM YYYY')}, ${periode.srText}`}
+                aria-label={`${dayjs(iso).format('dddd D. MMMM YYYY')}, ${periode.srText}`}
             />
         </div>
     );

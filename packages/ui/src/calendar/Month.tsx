@@ -1,6 +1,7 @@
 import dayjs, { Dayjs } from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import React, { useMemo } from 'react';
+import { FormattedMessage } from 'react-intl';
 
 import { Box, HGrid, Heading, VStack } from '@navikt/ds-react';
 
@@ -82,7 +83,10 @@ export const Month = React.memo(
 
         const nrOfColumns = showWeekNumbers ? 8 : 7;
 
-        const weekdayHeaders = Array.from({ length: 7 }, (_, i) => firstDayOfMonth.isoWeekday(i + 1).format('dd'));
+        const weekdayHeaders = Array.from({ length: 7 }, (_, i) => {
+            const weekday = firstDayOfMonth.isoWeekday(i + 1);
+            return { short: weekday.format('dd'), full: weekday.format('dddd') };
+        });
 
         return (
             <Box
@@ -102,9 +106,10 @@ export const Month = React.memo(
                     <div>
                         <HGrid columns={nrOfColumns}>
                             {showWeekNumbers && <div className={styles.weeknr} />}
-                            {weekdayHeaders.map((dayLabel) => (
-                                <div key={dayLabel} className={styles.weekday}>
-                                    {dayLabel}
+                            {weekdayHeaders.map(({ short, full }) => (
+                                <div key={short} className={styles.weekday}>
+                                    <span aria-hidden>{short}</span>
+                                    <span className="sr-only">{full}</span>
                                 </div>
                             ))}
                         </HGrid>
@@ -114,8 +119,13 @@ export const Month = React.memo(
                             return (
                                 <HGrid key={`week-${weekNr}`} columns={nrOfColumns}>
                                     {showWeekNumbers && (
-                                        <div key={`weeknr-${weekNr}`} className={styles.weeknr} data-testid="ukenummer">
-                                            {weekNr}
+                                        <div key={`weeknr-${weekNr}`} className={styles.weeknr}>
+                                            <span aria-hidden data-testid="ukenummer">
+                                                {weekNr}
+                                            </span>
+                                            <span className="sr-only">
+                                                <FormattedMessage id="Month.Uke" values={{ ukenummer: weekNr }} />
+                                            </span>
                                         </div>
                                     )}
                                     {Array.from({ length: 7 }).map((__, day) => {
