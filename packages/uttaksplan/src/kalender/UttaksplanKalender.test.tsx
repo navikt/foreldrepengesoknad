@@ -19,6 +19,7 @@ const {
     MorOverførerFarsKvote,
     SamtidigUttak,
     MorSøkerOgFarHarEøsPeriode,
+    FarSøkerOgMorHarEøsPeriode,
     MarkerPeriodeNårFarHarFellesperiodeOgMorsAktivitetMåFyllesUt,
     MarkerFødselsdatoNårGraderingsaktivitetMangler,
     MarkerPeriodeNårGraderingsaktivitetMangler,
@@ -1095,6 +1096,50 @@ describe('UttaksplanKalender', () => {
         await userEvent.click(screen.getByText('Lagre'));
 
         expect(within(september).getByTestId('day:7;dayColor:LIGHTGREENBLUE')).toBeInTheDocument();
+    });
+
+    it('skal lese opp at mors aktivitet mangler på dager med varselikon', async () => {
+        render(<MarkerPeriodeNårFarHarFellesperiodeOgMorsAktivitetMåFyllesUt />);
+
+        const juli = await screen.findByTestId('year:2024;month:6');
+
+        expect(within(juli).getByTestId('day:3;dayColor:GREEN;with-icon')).toHaveAccessibleName(
+            expect.stringContaining('Du må fylle ut informasjon om mors aktivitet i denne perioden'),
+        );
+    });
+
+    it('skal lese opp at arbeidsgiver mangler, også på fødselsdatoen med varsel i hjørnet', async () => {
+        render(<MarkerFødselsdatoNårGraderingsaktivitetMangler />);
+
+        const januar = await screen.findByTestId('year:2027;month:0');
+        const varseltekst = 'Du må velge hvor du skal jobbe samtidig som du har foreldrepenger i denne perioden';
+
+        expect(
+            within(januar).getByTestId('day:6;dayColor:GREENSTRIPED;with-icon;with-corner-icon'),
+        ).toHaveAccessibleName(expect.stringContaining(varseltekst));
+        expect(within(januar).getByTestId('day:7;dayColor:GREENSTRIPED;with-icon')).toHaveAccessibleName(
+            expect.stringContaining(varseltekst),
+        );
+    });
+
+    it('skal lese opp mor som eier av EØS-perioden når far søker', () => {
+        render(<FarSøkerOgMorHarEøsPeriode />);
+
+        const april = screen.getByTestId('year:2024;month:3');
+        const eøsDag = within(april).getByTestId('day:10', { exact: false });
+
+        expect(eøsDag).toHaveAccessibleName(expect.stringContaining('Perioden til Hanne.'));
+        expect(eøsDag).not.toHaveAccessibleName(expect.stringContaining('Hans'));
+    });
+
+    it('skal lese opp far som den som kan miste tapte dager når far søker', () => {
+        render(<FarSøkerMedTapteDagerOgFerie />);
+
+        const juli = screen.getByTestId('year:2021;month:6');
+
+        expect(within(juli).getByTestId('day:12;dayColor:BLACK')).toHaveAccessibleName(
+            expect.stringContaining('Dager Hans kan miste'),
+        );
     });
 
     it('skal vise meldinger om at en må fylle ut mors aktivitet når en har stjernemerkede perioder', async () => {
