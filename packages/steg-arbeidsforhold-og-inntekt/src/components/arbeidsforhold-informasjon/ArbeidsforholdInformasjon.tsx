@@ -163,6 +163,7 @@ export const ArbeidsforholdInformasjon = ({
             </BodyShort>
             <ArbeidsforholdDefinisjoner appOrigin={appOrigin} />
             <HarIkkeArbeidsforhold harArbeidsforhold={harArbeidsforhold} />
+            <HarIkkeNæring harNæring={registrerteNæringer.length > 0} />
             <HarArbeidsforhold harArbeidsforhold={harArbeidsforhold} arbeidsforhold={arbeidsforhold} />
             {harArbeidsforhold && (
                 <ReadMore
@@ -181,7 +182,6 @@ export const ArbeidsforholdInformasjon = ({
                 </ReadMore>
             )}
             <FrilansOppdrag frilansoppdrag={frilansoppdrag} />
-            <HarIkkeNæring harNæring={registrerteNæringer.length > 0} />
             <SelvstendigNæring registrerteNæringer={registrerteNæringer} />
             <ManueltLagtTilNæring egenNæring={egenNæring} onRemove={onRemoveEgenNæring} />
             <AndreInntektskilderBox andreInntektskilder={andreInntektskilder} onRemove={onRemoveAndreInntekt} />
