@@ -1,9 +1,9 @@
 import dayjs, { Dayjs } from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
-import React, { useMemo } from 'react';
+import React, { useId, useMemo } from 'react';
 import { useIntl } from 'react-intl';
 
-import { Box, HGrid, Heading, VStack } from '@navikt/ds-react';
+import { Box, Heading, VStack } from '@navikt/ds-react';
 
 import { ISO_DATE_FORMAT } from '@navikt/fp-constants';
 import { capitalizeFirstLetter, formatDateIso } from '@navikt/fp-utils';
@@ -24,6 +24,7 @@ interface Props {
     moveFocusToActiveDate: boolean;
     pendingFom: string | undefined;
     hoverDate: string | undefined;
+    describedById?: string;
     dateClickCallback?: (date: string) => void;
     onDateHover?: (date: string | undefined) => void;
     onDayFocus: (date: Dayjs) => void;
@@ -40,6 +41,7 @@ export const Month = React.memo(
         moveFocusToActiveDate,
         pendingFom,
         hoverDate,
+        describedById,
         dateClickCallback,
         onDateHover,
         onDayFocus,
@@ -47,8 +49,10 @@ export const Month = React.memo(
     }: Props) => {
         logOnLocalhost(`Rendering Month: ${month}-${year}`);
         const intl = useIntl();
+        const headingId = useId();
+        const isEditable = !!dateClickCallback;
 
-        const periodMap = useMemo(() => buildPeriodMap(periods), [periods]);
+        const { periodMap, selectedPeriodMap } = useMemo(() => buildPeriodMaps(periods), [periods]);
 
         const firstDayOfMonth = dayjs().year(year).month(month).startOf('month');
 
@@ -82,8 +86,6 @@ export const Month = React.memo(
 
         const nrOfWeeks = Math.ceil((daysInMonth + (startWeekDay - 1) + (7 - endWeekDay)) / 7);
 
-        const nrOfColumns = showWeekNumbers ? 8 : 7;
-
         const weekdayHeaders = Array.from({ length: 7 }, (_, i) => {
             const weekday = firstDayOfMonth.isoWeekday(i + 1);
             return { short: weekday.format('dd'), full: weekday.format('dddd') };
@@ -100,80 +102,87 @@ export const Month = React.memo(
                 data-month-key={`${year}-${month}`}
             >
                 <VStack gap="space-12">
-                    <Heading size="small" level="4" align="center">
+                    <Heading id={headingId} size="small" level="4" align="center">
                         {`${capitalizeFirstLetter(firstDayOfMonth.format('MMMM'))} ${year}`}
                     </Heading>
 
-                    <div>
-                        <HGrid columns={nrOfColumns}>
-                            {showWeekNumbers && <div className={styles.weeknr} />}
-                            {weekdayHeaders.map(({ short, full }) => (
-                                <div key={short} className={styles.weekday}>
-                                    <span aria-hidden>{short}</span>
-                                    <span className="sr-only">{full}</span>
-                                </div>
-                            ))}
-                        </HGrid>
+                    <table
+                        className={styles.table}
+                        role={isEditable ? 'grid' : undefined}
+                        aria-labelledby={headingId}
+                        aria-multiselectable={isEditable ? true : undefined}
+                        aria-describedby={isEditable ? describedById : undefined}
+                    >
+                        <thead>
+                            <tr>
+                                {showWeekNumbers && <td aria-hidden className={styles.weeknr} />}
+                                {weekdayHeaders.map(({ short, full }) => (
+                                    <th key={short} scope="col" className={styles.weekday}>
+                                        <span aria-hidden>{short}</span>
+                                        <span className="sr-only">{full}</span>
+                                    </th>
+                                ))}
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {Array.from({ length: nrOfWeeks }).map((_, week) => {
+                                const weekNr = firstDayOfMonth.add(week * 7 - (startWeekDay - 1), 'day').isoWeek();
+                                const weekLabel = showWeekNumbers
+                                    ? intl.formatMessage({ id: 'Month.Uke' }, { ukenummer: weekNr })
+                                    : undefined;
+                                return (
+                                    <tr key={`week-${weekNr}`}>
+                                        {showWeekNumbers && (
+                                            // Skjult for skjermleser fordi uken leses opp på datoene.
+                                            <td className={styles.weeknr} data-testid="ukenummer" aria-hidden>
+                                                {weekNr}
+                                            </td>
+                                        )}
+                                        {Array.from({ length: 7 }).map((__, day) => {
+                                            const cellIndex = week * 7 + day;
+                                            const isBeforeMonth = week === 0 && day < startWeekDay - 1;
+                                            const isAfterMonth = week === nrOfWeeks - 1 && day >= endWeekDay;
 
-                        {Array.from({ length: nrOfWeeks }).map((_, week) => {
-                            const weekNr = firstDayOfMonth.add(week * 7 - (startWeekDay - 1), 'day').isoWeek();
-                            const weekLabel = showWeekNumbers
-                                ? intl.formatMessage({ id: 'Month.Uke' }, { ukenummer: weekNr })
-                                : undefined;
-                            return (
-                                <HGrid key={`week-${weekNr}`} columns={nrOfColumns}>
-                                    {showWeekNumbers && (
-                                        // Skjult for skjermleser fordi uken leses opp på datoknappene. Et eget stopp på
-                                        // ukenummeret gjør at piltaster virker å hoppe til datoer (fokus ligger på en dato).
-                                        <div
-                                            key={`weeknr-${weekNr}`}
-                                            className={styles.weeknr}
-                                            data-testid="ukenummer"
-                                            aria-hidden
-                                        >
-                                            {weekNr}
-                                        </div>
-                                    )}
-                                    {Array.from({ length: 7 }).map((__, day) => {
-                                        const cellIndex = week * 7 + day;
-                                        const isBeforeMonth = week === 0 && day < startWeekDay - 1;
-                                        const isAfterMonth = week === nrOfWeeks - 1 && day >= endWeekDay;
+                                            if (isBeforeMonth || isAfterMonth) {
+                                                return <td key={`empty-${cellIndex}`} />;
+                                            }
 
-                                        if (isBeforeMonth || isAfterMonth) {
-                                            return <div key={`empty-${cellIndex}`} />;
-                                        }
+                                            const date = firstDayOfMonth.add(cellIndex - (startWeekDay - 1), 'day');
+                                            const isoDate = formatDateIso(date);
 
-                                        const date = firstDayOfMonth.add(cellIndex - (startWeekDay - 1), 'day');
+                                            const underlyingPeriod = periodMap.get(isoDate);
+                                            const selectedPeriod = selectedPeriodMap.get(isoDate);
+                                            const visiblePeriod = selectedPeriod ?? underlyingPeriod;
+                                            const isActive = !!activeDate?.isSame(date, 'day');
 
-                                        const period = periodMap.get(formatDateIso(date));
-                                        const isActive = !!activeDate?.isSame(date, 'day');
-
-                                        return (
-                                            <Day
-                                                key={`${year}-${month}-${date.date()}`}
-                                                isoDate={formatDateIso(date)}
-                                                periodeColor={findDayColor(date, period)}
-                                                srText={period?.srText}
-                                                weekLabel={weekLabel}
-                                                isUpdated={period?.isUpdated}
-                                                isHoverPreview={hoverPreviewSet.has(formatDateIso(date))}
-                                                Icon={period?.icon}
-                                                iconFull={period?.iconFull}
-                                                CornerIcon={period?.cornerIcon}
-                                                shape={getDayShape(date, periodMap, hoverPreviewSet)}
-                                                dateClickCallback={dateClickCallback}
-                                                onDateHover={onDateHover}
-                                                isActive={isActive}
-                                                shouldMoveFocus={isActive && moveFocusToActiveDate}
-                                                onDayFocus={onDayFocus}
-                                                onKeyboardNavigation={onKeyboardNavigation}
-                                            />
-                                        );
-                                    })}
-                                </HGrid>
-                            );
-                        })}
-                    </div>
+                                            return (
+                                                <Day
+                                                    key={`${year}-${month}-${date.date()}`}
+                                                    isoDate={isoDate}
+                                                    periodeColor={findDayColor(date, visiblePeriod)}
+                                                    srText={underlyingPeriod?.srText}
+                                                    weekLabel={weekLabel}
+                                                    isUpdated={visiblePeriod?.isUpdated}
+                                                    isHoverPreview={hoverPreviewSet.has(isoDate)}
+                                                    Icon={visiblePeriod?.icon}
+                                                    iconFull={visiblePeriod?.iconFull}
+                                                    CornerIcon={visiblePeriod?.cornerIcon}
+                                                    shape={getDayShape(date, selectedPeriodMap, hoverPreviewSet)}
+                                                    dateClickCallback={dateClickCallback}
+                                                    onDateHover={onDateHover}
+                                                    isActive={isActive}
+                                                    isSelected={!!selectedPeriod}
+                                                    shouldMoveFocus={isActive && moveFocusToActiveDate}
+                                                    onDayFocus={onDayFocus}
+                                                    onKeyboardNavigation={onKeyboardNavigation}
+                                                />
+                                            );
+                                        })}
+                                    </tr>
+                                );
+                            })}
+                        </tbody>
+                    </table>
                 </VStack>
             </Box>
         );
@@ -206,12 +215,12 @@ export const Month = React.memo(
 
 const getDayShape = (
     date: dayjs.Dayjs,
-    periodMap: Map<string, CalendarPeriod>,
+    selectedPeriodMap: Map<string, CalendarPeriod>,
     hoverPreviewSet: Set<string>,
 ): DayShape => {
     const key = date.format(ISO_DATE_FORMAT);
     const isInPreview = hoverPreviewSet.has(key);
-    const isInSelectedPeriod = periodMap.get(key)?.isSelected;
+    const isInSelectedPeriod = selectedPeriodMap.has(key);
 
     if (!isInSelectedPeriod && !isInPreview) {
         return 'square';
@@ -220,8 +229,8 @@ const getDayShape = (
     const prevKey = getPreviousWeekday(date).format(ISO_DATE_FORMAT);
     const nextKey = getNextWeekday(date).format(ISO_DATE_FORMAT);
 
-    const prevActive = isInPreview ? hoverPreviewSet.has(prevKey) : periodMap.get(prevKey)?.isSelected;
-    const nextActive = isInPreview ? hoverPreviewSet.has(nextKey) : periodMap.get(nextKey)?.isSelected;
+    const prevActive = isInPreview ? hoverPreviewSet.has(prevKey) : selectedPeriodMap.has(prevKey);
+    const nextActive = isInPreview ? hoverPreviewSet.has(nextKey) : selectedPeriodMap.has(nextKey);
 
     if (!prevActive && !nextActive) {
         return 'square';
@@ -260,18 +269,20 @@ const findDayColor = (date: Dayjs, period?: CalendarPeriod): CalendarPeriodColor
     return isWeekend(date) ? 'GRAY' : period.color;
 };
 
-const buildPeriodMap = (periods: CalendarPeriod[]) => {
-    const map = new Map<string, CalendarPeriod>();
+const buildPeriodMaps = (periods: CalendarPeriod[]) => {
+    const periodMap = new Map<string, CalendarPeriod>();
+    const selectedPeriodMap = new Map<string, CalendarPeriod>();
     for (const period of periods) {
+        const map = period.isSelected ? selectedPeriodMap : periodMap;
         let current = dayjs(period.fom);
         const end = dayjs(period.tom);
         while (!current.isAfter(end, 'day')) {
             const iso = current.format('YYYY-MM-DD');
-            if (!map.has(iso) || period.isSelected) {
+            if (!map.has(iso)) {
                 map.set(iso, period);
             }
             current = current.add(1, 'day');
         }
     }
-    return map;
+    return { periodMap, selectedPeriodMap };
 };

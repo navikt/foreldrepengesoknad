@@ -7,15 +7,12 @@ import { Calendar } from './Calendar';
 import { CalendarPeriod } from './types/CalendarPeriod';
 import { CalendarPeriodColor } from './types/CalendarPeriodColor';
 
-const getSrTextForSelectedPeriod = () => '';
-
 const meta = {
     title: 'Calendar',
     component: Calendar,
     args: {
         firstDateInCalendar: '2024-01-31',
         lastDateInCalendar: '2024-08-30',
-        getSrTextForSelectedPeriod,
         periods: [
             {
                 fom: '2024-01-31',
