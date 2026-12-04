@@ -28,7 +28,7 @@ import { useBlokkerendeAlert, useSkjemaKontekstuelleAlerts } from '../regler/ale
 import { useFeltSynlighet } from '../regler/synlighet/feltSynlighet';
 import { useForelderValgSynlighet } from '../regler/synlighet/forelderValg';
 import { ForelderValg } from '../regler/synlighet/types';
-import { erSamtidigUttakMedSøker, getAktivitetskravOptions, getAktivitetskravTekst } from '../utils/periodeUtils';
+import { erSamtidigUttakMedSøker, getAktivitetskravTekst } from '../utils/periodeUtils';
 import { prosentValideringGradering, valideringSamtidigUttak } from './uttaksplanValidatorer';
 
 dayjs.extend(isSameOrBefore);
@@ -350,15 +350,7 @@ export const LeggTilEllerEndrePeriodeFellesForm = ({ valgtePerioder, resetFormVa
         }
     }, [forelder, enesteMuligeForelder, formMethods]);
 
-    const {
-        visAktivitetskravFelt,
-        visMorsAktivitetskravVedSamtidigUttak,
-        erValgtPeriodeInnenforFørsteSeksUkerEtterFødsel,
-    } = feltSynlighet;
-    const aktivitetskravOptions = getAktivitetskravOptions(
-        visMorsAktivitetskravVedSamtidigUttak,
-        erValgtPeriodeInnenforFørsteSeksUkerEtterFødsel,
-    );
+    const { visAktivitetskravFelt, aktivitetskravOptions } = feltSynlighet;
     const erMorsAktivitetGyldig =
         morsAktivitet === undefined || (visAktivitetskravFelt && aktivitetskravOptions.includes(morsAktivitet));
 

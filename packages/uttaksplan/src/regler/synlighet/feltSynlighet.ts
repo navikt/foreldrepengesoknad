@@ -8,6 +8,7 @@ import { getFloatFromString } from '@navikt/fp-utils';
 
 import { useUttaksplanData } from '../../context/UttaksplanDataContext';
 import { UttaksperiodeValidatorer } from '../../utils/UttaksperiodeValidatorer';
+import { getAktivitetskravOptions } from '../../utils/periodeUtils';
 import { Periode } from '../types';
 import { ForelderValg, Synlighetsregel } from './types';
 
@@ -207,7 +208,6 @@ const synlighetForFelter = (kontekst: FeltSynlighetKontekst) => ({
     visFlerbarnsdager: VIS_FLERBARNSDAGER_SPØRSMÅL.skalVises(kontekst),
     visMorOverføring: VIS_MOR_OVERFØRING.skalVises(kontekst),
     visFarMedmorOverføring: VIS_FAR_MEDMOR_OVERFØRING.skalVises(kontekst),
-    visMorsAktivitetskravVedSamtidigUttak: VIS_MORS_AKTIVITETSKRAV_VED_SAMTIDIG_UTTAK.skalVises(kontekst),
     visAktivitetskravFordiFedrekvoteFørsteSeksUker:
         VIS_AKTIVITETSKRAV_FORDI_FEDREKVOTE_FØRSTE_SEKS_UKER.skalVises(kontekst),
     visAktivitetskravFelt: VIS_AKTIVITETSKRAV_FELT.skalVises(kontekst),
@@ -215,7 +215,10 @@ const synlighetForFelter = (kontekst: FeltSynlighetKontekst) => ({
     visKombinereArbeidOgUttakMor: VIS_KOMBINERE_ARBEID_OG_UTTAK_MOR.skalVises(kontekst),
     visKombinereArbeidOgUttakFarMedmor: VIS_KOMBINERE_ARBEID_OG_UTTAK_FAR_MEDMOR.skalVises(kontekst),
     visInfoFedrekvoteRundtFødsel: VIS_INFO_FEDREKVOTE_RUNDT_FØDSEL.skalVises(kontekst),
-    erValgtPeriodeInnenforFørsteSeksUkerEtterFødsel: erValgtPeriodeInnenforFørsteSeksUkerEtterFødsel(kontekst),
+    aktivitetskravOptions: getAktivitetskravOptions(
+        VIS_MORS_AKTIVITETSKRAV_VED_SAMTIDIG_UTTAK.skalVises(kontekst),
+        erValgtPeriodeInnenforFørsteSeksUkerEtterFødsel(kontekst),
+    ),
 });
 
 type FormVerdier = {
