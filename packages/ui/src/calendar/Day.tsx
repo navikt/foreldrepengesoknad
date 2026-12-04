@@ -14,6 +14,7 @@ type Props = {
     isoDate: string;
     periodeColor: CalendarPeriodColor;
     isActive: boolean;
+    isSelected: boolean;
     shouldMoveFocus: boolean;
     srText?: string;
     weekLabel?: string;
@@ -34,6 +35,7 @@ export const Day = React.memo(
         isoDate,
         periodeColor,
         isActive,
+        isSelected,
         shouldMoveFocus,
         srText,
         weekLabel,
@@ -53,74 +55,88 @@ export const Day = React.memo(
         const day = date.date();
         const erHelg = isWeekend(date);
 
-        const buttonRef = React.useRef<HTMLButtonElement>(null);
+        const cellRef = React.useRef<HTMLTableCellElement>(null);
 
         React.useEffect(() => {
             if (shouldMoveFocus) {
-                buttonRef.current?.focus();
+                cellRef.current?.focus();
             }
         }, [shouldMoveFocus]);
 
-        const isClickable = !!dateClickCallback && !erHelg;
+        const isEditable = !!dateClickCallback;
+        const isClickable = isEditable && !erHelg;
 
-        const helgSrText = dateClickCallback
-            ? intl.formatMessage({ id: 'Calendar.Helg.KanIkkeVelges' })
-            : intl.formatMessage({ id: 'Calendar.Helg' });
-
-        const ariaLabel = [
+        const srLabel = [
             `${date.format('dddd')} ${formaterDatoUtenDag(date)}`,
             srText,
             weekLabel,
-            erHelg ? helgSrText : undefined,
+            erHelg ? intl.formatMessage({ id: 'Calendar.Helg' }) : undefined,
         ]
             .filter(Boolean)
             .join(', ');
 
+        const testId = `day:${day};dayColor:${periodeColor}${Icon ? ';with-icon' : ''}${CornerIcon ? ';with-corner-icon' : ''}`;
+
+        // Teksten ligger som innhold i cellen og ikke som aria-label, fordi skjermlesere i lesemodus
+        // leser innholdet i tabellceller og ofte overser aria-label på td.
+        const innhold = (
+            <>
+                <div
+                    aria-hidden
+                    className={styles.days}
+                    data-shape={shape}
+                    data-clickable={isClickable}
+                    data-fade-in={isUpdated}
+                    data-periode-color={periodeColor}
+                    data-hover-preview={isHoverPreview && !erHelg && periodeColor !== 'DARKBLUE'}
+                >
+                    {(!Icon || (!iconFull && periodeColor === 'GRAY')) && <span>{day}</span>}
+
+                    {Icon && iconFull && (
+                        <>
+                            {Icon}
+                            {CornerIcon && <div className={styles.cornerIcon}>{CornerIcon}</div>}
+                        </>
+                    )}
+                    {Icon && !iconFull && periodeColor !== 'GRAY' && (
+                        <>
+                            <span>{day}</span>
+                            <div className={styles.icon}>{Icon}</div>
+                        </>
+                    )}
+                </div>
+                <span className="sr-only">{srLabel}</span>
+            </>
+        );
+
+        if (!isEditable) {
+            return (
+                <td data-testid={testId} className={styles.cell}>
+                    {innhold}
+                </td>
+            );
+        }
+
+        // Fokus og valgt-status ligger på selve cellen, som i ARIA APG Date Picker. Skjermlesere leser
+        // ikke alltid opp aria-selected på cellen når fokus står på en knapp inni den.
         return (
-            <button
-                ref={buttonRef}
-                type="button"
-                data-testid={`day:${day};dayColor:${periodeColor}${Icon ? ';with-icon' : ''}${CornerIcon ? ';with-corner-icon' : ''}`}
-                data-shape={shape}
-                data-clickable={isClickable}
-                data-fade-in={isUpdated}
-                data-periode-color={periodeColor}
-                data-hover-preview={isHoverPreview && !erHelg && periodeColor !== 'DARKBLUE'}
+            <td
+                ref={cellRef}
+                role="gridcell"
+                data-testid={testId}
+                className={styles.cell}
                 tabIndex={isActive ? 0 : -1}
-                className={styles.days}
+                aria-selected={erHelg ? undefined : isSelected}
+                aria-disabled={erHelg ? true : undefined}
                 onFocus={() => onDayFocus(date)}
                 onMouseEnter={onDateHover && isClickable ? () => onDateHover(isoDate) : undefined}
                 onClick={isClickable ? () => dateClickCallback(isoDate) : undefined}
-                onKeyDown={
-                    dateClickCallback
-                        ? (e) =>
-                              handleKeyNavigationAndSelection(
-                                  e,
-                                  date,
-                                  dateClickCallback,
-                                  onKeyboardNavigation,
-                                  onDateHover,
-                              )
-                        : undefined
+                onKeyDown={(e) =>
+                    handleKeyNavigationAndSelection(e, date, dateClickCallback, onKeyboardNavigation, onDateHover)
                 }
-                aria-disabled={dateClickCallback && erHelg ? true : undefined}
-                aria-label={ariaLabel}
             >
-                {(!Icon || (!iconFull && periodeColor === 'GRAY')) && <span>{day}</span>}
-
-                {Icon && iconFull && (
-                    <>
-                        {Icon}
-                        {CornerIcon && <div className={styles.cornerIcon}>{CornerIcon}</div>}
-                    </>
-                )}
-                {Icon && !iconFull && periodeColor !== 'GRAY' && (
-                    <>
-                        <span>{day}</span>
-                        <div className={styles.icon}>{Icon}</div>
-                    </>
-                )}
-            </button>
+                {innhold}
+            </td>
         );
     },
 );

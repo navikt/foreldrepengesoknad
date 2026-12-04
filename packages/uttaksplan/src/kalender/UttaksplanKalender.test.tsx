@@ -139,6 +139,22 @@ describe('UttaksplanKalender', () => {
         expect(screen.getByRole('region', { name: 'Hva vil du endre til?' })).toBeInTheDocument();
     });
 
+    it('skal beholde periodeteksten og sette aria-selected på valgte dager', async () => {
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering />);
+
+        const april = screen.getByRole('grid', { name: 'April 2024' });
+        expect(april).toHaveAttribute('aria-multiselectable', 'true');
+        expect(april).toHaveAccessibleDescription(expect.stringContaining('Bruk piltastene'));
+
+        await userEvent.click(within(april).getByTestId('day:10;dayColor:BLUE'));
+
+        const valgtDag = within(april).getByTestId('day:10;dayColor:DARKBLUE');
+        expect(valgtDag).toHaveAttribute('aria-selected', 'true');
+        expect(valgtDag).toHaveAccessibleName(expect.stringContaining('Mødrekvote'));
+        expect(valgtDag).not.toHaveAccessibleName(expect.stringContaining('Har valgt'));
+        expect(within(april).getByTestId('day:11;dayColor:BLUE')).toHaveAttribute('aria-selected', 'false');
+    });
+
     it('skal vise medmorkvote for medmor som annen part i samtidig uttak', async () => {
         render(
             <MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering
@@ -254,16 +270,16 @@ describe('UttaksplanKalender', () => {
 
         const mars = screen.getByTestId('year:2024;month:2');
 
-        await userEvent.click(within(mars).getByText('29', { exact: false }));
+        await userEvent.click(within(mars).getByText('29'));
 
         await userEvent.click(screen.getAllByText('Vis flere måneder')[0]!);
 
-        await userEvent.click(within(mars).getByText('29', { exact: false }));
+        await userEvent.click(within(mars).getByText('29'));
 
         const januar = screen.getByTestId('year:2024;month:0');
 
-        await userEvent.click(within(januar).getByText('10', { exact: false }));
-        await userEvent.click(within(januar).getByText('26', { exact: false }));
+        await userEvent.click(within(januar).getByText('10'));
+        await userEvent.click(within(januar).getByText('26'));
 
         await userEvent.click(screen.getByRole('button', { name: 'Utvid panel' }));
 
@@ -287,7 +303,7 @@ describe('UttaksplanKalender', () => {
         render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering />);
 
         const mars = screen.getByTestId('year:2024;month:2');
-        await userEvent.click(within(mars).getByText('28', { exact: false }));
+        await userEvent.click(within(mars).getByText('28'));
 
         expect(await screen.findByText('Velg dager eller periode')).toBeInTheDocument();
 
@@ -297,8 +313,8 @@ describe('UttaksplanKalender', () => {
 
         const januar = screen.getByTestId('year:2024;month:0');
 
-        await userEvent.click(within(januar).getByText('10', { exact: false }));
-        await userEvent.click(within(januar).getByText('26', { exact: false }));
+        await userEvent.click(within(januar).getByText('10'));
+        await userEvent.click(within(januar).getByText('26'));
 
         expect(await screen.findAllByText('2 dager valgt')).toHaveLength(2);
 
@@ -356,7 +372,7 @@ describe('UttaksplanKalender', () => {
 
         const mars = screen.getByTestId('year:2024;month:2');
 
-        await userEvent.click(within(mars).getByText('28', { exact: false }));
+        await userEvent.click(within(mars).getByText('28'));
 
         await userEvent.click(screen.getByRole('button', { name: 'Utvid panel' }));
 
@@ -372,7 +388,7 @@ describe('UttaksplanKalender', () => {
 
         const april = screen.getByTestId('year:2024;month:3');
 
-        await userEvent.click(within(april).getByText('12', { exact: false }));
+        await userEvent.click(within(april).getByText('12'));
 
         await userEvent.click(screen.getByRole('button', { name: 'Utvid panel' }));
 
@@ -627,8 +643,8 @@ describe('UttaksplanKalender', () => {
 
         const juni = screen.getByTestId('year:2024;month:5');
 
-        await userEvent.click(within(juni).getByText('10', { exact: false }));
-        await userEvent.click(within(juni).getByText('13', { exact: false }));
+        await userEvent.click(within(juni).getByText('10'));
+        await userEvent.click(within(juni).getByText('13'));
 
         await userEvent.click(screen.getByRole('button', { name: 'Utvid panel' }));
 
@@ -670,8 +686,8 @@ describe('UttaksplanKalender', () => {
         expect(within(juni).getAllByTestId('dayColor:LIGHTGREENBLUE', { exact: false })).toHaveLength(5);
 
         //Velg periode på nytt
-        await userEvent.click(within(juni).getByText('10', { exact: false }));
-        await userEvent.click(within(juni).getByText('13', { exact: false }));
+        await userEvent.click(within(juni).getByText('10'));
+        await userEvent.click(within(juni).getByText('13'));
 
         await userEvent.click(screen.getByRole('button', { name: 'Utvid panel' }));
 
@@ -695,7 +711,7 @@ describe('UttaksplanKalender', () => {
         const september = screen.getByTestId('year:2026;month:8');
 
         await userEvent.click(within(september).getByText('7', { exact: true }));
-        await userEvent.click(within(september).getByText('18', { exact: false }));
+        await userEvent.click(within(september).getByText('18'));
 
         await userEvent.click(screen.getByRole('button', { name: 'Utvid panel' }));
 

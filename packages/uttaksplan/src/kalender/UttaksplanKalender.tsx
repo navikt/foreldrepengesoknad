@@ -5,7 +5,7 @@ import { FormattedMessage, IntlShape, useIntl } from 'react-intl';
 
 import { Alert, BodyShort, Button, HStack, InlineMessage, Link, Radio, RadioGroup, VStack } from '@navikt/ds-react';
 
-import { DDMMYYYY_DATE_FORMAT, links } from '@navikt/fp-constants';
+import { links } from '@navikt/fp-constants';
 import { Calendar, CalendarPeriod, CalendarPeriodColor } from '@navikt/fp-ui';
 import { formaterDatoUtenDag } from '@navikt/fp-utils';
 
@@ -96,19 +96,6 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
         barnehagestartdato,
     );
 
-    const getSrTextForSelectedPeriod = useCallback(
-        (periode: { fom: string; tom: string }) => {
-            return intl.formatMessage(
-                { id: 'UttaksplanKalender.ValgtPeriodeSrTekst' },
-                {
-                    fom: dayjs(periode.fom).format(DDMMYYYY_DATE_FORMAT),
-                    tom: dayjs(periode.tom).format(DDMMYYYY_DATE_FORMAT),
-                },
-            );
-        },
-        [intl],
-    );
-
     const setValgtLegend = (color: CalendarPeriodColor) => {
         const perioderMedFarge = perioderForKalendervisning.filter((p) => p.color === color);
         setRedigeringAktivOgValgtePerioder(
@@ -117,7 +104,6 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
                 fom: periode?.fom,
                 tom: periode?.tom,
                 isSelected: true,
-                srText: getSrTextForSelectedPeriod(periode),
             })),
         );
     };
@@ -229,7 +215,6 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
                     <section
                         className="ax-md:col-start-1"
                         aria-label={intl.formatMessage({ id: 'UttaksplanKalender.KalenderLabel' })}
-                        aria-describedby={readOnly ? undefined : tastaturinstruksjonId}
                     >
                         {!readOnly && (
                             <>
@@ -244,7 +229,7 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
                         <Calendar
                             periods={perioderForKalendervisning.concat(valgtePerioder).sort(sortPeriods)}
                             setSelectedPeriods={readOnly ? undefined : setRedigeringAktivOgValgtePerioder}
-                            getSrTextForSelectedPeriod={readOnly ? undefined : getSrTextForSelectedPeriod}
+                            gridAriaDescribedby={readOnly ? undefined : tastaturinstruksjonId}
                             nrOfColumns={2}
                             isRangeSelection={isRangeSelection}
                             firstDateInCalendar={førsteDatoIKalender}
