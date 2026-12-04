@@ -66,7 +66,7 @@ export const Day = React.memo(
             : intl.formatMessage({ id: 'Calendar.Helg' });
 
         const ariaLabel = [
-            erHelg ? `${date.format('dddd')} ${formaterDatoUtenDag(date)}` : formaterDatoUtenDag(date),
+            `${date.format('dddd')} ${formaterDatoUtenDag(date)}`,
             srText,
             erHelg ? helgSrText : undefined,
         ]

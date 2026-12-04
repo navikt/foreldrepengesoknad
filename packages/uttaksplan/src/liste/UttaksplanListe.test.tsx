@@ -296,7 +296,7 @@ describe('historiske endringer i listevisningen', () => {
         await userEvent.click(screen.getByRole('radio', { name: 'Nei' }));
         await userEvent.click(screen.getByRole('button', { name: 'Ferdig, legg til i plan' }));
         await userEvent.click(screen.getByRole('radio', { name: 'Endre og flytt resten av planen' }));
-        await userEvent.click(screen.getByRole('button', { name: 'Legg til' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Lagre' }));
 
         expect(oppdaterUttaksplan).not.toHaveBeenCalled();
         await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Endre' }));
@@ -363,7 +363,7 @@ describe('UttaksplanListe', () => {
 
         await userEvent.click(screen.getByText('Endre uten å flytte resten av planen'));
 
-        await userEvent.click(screen.getByText('Legg til'));
+        await userEvent.click(screen.getByText('Lagre'));
 
         expect(oppdaterUttaksplan).toHaveBeenCalledTimes(1);
         expect(oppdaterUttaksplan).toHaveBeenNthCalledWith(1, [
@@ -577,7 +577,7 @@ describe('UttaksplanListe', () => {
         expect(dager).toHaveValue('4');
         expect(tilOgMedDato).toHaveValue('17.07.2025');
         await userEvent.click(screen.getByText('Endre uten å flytte resten av planen'));
-        await userEvent.click(screen.getByText('Legg til'));
+        await userEvent.click(screen.getByText('Lagre'));
 
         expect(oppdaterUttaksplan).toHaveBeenCalledWith(
             expect.arrayContaining([
@@ -697,7 +697,7 @@ describe('UttaksplanListe', () => {
 
         await userEvent.click(screen.getByText('Endre uten å flytte resten av planen'));
 
-        await userEvent.click(screen.getByText('Legg til'));
+        await userEvent.click(screen.getByText('Lagre'));
 
         expect(oppdaterUttaksplan).toHaveBeenCalledTimes(1);
         expect(oppdaterUttaksplan).toHaveBeenNthCalledWith(1, [
@@ -823,7 +823,7 @@ describe('UttaksplanListe', () => {
 
         expect(screen.getByText('Hva skal skje med resten av planen?')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Endre uten å flytte resten av planen'));
-        await userEvent.click(screen.getByText('Legg til'));
+        await userEvent.click(screen.getByText('Lagre'));
 
         expect(oppdaterUttaksplan).toHaveBeenCalledTimes(1);
         const lagredePerioder = oppdaterUttaksplan.mock.calls[0]![0] as UttakPeriodeDto[];
@@ -954,7 +954,7 @@ describe('UttaksplanListe', () => {
 
         await userEvent.click(screen.getByText('Endre uten å flytte resten av planen'));
 
-        await userEvent.click(screen.getByText('Legg til'));
+        await userEvent.click(screen.getByText('Lagre'));
 
         expect(await screen.findByText('15. des. 25 - 17. des. 25')).toBeInTheDocument();
         expect(screen.queryByText('12. des. 25 - 15. des. 25')).not.toBeInTheDocument();
