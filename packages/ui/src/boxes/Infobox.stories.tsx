@@ -29,7 +29,7 @@ export const GråttPanel: Story = {
 
 export const MedIkon: Story = {
     args: {
-        header: <div>Dette er en header</div>,
+        header: <div>Dette er en header med ikon</div>,
         children: <div>Dette er et barn</div>,
         icon: <TasklistStartIcon height={28} width={28} color="#236B7D" aria-hidden />,
         color: 'blue',
