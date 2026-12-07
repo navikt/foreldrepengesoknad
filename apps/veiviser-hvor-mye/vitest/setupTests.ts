@@ -5,7 +5,8 @@ import { setupStorybookTests } from '@navikt/fp-utils-test/vitest';
 import * as globalStorybookConfig from '../.storybook/preview';
 
 // Preview lastes før testfilene, så mocken i AppContainer.test.tsx kom for sent.
-vi.mock(import('@navikt/nav-dekoratoren-moduler'), () => ({
+vi.mock(import('@navikt/nav-dekoratoren-moduler'), async (importOriginal) => ({
+    ...(await importOriginal()),
     setAvailableLanguages: vi.fn(),
     onLanguageSelect: vi.fn(),
 }));
