@@ -1,10 +1,9 @@
 import { ContextDataType } from 'appData/PlanleggerDataContext';
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
 import { HvemPlanleggerType } from 'types/HvemPlanlegger';
 
 import { compressToUrl } from '@navikt/fp-utils';
 
+import llmsTxt from '../../public/llms.txt?raw';
 import { lesPlanleggerdataFraUrl } from './planleggerdataUtils';
 
 const tilUrl = (verdi: unknown) => compressToUrl(JSON.stringify(verdi));
@@ -76,7 +75,6 @@ describe('lesPlanleggerdataFraUrl', () => {
 });
 
 describe('eksempellenker i llms.txt', () => {
-    const llmsTxt = readFileSync(path.resolve(import.meta.dirname, '../../public/llms.txt'), 'utf8');
     const eksempellenker = llmsTxt.match(/^https:\/\/\S+\?data=[^<\s]+$/gm) ?? [];
 
     it('skal ha eksempellenker både med base64 og lz-string', () => {
