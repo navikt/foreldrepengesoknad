@@ -5,7 +5,6 @@ import { ContextDataType } from 'appData/FpDataContext';
 import { saker } from 'storybookData/saker';
 
 import { UttakDto, UttakPeriodeDto } from '@navikt/fp-types';
-import { Uttaksdagen } from '@navikt/fp-utils';
 
 import * as stories from './UttaksplanSteg.stories';
 
@@ -673,7 +672,7 @@ describe('<UttaksplanSteg>', () => {
         ).toHaveLength(1);
     });
 
-    it('skal vise to uker ved termin og resten etter mors siste dag i fars forslag', async () => {
+    it('skal sende bare mors to overlappende uker sammen med fars uttak ved fødsel', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
@@ -709,9 +708,11 @@ describe('<UttaksplanSteg>', () => {
         expect(farPerioder[0]!.søker!.kontoType).toBe('FEDREKVOTE');
         expect(farPerioder[0]!.fom).toBe('2024-07-01');
         expect(farPerioder[0]!.tom).toBe('2024-07-12');
-        const morsSistePeriode = uttaksplan.findLast((periode) => periode.annenPart?.forelder === 'MOR');
-        expect(morsSistePeriode).toBeDefined();
-        expect(farPerioder[1]!.fom).toBe(Uttaksdagen.neste(morsSistePeriode!.tom).getDato());
+        expect(uttaksplan).toHaveLength(2);
+        expect(uttaksplan.filter((periode) => periode.annenPart)).toEqual([farPerioder[0]]);
+        expect(farPerioder[0]!.søker!.samtidigUttak).toBe(100);
+        expect(farPerioder[0]!.annenPart?.kontoType).toBe('MØDREKVOTE');
+        expect(farPerioder[1]!.fom).toBe('2025-02-03');
         expect(farPerioder[1]!.søker!.kontoType).toBe('FEDREKVOTE');
     });
 
