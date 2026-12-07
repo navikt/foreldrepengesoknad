@@ -22,13 +22,18 @@ import {
 import {
     Uttaksperioden,
     capitalizeFirstLetter,
+    formatDate,
     formatDateMedUkedagShortMonth,
     getFamiliehendelsedato,
 } from '@navikt/fp-utils';
 import { erSamtidigUttakMedSøker } from '@navikt/fp-uttaksplan/periode-utils';
 import { notEmpty } from '@navikt/fp-validation';
 
-import { harEndretAnnenPartsUttak, uttaksperiodeKanJusteresVedFødsel } from './OppsummeringUtils';
+import {
+    finnDatoUttaketOpphører,
+    harEndretAnnenPartsUttak,
+    uttaksperiodeKanJusteresVedFødsel,
+} from './OppsummeringUtils';
 import { Overføringsperiodedetaljer } from './detaljer/Overføringsperiodedetaljer';
 import { Uttaksperiodedetaljer } from './detaljer/Uttaksperiodedetaljer';
 import { Utsettelsesperiodedetaljer } from './detaljer/Uttsettelsesperiodedetaljer';
@@ -59,6 +64,7 @@ export const UttaksplanOppsummeringsliste = ({ navnPåForeldre, registrerteArbei
     const søkerHarLagtTilPerioderForAnnenPart = erEndringssøknad
         ? harEndretAnnenPartsUttak(opprinneligePerioder, uttaksplan)
         : annenPartsPlanQuery.isSuccess && !annenPartsPlanQuery.data && annenPartsPerioder.length > 0;
+    const datoUttaketOpphører = erEndringssøknad ? finnDatoUttaketOpphører(opprinneligePerioder, uttaksplan) : undefined;
 
     return (
         <>
@@ -68,6 +74,7 @@ export const UttaksplanOppsummeringsliste = ({ navnPåForeldre, registrerteArbei
                     uttaksplan={søkersPerioder}
                     registrerteArbeidsforhold={registrerteArbeidsforhold}
                     navnPåForeldre={navnPåForeldre}
+                    datoUttaketOpphører={datoUttaketOpphører}
                 />
             )}
             {annenPartsPerioder.length > 0 && (
@@ -89,12 +96,14 @@ const UttaksplanListe = ({
     registrerteArbeidsforhold,
     navnPåForeldre,
     visAdvarselOmEgendefinertePerioder,
+    datoUttaketOpphører,
 }: {
     erSøker: boolean;
     uttaksplan: UttakPeriodeDto[];
     registrerteArbeidsforhold: EksternArbeidsforholdDto_fpoversikt[];
     navnPåForeldre: NavnPåForeldre;
     visAdvarselOmEgendefinertePerioder?: boolean;
+    datoUttaketOpphører?: string;
 }) => {
     const intl = useIntl();
 
@@ -176,6 +185,16 @@ const UttaksplanListe = ({
                         <Alert variant="warning">
                             <BodyLong>
                                 <FormattedMessage id="oppsummering.AnnenPartPerioderInfomelding" />
+                            </BodyLong>
+                        </Alert>
+                    )}
+                    {datoUttaketOpphører && (
+                        <Alert variant="info">
+                            <BodyLong>
+                                <FormattedMessage
+                                    id="oppsummering.uttak.ingenPerioderEtterEndringsdato"
+                                    values={{ dato: formatDate(datoUttaketOpphører) }}
+                                />
                             </BodyLong>
                         </Alert>
                     )}
