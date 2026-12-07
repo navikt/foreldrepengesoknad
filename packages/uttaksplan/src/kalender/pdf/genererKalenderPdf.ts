@@ -173,7 +173,7 @@ const sentrerTekstForFanging = (klone: HTMLElement): void => {
     // cella. I tillegg pakkar vi sjølve dagtalet i ein span og dyttar han litt
     // opp, slik at html2canvas sin baseline-skeivskap blir korrigert og talet
     // hamnar midt i den farga firkanten.
-    klone.querySelectorAll<HTMLElement>('[data-testid^="day:"] > [data-periode-color]').forEach((celle) => {
+    klone.querySelectorAll<HTMLElement>('[data-testid^="day:"]').forEach((celle) => {
         celle.style.height = `${DESKTOP_DAG_HØGD_PX}px`;
         celle.style.minHeight = `${DESKTOP_DAG_HØGD_PX}px`;
         celle.style.fontSize = `${DESKTOP_DAG_FONT_PX}px`;

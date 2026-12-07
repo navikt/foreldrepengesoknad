@@ -149,10 +149,13 @@ describe('UttaksplanKalender', () => {
         await userEvent.click(within(april).getByTestId('day:10;dayColor:BLUE'));
 
         const valgtDag = within(april).getByTestId('day:10;dayColor:DARKBLUE');
-        expect(valgtDag).toHaveAttribute('aria-selected', 'true');
-        expect(valgtDag).toHaveAccessibleName(expect.stringContaining('Mødrekvote'));
+        expect(valgtDag.closest('td')).toHaveAttribute('aria-selected', 'true');
+        expect(valgtDag).toHaveAccessibleName(expect.stringMatching(/Mødrekvote.*, valgt$/));
         expect(valgtDag).not.toHaveAccessibleName(expect.stringContaining('Har valgt'));
-        expect(within(april).getByTestId('day:11;dayColor:BLUE')).toHaveAttribute('aria-selected', 'false');
+        expect(within(april).getByTestId('day:11;dayColor:BLUE').closest('td')).toHaveAttribute(
+            'aria-selected',
+            'false',
+        );
     });
 
     it('skal vise medmorkvote for medmor som annen part i samtidig uttak', async () => {

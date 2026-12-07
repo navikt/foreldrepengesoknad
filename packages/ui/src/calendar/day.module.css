@@ -53,7 +53,8 @@
     &[data-clickable='true'] {
         cursor: pointer;
 
-        &:hover {
+        &:hover,
+        &:focus-visible {
             box-shadow: 0 2px 6px var(--ax-bg-overlay);
             border-color: var(--ax-bg-overlay);
         }
@@ -61,6 +62,10 @@
 
     &[data-clickable='false'] {
         cursor: default;
+
+        &:focus-visible {
+            border-color: var(--ax-border-focus);
+        }
     }
 
     &[data-fade-in='true'] {
@@ -210,18 +215,13 @@
 .cell {
     padding: 0;
 
-    &:focus {
-        outline: none;
+    & > .days {
+        width: calc(100% - 6px);
     }
 }
 
-.cell:focus-visible > .days[data-clickable='true'] {
-    box-shadow: 0 2px 6px var(--ax-bg-overlay);
-    border-color: var(--ax-bg-overlay);
-}
-
-.cell:focus-visible > .days[data-clickable='false'] {
-    border-color: var(--ax-border-focus);
+.visuelt {
+    display: contents;
 }
 
 .icon {
