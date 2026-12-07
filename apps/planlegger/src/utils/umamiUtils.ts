@@ -1,4 +1,4 @@
-import { loggUmamiEvent } from '@navikt/fp-observability';
+import { Events, loggUmamiEvent } from '@navikt/fp-observability';
 
 const kortTitler = {
     'oppsummering-barnehageplass': 'Barnehageplass',
@@ -13,7 +13,7 @@ export const loggExpansionCardOpen = (komponentId: keyof typeof kortTitler) => (
     if (open) {
         loggUmamiEvent({
             origin: 'planlegger',
-            eventName: 'utvidbart kort åpnet',
+            eventName: Events.UTVIDBART_KORT_APNET,
             eventData: { tittel: kortTitler[komponentId], komponentId },
         });
     }
@@ -22,7 +22,7 @@ export const loggExpansionCardOpen = (komponentId: keyof typeof kortTitler) => (
 export const loggExpansionCardToggle = (komponentId: keyof typeof kortTitler) => (open: boolean) => {
     loggUmamiEvent({
         origin: 'planlegger',
-        eventName: open ? 'utvidbart kort åpnet' : 'utvidbart kort lukket',
+        eventName: open ? Events.UTVIDBART_KORT_APNET : Events.UTVIDBART_KORT_LUKKET,
         eventData: { tittel: kortTitler[komponentId], komponentId },
     });
 };

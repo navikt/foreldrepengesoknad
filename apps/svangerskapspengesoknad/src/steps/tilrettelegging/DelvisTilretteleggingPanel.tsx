@@ -15,7 +15,7 @@ import { getDefaultMonth, getKanHaSvpFremTilTreUkerFørTermin, getSisteDagForSva
 import { BodyShort, Radio, ReadMore, VStack } from '@navikt/ds-react';
 
 import { RhfDatepicker, RhfRadioGroup, RhfTextField } from '@navikt/fp-form-hooks';
-import { loggUmamiEvent } from '@navikt/fp-observability';
+import { Events, loggUmamiEvent } from '@navikt/fp-observability';
 import { isISODateString, tiMånederSidenDato } from '@navikt/fp-utils';
 import { isRequired, isValidDate } from '@navikt/fp-validation';
 
@@ -114,7 +114,7 @@ export const DelvisTilretteleggingPanel = ({
                         onOpenChange={(open) =>
                             loggUmamiEvent({
                                 origin: 'svangerskapspengesoknad',
-                                eventName: open ? 'les mer åpnet' : 'les mer lukket',
+                                eventName: open ? Events.LES_MER_APNET : Events.LES_MER_LUKKET,
                                 eventData: { tittel: 'tilrettelegging.varierendePerioderStillingsprosent.info.tittel' },
                             })
                         }

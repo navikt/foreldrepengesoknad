@@ -3,13 +3,13 @@ import { FormattedMessage, useIntl } from 'react-intl';
 
 import { BodyShort, CopyButton, HStack, VStack } from '@navikt/ds-react';
 
-import { loggUmamiEvent } from '@navikt/fp-observability';
+import { Events, loggUmamiEvent } from '@navikt/fp-observability';
 import { Infobox } from '@navikt/fp-ui';
 
 const logCopyEvent = () => {
     loggUmamiEvent({
         origin: 'planlegger',
-        eventName: 'kopier-lenke',
+        eventName: Events.KOPIER_LENKE,
         eventData: { komponentId: 'OppsummeringSteg.KopierUrl' },
     });
 };

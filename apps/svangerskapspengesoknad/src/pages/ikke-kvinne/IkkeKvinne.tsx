@@ -4,13 +4,13 @@ import { FormattedMessage } from 'react-intl';
 import { Button, GuidePanel, HStack, Heading, VStack } from '@navikt/ds-react';
 
 import { links } from '@navikt/fp-constants';
-import { loggUmamiEvent } from '@navikt/fp-observability';
+import { Events, loggUmamiEvent } from '@navikt/fp-observability';
 import { SkjemaRotLayout } from '@navikt/fp-ui';
 
 export const IkkeKvinne = () => {
     loggUmamiEvent({
         origin: 'svangerskapspengesoknad',
-        eventName: 'besøk',
+        eventName: Events.BESOK,
         eventData: { sidetittel: 'ikkeKvinne' },
     });
 

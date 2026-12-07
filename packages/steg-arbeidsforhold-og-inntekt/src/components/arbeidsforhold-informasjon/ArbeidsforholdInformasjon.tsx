@@ -5,7 +5,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { BodyShort, ExpansionCard, Label, Link, ReadMore, VStack } from '@navikt/ds-react';
 
 import { links } from '@navikt/fp-constants';
-import { loggUmamiEvent } from '@navikt/fp-observability';
+import { Events, loggUmamiEvent } from '@navikt/fp-observability';
 import {
     AppName,
     EksternArbeidsforholdDto_fpoversikt,
@@ -55,7 +55,7 @@ const ArbeidsforholdDefinisjoner = ({ appOrigin }: { appOrigin: AppName }) => {
             onToggle={(open) =>
                 loggUmamiEvent({
                     origin: appOrigin,
-                    eventName: open ? 'utvidbart kort åpnet' : 'utvidbart kort lukket',
+                    eventName: open ? Events.UTVIDBART_KORT_APNET : Events.UTVIDBART_KORT_LUKKET,
                     eventData: {
                         tittel: 'ArbeidsforholdOgInntektPanel.Definisjoner.Tittel',
                     },
@@ -190,7 +190,7 @@ export const ArbeidsforholdInformasjon = ({
                 onOpenChange={(open) =>
                     loggUmamiEvent({
                         origin: appOrigin,
-                        eventName: open ? 'les mer åpnet' : 'les mer lukket',
+                        eventName: open ? Events.LES_MER_APNET : Events.LES_MER_LUKKET,
                         eventData: { tittel: 'inntektsinformasjon.arbeidsforhold.info' },
                     })
                 }

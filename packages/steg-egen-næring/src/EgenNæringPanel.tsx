@@ -15,7 +15,7 @@ import {
     RhfTextField,
     StepButtonsHookForm,
 } from '@navikt/fp-form-hooks';
-import { loggUmamiEvent } from '@navikt/fp-observability';
+import { Events, loggUmamiEvent } from '@navikt/fp-observability';
 import { AppName, NæringDto, SelvstendigNæringDto_fpoversikt } from '@navikt/fp-types';
 import { ProgressStep, Step } from '@navikt/fp-ui';
 import {
@@ -388,7 +388,7 @@ export const EgenNæringForm = ({
                         onOpenChange={(open) =>
                             loggUmamiEvent({
                                 origin: appOrigin,
-                                eventName: open ? 'les mer åpnet' : 'les mer lukket',
+                                eventName: open ? Events.LES_MER_APNET : Events.LES_MER_LUKKET,
                                 eventData: { tittel: 'egenNæring.næringsinntekt.info.apneLabel' },
                             })
                         }

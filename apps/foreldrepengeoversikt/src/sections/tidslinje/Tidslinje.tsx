@@ -21,7 +21,7 @@ import { Link as LinkInternal } from 'react-router';
 import { BodyShort, Box, Button, Link, List, Process, ReadMore, VStack } from '@navikt/ds-react';
 
 import { DDMMYYYY_DATE_FORMAT, Skjemanummer, links } from '@navikt/fp-constants';
-import { loggUmamiEvent } from '@navikt/fp-observability';
+import { Events, loggUmamiEvent } from '@navikt/fp-observability';
 import { FellesUttaksplanDto, OversiktBarnDto_fpoversikt, TidslinjeHendelseDto_fpoversikt } from '@navikt/fp-types';
 
 import { OversiktRoutes } from '../../routes/routes.ts';
@@ -76,13 +76,13 @@ export const Tidslinje = ({ sak, søkersBarn, tidslinjeHendelser, manglendeVedle
         if (visHeleTidslinjen) {
             loggUmamiEvent({
                 origin: 'foreldrepengeoversikt',
-                eventName: 'knapp klikket',
+                eventName: Events.KNAPP_KLIKKET,
                 eventData: { tekst: 'kompakt visning' },
             });
         } else {
             loggUmamiEvent({
                 origin: 'foreldrepengeoversikt',
-                eventName: 'knapp klikket',
+                eventName: Events.KNAPP_KLIKKET,
                 eventData: { tekst: 'ekspandert visning' },
             });
         }

@@ -1,4 +1,4 @@
-import type { EventPropertiesMap } from '@navikt/nav-dekoratoren-moduler';
+import { type EventPropertiesMap, Events } from '@navikt/nav-dekoratoren-moduler';
 
 import { AppName } from '@navikt/fp-types';
 
@@ -11,14 +11,14 @@ declare global {
 
 type StandardEvents = Pick<
     EventPropertiesMap,
-    | 'utvidbart kort åpnet'
-    | 'utvidbart kort lukket'
-    | 'les mer åpnet'
-    | 'les mer lukket'
-    | 'knapp klikket'
-    | 'kopier-lenke'
-    | 'fane byttet'
-    | 'besøk'
+    | typeof Events.UTVIDBART_KORT_APNET
+    | typeof Events.UTVIDBART_KORT_LUKKET
+    | typeof Events.LES_MER_APNET
+    | typeof Events.LES_MER_LUKKET
+    | typeof Events.KNAPP_KLIKKET
+    | typeof Events.KOPIER_LENKE
+    | typeof Events.FANE_BYTTET
+    | typeof Events.BESOK
 >;
 
 // Egne domenehendelser uten en tilsvarende hendelse i felles taksonomi.
@@ -31,12 +31,12 @@ type CustomEvents = {
 type EventDataMap = StandardEvents & CustomEvents;
 type LegacyVeiviserBesok = {
     origin: 'veiviser-hvor-mye';
-    eventName: 'besøk';
+    eventName: typeof Events.BESOK;
     eventData: { tittel: string };
 };
 type LegacyRegisterdataBesok = {
     origin: AppName;
-    eventName: 'besøk';
+    eventName: typeof Events.BESOK;
     eventData: { tittel: 'registerdataUtdatert'; avvik?: string };
 };
 type UmamiEvent =

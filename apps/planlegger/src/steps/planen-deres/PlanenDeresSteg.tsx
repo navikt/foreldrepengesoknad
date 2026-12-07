@@ -31,7 +31,7 @@ import { finnAntallUkerOgDagerMedForeldrepenger, finnUttaksdata } from 'utils/ut
 
 import { BodyLong, BodyShort, Box, Heading, InlineMessage, Tabs, ToggleGroup, VStack } from '@navikt/ds-react';
 
-import { loggUmamiEvent } from '@navikt/fp-observability';
+import { Events, loggUmamiEvent } from '@navikt/fp-observability';
 import { Dekningsgrad, FordelingPlanlegger, KontoBeregningResultatDto, UttakPeriodeDto } from '@navikt/fp-types';
 import { BluePanel, Infobox, StepButtons } from '@navikt/fp-ui';
 import { compressToUrl, useBreakpoints, useScrollBehaviour } from '@navikt/fp-utils';
@@ -207,7 +207,7 @@ export const PlanenDeresSteg = ({ stønadskvoter }: Props) => {
                             onChange={(value) => {
                                 loggUmamiEvent({
                                     origin: 'planlegger',
-                                    eventName: 'fane byttet',
+                                    eventName: Events.FANE_BYTTET,
                                     eventData: {
                                         tilFane: value,
                                     },

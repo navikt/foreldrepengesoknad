@@ -15,7 +15,7 @@ import {
     RhfRadioGroup,
     StepButtonsHookForm,
 } from '@navikt/fp-form-hooks';
-import { loggUmamiEvent } from '@navikt/fp-observability';
+import { Events, loggUmamiEvent } from '@navikt/fp-observability';
 import { EksternArbeidsforholdDto_fpoversikt } from '@navikt/fp-types';
 import { SkjemaRotLayout, Step } from '@navikt/fp-ui';
 import { enMånedSiden, etÅrSiden, halvannetÅrSiden, niMånederFremITid } from '@navikt/fp-utils';
@@ -116,7 +116,7 @@ export const BarnetSteg = ({
                                 onOpenChange={(open) =>
                                     loggUmamiEvent({
                                         origin: 'svangerskapspengesoknad',
-                                        eventName: open ? 'les mer åpnet' : 'les mer lukket',
+                                        eventName: open ? Events.LES_MER_APNET : Events.LES_MER_LUKKET,
                                         eventData: { tittel: 'barnet.erBarnetFødt.merInfo.tittel' },
                                     })
                                 }
@@ -202,7 +202,7 @@ export const BarnetSteg = ({
                                 onOpenChange={(open) =>
                                     loggUmamiEvent({
                                         origin: 'svangerskapspengesoknad',
-                                        eventName: open ? 'les mer åpnet' : 'les mer lukket',
+                                        eventName: open ? Events.LES_MER_APNET : Events.LES_MER_LUKKET,
                                         eventData: { tittel: 'barnet.termindato.merInfo.tittel' },
                                     })
                                 }

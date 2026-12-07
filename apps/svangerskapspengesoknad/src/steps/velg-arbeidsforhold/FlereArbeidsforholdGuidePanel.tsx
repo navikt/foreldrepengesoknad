@@ -2,10 +2,14 @@ import { FormattedMessage } from 'react-intl';
 
 import { BodyLong, Box, GuidePanel, List } from '@navikt/ds-react';
 
-import { loggUmamiEvent } from '@navikt/fp-observability';
+import { Events, loggUmamiEvent } from '@navikt/fp-observability';
 
 export const FlereArbeidsforholdGuidePanel = () => {
-    loggUmamiEvent({ origin: 'svangerskapspengesoknad', eventName: 'besøk', eventData: { sidetittel: 'umyndig' } });
+    loggUmamiEvent({
+        origin: 'svangerskapspengesoknad',
+        eventName: Events.BESOK,
+        eventData: { sidetittel: 'umyndig' },
+    });
 
     return (
         <GuidePanel>
