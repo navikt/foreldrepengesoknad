@@ -173,7 +173,7 @@ const sentrerTekstForFanging = (klone: HTMLElement): void => {
     // cella. I tillegg pakkar vi sjølve dagtalet i ein span og dyttar han litt
     // opp, slik at html2canvas sin baseline-skeivskap blir korrigert og talet
     // hamnar midt i den farga firkanten.
-    klone.querySelectorAll<HTMLElement>('[data-testid^="day:"]').forEach((celle) => {
+    klone.querySelectorAll<HTMLElement>('[data-testid^="day:"] > [data-periode-color]').forEach((celle) => {
         celle.style.height = `${DESKTOP_DAG_HØGD_PX}px`;
         celle.style.minHeight = `${DESKTOP_DAG_HØGD_PX}px`;
         celle.style.fontSize = `${DESKTOP_DAG_FONT_PX}px`;
@@ -193,10 +193,9 @@ const sentrerTekstForFanging = (klone: HTMLElement): void => {
 
     // Litt luft mellom vekedag-overskriftene og første veke, slik at fargane i
     // øvste rad ikkje ser ut til å ligge oppå vekedag-tekstane i fanginga.
-    const headerRad = klone.querySelector<HTMLElement>('.aksel-hgrid');
-    if (headerRad) {
-        headerRad.style.marginBottom = '4px';
-    }
+    klone.querySelectorAll<HTMLElement>('thead > tr > *').forEach((celle) => {
+        celle.style.paddingBottom = '4px';
+    });
 };
 
 // Vel ein skala som held det ferdige canvas-et innanfor nettlesaren si
