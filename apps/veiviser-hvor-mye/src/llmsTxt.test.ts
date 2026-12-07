@@ -15,15 +15,35 @@ const tilDato = (dato: string) => {
     });
 };
 
-describe('llms.txt', () => {
-    it('skal ha gjeldende satser og grenser utledet fra dem', () => {
-        const grunnbeløp = notEmpty(DEFAULT_SATSER.grunnbeløp[0]);
-        const engangsstønad = notEmpty(DEFAULT_SATSER.engangstønad[0]);
+const satsavhengigeBeløp = (grunnbeløp: number, engangsstønad: number) => [
+    grunnbeløp,
+    Math.round(grunnbeløp / 2),
+    grunnbeløp * 6,
+    (grunnbeløp * 6) / 12,
+    grunnbeløp * 1.5,
+    engangsstønad,
+];
 
-        expect(llmsTxt).toContain(`| ${tilTall(grunnbeløp.verdi)} | ${tilDato(grunnbeløp.fom)} |`);
-        expect(llmsTxt).toContain(`| ${tilTall(engangsstønad.verdi)} | ${tilDato(engangsstønad.fom)} |`);
-        expect(llmsTxt).toContain(`**${tilTall(Math.round(grunnbeløp.verdi / 2))}**`);
-        expect(llmsTxt).toContain(`**${tilTall(grunnbeløp.verdi * 6)}**`);
-        expect(llmsTxt).toContain(tilTall(grunnbeløp.verdi * 1.5));
+describe('llms.txt', () => {
+    const [grunnbeløp, forrigeGrunnbeløp] = DEFAULT_SATSER.grunnbeløp;
+    const [engangsstønad, forrigeEngangsstønad] = DEFAULT_SATSER.engangstønad;
+
+    it('skal ha gjeldende satser og grenser utledet fra dem', () => {
+        expect(llmsTxt).toContain(`| ${tilTall(notEmpty(grunnbeløp).verdi)} | ${tilDato(notEmpty(grunnbeløp).fom)} |`);
+        expect(llmsTxt).toContain(
+            `| ${tilTall(notEmpty(engangsstønad).verdi)} | ${tilDato(notEmpty(engangsstønad).fom)} |`,
+        );
+        for (const beløp of satsavhengigeBeløp(notEmpty(grunnbeløp).verdi, notEmpty(engangsstønad).verdi)) {
+            expect(llmsTxt).toContain(tilTall(beløp));
+        }
+    });
+
+    it('skal ikke ha beløp utledet fra forrige satser igjen i reglene eller eksempelet', () => {
+        for (const beløp of satsavhengigeBeløp(
+            notEmpty(forrigeGrunnbeløp).verdi,
+            notEmpty(forrigeEngangsstønad).verdi,
+        )) {
+            expect(llmsTxt).not.toContain(tilTall(beløp));
+        }
     });
 });
