@@ -3,9 +3,35 @@
     <head>
         <title>Hvor mye foreldrepenger? - www.nav.no</title>
         <meta charset="utf-8" />
-        <meta name="description" content="Veivisere for foreldrepenger" />
-        <meta property="og:title" content="Veivisere foreldrepenger - nav.no" />
-        <meta property="og:description" content="Svar på noen spørsmål og se hvordan din permisjon kan se ut" />
+        <meta
+            name="description"
+            content="Se omtrent hvor mye du kan få i foreldrepenger ut fra inntekten din de tre siste månedene. Du trenger ikke logge inn."
+        />
+        <link rel="canonical" href="https://www.nav.no/foreldrepenger/hvor-mye" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="nav.no" />
+        <meta property="og:locale" content="nb_NO" />
+        <meta property="og:url" content="https://www.nav.no/foreldrepenger/hvor-mye" />
+        <meta property="og:title" content="Hvor mye kan jeg få i foreldrepenger? - nav.no" />
+        <meta
+            property="og:description"
+            content="Svar på noen spørsmål om inntekten din og se omtrent hvor mye du kan få i foreldrepenger."
+        />
+        <link rel="describedby" type="text/markdown" href="https://www.nav.no/foreldrepenger/hvor-mye/llms.txt" />
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@type": "WebApplication",
+                "name": "Hvor mye kan jeg få i foreldrepenger?",
+                "url": "https://www.nav.no/foreldrepenger/hvor-mye",
+                "description": "Navs veiviser som regner ut omtrent hvor mye du kan få i foreldrepenger. Oppgi inntekten din de tre siste månedene, og se hva du kan få per måned, per dag og totalt før skatt med 100 % og 80 % dekning. Du trenger ikke logge inn.",
+                "operatingSystem": "Any",
+                "inLanguage": ["nb", "nn", "en"],
+                "isAccessibleForFree": true,
+                "offers": { "@type": "Offer", "price": "0", "priceCurrency": "NOK" },
+                "provider": { "@type": "GovernmentOrganization", "name": "Nav", "url": "https://www.nav.no" }
+            }
+        </script>
         <meta http-equiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <script type="text/json" id="nav:appSettings">
@@ -24,6 +50,21 @@
     </head>
     <body>
         <div id="app"></div>
+        <noscript>
+            <h1>Hvor mye kan jeg få i foreldrepenger?</h1>
+            <p>
+                Denne veiviseren regner ut omtrent hvor mye du kan få i foreldrepenger, ut fra inntekten din de tre
+                siste månedene. Du trenger ikke logge inn, og Nav lagrer ikke opplysningene dine.
+            </p>
+            <p>
+                Veiviseren fungerer ikke uten JavaScript. Du finner mer informasjon om foreldrepenger på
+                <a href="https://www.nav.no/foreldrepenger">nav.no/foreldrepenger</a>.
+            </p>
+            <p>
+                KI-assistenter finner reglene og satsene veiviseren bruker i
+                <a href="https://www.nav.no/foreldrepenger/hvor-mye/llms.txt">veiledningen for KI-assistenter</a>.
+            </p>
+        </noscript>
         <script type="module" src="/src/bootstrap.tsx"></script>
     </body>
 </html>
