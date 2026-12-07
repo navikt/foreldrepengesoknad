@@ -155,6 +155,39 @@ describe('<ArbeidsforholdOgInntektPanel>', () => {
         ]);
     });
 
+    it('skal vise informasjon når søker ikke har registrerte næringer', async () => {
+        render(<ForForeldrepenger />);
+
+        await screen.findAllByText('Arbeidsforhold og inntekt');
+
+        expect(
+            screen.getByText('Du er ikke registrert med noen næringer i Brønnøysundregistrene.'),
+        ).toBeInTheDocument();
+    });
+
+    it('skal ikke vise informasjon om manglende næring når søker har registrert næring', async () => {
+        render(<ForForeldrepengerMedSelvstendigNæring />);
+
+        await screen.findAllByText('Arbeidsforhold og inntekt');
+
+        expect(
+            screen.queryByText('Du er ikke registrert med noen næringer i Brønnøysundregistrene.'),
+        ).not.toBeInTheDocument();
+    });
+
+    it.each([
+        ['uten registrert næring', ForForeldrepenger],
+        ['med registrert næring', ForForeldrepengerMedSelvstendigNæring],
+    ])('skal vise informasjon om feil eller mangler for næring %s', async (_, Story) => {
+        render(<Story />);
+
+        await screen.findAllByText('Arbeidsforhold og inntekt');
+        await userEvent.click(screen.getByRole('button', { name: 'Er det feil eller mangler i oversikten?' }));
+
+        expect(screen.getByText(/Vi henter opplysninger om næring fra Enhetsregisteret/)).toBeVisible();
+        expect(screen.getByText(/Hvis du har flere foretak, trenger du ikke legge til disse/)).toBeVisible();
+    });
+
     it('skal vise selvstendig næring som en egen boks i sammendraget', async () => {
         render(<ForForeldrepengerMedSelvstendigNæring />);
 

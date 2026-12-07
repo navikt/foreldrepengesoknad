@@ -135,6 +135,22 @@ export const LasterInntektsmelding: Story = {
     },
 };
 
+export const InntektsmeldingLastesTregt: Story = {
+    beforeEach({ msw }) {
+        msw.use(
+            ...HANDLERS,
+            http.get(API_URLS.inntektsmelding, async () => {
+                await delay(500);
+                return HttpResponse.json(utenRefusjon);
+            }),
+        );
+    },
+    args: {
+        saksnummer: '352011079',
+        journalpostId: '1017115920',
+    },
+};
+
 export const FeilVedHentingAvInntektsmelding: Story = {
     beforeEach({ msw }) {
         msw.use(

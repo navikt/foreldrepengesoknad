@@ -11,6 +11,7 @@ const {
     FlereBortfalteNaturalytelser,
     Refusjonsperioder,
     LasterInntektsmelding,
+    InntektsmeldingLastesTregt,
     FeilVedHentingAvInntektsmelding,
 } = composeStories(stories);
 
@@ -112,7 +113,7 @@ describe('<InntektsmeldingPage>', () => {
     });
 
     it('skal beholde samme h1 når inntektsmeldingen er lastet, slik at fokus ikke forsvinner', async () => {
-        await UtenRefusjon.run();
+        await InntektsmeldingLastesTregt.run();
 
         const lasteoverskrift = await screen.findByRole('heading', {
             level: 1,

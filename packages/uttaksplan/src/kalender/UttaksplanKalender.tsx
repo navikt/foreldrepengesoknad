@@ -1,19 +1,22 @@
 import { TrashIcon } from '@navikt/aksel-icons';
 import dayjs from 'dayjs';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { FormattedMessage, useIntl } from 'react-intl';
+import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { FormattedMessage, IntlShape, useIntl } from 'react-intl';
 
 import { Alert, BodyShort, Button, HStack, InlineMessage, Link, Radio, RadioGroup, VStack } from '@navikt/ds-react';
 
 import { DDMMYYYY_DATE_FORMAT, links } from '@navikt/fp-constants';
 import { Calendar, CalendarPeriod, CalendarPeriodColor } from '@navikt/fp-ui';
+import { formaterDatoUtenDag } from '@navikt/fp-utils';
 
 import { useUttaksplanData } from '../context/UttaksplanDataContext';
 import { useUttaksplanRedigering } from '../context/UttaksplanRedigeringContext';
 import { useUttaksplanKalenderAlerts } from '../regler/alert/informasjonsAlertHooks';
+import { getVarighetString } from '../utils/dateUtils';
 import { UttaksplanLegend } from './legend/UttaksplanLegend';
 import { KalenderPdf } from './pdf/KalenderPdf';
 import { RedigerKalenderIndex } from './redigering/RedigerKalenderIndex';
+import { finnAntallDager, slåSammenTilstøtendePerioder } from './redigering/utils/kalenderPeriodeUtils';
 import { useAntallMånederIKalenderData } from './utils/useAntallMånederIKalenderData';
 import { usePerioderForKalendervisning } from './utils/usePerioderForKalendervisning';
 
@@ -121,6 +124,8 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
 
     const erRedigeringInaktiv = !erRedigeringAktiv && valgtePerioder.length === 0;
 
+    const tastaturinstruksjonId = useId();
+
     return (
         <VStack gap="space-8">
             <VStack gap="space-24">
@@ -221,7 +226,21 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
                             <FormattedMessage id="UttaksplanKalender.LeggTilMåneder" />
                         </Button>
                     )}
-                    <div className="ax-md:col-start-1">
+                    <section
+                        className="ax-md:col-start-1"
+                        aria-label={intl.formatMessage({ id: 'UttaksplanKalender.KalenderLabel' })}
+                        aria-describedby={readOnly ? undefined : tastaturinstruksjonId}
+                    >
+                        {!readOnly && (
+                            <>
+                                <div id={tastaturinstruksjonId} hidden>
+                                    <FormattedMessage id="UttaksplanKalender.Tastaturinstruksjon" />
+                                </div>
+                                <output aria-live="polite" className="sr-only">
+                                    {lagStatusForValgteDager(valgtePerioder, isRangeSelection, intl)}
+                                </output>
+                            </>
+                        )}
                         <Calendar
                             periods={perioderForKalendervisning.concat(valgtePerioder).sort(sortPeriods)}
                             setSelectedPeriods={readOnly ? undefined : setRedigeringAktivOgValgtePerioder}
@@ -231,7 +250,7 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
                             firstDateInCalendar={førsteDatoIKalender}
                             lastDateInCalendar={sisteDatoIKalender}
                         />
-                    </div>
+                    </section>
                     {!readOnly && !erRedigeringInaktiv && uttaksplanRedigering && scrollToKvoteOppsummering && (
                         <div
                             className={[
@@ -291,6 +310,31 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
 };
 
 const sortPeriods = (a: CalendarPeriod, b: CalendarPeriod) => dayjs(a.fom).diff(dayjs(b.fom));
+
+const lagStatusForValgteDager = (valgtePerioder: CalendarPeriod[], isRangeSelection: boolean, intl: IntlShape) => {
+    const perioder = slåSammenTilstøtendePerioder(valgtePerioder);
+    const antallDager = finnAntallDager(perioder);
+
+    if (antallDager === 0) {
+        return '';
+    }
+    if (antallDager === 1) {
+        const dato = formaterDatoUtenDag(perioder[0]!.fom);
+        return isRangeSelection
+            ? intl.formatMessage({ id: 'UttaksplanKalender.Status.EnDagValgtPeriode' }, { dato })
+            : intl.formatMessage({ id: 'UttaksplanKalender.Status.EnDagValgtEnkeltdager' }, { dato });
+    }
+
+    const varighet = getVarighetString(antallDager, intl);
+
+    if (perioder.length === 1) {
+        return intl.formatMessage(
+            { id: 'UttaksplanKalender.Status.PeriodeValgt' },
+            { varighet, fom: formaterDatoUtenDag(perioder[0]!.fom), tom: formaterDatoUtenDag(perioder[0]!.tom) },
+        );
+    }
+    return intl.formatMessage({ id: 'UttaksplanKalender.Status.DagerValgt' }, { varighet });
+};
 
 // Høgda på den faste app-headeren i px. Same offset som i UttaksplanSteg.tsx og
 // PlanenDeresSteg.tsx, og blir brukt for å unngå å rekne eit element som synleg
