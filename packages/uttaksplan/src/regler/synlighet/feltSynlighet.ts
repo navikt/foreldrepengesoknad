@@ -52,14 +52,6 @@ type FeltSynlighetKontekst = {
     overføringsårsak?: UttakOverføringÅrsak_fpoversikt;
 };
 
-const OVERFØRINGSÅRSAKER_SOM_TILLATER_GRADERING = new Set<UttakOverføringÅrsak_fpoversikt>([
-    'SYKDOM_ANNEN_FORELDER',
-    'INSTITUSJONSOPPHOLD_ANNEN_FORELDER',
-]);
-
-export const kanOverføringKombineresMedGradering = (overføringsårsak: UttakOverføringÅrsak_fpoversikt | undefined) =>
-    overføringsårsak !== undefined && OVERFØRINGSÅRSAKER_SOM_TILLATER_GRADERING.has(overføringsårsak);
-
 const morSøkerOmOverføring = (k: FeltSynlighetKontekst) => k.kontoTypeMor === 'FEDREKVOTE' && k.forelder === 'MOR';
 
 const farMedmorSøkerOmOverføring = (k: FeltSynlighetKontekst) =>
@@ -166,23 +158,16 @@ export const VIS_KOMBINERE_ARBEID_OG_UTTAK_MOR: Synlighetsregel<FeltSynlighetKon
     id: 'feltSynlighet.visKombinereArbeidOgUttakMor',
     beskrivelse:
         'Spørsmålet om mor skal kombinere arbeid og uttak vises når mor er valgt forelder (Mor eller Begge), ' +
-        'kvotetype er valgt. Søker mor om overføring av fedrekvote, vises spørsmålet bare når overføringsårsaken ' +
-        'er at den andre forelderen er for syk eller innlagt på helseinstitusjon (gradert overføring).',
-    skalVises: (k) =>
-        k.kontoTypeMor !== undefined &&
-        k.forelder !== 'FAR_MEDMOR' &&
-        (!morSøkerOmOverføring(k) || kanOverføringKombineresMedGradering(k.overføringsårsak)),
+        'kvotetype er valgt. Gjelder også ved overføring av fedrekvote (gradert overføring).',
+    skalVises: (k) => k.kontoTypeMor !== undefined && k.forelder !== 'FAR_MEDMOR',
 };
 
 export const VIS_KOMBINERE_ARBEID_OG_UTTAK_FAR_MEDMOR: Synlighetsregel<FeltSynlighetKontekst> = {
     id: 'feltSynlighet.visKombinereArbeidOgUttakFarMedmor',
     beskrivelse:
         'Spørsmålet om far/medmor skal kombinere arbeid og uttak vises når far/medmor er valgt forelder ' +
-        '(Far/medmor eller Begge). Søker far/medmor om overføring av mødrekvote, vises spørsmålet bare når ' +
-        'overføringsårsaken er at mor er for syk eller innlagt på helseinstitusjon (gradert overføring).',
-    skalVises: (k) =>
-        k.forelder !== 'MOR' &&
-        (!farMedmorSøkerOmOverføring(k) || kanOverføringKombineresMedGradering(k.overføringsårsak)),
+        '(Far/medmor eller Begge). Gjelder også ved overføring av mødrekvote (gradert overføring).',
+    skalVises: (k) => k.forelder !== 'MOR',
 };
 
 const erValgtPeriodeInnenforToUkerFørFødselTilSeksUkerEtterFødsel = (k: FeltSynlighetKontekst) =>

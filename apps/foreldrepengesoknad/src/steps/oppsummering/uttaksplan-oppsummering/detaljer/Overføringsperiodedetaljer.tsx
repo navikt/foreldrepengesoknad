@@ -14,10 +14,6 @@ interface Props {
     erSøker: boolean;
 }
 
-// Gradering av overført kvote er bare mulig når den andre forelderen er syk eller innlagt.
-const kanGraderes = (uttak: UttakDto) =>
-    uttak.overføringÅrsak === 'SYKDOM_ANNEN_FORELDER' || uttak.overføringÅrsak === 'INSTITUSJONSOPPHOLD_ANNEN_FORELDER';
-
 const getNavnPåAnnenForelder = (navnPåForeldre: NavnPåForeldre, konto: KontoTypeUttak | undefined, intl: IntlShape) => {
     if (konto === 'FEDREKVOTE') {
         return navnPåForeldre.farMedmor;
@@ -43,15 +39,13 @@ export const Overføringsperiodedetaljer = ({
                 feltnavn={intl.formatMessage({ id: 'oppsummering.uttak.årsak' })}
                 verdi={getÅrsakTekst(intl, uttak, navnAnnenForelder)}
             />
-            {kanGraderes(uttak) && (
-                <Feltoppsummering
-                    feltnavn={intl.formatMessage(
-                        { id: 'oppsummering.uttak.kombineresMedarbeid' },
-                        { erSøker, fornavn: annenForelder.kanIkkeOppgis ? '' : annenForelder.fornavn },
-                    )}
-                    verdi={uttak.gradering ? intl.formatMessage({ id: 'ja' }) : intl.formatMessage({ id: 'nei' })}
-                />
-            )}
+            <Feltoppsummering
+                feltnavn={intl.formatMessage(
+                    { id: 'oppsummering.uttak.kombineresMedarbeid' },
+                    { erSøker, fornavn: annenForelder.kanIkkeOppgis ? '' : annenForelder.fornavn },
+                )}
+                verdi={uttak.gradering ? intl.formatMessage({ id: 'ja' }) : intl.formatMessage({ id: 'nei' })}
+            />
             {uttak.gradering?.arbeidstidprosent && (
                 <Feltoppsummering
                     feltnavn={intl.formatMessage({ id: 'oppsummering.uttak.stillingsprosent' })}

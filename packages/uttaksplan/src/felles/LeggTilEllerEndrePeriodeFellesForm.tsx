@@ -25,7 +25,7 @@ import { isRequired, notEmpty } from '@navikt/fp-validation';
 import { useUttaksplanData } from '../context/UttaksplanDataContext';
 import { getForelderVisningsnavnForFarOgFar, getStønadskvoteNavnSimple } from '../liste/utils/uttaksplanListeUtils';
 import { useBlokkerendeAlert, useSkjemaKontekstuelleAlerts } from '../regler/alert/skjemaAlerts';
-import { kanOverføringKombineresMedGradering, useFeltSynlighet } from '../regler/synlighet/feltSynlighet';
+import { useFeltSynlighet } from '../regler/synlighet/feltSynlighet';
 import { useForelderValgSynlighet } from '../regler/synlighet/forelderValg';
 import { ForelderValg } from '../regler/synlighet/types';
 import { erSamtidigUttakMedSøker, getAktivitetskravOptions, getAktivitetskravTekst } from '../utils/periodeUtils';
@@ -424,21 +424,6 @@ export const LeggTilEllerEndrePeriodeFellesForm = ({ valgtePerioder, resetFormVa
         formMethods.resetField('morsAktivitet', { defaultValue: undefined });
     };
 
-    // Gradering ved overføring er bare tillatt når den andre forelderen er syk eller innlagt.
-    const resetGraderingFelterVedEndretOverføringsårsakMor = (nyÅrsak: UttakOverføringÅrsak_fpoversikt | undefined) => {
-        if (!kanOverføringKombineresMedGradering(nyÅrsak)) {
-            nullstillGraderingFelterForMor();
-        }
-    };
-
-    const resetGraderingFelterVedEndretOverføringsårsakFarMedmor = (
-        nyÅrsak: UttakOverføringÅrsak_fpoversikt | undefined,
-    ) => {
-        if (!kanOverføringKombineresMedGradering(nyÅrsak)) {
-            nullstillGraderingFelterForFarMedmor();
-        }
-    };
-
     return (
         <>
             {visForelderValg && (
@@ -605,7 +590,6 @@ export const LeggTilEllerEndrePeriodeFellesForm = ({ valgtePerioder, resetFormVa
                             ),
                         ]}
                         label={getOverføringsårsakLabel(intl, 'MOR', erFarOgFar, navnPåForeldre, erMedmorDelAvSøknaden)}
-                        onChange={resetGraderingFelterVedEndretOverføringsårsakMor}
                     >
                         <Radio value="INSTITUSJONSOPPHOLD_ANNEN_FORELDER">
                             {getOverføringsårsakInnlagt(intl, 'MOR', erFarOgFar, navnPåForeldre, erMedmorDelAvSøknaden)}
@@ -670,7 +654,6 @@ export const LeggTilEllerEndrePeriodeFellesForm = ({ valgtePerioder, resetFormVa
                             navnPåForeldre,
                             erMedmorDelAvSøknaden,
                         )}
-                        onChange={resetGraderingFelterVedEndretOverføringsårsakFarMedmor}
                     >
                         <Radio value="INSTITUSJONSOPPHOLD_ANNEN_FORELDER">
                             {getOverføringsårsakInnlagt(
@@ -988,20 +971,13 @@ const mapMorsUttakFraFormValues = (
     kanVelgeArbeidsgiver: boolean,
 ): UttakDto => {
     const erOverføringMor = values.kontoTypeMor === 'FEDREKVOTE';
-    const kanGraderes = !erOverføringMor || kanOverføringKombineresMedGradering(values.overføringsårsak);
     return {
         forelder: 'MOR',
         kontoType: values.kontoTypeMor === 'AKTIVITETSFRI_KVOTE' ? 'FORELDREPENGER' : values.kontoTypeMor,
         morsAktivitet: values.morsAktivitet || undefined,
-        gradering:
-            kanGraderes && values.skalDuKombinereArbeidOgUttakMor
-                ? getGradering(
-                      søker === 'MOR',
-                      values.stillingsprosentMor,
-                      values.hvorSkalDuJobbe,
-                      kanVelgeArbeidsgiver,
-                  )
-                : undefined,
+        gradering: values.skalDuKombinereArbeidOgUttakMor
+            ? getGradering(søker === 'MOR', values.stillingsprosentMor, values.hvorSkalDuJobbe, kanVelgeArbeidsgiver)
+            : undefined,
         samtidigUttak: values.forelder === 'BEGGE' ? getFloatFromString(values.samtidigUttaksprosentMor) : undefined,
         overføringÅrsak: erOverføringMor ? values.overføringsårsak : undefined,
         flerbarnsdager: values.ønskerFlerbarnsdager ?? false,
@@ -1014,21 +990,19 @@ const mapFarMedmorsUttakFraFormValues = (
     kanVelgeArbeidsgiver: boolean,
 ): UttakDto => {
     const erOverføringFarMedmor = values.kontoTypeFarMedmor === 'MØDREKVOTE';
-    const kanGraderes = !erOverføringFarMedmor || kanOverføringKombineresMedGradering(values.overføringsårsak);
     return {
         forelder: 'FAR_MEDMOR',
         kontoType: values.kontoTypeFarMedmor === 'AKTIVITETSFRI_KVOTE' ? 'FORELDREPENGER' : values.kontoTypeFarMedmor,
         morsAktivitet:
             values.kontoTypeFarMedmor === 'AKTIVITETSFRI_KVOTE' ? 'IKKE_OPPGITT' : values.morsAktivitet || undefined,
-        gradering:
-            kanGraderes && values.skalDuKombinereArbeidOgUttakFarMedmor
-                ? getGradering(
-                      søker === 'FAR_MEDMOR',
-                      values.stillingsprosentFarMedmor,
-                      values.hvorSkalDuJobbe,
-                      kanVelgeArbeidsgiver,
-                  )
-                : undefined,
+        gradering: values.skalDuKombinereArbeidOgUttakFarMedmor
+            ? getGradering(
+                  søker === 'FAR_MEDMOR',
+                  values.stillingsprosentFarMedmor,
+                  values.hvorSkalDuJobbe,
+                  kanVelgeArbeidsgiver,
+              )
+            : undefined,
         samtidigUttak:
             values.forelder === 'BEGGE' ? getFloatFromString(values.samtidigUttaksprosentFarMedmor) : undefined,
         overføringÅrsak: erOverføringFarMedmor ? values.overføringsårsak : undefined,

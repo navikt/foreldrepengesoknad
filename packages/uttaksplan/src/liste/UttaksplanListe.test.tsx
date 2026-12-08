@@ -184,9 +184,8 @@ describe('historiske endringer i listevisningen', () => {
         await userEvent.click(screen.getByRole('radio', { name: overtarKvote ? 'Mors kvote' : 'Fars kvote' }));
         if (overtarKvote) {
             await userEvent.click(screen.getByRole('radio', { name: 'Mor er for syk til å ta seg av barnet' }));
-        } else {
-            await userEvent.click(screen.getByRole('radio', { name: gradert ? 'Ja' : 'Nei' }));
         }
+        await userEvent.click(screen.getByRole('radio', { name: gradert ? 'Ja' : 'Nei' }));
         if (gradert) {
             await userEvent.type(screen.getByLabelText('Hvor mange prosent skal far jobbe?'), '50');
         }

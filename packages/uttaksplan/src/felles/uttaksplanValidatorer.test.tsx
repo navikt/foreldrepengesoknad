@@ -335,38 +335,12 @@ describe('useFormSubmitValidator', () => {
         expect(feilmelding).toBe('Mor kan ikke kombinere foreldrepenger med arbeid de første seks ukene');
     });
 
-    it('skal returnere feilmelding dersom far kombinerer arbeid og mødrekvote de første 6 ukene', () => {
-        const { result } = renderHook(() => useFormSubmitValidator(), {
-            wrapper: getWrapper({
-                foreldreInfo: {
-                    søker: 'FAR_MEDMOR',
-                    rettighetType: 'BEGGE_RETT',
-                    erMedmorDelAvSøknaden: false,
-                    navnPåForeldre: { farMedmor: 'Far Medmor', mor: 'Mor' },
-                },
-            }),
-        });
-
-        const nyePerioder = [
-            {
-                fom: FAMILIEHENDELSESDATO,
-                tom: Uttaksdagen.denne(FAMILIEHENDELSESDATO).getDatoAntallUttaksdagerSenere(5),
-            },
-        ];
-
-        const formValues = {
-            kontoTypeFarMedmor: 'MØDREKVOTE',
-            skalDuKombinereArbeidOgUttakFarMedmor: true,
-            forelder: 'FAR_MEDMOR',
-        } satisfies LeggTilEllerEndrePeriodeFormFormValues;
-
-        const valider = result.current;
-        const feilmelding = valider(nyePerioder, formValues);
-
-        expect(feilmelding).toBe('Mor kan ikke kombinere foreldrepenger med arbeid de første seks ukene');
-    });
-
-    it.each(['SYKDOM_ANNEN_FORELDER', 'INSTITUSJONSOPPHOLD_ANNEN_FORELDER'] as const)(
+    it.each([
+        'SYKDOM_ANNEN_FORELDER',
+        'INSTITUSJONSOPPHOLD_ANNEN_FORELDER',
+        'ALENEOMSORG',
+        'IKKE_RETT_ANNEN_FORELDER',
+    ] as const)(
         'skal ikke returnere feilmelding dersom far kombinerer arbeid og overført mødrekvote de første 6 ukene ved %s',
         (overføringsårsak) => {
             const { result } = renderHook(() => useFormSubmitValidator(), {

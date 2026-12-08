@@ -110,88 +110,56 @@ describe('mapFraFormValuesTilPeriodeDto', () => {
         ]);
     });
 
-    it.each(['SYKDOM_ANNEN_FORELDER', 'INSTITUSJONSOPPHOLD_ANNEN_FORELDER'] as const)(
-        'beholder gradering for mor ved overføring med årsak %s',
-        (overføringsårsak) => {
-            const values = {
-                forelder: 'MOR',
-                kontoTypeMor: 'FEDREKVOTE',
-                overføringsårsak,
-                skalDuKombinereArbeidOgUttakMor: true,
-                stillingsprosentMor: '50',
-                hvorSkalDuJobbe: '123456789',
-            } satisfies LeggTilEllerEndrePeriodeFormFormValues;
+    it.each([
+        'SYKDOM_ANNEN_FORELDER',
+        'INSTITUSJONSOPPHOLD_ANNEN_FORELDER',
+        'ALENEOMSORG',
+        'IKKE_RETT_ANNEN_FORELDER',
+    ] as const)('beholder gradering for mor ved overføring med årsak %s', (overføringsårsak) => {
+        const values = {
+            forelder: 'MOR',
+            kontoTypeMor: 'FEDREKVOTE',
+            overføringsårsak,
+            skalDuKombinereArbeidOgUttakMor: true,
+            stillingsprosentMor: '50',
+            hvorSkalDuJobbe: '123456789',
+        } satisfies LeggTilEllerEndrePeriodeFormFormValues;
 
-            const [periode] = mapFraFormValuesTilPeriodeDto(values, PERIODE, 'MOR', true);
+        const [periode] = mapFraFormValuesTilPeriodeDto(values, PERIODE, 'MOR', true);
 
-            expect(periode?.søker?.overføringÅrsak).toBe(overføringsårsak);
-            expect(periode?.søker?.gradering).toEqual({
-                arbeidstidprosent: 50,
-                aktivitet: {
-                    type: 'ORDINÆRT_ARBEID',
-                    arbeidsgiver: { id: '123456789' },
-                },
-            });
-        },
-    );
+        expect(periode?.søker?.overføringÅrsak).toBe(overføringsårsak);
+        expect(periode?.søker?.gradering).toEqual({
+            arbeidstidprosent: 50,
+            aktivitet: {
+                type: 'ORDINÆRT_ARBEID',
+                arbeidsgiver: { id: '123456789' },
+            },
+        });
+    });
 
-    it.each(['SYKDOM_ANNEN_FORELDER', 'INSTITUSJONSOPPHOLD_ANNEN_FORELDER'] as const)(
-        'beholder gradering for far/medmor ved overføring med årsak %s',
-        (overføringsårsak) => {
-            const values = {
-                forelder: 'FAR_MEDMOR',
-                kontoTypeFarMedmor: 'MØDREKVOTE',
-                overføringsårsak,
-                skalDuKombinereArbeidOgUttakFarMedmor: true,
-                stillingsprosentFarMedmor: '40',
-                hvorSkalDuJobbe: 'FRILANS',
-            } satisfies LeggTilEllerEndrePeriodeFormFormValues;
+    it.each([
+        'SYKDOM_ANNEN_FORELDER',
+        'INSTITUSJONSOPPHOLD_ANNEN_FORELDER',
+        'ALENEOMSORG',
+        'IKKE_RETT_ANNEN_FORELDER',
+    ] as const)('beholder gradering for far/medmor ved overføring med årsak %s', (overføringsårsak) => {
+        const values = {
+            forelder: 'FAR_MEDMOR',
+            kontoTypeFarMedmor: 'MØDREKVOTE',
+            overføringsårsak,
+            skalDuKombinereArbeidOgUttakFarMedmor: true,
+            stillingsprosentFarMedmor: '40',
+            hvorSkalDuJobbe: 'FRILANS',
+        } satisfies LeggTilEllerEndrePeriodeFormFormValues;
 
-            const [periode] = mapFraFormValuesTilPeriodeDto(values, PERIODE, 'FAR_MEDMOR', true);
+        const [periode] = mapFraFormValuesTilPeriodeDto(values, PERIODE, 'FAR_MEDMOR', true);
 
-            expect(periode?.søker?.overføringÅrsak).toBe(overføringsårsak);
-            expect(periode?.søker?.gradering).toEqual({
-                arbeidstidprosent: 40,
-                aktivitet: { type: 'FRILANS' },
-            });
-        },
-    );
-
-    it.each(['ALENEOMSORG', 'IKKE_RETT_ANNEN_FORELDER', undefined] as const)(
-        'setter gradering til undefined for mor ved overføring med årsak %s selv om gradering-felter er satt i form state',
-        (overføringsårsak) => {
-            const values = {
-                forelder: 'MOR',
-                kontoTypeMor: 'FEDREKVOTE',
-                overføringsårsak,
-                skalDuKombinereArbeidOgUttakMor: true,
-                stillingsprosentMor: '50',
-                hvorSkalDuJobbe: '123456789',
-            } satisfies LeggTilEllerEndrePeriodeFormFormValues;
-
-            const [periode] = mapFraFormValuesTilPeriodeDto(values, PERIODE, 'MOR', true);
-
-            expect(periode?.søker?.gradering).toBeUndefined();
-        },
-    );
-
-    it.each(['ALENEOMSORG', 'IKKE_RETT_ANNEN_FORELDER', undefined] as const)(
-        'setter gradering til undefined for far/medmor ved overføring med årsak %s selv om gradering-felter er satt i form state',
-        (overføringsårsak) => {
-            const values = {
-                forelder: 'FAR_MEDMOR',
-                kontoTypeFarMedmor: 'MØDREKVOTE',
-                overføringsårsak,
-                skalDuKombinereArbeidOgUttakFarMedmor: true,
-                stillingsprosentFarMedmor: '40',
-                hvorSkalDuJobbe: 'FRILANS',
-            } satisfies LeggTilEllerEndrePeriodeFormFormValues;
-
-            const [periode] = mapFraFormValuesTilPeriodeDto(values, PERIODE, 'FAR_MEDMOR', true);
-
-            expect(periode?.søker?.gradering).toBeUndefined();
-        },
-    );
+        expect(periode?.søker?.overføringÅrsak).toBe(overføringsårsak);
+        expect(periode?.søker?.gradering).toEqual({
+            arbeidstidprosent: 40,
+            aktivitet: { type: 'FRILANS' },
+        });
+    });
 
     it('setter gradering-aktivitet frå valgt arbeidsgiver i søknaden (kanVelgeArbeidsgiver = true)', () => {
         const values = {

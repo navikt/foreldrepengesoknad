@@ -696,6 +696,7 @@ describe('UttaksplanKalender', () => {
         ).toBeInTheDocument();
 
         await userEvent.click(screen.getByText('Far er innlagt på sykehus eller annen helseinstitusjon'));
+        await userEvent.click(screen.getByRole('radio', { name: 'Nei' }));
 
         await userEvent.click(screen.getByText('Fortsett'));
 
