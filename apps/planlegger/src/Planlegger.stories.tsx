@@ -151,6 +151,15 @@ export const MedUgyldigLenke: Story = {
     ),
 };
 
+export const MedLenkeUtenData: Story = {
+    ...DefaultMockaStønadskvoterOgSatser,
+    render: () => (
+        <MemoryRouter initialEntries={[PlanleggerRoutes.PLANEN_DERES]}>
+            <PlanleggerDataInit />
+        </MemoryRouter>
+    ),
+};
+
 export const FarFarMockaStønadskvoterOgSatser: Story = {
     ...Default,
 

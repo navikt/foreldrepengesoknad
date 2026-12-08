@@ -146,6 +146,10 @@ const PlanleggerDataInitContent = () => {
         return <Navigate to="/" replace state={{ ugyldigLenke: true }} />;
     }
 
+    if (!dataParam && locations.pathname !== '/') {
+        return <Navigate to="/" replace />;
+    }
+
     return (
         <PlanleggerDataContext initialState={data}>
             <PlanleggerDataFetcher />
