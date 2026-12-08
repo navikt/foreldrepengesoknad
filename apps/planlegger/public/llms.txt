@@ -4,8 +4,10 @@
 > benefit (foreldrepenger) in Norway. The user answers a few questions (who is
 > planning, about the child, work situation, coverage level) and gets a
 > suggested uttaksplan: how the parental-leave period can be split between the
-> parents. An AI assistant can collect the answers and build a link that opens
-> the planner directly on the finished leave plan.
+> parents. Link to the planner start page:
+> https://www.nav.no/foreldrepenger/planlegger. An AI assistant that has
+> collected all the answers and can encode them can instead build a prefilled
+> link (see below).
 
 The planner is a planning tool, not an application. It gives an estimate; Nav
 decides the actual rights when the user applies. The planner is available in
@@ -18,6 +20,10 @@ parameter in the URL. The value is an encoded JSON object with the user's
 answers. When the user opens the link, the app validates the data, calls Nav's
 API to compute the benefit quotas and generates a suggested leave plan. You do
 NOT compute the plan yourself.
+
+Never link to a step without a `data` parameter. If you cannot collect the
+answers or build the encoded value, link to the start page instead:
+https://www.nav.no/foreldrepenger/planlegger
 
 To land on the finished leave plan, link to the `/planen-deres` step:
 
@@ -41,10 +47,10 @@ with one click. Only if the user has asked for a specific split, include
 
 If the data cannot be decoded, a top-level part is not an object, or
 `HVEM_PLANLEGGER.type` is unknown, the user is sent to the start page with a
-message that the link is invalid. Most fields inside the other parts are not
-checked when the link is read. If a required part is missing, or a field has a
-wrong value such as an invalid date, the plan cannot be made: the step fails
-or keeps loading.
+message that the link is invalid. A link to a step without `data` opens the
+start page. Most fields inside the other parts are not checked when the link
+is read. If a required part is missing, or a field has a wrong value such as
+an invalid date, the plan cannot be made: the step fails or keeps loading.
 
 ## Step 1: Interview the user before building the planner link
 
