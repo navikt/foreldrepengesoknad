@@ -1250,6 +1250,53 @@ export const VisGradertPeriode: Story = {
     },
 };
 
+export const VisGradertOverføringsperiode: Story = {
+    args: {
+        ...VisGradertPeriode.args,
+        uttaksplan: [
+            {
+                fom: '2021-11-24',
+                tom: '2021-12-14',
+                søker: { forelder: 'MOR', kontoType: 'FORELDREPENGER_FØR_FØDSEL', flerbarnsdager: false },
+            },
+            {
+                fom: '2021-12-15',
+                tom: '2022-01-25',
+                søker: { forelder: 'MOR', kontoType: 'MØDREKVOTE', flerbarnsdager: false },
+            },
+            {
+                fom: '2022-01-26',
+                tom: '2022-02-15',
+                søker: {
+                    forelder: 'MOR',
+                    kontoType: 'FEDREKVOTE',
+                    overføringÅrsak: 'SYKDOM_ANNEN_FORELDER',
+                    gradering: {
+                        aktivitet: {
+                            type: 'ORDINÆRT_ARBEID',
+                            arbeidsgiver: {
+                                id: '1',
+                            },
+                        },
+                        arbeidstidprosent: 50,
+                    },
+                    flerbarnsdager: false,
+                },
+            },
+            {
+                fom: '2022-02-16',
+                tom: '2022-03-01',
+                søker: {
+                    forelder: 'MOR',
+                    kontoType: 'FEDREKVOTE',
+                    overføringÅrsak: 'INSTITUSJONSOPPHOLD_ANNEN_FORELDER',
+                    flerbarnsdager: false,
+                },
+            },
+        ] satisfies UttakPeriodeDto[],
+    },
+};
+
 export const HarPerioderForBådeMorOgFar: Story = {
     args: {
         ...Default.args,

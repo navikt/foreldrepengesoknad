@@ -33,6 +33,7 @@ const {
     FarErSøkerOgMorHarSøktUtenVedtak,
     ManglerUttaksplan,
     ManglerUttaksperioderVedInnsending,
+    VisGradertOverføringsperiode,
 } = composeStories(stories);
 
 describe('<Oppsummering>', () => {
@@ -356,6 +357,24 @@ describe('<Oppsummering>', () => {
         const periodeDiv = checkAndGetParentDiv(periodeRow);
         expect(periodeDiv.getByText('Trekte dager')).toBeInTheDocument();
         expect(periodeDiv.queryByText(/Foreldrepenger med aktivitetskrav/)).not.toBeInTheDocument();
+    });
+
+    it('Skal vise arbeid og stillingsprosent for gradert overføringsperiode', async () => {
+        render(<VisGradertOverføringsperiode />);
+
+        const dinPlanDiv = getCardDiv(screen.getByText('Din plan'));
+
+        const gradertDiv = checkAndGetParentDiv(await dinPlanDiv.findByText('Onsdag 26.01.22 - tirsdag 15.02.22'));
+        expect(gradertDiv.getByText(/Jeg skal kombinere perioden med arbeid/)).toBeInTheDocument();
+        expect(gradertDiv.getByText('Ja')).toBeInTheDocument();
+        expect(gradertDiv.getByText(/Stillingsprosent/)).toBeInTheDocument();
+        expect(gradertDiv.getByText('50')).toBeInTheDocument();
+        expect(gradertDiv.getByText(/Arbeidssted/)).toBeInTheDocument();
+
+        const ugradertDiv = checkAndGetParentDiv(dinPlanDiv.getByText('Onsdag 16.02.22 - tirsdag 01.03.22'));
+        expect(ugradertDiv.getByText(/Jeg skal kombinere perioden med arbeid/)).toBeInTheDocument();
+        expect(ugradertDiv.getByText('Nei')).toBeInTheDocument();
+        expect(ugradertDiv.queryByText(/Stillingsprosent/)).not.toBeInTheDocument();
     });
 
     it('Skal vise informasjon om at mor har rett til foreldrepenger i EØS', async () => {

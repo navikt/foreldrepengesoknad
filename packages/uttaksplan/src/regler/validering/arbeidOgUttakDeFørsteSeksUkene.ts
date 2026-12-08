@@ -2,6 +2,7 @@ import { IntlShape } from 'react-intl';
 
 import { LeggTilEllerEndrePeriodeFormFormValues } from '../../felles/LeggTilEllerEndrePeriodeFellesForm';
 import { UttaksperiodeValidatorer } from '../../utils/UttaksperiodeValidatorer';
+import { kanOverføringKombineresMedGradering } from '../synlighet/feltSynlighet';
 import { Periode, ValideringInput, Valideringsområde, Valideringsregel } from './types';
 
 export const lagArbeidOgUttakFørsteSeksUkerOmråde = (intl: IntlShape): Valideringsområde<ArbeidOgUttakKontekst> => ({
@@ -52,10 +53,12 @@ const lagRegler = (intl: IntlShape): ReadonlyArray<Valideringsregel<ArbeidOgUtta
     {
         id: 'arbeidOgUttakDeFørsteSeksUkene.farMedmorKanIkkeKombinereArbeidOgOverførtMødrekvoteFørsteSeksUker',
         beskrivelse:
-            'Far/medmor kan ikke kombinere arbeid med overført mødrekvote i de første seks ukene etter fødsel.',
+            'Far/medmor kan ikke kombinere arbeid med overført mødrekvote i de første seks ukene etter fødsel, ' +
+            'unntatt når mor er syk eller innlagt. Begrensningen på gradering de første seks ukene gjelder bare mor.',
         erBrutt: (k) =>
             k.formValues.skalDuKombinereArbeidOgUttakFarMedmor === true &&
             k.formValues.kontoTypeFarMedmor === 'MØDREKVOTE' &&
+            !kanOverføringKombineresMedGradering(k.formValues.overføringsårsak) &&
             periodeOverlapperFørsteSeksUker(k),
         feilmelding: intl.formatMessage({ id: 'endreTidsPeriodeModal.kanIkkeKombinere' }),
     },

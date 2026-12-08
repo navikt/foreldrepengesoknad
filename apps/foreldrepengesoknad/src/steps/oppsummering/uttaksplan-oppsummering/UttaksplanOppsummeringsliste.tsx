@@ -49,7 +49,8 @@ export const UttaksplanOppsummeringsliste = ({ navnPåForeldre, registrerteArbei
     const barn = notEmpty(useContextGetData(ContextDataType.OM_BARNET));
     const annenPartsPlanQuery = useQuery({
         ...useUttaksplanOptions(),
-        select: (plan) => finnAnnenPartsPlanSomPasserSøknaden(plan, { dekningsgrad, annenForelder, barn }) !== undefined,
+        select: (plan) =>
+            finnAnnenPartsPlanSomPasserSøknaden(plan, { dekningsgrad, annenForelder, barn }) !== undefined,
     });
     const søkerHarLagtTilPerioderForAnnenPart =
         annenPartsPlanQuery.isSuccess && !annenPartsPlanQuery.data && annenPartsPerioder.length > 0;
@@ -235,7 +236,13 @@ const UttaksplanListe = ({
                                                 id="oppsummering.overtakelse.pga"
                                                 values={{ kvote: getStønadskvoteNavnFraKvote(uttak.kontoType) }}
                                             />
-                                            <Overføringsperiodedetaljer uttak={uttak} navnPåForeldre={navnPåForeldre} />
+                                            <Overføringsperiodedetaljer
+                                                uttak={uttak}
+                                                navnPåForeldre={navnPåForeldre}
+                                                registrerteArbeidsforhold={registrerteArbeidsforhold}
+                                                annenForelder={annenForelder}
+                                                erSøker={erSøker}
+                                            />
                                         </FormSummary.Value>
                                     </FormSummary.Answer>
                                 );
