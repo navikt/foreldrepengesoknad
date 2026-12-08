@@ -29,6 +29,9 @@ type CustomEvents = {
 };
 
 type EventDataMap = StandardEvents & CustomEvents;
+
+// Behold eksisterende innsamling med tittel i beløpsveiviseren og registerdatakomponenten.
+// Unntakene gjelder bare disse kallene, ikke besøkshendelser generelt.
 type LegacyVeiviserBesok = {
     origin: 'veiviser-hvor-mye';
     eventName: typeof Events.BESOK;
@@ -39,6 +42,16 @@ type LegacyRegisterdataBesok = {
     eventName: typeof Events.BESOK;
     eventData: { tittel: 'registerdataUtdatert'; avvik?: string };
 };
+
+// undefined betyr at metadata er forbudt. Godtar Data et tomt objekt, er metadata valgfrie.
+// Ellers kreves eventData med feltene som hendelsen definerer.
+type EventDataProperty<Data> = undefined extends Data
+    ? { eventData?: never }
+    : Record<string, never> extends Data
+      ? { eventData?: Data }
+      : { eventData: Data };
+
+// Koble hvert hendelsesnavn til riktig metadata, slik at ugyldige kombinasjoner avvises.
 type UmamiEvent =
     | LegacyVeiviserBesok
     | LegacyRegisterdataBesok
@@ -46,11 +59,7 @@ type UmamiEvent =
           [Name in keyof EventDataMap]: {
               origin: AppName;
               eventName: Name;
-          } & (undefined extends EventDataMap[Name]
-              ? { eventData?: never }
-              : Record<string, never> extends EventDataMap[Name]
-                ? { eventData?: EventDataMap[Name] }
-                : { eventData: EventDataMap[Name] });
+          } & EventDataProperty<EventDataMap[Name]>;
       }[keyof EventDataMap];
 
 export const loggUmamiEvent = ({ origin, eventName, eventData }: UmamiEvent) => {
