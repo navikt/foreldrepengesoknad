@@ -161,4 +161,13 @@ describe('datamodellen i llms.txt', () => {
         expect(stierILenker.length).toBeGreaterThan(0);
         expect([...stierILenker, ...stierIKode].filter((sti) => !gyldigeSteg.includes(sti))).toEqual([]);
     });
+
+    it('skal bare lenke til et steg sammen med data', () => {
+        const steglenkerUtenData = finnTreff(
+            llmsTxt,
+            /(https:\/\/www\.nav\.no\/foreldrepenger\/planlegger\/[a-z-]+)(?![a-z-]|\?data=)/g,
+        );
+
+        expect(steglenkerUtenData).toEqual([]);
+    });
 });
