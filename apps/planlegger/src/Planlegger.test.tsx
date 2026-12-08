@@ -14,7 +14,6 @@ const {
     MedValidertKontoKall,
     MedUgyldigLenke,
     MedLenkeUtenData,
-    MedLenkeUtenBarnet,
 } = composeStories(stories);
 
 describe('<Planlegger>', () => {
@@ -25,12 +24,6 @@ describe('<Planlegger>', () => {
         expect(
             screen.queryByText('Vi kunne ikke lese planen fra lenken. Du kan lage en ny plan nedenfor.'),
         ).not.toBeInTheDocument();
-    });
-
-    it('skal gå til steget som mangler svar når lenken ikke har alle svarene', async () => {
-        await MedLenkeUtenBarnet.run();
-
-        expect(await screen.findAllByText('Barnet')).toHaveLength(2);
     });
 
     it('skal starte ny plan og vise melding når lenken har ugyldige data', async () => {

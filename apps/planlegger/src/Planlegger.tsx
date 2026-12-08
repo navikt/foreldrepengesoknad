@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { ContextDataType, PlanleggerDataContext, useContextGetData } from 'appData/PlanleggerDataContext';
 import { API_URLS } from 'appData/queries';
-import { PlanleggerRoutes } from 'appData/routes';
 import ky from 'ky';
 import { useEffect, useMemo } from 'react';
 import { useIntl } from 'react-intl';
@@ -71,48 +70,10 @@ const harGyldigDato = (omBarnet?: OmBarnetPlanlegger): boolean =>
         (erBarnetUFødt(omBarnet) && !!omBarnet.termindato) ||
         (erBarnetAdoptert(omBarnet) && !!omBarnet.overtakelsesdato));
 
-const STEG_SOM_SPØR_OM: Partial<Record<ContextDataType, PlanleggerRoutes>> = {
-    [ContextDataType.HVEM_PLANLEGGER]: PlanleggerRoutes.OM_PLANLEGGEREN,
-    [ContextDataType.OM_BARNET]: PlanleggerRoutes.OM_BARNET,
-    [ContextDataType.ARBEIDSSITUASJON]: PlanleggerRoutes.ARBEIDSSITUASJON,
-    [ContextDataType.HVOR_LANG_PERIODE]: PlanleggerRoutes.HVOR_LANG_PERIODE,
-};
-
-const GRUNNDATA = [ContextDataType.HVEM_PLANLEGGER, ContextDataType.OM_BARNET, ContextDataType.ARBEIDSSITUASJON];
-
-const PÅKREVDE_DATA_FOR_STEG: Partial<Record<string, ContextDataType[]>> = {
-    [PlanleggerRoutes.OM_BARNET]: [ContextDataType.HVEM_PLANLEGGER],
-    [PlanleggerRoutes.BARNEHAGEPLASS]: [ContextDataType.HVEM_PLANLEGGER, ContextDataType.OM_BARNET],
-    [PlanleggerRoutes.ARBEIDSSITUASJON]: [ContextDataType.HVEM_PLANLEGGER, ContextDataType.OM_BARNET],
-    [PlanleggerRoutes.HVOR_MYE]: GRUNNDATA,
-    [PlanleggerRoutes.HVOR_LANG_PERIODE]: GRUNNDATA,
-    [PlanleggerRoutes.FORDELING]: [...GRUNNDATA, ContextDataType.HVOR_LANG_PERIODE],
-    [PlanleggerRoutes.PLANEN_DERES]: [...GRUNNDATA, ContextDataType.HVOR_LANG_PERIODE],
-    [PlanleggerRoutes.OPPSUMMERING]: [ContextDataType.HVEM_PLANLEGGER, ContextDataType.OM_BARNET],
-};
-
-const finnStegForManglendeData = (pathname: string, data: Partial<Record<ContextDataType, unknown>>) => {
-    const manglendeData = PÅKREVDE_DATA_FOR_STEG[pathname]?.find((nøkkel) => data[nøkkel] === undefined);
-    if (!manglendeData) {
-        return;
-    }
-    const steg = STEG_SOM_SPØR_OM[manglendeData];
-    return steg === PlanleggerRoutes.OM_PLANLEGGEREN ? '/' : steg;
-};
-
 export const PlanleggerDataFetcher = () => {
-    const { pathname, search } = useLocation();
     const omBarnet = useContextGetData(ContextDataType.OM_BARNET);
     const arbeidssituasjon = useContextGetData(ContextDataType.ARBEIDSSITUASJON);
     const hvemPlanlegger = useContextGetData(ContextDataType.HVEM_PLANLEGGER);
-    const hvorLangPeriode = useContextGetData(ContextDataType.HVOR_LANG_PERIODE);
-
-    const stegForManglendeData = finnStegForManglendeData(pathname, {
-        [ContextDataType.HVEM_PLANLEGGER]: hvemPlanlegger,
-        [ContextDataType.OM_BARNET]: omBarnet,
-        [ContextDataType.ARBEIDSSITUASJON]: arbeidssituasjon,
-        [ContextDataType.HVOR_LANG_PERIODE]: hvorLangPeriode,
-    });
 
     const hvemHarRett = arbeidssituasjon ? utledHvemSomHarRett(arbeidssituasjon) : undefined;
 
@@ -149,10 +110,6 @@ export const PlanleggerDataFetcher = () => {
         },
     });
 
-    if (stegForManglendeData) {
-        return <Navigate to={`${stegForManglendeData}${search}`} replace />;
-    }
-
     if (stønadskvoterData.error) {
         return <SimpleErrorPage retryCallback={() => location.reload()} />;
     }
@@ -187,6 +144,10 @@ const PlanleggerDataInitContent = () => {
 
     if (lenkeErUgyldig) {
         return <Navigate to="/" replace state={{ ugyldigLenke: true }} />;
+    }
+
+    if (!dataParam && locations.pathname !== '/') {
+        return <Navigate to="/" replace />;
     }
 
     return (

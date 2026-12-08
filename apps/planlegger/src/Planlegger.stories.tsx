@@ -160,21 +160,6 @@ export const MedLenkeUtenData: Story = {
     ),
 };
 
-export const MedLenkeUtenBarnet: Story = {
-    ...DefaultMockaStønadskvoterOgSatser,
-    render: () => (
-        <MemoryRouter
-            initialEntries={[
-                `${PlanleggerRoutes.PLANEN_DERES}?data=${compressToUrl(
-                    JSON.stringify({ HVEM_PLANLEGGER: { type: 'mor' } }),
-                )}`,
-            ]}
-        >
-            <PlanleggerDataInit />
-        </MemoryRouter>
-    ),
-};
-
 export const FarFarMockaStønadskvoterOgSatser: Story = {
     ...Default,
 
