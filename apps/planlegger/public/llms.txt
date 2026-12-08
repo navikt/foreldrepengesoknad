@@ -41,10 +41,13 @@ with one click. Only if the user has asked for a specific split, include
 
 If the data cannot be decoded, a top-level part is not an object, or
 `HVEM_PLANLEGGER.type` is unknown, the user is sent to the start page with a
-message that the link is invalid. Most fields inside the other parts are not
-checked when the link is read. If a required part is missing, or a field has a
-wrong value such as an invalid date, the plan cannot be made: the step fails
-or keeps loading.
+message that the link is invalid. A link without `data` opens the start page.
+If a part that the step needs is missing (`HVEM_PLANLEGGER`, `OM_BARNET`,
+`ARBEIDSSITUASJON` or `HVOR_LANG_PERIODE`), the user is sent to the step that
+asks for it. Most fields inside the parts are not checked when the link is
+read. If a field has a wrong value such as an invalid date, or `FORDELING` is
+missing where it is needed, the plan cannot be made: the step fails or keeps
+loading.
 
 ## Step 1: Interview the user before building the planner link
 

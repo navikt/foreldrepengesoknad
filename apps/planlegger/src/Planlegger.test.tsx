@@ -8,10 +8,31 @@ import { DDMMYYYY_DATE_FORMAT } from '@navikt/fp-constants';
 import { endreFordelingMedSlider } from '../vitest/testHelpers';
 import * as stories from './Planlegger.stories';
 
-const { DefaultMockaStønadskvoterOgSatser, FarFarMockaStønadskvoterOgSatser, MedValidertKontoKall, MedUgyldigLenke } =
-    composeStories(stories);
+const {
+    DefaultMockaStønadskvoterOgSatser,
+    FarFarMockaStønadskvoterOgSatser,
+    MedValidertKontoKall,
+    MedUgyldigLenke,
+    MedLenkeUtenData,
+    MedLenkeUtenBarnet,
+} = composeStories(stories);
 
 describe('<Planlegger>', () => {
+    it('skal vise startsiden når lenken til et steg ikke har data', async () => {
+        await MedLenkeUtenData.run();
+
+        expect(await screen.findByText('Planleggeren består av to deler:')).toBeInTheDocument();
+        expect(
+            screen.queryByText('Vi kunne ikke lese planen fra lenken. Du kan lage en ny plan nedenfor.'),
+        ).not.toBeInTheDocument();
+    });
+
+    it('skal gå til steget som mangler svar når lenken ikke har alle svarene', async () => {
+        await MedLenkeUtenBarnet.run();
+
+        expect(await screen.findAllByText('Barnet')).toHaveLength(2);
+    });
+
     it('skal starte ny plan og vise melding når lenken har ugyldige data', async () => {
         await MedUgyldigLenke.run();
 
