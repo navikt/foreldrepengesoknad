@@ -67,7 +67,9 @@ describe('<OppsummeringSteg>', () => {
 
         expect(screen.getByText('Barnet')).toBeInTheDocument();
         expect(
-            screen.getByText('Barnet skal adopteres med omsorgsovertakelse 10. okt. 2024 og ble født 10. juli 2024.'),
+            screen.getByText(
+                'Barnet skal adopteres med omsorgsovertakelse 10. oktober 2024 og ble født 10. juli 2024.',
+            ),
         ).toBeInTheDocument();
 
         expect(screen.getByText('Arbeidssituasjon')).toBeInTheDocument();
@@ -142,7 +144,7 @@ describe('<OppsummeringSteg>', () => {
         expect(screen.getByText('Dette svarte dere')).toBeInTheDocument();
 
         expect(screen.getByText('Barnet')).toBeInTheDocument();
-        expect(screen.getByText('Barnet har termin 24. okt. 2024.')).toBeInTheDocument();
+        expect(screen.getByText('Barnet har termin 24. oktober 2024.')).toBeInTheDocument();
 
         expect(screen.getByText('Arbeidssituasjon')).toBeInTheDocument();
         expect(
@@ -192,7 +194,11 @@ describe('<OppsummeringSteg>', () => {
     });
 
     it('skal vise info om barnehage - fødsel', async () => {
-        render(<FlereForsørgereHundreProsentTermin />);
+        render(
+            <FlereForsørgereHundreProsentTermin
+                omBarnet={{ erFødsel: true, erBarnetFødt: false, antallBarn: '1', termindato: '2026-12-01' }}
+            />,
+        );
 
         expect(await screen.findAllByText('Oppsummering')).toHaveLength(1);
 
@@ -200,6 +206,8 @@ describe('<OppsummeringSteg>', () => {
         expect(screen.getAllByText('Hvor mye?')).toHaveLength(2);
         expect(screen.getAllByText('Barnehageplass')).toHaveLength(2);
         expect(screen.getByText('Dette svarte dere')).toBeInTheDocument();
+        expect(screen.getByText('Barnet har termin 1. desember 2026.')).toBeInTheDocument();
+        expect(screen.getByText(/Basert på at barnet blir født på termindato 1\. desember 2026/)).toBeInTheDocument();
     });
     it('skal ikke vise info om barnehage –\u{A0}adopsjon', async () => {
         render(<FarOgFarAdopsjonKunFar1HarRett />);
