@@ -547,6 +547,7 @@
     "uttaksplan.utsettelsesårsak.NAV_TILTAK": "Utsettelse på grunn av Nav tiltak som utgjør 100 % arbeid",
     "uttaksplan.AnnenPartPerioderInfomelding": "I denne søknaden søker du bare for deg selv. Den andre forelderen må bekrefte sin del av planen i sin egen søknad.",
     "oppsummering.AnnenPartPerioderInfomelding": "Den andre forelderen må selv sende oss en søknad for sine perioder.",
+    "oppsummering.uttak.ingenPerioderEtterEndringsdato": "Du har ikke lagt inn foreldrepenger fra og med {dato}. Når du skal ta ut mer foreldrepenger, må du sende en ny søknad.",
     "uttaksplan.overføringsårsaktype.ALENEOMSORG": "Jeg har blitt alene om omsorgen",
     "uttaksplan.overføringsårsaktype.IKKE_RETT_ANNEN_FORELDER": "{navnAnnenForelder} har ikke rett til foreldrepenger",
     "uttaksplan.overføringsårsaktype.INSTITUSJONSOPPHOLD_ANNEN_FORELDER": "{navnAnnenForelder} er innlagt på helseinstitusjon",

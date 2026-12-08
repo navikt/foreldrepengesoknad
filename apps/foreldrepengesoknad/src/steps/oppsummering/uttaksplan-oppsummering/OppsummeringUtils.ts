@@ -53,6 +53,22 @@ export const uttaksperiodeKanJusteresVedFødsel = (
 const annenPartsUttakSomSøkersUttak = (perioder: UttakPeriodeDto[]): UttakPeriodeDto[] =>
     perioder.filter((periode) => periode.annenPart).map(({ fom, tom, annenPart }) => ({ fom, tom, søker: annenPart }));
 
+// Når søkeren har slettet eller kortet inn de siste periodene sine, sendes bare endringsdatoen inn, og fp-soknad
+// legger inn fri utsettelse fra den. Planen viser da ingen perioder etter datoen, så brukeren trenger en forklaring.
+export const finnDatoUttaketOpphører = (
+    opprinneligPlan: UttakPeriodeDto[],
+    nyPlan: UttakPeriodeDto[],
+): string | undefined => {
+    const endringsdato = getEndringstidspunktNy(opprinneligPlan, nyPlan);
+    if (endringsdato === undefined) {
+        return undefined;
+    }
+    const harEgnePerioderFraEndringsdato = nyPlan.some(
+        ({ søker, tom }) => søker !== undefined && søker.resultat?.innvilget !== false && tom >= endringsdato,
+    );
+    return harEgnePerioderFraEndringsdato ? undefined : endringsdato;
+};
+
 export const harEndretAnnenPartsUttak = (opprinneligPlan: UttakPeriodeDto[], nyPlan: UttakPeriodeDto[]): boolean =>
     getEndringstidspunktNy(annenPartsUttakSomSøkersUttak(opprinneligPlan), annenPartsUttakSomSøkersUttak(nyPlan)) !==
     undefined;
