@@ -1409,3 +1409,19 @@ export const EndringssøknadMedUendredePerioderForFar: Story = {
         ],
     },
 };
+
+export const EndringssøknadMorHarSlettetSisteDelAvUttaket: Story = {
+    ...EndringssøknadMedFarsPerioder,
+    args: {
+        ...EndringssøknadMedFarsPerioder.args,
+        uttaksplan: [
+            ...morsPerioderIEndringssøknad.filter(({ søker }) => søker.kontoType !== 'MØDREKVOTE'),
+            {
+                fom: '2021-12-15',
+                tom: '2022-02-28',
+                søker: { forelder: 'MOR', kontoType: 'MØDREKVOTE', flerbarnsdager: false },
+            },
+            farsPeriodeIEndringssøknad,
+        ],
+    },
+};
