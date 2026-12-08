@@ -1,4 +1,6 @@
 import { ContextDataType } from 'appData/PlanleggerDataContext';
+import { PATH_ORDER, PlanleggerRoutes } from 'appData/routes';
+import { Arbeidsstatus } from 'types/Arbeidssituasjon';
 import { HvemPlanleggerType } from 'types/HvemPlanlegger';
 
 import { compressToUrl } from '@navikt/fp-utils';
@@ -82,8 +84,10 @@ describe('eksempellenker i llms.txt', () => {
     });
 
     it.each(eksempellenker)('skal kunne lese eksempellenken %s', (lenke) => {
-        const { data, lenkeErUgyldig } = lesPlanleggerdataFraUrl(new URL(lenke).searchParams.get('data'));
+        const url = new URL(lenke);
+        const { data, lenkeErUgyldig } = lesPlanleggerdataFraUrl(url.searchParams.get('data'));
 
+        expect(`${url.origin}${url.pathname}`).toBe('https://www.nav.no/foreldrepenger/planlegger/fordeling');
         expect(lenkeErUgyldig).toBe(false);
         expect(data).toEqual({
             [ContextDataType.HVEM_PLANLEGGER]: { type: HvemPlanleggerType.MOR_OG_FAR },
@@ -96,5 +100,65 @@ describe('eksempellenker i llms.txt', () => {
             [ContextDataType.ARBEIDSSITUASJON]: { status: 'jobber', jobberAnnenPart: true },
             [ContextDataType.HVOR_LANG_PERIODE]: { dekningsgrad: '100' },
         });
+    });
+});
+
+describe('datamodellen i llms.txt', () => {
+    const sortert = (verdier: string[]) => verdier.toSorted((a, b) => a.localeCompare(b));
+    const finnTreff = (tekst: string, regex: RegExp) =>
+        tekst
+            .matchAll(regex)
+            .map((treff) => treff[1] ?? '')
+            .toArray();
+
+    const finnSeksjon = (overskrift: string) => {
+        const linjer = llmsTxt.split('\n');
+        const start = linjer.findIndex((linje) => linje.startsWith(overskrift));
+        if (start === -1) {
+            throw new Error(`Fant ikke seksjonen ${overskrift} i llms.txt`);
+        }
+        const slutt = linjer.findIndex(
+            (linje, indeks) => indeks > start && /^#+ /.test(linje) && linje.indexOf(' ') <= overskrift.indexOf(' '),
+        );
+        return linjer.slice(start + 1, slutt === -1 ? undefined : slutt).join('\n');
+    };
+    const førsteKodeblokk = (tekst: string) => /```\w*\n([\s\S]*?)```/.exec(tekst)?.[1] ?? '';
+
+    const gyldigeSteg: string[] = PATH_ORDER.map((sti) => (sti === PlanleggerRoutes.OM_PLANLEGGEREN ? '/' : sti));
+
+    it('skal beskrive alle nøklene i data-parameteren', () => {
+        const nøkler = finnTreff(førsteKodeblokk(finnSeksjon('## Step 2:')), /^\s*"([A-Z_]+)"\s*:/gm);
+
+        expect(sortert(nøkler)).toEqual(sortert(Object.values(ContextDataType)));
+    });
+
+    it('skal beskrive alle typene i HVEM_PLANLEGGER', () => {
+        const typer = finnTreff(førsteKodeblokk(finnSeksjon('### HVEM_PLANLEGGER:')), /"type"\s*:\s*"([^"]+)"/g);
+
+        expect(sortert(typer)).toEqual(sortert(Object.values(HvemPlanleggerType)));
+    });
+
+    it('skal beskrive de samme verdiene for status i ARBEIDSSITUASJON som appen har', () => {
+        const statusavsnitt = /^- `status`[\s\S]*?(?=^- |^$)/m.exec(finnSeksjon('### ARBEIDSSITUASJON:'))?.[0] ?? '';
+        const statuser = finnTreff(statusavsnitt, /`"([^"]+)"`/g);
+
+        expect(sortert(statuser)).toEqual(sortert(Object.values(Arbeidsstatus)));
+    });
+
+    it('skal liste de samme stegene som appen har', () => {
+        const stegliste = /^- Steps:([\s\S]*?)\.\s*$/m.exec(llmsTxt)?.[1] ?? '';
+
+        expect(finnTreff(stegliste, /`(\/[a-z-]*)`/g)).toEqual(gyldigeSteg);
+    });
+
+    it('skal bare vise til steg som finnes i appen', () => {
+        const stierILenker = finnTreff(
+            llmsTxt,
+            /https:\/\/www\.nav\.no\/foreldrepenger\/planlegger(\/[^\s?`"]*)?/g,
+        ).map((sti) => sti || '/');
+        const stierIKode = finnTreff(llmsTxt, /`(\/[a-z-]*)`/g);
+
+        expect(stierILenker.length).toBeGreaterThan(0);
+        expect([...stierILenker, ...stierIKode].filter((sti) => !gyldigeSteg.includes(sti))).toEqual([]);
     });
 });
