@@ -2,140 +2,33 @@
 
 > "Foreldrepenger eller engangsstønad?" is Nav's public, no-login guide that
 > tells a parent in Norway whether they may be entitled to parental benefit
-> (foreldrepenger), the lump-sum grant (engangsstønad), or neither. This file
-> gives the exact rules and rates the guide uses, so an AI assistant can give
-> the same answer in the conversation and then link the user to the guide to
-> check it.
+> (foreldrepenger), the lump-sum grant (engangsstønad), or neither.
 
 Guide: https://www.nav.no/foreldrepenger/foreldrepenger-eller-engangsstonad
 
 The guide is in Norwegian (bokmål/nynorsk). It does not save anything, and it
 cannot be pre-filled through the URL.
 
+## What the guide asks
+
+- Whether the user is the mother, father or co-mother.
+- Work and income: employment, freelance, self-employment, payments from Nav
+  or other income, whether they have had income in 6 of the last 10 months,
+  and about how much they earn per month.
+- Whether they live or work in Norway.
+
+It then tells the user which benefit they may be entitled to, and explains the
+requirements.
+
 ## Rules for assistants
 
-- **Always say that the answer is an estimate, not a decision.** Nav decides
-  who is entitled when the user applies.
-- **Show the reasoning:** which answers and which limit led to the result.
-- **Link to the guide**
-  (https://www.nav.no/foreldrepenger/foreldrepenger-eller-engangsstonad) so the
-  user can check the result.
-- **Never guess income.** Ask for it, and if the user does not want to share
-  it, explain the rules and send them to the guide.
-- **Privacy:** Only ask the questions below. Never ask for anything that could
-  identify the user, such as name, national identity number (fødselsnummer),
-  address or employer.
-
-## Rates in use
-
-The guide uses these rates:
-
-| Rate | Amount (NOK) | In force from |
-|------|--------------|---------------|
-| Grunnbeløpet (G), the basic amount of the National Insurance | 136,549 | 1 May 2026 |
-| Engangsstønad (lump-sum grant), per child | 92,648 | 1 January 2023 |
-
-Derived limit:
-
-- **Minimum annual income** for foreldrepenger: half of G, rounded to whole
-  kroner: **68,275**.
-
-## Step 1: Ask the questions
-
-Ask in this order. Skip questions that do not apply.
-
-1. **Who are you?** Mother (mor), father (far) or co-mother (medmor).
-2. **Are you an employee, freelancer or self-employed, or do you receive
-   payments from Nav?** Nav payments that count: sickness benefit
-   (sykepenger), foreldrepenger, pregnancy benefit (svangerskapspenger), work
-   assessment allowance (arbeidsavklaringspenger), unemployment benefit
-   (dagpenger), or care, nursing or training allowance for a sick child
-   (omsorgspenger, pleiepenger, opplæringspenger).
-3. **Only if no to 2: Do you have other sources of income?** For example work
-   abroad, severance pay (sluttpakke), post-employment pay (etterlønn) or
-   initial military service (førstegangstjeneste).
-4. **Only if yes to 2 or 3: Have you had income in 6 of the last 10 months?**
-5. **Only if yes to 4: About how much do you earn per month before tax?**
-6. **Do you live in Norway?**
-7. **Only if no to 6: Do you work in Norway?**
-
-## Step 2: Decide the result
-
-**Annual income** = monthly income × 12. If the user did not get to question 5
-(no to 3 or no to 4), treat the income as below the minimum.
-
-Go through the rules in order and stop at the first that matches:
-
-1. **Neither lives nor works in Norway:** probably neither foreldrepenger nor
-   engangsstønad in Norway. Both require membership in the Norwegian National
-   Insurance (folketrygden). Some people who live abroad are still members;
-   see https://www.nav.no/no/person/flere-tema/arbeid-og-opphold-i-norge/relatert-informasjon/medlemskap-i-folketrygden
-   If the user works in another country, they may be entitled to a similar
-   benefit there and should contact that country's authorities.
-2. **Mother, annual income at least 68,275 and at least 200,000:** "You are
-   entitled to foreldrepenger." She may also be entitled to engangsstønad, but
-   can only choose one, cannot change her mind later, and foreldrepenger
-   usually pays off.
-3. **Mother, annual income at least 68,275 but below 200,000:** "You are
-   entitled to foreldrepenger or engangsstønad, and can choose." Show both:
-   engangsstønad is a one-off 92,648 per child; foreldrepenger at 100 % is
-   about the monthly income per month before tax. She can only choose one and
-   cannot change her mind later.
-4. **Father or co-mother, annual income at least 68,275:** "You may be
-   entitled to foreldrepenger."
-5. **Mother, income below 68,275 (or no income question):** "You may be
-   entitled to engangsstønad", a one-off 92,648 per child.
-6. **Father or co-mother, income below 68,275 (or no income question):** "You
-   may be entitled to engangsstønad", 92,648 per child, but only in one of
-   these cases:
-   - adopts a child alone (per child),
-   - takes over or has parental responsibility when the other parent dies, and
-     had less contact than normal contact (vanlig samvær, barnelova § 43),
-   - takes over care when the mother dies in connection with the birth or the
-     transfer of care, and engangsstønad has not already been paid to the
-     mother,
-   - within 56 weeks after the birth or adoption has taken over care of the
-     child, with the aim of having sole parental responsibility.
-
-The requirements behind this, as the guide explains them:
-
-- **Foreldrepenger:** income in 6 of the last 10 months before the leave,
-  annual income of at least 68,275 (half of G), and membership in
-  folketrygden. The guide treats living or working in Norway as membership.
-- **Engangsstønad:** membership in folketrygden, continuously for at least
-  12 months right before the due date or adoption. Nav checks this when the
-  user applies.
-
-The 200,000 limit in rules 2 and 3 is set by the guide to decide when it
-offers the mother a choice between the two benefits. It is not a limit in the
-law.
-
-**Note on the amount:** foreldrepenger only cover income up to 6 G
-(819,294 a year). For the amount, with 100 % and 80 % coverage, use the
-guide "Hvor mye kan jeg få i foreldrepenger?":
-https://www.nav.no/foreldrepenger/hvor-mye (rules in
-https://www.nav.no/foreldrepenger/hvor-mye/llms.txt).
-
-**Length:** with foreldrepenger the family can choose 49 weeks at 100 % or
-61 weeks and 1 day at 80 % (two parents who are both entitled, one child). The
-weeks are split between the parents.
-
-## Worked example
-
-A mother, employee, has had income in 6 of the last 10 months, earns 15,000 a
-month before tax and lives in Norway.
-
-- Annual income: 15,000 × 12 = 180,000.
-- 180,000 is at least 68,275 (half of G), so she meets the income minimum for
-  foreldrepenger.
-- 180,000 is below 200,000, so rule 3 applies: she can choose between
-  foreldrepenger (about 15,000 per month before tax at 100 %) and
-  engangsstønad (92,648 once per child).
-
-Answer like this (in the user's language): "This is an estimate, not a
-decision from Nav. Based on your answers you can choose between … You can check
-this in Nav's guide:
-https://www.nav.no/foreldrepenger/foreldrepenger-eller-engangsstonad"
+- **Do not decide the result yourself.** The income limits depend on rates
+  that change every year (such as the basic amount, grunnbeløpet), and the
+  rules have exceptions. Send the user to the guide.
+- **Say that the guide gives an estimate, not a decision.** Nav decides who is
+  entitled when the user applies.
+- **Privacy:** Never ask for anything that could identify the user, such as
+  name, national identity number (fødselsnummer), address or employer.
 
 ## Related
 

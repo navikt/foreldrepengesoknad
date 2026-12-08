@@ -2,141 +2,38 @@
 
 > "Hvor mye kan jeg få i foreldrepenger?" is Nav's public, no-login guide that
 > estimates how much parental benefit (foreldrepenger) a parent in Norway can
-> get, based on their income over the last three months. This file gives the
-> exact rules and rates the guide uses, so an AI assistant can compute the same
-> estimate in the conversation and then link the user to the guide to check it.
+> get, based on their income over the last three months.
 
 Guide: https://www.nav.no/foreldrepenger/hvor-mye
 
 The guide is in Norwegian (bokmål/nynorsk). It does not save anything, and it
 cannot be pre-filled through the URL.
 
+## What the guide asks
+
+- The user's work situation: employee or freelancer, payments from Nav (such
+  as sickness benefit or unemployment benefit), or self-employed.
+- Gross income (before tax) for each of the last three months.
+
+It then shows the estimated monthly payment, daily rate and total, before tax,
+for both 100 % and 80 % coverage (dekningsgrad). Self-employed users are sent
+to https://www.nav.no/foreldrepenger#hvor-mye instead.
+
 ## Rules for assistants
 
-- **Always say that the answer is an estimate, not a decision.** Nav decides
-  the actual amount when the user applies.
-- **Show the calculation** step by step with the numbers below, so the user can
-  follow it.
-- **Link to the guide** (https://www.nav.no/foreldrepenger/hvor-mye) so the user
-  can check the result with their own numbers.
-- **Never guess income.** Ask for it, and if the user does not want to share
-  it, explain the rules and send them to the guide.
-- **Privacy:** Only ask for income amounts. Never ask for anything that could
-  identify the user, such as name, national identity number (fødselsnummer),
-  address or employer.
-
-## Rates in use
-
-The guide uses these rates:
-
-| Rate | Amount (NOK) | In force from |
-|------|--------------|---------------|
-| Grunnbeløpet (G), the basic amount of the National Insurance | 136,549 | 1 May 2026 |
-| Engangsstønad (lump-sum grant), per child | 92,648 | 1 January 2023 |
-
-Derived limits:
-
-- **Minimum annual income** for foreldrepenger: half of G, rounded to whole
-  kroner: **68,275**.
-- **Maximum annual income covered:** 6 G = **819,294** (68,274.50 per month).
-- **1.5 G:** 204,823.50 (used for the advice to compare with engangsstønad).
-
-## Step 1: Ask about the work situation
-
-Ask what the user's current situation is. More than one can apply:
-
-- Employee (arbeidstaker) or freelancer (frilanser).
-- Receives payments from Nav that give the right to foreldrepenger: sickness
-  benefit (sykepenger), foreldrepenger, pregnancy benefit
-  (svangerskapspenger), work assessment allowance (arbeidsavklaringspenger),
-  unemployment benefit (dagpenger), or care, nursing or training allowance for
-  a sick child (omsorgspenger, pleiepenger, opplæringspenger).
-- Self-employed (selvstendig næringsdrivende).
-
-**If the user is self-employed**, the guide cannot be used, also when they have
-other income. Do not compute an estimate; point them to
-https://www.nav.no/foreldrepenger#hvor-mye instead.
-
-## Step 2: Ask for income for the last three months
-
-Ask for gross income (before tax) for each of the last three full calendar
-months. Include both salary and payments from Nav. A month without income
-counts as 0.
-
-## Step 3: Calculate
-
-1. **Average monthly income** = (month 1 + month 2 + month 3) / 3, rounded to
-   whole kroner.
-2. **Annual income** = average monthly income × 12.
-3. **If annual income is below 68,275:** the user is not entitled to
-   foreldrepenger. Stop here. Tell them they may be entitled to engangsstønad,
-   a one-off payment of 92,648, and point them to
-   https://www.nav.no/foreldrepenger/foreldrepenger-eller-engangsstonad
-4. **Otherwise**, compute both coverage levels (dekningsgrad):
-
-   - **Monthly payment** = average monthly income, capped at 68,274.50
-     (6 G / 12), × 1.00 for 100 % or × 0.80 for 80 %. Round to whole kroner
-     (0.5 rounds up).
-   - **Daily rate (dagsats)** = monthly payment × 12 / 260, rounded to whole
-     kroner. Foreldrepenger are paid for 5 working days per week, 260 days a
-     year.
-   - **Total for the parent's own quota** = daily rate × 5 × 15 weeks (100 %)
-     or daily rate × 5 × 19 weeks (80 %).
-
-The guide shows the monthly payment, the daily rate and the total, all before
-tax.
-
-Extra messages the guide shows:
-
-- **Annual income above 819,294 (6 G):** Nav only covers income up to 6 G. The
-  part above is not covered.
-- **Annual income above 68,275 and below 204,823.50 (1.5 G):** the income meets
-  the minimum, but it may still pay off to choose engangsstønad (92,648 once)
-  instead. Point to
-  https://www.nav.no/foreldrepenger/foreldrepenger-eller-engangsstonad to
-  compare.
-- **Whenever the user is entitled:** many employers keep paying salary as
-  normal during leave and get the foreldrepenger refunded from Nav. The user
-  should ask their employer.
-
-## Length of the leave
-
-The total length comes from Nav's quota service. The guide asks for two parents
-who are both entitled, one child, birth today. With that, the leave is:
-
-| Coverage | Total | Mother's quota | Father's / co-mother's quota | Shared period | Before birth (mother) |
-|----------|-------|----------------|------------------------------|---------------|-----------------------|
-| 100 %    | 49 weeks | 15 weeks | 15 weeks | 16 weeks | 3 weeks |
-| 80 %     | 61 weeks and 1 day | 19 weeks | 19 weeks | 20 weeks and 1 day | 3 weeks |
-
-The total in Step 3 uses only the parent's own quota (15 or 19 weeks) as a
-guide, since the shared period can be split in many ways. The real number of
-weeks depends on the family's situation (one parent alone, twins, premature
-birth, adoption and more). To plan the leave, point to
-https://www.nav.no/foreldrepenger/planlegger
-
-## Worked example
-
-The user is an employee and earned 48,000, 50,000 and 52,000 before tax over
-the last three months.
-
-- Average monthly income: (48,000 + 50,000 + 52,000) / 3 = 50,000.
-- Annual income: 50,000 × 12 = 600,000. This is above 68,275 and below
-  819,294, so no cap applies.
-- 100 %: monthly 50,000; daily rate 50,000 × 12 / 260 = 2,307.69 → 2,308;
-  total for 15 weeks 2,308 × 75 = 173,100.
-- 80 %: monthly 40,000; daily rate 40,000 × 12 / 260 = 1,846.15 → 1,846;
-  total for 19 weeks 1,846 × 95 = 175,370.
-
-Answer like this (in the user's language): "This is an estimate, not a
-decision from Nav. With 100 % you get about 50,000 per month before tax … You
-can check the numbers in Nav's guide:
-https://www.nav.no/foreldrepenger/hvor-mye"
+- **Do not calculate the amount yourself.** The rates (such as the basic
+  amount, grunnbeløpet) change every year, and the rules have exceptions. Send
+  the user to the guide to get the estimate.
+- **Say that the guide gives an estimate, not a decision.** Nav decides the
+  actual amount when the user applies.
+- **Privacy:** Never ask for anything that could identify the user, such as
+  name, national identity number (fødselsnummer), address or employer.
 
 ## Related
 
 - Foreldrepenger or engangsstønad? (who is entitled to what):
   https://www.nav.no/foreldrepenger/foreldrepenger-eller-engangsstonad
 - Parental leave planner: https://www.nav.no/foreldrepenger/planlegger
-- About foreldrepenger: https://www.nav.no/foreldrepenger
+- About foreldrepenger, including the rules for the amount:
+  https://www.nav.no/foreldrepenger
 - Apply for foreldrepenger: https://www.nav.no/start/soknad-foreldrepenger
