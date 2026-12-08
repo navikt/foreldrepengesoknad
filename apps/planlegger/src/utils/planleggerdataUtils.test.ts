@@ -3,6 +3,7 @@ import { HvemPlanleggerType } from 'types/HvemPlanlegger';
 
 import { compressToUrl } from '@navikt/fp-utils';
 
+import llmsTxt from '../../public/llms.txt?raw';
 import { lesPlanleggerdataFraUrl } from './planleggerdataUtils';
 
 const tilUrl = (verdi: unknown) => compressToUrl(JSON.stringify(verdi));
@@ -70,5 +71,30 @@ describe('lesPlanleggerdataFraUrl', () => {
         ['fordeling som liste', { [ContextDataType.FORDELING]: [] }],
     ])('skal gi ny plan med melding når lenken har gyldig JSON med feil form: %s', (_, verdi) => {
         expect(lesPlanleggerdataFraUrl(tilUrl(verdi))).toEqual({ data: undefined, lenkeErUgyldig: true });
+    });
+});
+
+describe('eksempellenker i llms.txt', () => {
+    const eksempellenker = llmsTxt.match(/^https:\/\/\S+\?data=[^<\s]+$/gm) ?? [];
+
+    it('skal ha eksempellenker både med base64 og lz-string', () => {
+        expect(eksempellenker).toHaveLength(2);
+    });
+
+    it.each(eksempellenker)('skal kunne lese eksempellenken %s', (lenke) => {
+        const { data, lenkeErUgyldig } = lesPlanleggerdataFraUrl(new URL(lenke).searchParams.get('data'));
+
+        expect(lenkeErUgyldig).toBe(false);
+        expect(data).toEqual({
+            [ContextDataType.HVEM_PLANLEGGER]: { type: HvemPlanleggerType.MOR_OG_FAR },
+            [ContextDataType.OM_BARNET]: {
+                erFødsel: true,
+                erBarnetFødt: false,
+                antallBarn: '1',
+                termindato: '2027-06-15',
+            },
+            [ContextDataType.ARBEIDSSITUASJON]: { status: 'jobber', jobberAnnenPart: true },
+            [ContextDataType.HVOR_LANG_PERIODE]: { dekningsgrad: '100' },
+        });
     });
 });

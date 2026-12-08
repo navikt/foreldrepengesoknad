@@ -67,8 +67,9 @@ const isParsableJson = (value: string | null): value is string => {
 /**
  * Dekoder en verdi som ble lagt på URL-en av {@link compressToUrl}.
  *
- * Faller tilbake til {@link decodeBase64} dersom verdien ikke er lz-komprimert. Det gjør at gamle
- * delte lenker (base64-format) fortsatt fungerer i en overgangsperiode. Returnerer en JSON-streng
+ * Faller tilbake til {@link decodeBase64} dersom verdien ikke er lz-komprimert. Base64 må fortsatt støttes:
+ * gamle delte lenker bruker det, og apps/planlegger/public/llms.txt lærer KI-assistenter å lage lenker
+ * med base64 fordi det ikke krever lz-string. Returnerer en JSON-streng
  * som kaller-koden selv må `JSON.parse`-e, eller `undefined` dersom verdien er ugyldig/korrupt.
  */
 export const decompressFromUrl = (valueFromUrl: string): string | undefined => {
