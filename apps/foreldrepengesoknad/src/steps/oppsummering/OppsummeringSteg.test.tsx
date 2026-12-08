@@ -35,6 +35,7 @@ const {
     ManglerUttaksperioderVedInnsending,
     EndringssøknadMorHarLagtInnPerioderForFar,
     EndringssøknadMedUendredePerioderForFar,
+    EndringssøknadMorHarSlettetSisteDelAvUttaket,
 } = composeStories(stories);
 
 describe('<Oppsummering>', () => {
@@ -598,6 +599,23 @@ describe('<Oppsummering>', () => {
         expect(
             screen.queryByText('Den andre forelderen må selv sende oss en søknad for sine perioder.'),
         ).not.toBeInTheDocument();
+    });
+
+    it('Skal forklare at søkeren ikke har foreldrepenger fra endringsdatoen når de siste periodene er slettet', async () => {
+        await EndringssøknadMorHarSlettetSisteDelAvUttaket.run();
+
+        expect(
+            await screen.findByText(
+                'Du har ikke lagt inn foreldrepenger fra og med 01.03.2022. Når du skal ta ut mer foreldrepenger, må du sende en ny søknad.',
+            ),
+        ).toBeInTheDocument();
+    });
+
+    it('Skal ikke forklare opphør når søkeren ikke har endret sine egne perioder', async () => {
+        await EndringssøknadMedUendredePerioderForFar.run();
+
+        expect(await screen.findByText('Periodene med foreldrepenger til den andre forelderen')).toBeInTheDocument();
+        expect(screen.queryByText('Du har ikke lagt inn foreldrepenger', { exact: false })).not.toBeInTheDocument();
     });
 
     it('Far er hovedsøker - Skal ikke vise krav om dokumentasjon når mor jobber 75% eller mer', async () => {

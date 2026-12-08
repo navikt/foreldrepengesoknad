@@ -19,16 +19,16 @@
         "clean": "pnpm -r run clean && rm -rf ./node_modules ./.turbo"
     },
     "dependencies": {
-        "lint-staged": "17.6.2",
+        "lint-staged": "17.6.3",
         "turbo": "2.11.13"
     },
     "devDependencies": {
         "@trivago/prettier-plugin-sort-imports": "6.0.3",
         "@types/node": "catalog:",
-        "knip": "6.48.0",
-        "msw": "3.0.7",
+        "knip": "6.51.1",
+        "msw": "3.0.8",
         "msw-storybook-addon": "3.0.3",
-        "prettier": "3.10.1",
+        "prettier": "3.10.2",
         "typescript": "catalog:"
     },
     "lint-staged": {
