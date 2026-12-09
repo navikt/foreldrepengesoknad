@@ -1,3 +1,5 @@
+import { type EventPropertiesMap, Events } from '@navikt/nav-dekoratoren-moduler';
+
 import { AppName } from '@navikt/fp-types';
 
 // Ambient global variable provided by dekoratoren runtime script. Declared inline so consuming packages see it when this file is compiled.
@@ -7,39 +9,67 @@ declare global {
         | undefined;
 }
 
-/**
- * Bruk kun navn fra denne taksonomien. Med utgangspunkt i https://github.com/navikt/analytics-taxonomy utvides etter behov.
- * Den er ikke veldig omstendelig. FOreslår vi legger oss på 'AKSEL-COMPONENT HANDLING'. Feks "button klikk", "radio valgt", "readmore åpnet" osv
- */
-type EventNamesTaksonomi =
-    | 'accordion åpnet'
-    | 'accordion lukket'
-    | 'readmore lukket'
-    | 'readmore åpnet'
-    | 'button klikk'
-    | 'kopier'
-    | 'skjema fortsett senere'
-    | 'skjema avbrutt'
-    | 'tab klikk'
-    | 'uttaksplan endret'
-    | 'besøk';
+type StandardEvents = Pick<
+    EventPropertiesMap,
+    | typeof Events.UTVIDBART_KORT_APNET
+    | typeof Events.UTVIDBART_KORT_LUKKET
+    | typeof Events.LES_MER_APNET
+    | typeof Events.LES_MER_LUKKET
+    | typeof Events.KNAPP_KLIKKET
+    | typeof Events.KOPIER_LENKE
+    | typeof Events.FANE_BYTTET
+    | typeof Events.BESOK
+>;
 
-export const loggUmamiEvent = ({
-    origin,
-    eventName,
-    eventData,
-}: {
+// Egne domenehendelser uten en tilsvarende hendelse i felles taksonomi.
+type CustomEvents = {
+    'skjema fortsett senere': undefined;
+    'skjema avbrutt': undefined;
+    'uttaksplan endret': { visning: 'kalender' | 'liste' };
+};
+
+type EventDataMap = StandardEvents & CustomEvents;
+
+// Behold eksisterende innsamling med tittel i beløpsveiviseren og registerdatakomponenten.
+// Unntakene gjelder bare disse kallene, ikke besøkshendelser generelt.
+type LegacyVeiviserBesok = {
+    origin: 'veiviser-hvor-mye';
+    eventName: typeof Events.BESOK;
+    eventData: { tittel: string };
+};
+type LegacyRegisterdataBesok = {
     origin: AppName;
-    eventName: EventNamesTaksonomi;
-    eventData?: Record<string, string>;
-}) => {
+    eventName: typeof Events.BESOK;
+    eventData: { tittel: 'registerdataUtdatert'; avvik?: string };
+};
+
+// undefined betyr at metadata er forbudt. Godtar Data et tomt objekt, er metadata valgfrie.
+// Ellers kreves eventData med feltene som hendelsen definerer.
+type EventDataProperty<Data> = undefined extends Data
+    ? { eventData?: never }
+    : Record<string, never> extends Data
+      ? { eventData?: Data }
+      : { eventData: Data };
+
+// Koble hvert hendelsesnavn til riktig metadata, slik at ugyldige kombinasjoner avvises.
+type UmamiEvent =
+    | LegacyVeiviserBesok
+    | LegacyRegisterdataBesok
+    | {
+          [Name in keyof EventDataMap]: {
+              origin: AppName;
+              eventName: Name;
+          } & EventDataProperty<EventDataMap[Name]>;
+      }[keyof EventDataMap];
+
+export const loggUmamiEvent = ({ origin, eventName, eventData }: UmamiEvent) => {
     if (import.meta.env.MODE === 'production') {
         const analytics = typeof dekoratorenAnalytics === 'function' ? dekoratorenAnalytics : undefined;
         if (analytics) {
             void analytics({
                 origin,
                 eventName,
-                eventData,
+                eventData: { ...eventData, seksjon: 'ytelse' },
             });
         }
     }

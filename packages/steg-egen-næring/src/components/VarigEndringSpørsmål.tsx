@@ -6,7 +6,7 @@ import { BodyShort, Radio, ReadMore } from '@navikt/ds-react';
 
 import { DATE_4_YEARS_AGO } from '@navikt/fp-constants';
 import { RhfDatepicker, RhfRadioGroup, RhfTextField, RhfTextarea } from '@navikt/fp-form-hooks';
-import { loggUmamiEvent } from '@navikt/fp-observability';
+import { Events, loggUmamiEvent } from '@navikt/fp-observability';
 import { AppName } from '@navikt/fp-types';
 import {
     hasMaxLength,
@@ -61,7 +61,7 @@ export const VarigEndringSpørsmål = ({ egenNæringFom, egenNæringTom, varigEn
                 onOpenChange={(open) =>
                     loggUmamiEvent({
                         origin: appOrigin,
-                        eventName: open ? 'readmore åpnet' : 'readmore lukket',
+                        eventName: open ? Events.LES_MER_APNET : Events.LES_MER_LUKKET,
                         eventData: { tittel: 'egenNæring.egenNæringHattVarigEndringDeSiste4Årene.info.åpneLabel' },
                     })
                 }

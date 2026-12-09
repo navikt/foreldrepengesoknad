@@ -17,7 +17,7 @@ import {
 import { Alert, BodyShort, Button, HStack, Heading, Radio, ReadMore, Tag, VStack } from '@navikt/ds-react';
 
 import { RhfDatepicker, RhfRadioGroup, RhfTextField } from '@navikt/fp-form-hooks';
-import { loggUmamiEvent } from '@navikt/fp-observability';
+import { Events, loggUmamiEvent } from '@navikt/fp-observability';
 import { EksternArbeidsforholdDto_fpoversikt, Frilans, NæringDto } from '@navikt/fp-types';
 import { HorizontalLine } from '@navikt/fp-ui';
 import { isAfterOrSame, isBeforeOrSame, isRequired, isValidDate, notEmpty } from '@navikt/fp-validation';
@@ -252,7 +252,7 @@ export const PerioderFieldArray = ({
                                 onOpenChange={(open) =>
                                     loggUmamiEvent({
                                         origin: 'svangerskapspengesoknad',
-                                        eventName: open ? 'readmore åpnet' : 'readmore lukket',
+                                        eventName: open ? Events.LES_MER_APNET : Events.LES_MER_LUKKET,
                                         eventData: {
                                             tittel: 'tilrettelegging.varierendePerioderStillingsprosent.info.tittel',
                                         },

@@ -2,7 +2,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 
 import { BodyShort, ReadMore } from '@navikt/ds-react';
 
-import { loggUmamiEvent } from '@navikt/fp-observability';
+import { Events, loggUmamiEvent } from '@navikt/fp-observability';
 
 export const InfoOmArbeidIUtlandet = () => {
     const intl = useIntl();
@@ -11,7 +11,7 @@ export const InfoOmArbeidIUtlandet = () => {
             onOpenChange={(open) =>
                 loggUmamiEvent({
                     origin: 'svangerskapspengesoknad',
-                    eventName: open ? 'readmore åpnet' : 'readmore lukket',
+                    eventName: open ? Events.LES_MER_APNET : Events.LES_MER_LUKKET,
                     eventData: { tittel: 'InfoOmArbeidIUtlandet.apneLabel' },
                 })
             }

@@ -14,7 +14,7 @@ import { getErFarOgFar, getErSøkerFarEllerMedmor, getKjønnFromFnr, getNavnPåF
 
 import { Alert, BodyLong, Tabs } from '@navikt/ds-react';
 
-import { loggUmamiEvent } from '@navikt/fp-observability';
+import { Events, loggUmamiEvent } from '@navikt/fp-observability';
 import {
     FpPersonopplysningerDto_fpoversikt,
     FpSak_fpoversikt,
@@ -239,9 +239,9 @@ export const UttaksplanSteg = ({
                                 aktivVisningRef.current = value as Visning;
                                 loggUmamiEvent({
                                     origin: 'foreldrepengesoknad',
-                                    eventName: 'tab klikk',
+                                    eventName: Events.FANE_BYTTET,
                                     eventData: {
-                                        tittel: value,
+                                        tilFane: value,
                                     },
                                 });
                             }}
@@ -311,8 +311,8 @@ const loggExpansionCardOpen = (tittel: string) => (open: boolean) => {
     if (open) {
         loggUmamiEvent({
             origin: 'foreldrepengesoknad',
-            eventName: 'accordion åpnet',
-            eventData: { tittel },
+            eventName: Events.UTVIDBART_KORT_APNET,
+            eventData: { tittel, komponentId: tittel },
         });
     }
 };

@@ -32,7 +32,7 @@ import {
     RhfTextarea,
     StepButtonsHookForm,
 } from '@navikt/fp-form-hooks';
-import { loggUmamiEvent } from '@navikt/fp-observability';
+import { Events, loggUmamiEvent } from '@navikt/fp-observability';
 import { EksternArbeidsforholdDto_fpoversikt } from '@navikt/fp-types';
 import { SkjemaRotLayout, Step } from '@navikt/fp-ui';
 import { capitalizeFirstLetterInEveryWordOnly, tiMånederSidenDato } from '@navikt/fp-utils';
@@ -276,7 +276,7 @@ export const TilretteleggingSteg = ({
                                         onOpenChange={(open) =>
                                             loggUmamiEvent({
                                                 origin: 'svangerskapspengesoknad',
-                                                eventName: open ? 'readmore åpnet' : 'readmore lukket',
+                                                eventName: open ? Events.LES_MER_APNET : Events.LES_MER_LUKKET,
                                                 eventData: { tittel: 'tilrettelegging.tiltak.info.title' },
                                             })
                                         }
@@ -326,7 +326,7 @@ export const TilretteleggingSteg = ({
                                 onOpenChange={(open) =>
                                     loggUmamiEvent({
                                         origin: 'svangerskapspengesoknad',
-                                        eventName: open ? 'readmore åpnet' : 'readmore lukket',
+                                        eventName: open ? Events.LES_MER_APNET : Events.LES_MER_LUKKET,
                                         eventData: {
                                             tittel: 'tilrettelegging.tilrettelagtArbeidType.info.tittel',
                                         },
