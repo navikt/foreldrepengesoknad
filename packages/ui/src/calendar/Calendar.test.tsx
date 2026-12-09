@@ -292,6 +292,7 @@ describe('<Calendar>', () => {
 
         const januar = screen.getByRole('grid', { name: 'Januar 2024' });
         expect(within(januar).getAllByRole('columnheader')).toHaveLength(7);
+        expect(within(januar).queryAllByRole('cell')).toHaveLength(0);
         expect(within(januar).getByRole('columnheader', { name: 'mandag' })).toBeInTheDocument();
         expect(within(januar).getByRole('columnheader', { name: 'søndag' })).toBeInTheDocument();
         expect(

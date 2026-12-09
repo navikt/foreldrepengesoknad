@@ -144,7 +144,12 @@ export const Month = React.memo(
                                             const isAfterMonth = week === nrOfWeeks - 1 && day >= endWeekDay;
 
                                             if (isBeforeMonth || isAfterMonth) {
-                                                return <td key={`empty-${cellIndex}`} />;
+                                                return (
+                                                    <td
+                                                        key={`empty-${cellIndex}`}
+                                                        role={isEditable ? 'gridcell' : undefined}
+                                                    />
+                                                );
                                             }
 
                                             const date = firstDayOfMonth.add(cellIndex - (startWeekDay - 1), 'day');
