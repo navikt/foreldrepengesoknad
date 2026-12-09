@@ -165,7 +165,7 @@ describe('<Calendar>', () => {
                 />,
             );
 
-            const rolle = redigerbar ? 'gridcell' : 'cell';
+            const rolle = redigerbar ? 'button' : 'cell';
             expect(
                 screen.getByRole(rolle, { name: 'lørdag 6. januar 2024, Termindato, Uke 1, helg' }),
             ).toBeInTheDocument();
@@ -294,9 +294,9 @@ describe('<Calendar>', () => {
         expect(within(januar).getAllByRole('columnheader')).toHaveLength(7);
         expect(within(januar).getByRole('columnheader', { name: 'mandag' })).toBeInTheDocument();
         expect(within(januar).getByRole('columnheader', { name: 'søndag' })).toBeInTheDocument();
-        expect(within(januar).getByRole('gridcell', { name: 'mandag 1. januar 2024, Uke 1' })).toContainElement(
-            within(januar).getByRole('button', { name: 'mandag 1. januar 2024, Uke 1' }),
-        );
+        expect(
+            within(januar).getByRole('button', { name: 'mandag 1. januar 2024, Uke 1' }).closest('td'),
+        ).toHaveAttribute('role', 'gridcell');
     });
 
     it('skal markere valgte hverdager med aria-selected og beholde periodeteksten', () => {
@@ -312,27 +312,20 @@ describe('<Calendar>', () => {
             />,
         );
 
-        const valgtFredag = screen.getByRole('gridcell', { name: 'fredag 5. januar 2024, Mors periode, Uke 1, valgt' });
-        expect(valgtFredag).toHaveAttribute('aria-selected', 'true');
-        expect(
-            within(valgtFredag).getByRole('button', { name: 'fredag 5. januar 2024, Mors periode, Uke 1, valgt' }),
-        ).toBe(screen.getByTestId('day:5;dayColor:DARKBLUE'));
+        const valgtFredag = screen.getByRole('button', { name: 'fredag 5. januar 2024, Mors periode, Uke 1, valgt' });
+        expect(valgtFredag).toBe(screen.getByTestId('day:5;dayColor:DARKBLUE'));
+        expect(valgtFredag.closest('td')).toHaveAttribute('aria-selected', 'true');
 
         expect(
-            screen.getByRole('gridcell', { name: 'mandag 8. januar 2024, Mors periode, Uke 2, valgt' }),
+            screen.getByRole('button', { name: 'mandag 8. januar 2024, Mors periode, Uke 2, valgt' }).closest('td'),
         ).toHaveAttribute('aria-selected', 'true');
-        expect(screen.getByRole('gridcell', { name: 'torsdag 4. januar 2024, Mors periode, Uke 1' })).toHaveAttribute(
-            'aria-selected',
-            'false',
-        );
-
-        const lørdagIValgtPeriode = screen.getByRole('gridcell', { name: /^lørdag 6\. januar 2024/ });
-        expect(lørdagIValgtPeriode).not.toHaveAttribute('aria-selected');
         expect(
-            within(lørdagIValgtPeriode).getByRole('button', {
-                name: 'lørdag 6. januar 2024, Uke 1, helg',
-            }),
-        ).toHaveAttribute('aria-disabled', 'true');
+            screen.getByRole('button', { name: 'torsdag 4. januar 2024, Mors periode, Uke 1' }).closest('td'),
+        ).toHaveAttribute('aria-selected', 'false');
+
+        const lørdagIValgtPeriode = screen.getByRole('button', { name: 'lørdag 6. januar 2024, Uke 1, helg' });
+        expect(lørdagIValgtPeriode).toHaveAttribute('aria-disabled', 'true');
+        expect(lørdagIValgtPeriode.closest('td')).not.toHaveAttribute('aria-selected');
     });
 
     it('skal vise en vanlig tabell per måned uten knapper eller tabstopp i lesemodus', () => {

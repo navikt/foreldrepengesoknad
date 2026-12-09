@@ -87,34 +87,36 @@ export const Day = React.memo(
             'data-hover-preview': isHoverPreview && !erHelg && periodeColor !== 'DARKBLUE',
         };
 
-        // Teksten ligger som innhold og ikke som aria-label, fordi skjermlesere i lesemodus leser
-        // innholdet i tabellceller og ofte overser aria-label på td.
-        const innhold = (
+        const visuelt = (
             <>
-                <span aria-hidden className={styles.visuelt}>
-                    {(!Icon || (!iconFull && periodeColor === 'GRAY')) && <span>{day}</span>}
+                {(!Icon || (!iconFull && periodeColor === 'GRAY')) && <span>{day}</span>}
 
-                    {Icon && iconFull && (
-                        <>
-                            {Icon}
-                            {CornerIcon && <div className={styles.cornerIcon}>{CornerIcon}</div>}
-                        </>
-                    )}
-                    {Icon && !iconFull && periodeColor !== 'GRAY' && (
-                        <>
-                            <span>{day}</span>
-                            <div className={styles.icon}>{Icon}</div>
-                        </>
-                    )}
-                </span>
-                <span className="sr-only">{srLabel}</span>
+                {Icon && iconFull && (
+                    <>
+                        {Icon}
+                        {CornerIcon && <div className={styles.cornerIcon}>{CornerIcon}</div>}
+                    </>
+                )}
+                {Icon && !iconFull && periodeColor !== 'GRAY' && (
+                    <>
+                        <span>{day}</span>
+                        <div className={styles.icon}>{Icon}</div>
+                    </>
+                )}
             </>
         );
 
         if (!isEditable) {
+            // Teksten ligger som innhold og ikke som aria-label, fordi skjermlesere i lesemodus leser
+            // innholdet i tabellceller og ofte overser aria-label på div.
             return (
                 <td className={styles.cell}>
-                    <div {...dagProps}>{innhold}</div>
+                    <div {...dagProps}>
+                        <span aria-hidden className={styles.visuelt}>
+                            {visuelt}
+                        </span>
+                        <span className="sr-only">{srLabel}</span>
+                    </div>
                 </td>
             );
         }
@@ -129,6 +131,7 @@ export const Day = React.memo(
                     {...dagProps}
                     tabIndex={isActive ? 0 : -1}
                     aria-disabled={erHelg ? true : undefined}
+                    aria-label={srLabel}
                     onFocus={() => onDayFocus(date)}
                     onMouseEnter={onDateHover && isClickable ? () => onDateHover(isoDate) : undefined}
                     onClick={isClickable ? () => dateClickCallback(isoDate) : undefined}
@@ -136,7 +139,7 @@ export const Day = React.memo(
                         handleKeyNavigationAndSelection(e, date, dateClickCallback, onKeyboardNavigation, onDateHover)
                     }
                 >
-                    {innhold}
+                    {visuelt}
                 </button>
             </td>
         );
