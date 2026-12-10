@@ -1,5 +1,4 @@
 import { HeartFillIcon, TeddyBearFillIcon } from '@navikt/aksel-icons';
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { ReactNode } from 'react';
 
 import { BodyShort, VStack } from '@navikt/ds-react';
@@ -7,6 +6,7 @@ import { BodyShort, VStack } from '@navikt/ds-react';
 import { EøsUttakDto, UttakDto, UttakPeriodeDto, VedtattResultat } from '@navikt/fp-types';
 import { CalendarLabel, CalendarPeriodColor } from '@navikt/fp-ui';
 
+import preview from '../../.storybook/preview';
 import {
     finnBakgrunnsfarge,
     getBorderFarge,
@@ -585,14 +585,10 @@ const Fargekatalog = () => {
 // Storybook meta
 // ---------------------------------------------------------------------------
 
-const meta = {
+const meta = preview.meta({
     title: 'Uttaksplan/Fargekatalog (dokumentasjon)',
     component: Fargekatalog,
     parameters: { layout: 'fullscreen' },
-} satisfies Meta<typeof Fargekatalog>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const AlleFarger: Story = {};
+export const AlleFarger = meta.story();

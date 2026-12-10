@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/FpDataContext';
@@ -38,14 +37,16 @@ const {
     HarSakPåTerminSomSkalKoblesMedFødtPDLBarnFødtInnenTerminPlus6uker,
     HarSakPåTerminSomIkkeSkalKoblesMedPDLBarnFødtForTidlig,
     HarSakPåTerminSomIkkeSkalKoblesMedMedPDLBarnFødtForSent,
-} = composeStories(stories);
+} = stories;
 
 describe('<Forside>', () => {
     it('skal vise forside uten sak informasjon', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        render(<Default onDispatch={gåTilNesteSide} mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger} />);
+        render(
+            <Default.Component onDispatch={gåTilNesteSide} mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger} />,
+        );
 
         expect(await screen.findByText('Søknad om foreldrepenger')).toBeInTheDocument();
         expect(screen.getByText('Start søknaden')).toBeInTheDocument();
@@ -71,7 +72,7 @@ describe('<Forside>', () => {
         const mellomlagreSøknadOgNaviger = vi.fn();
 
         render(
-            <HarOpprettetFPSakFødselMedBarnetIPDL
+            <HarOpprettetFPSakFødselMedBarnetIPDL.Component
                 onDispatch={gåTilNesteSide}
                 mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger}
             />,
@@ -101,7 +102,7 @@ describe('<Forside>', () => {
     });
 
     it('skal måtte bekrefte at de har lest og forstått', async () => {
-        render(<HarOpprettetFPSakFødselMedBarnetIPDL />);
+        render(<HarOpprettetFPSakFødselMedBarnetIPDL.Component />);
 
         expect(await screen.findByText('Hvilket barn gjelder søknaden din?')).toBeInTheDocument();
         expect(screen.queryByText('Du må bekrefte at du har lest og forstått dine plikter.')).not.toBeInTheDocument();
@@ -113,7 +114,7 @@ describe('<Forside>', () => {
     });
 
     it('skal måtte velge et barn for å fortsette', async () => {
-        render(<HarOpprettetFPSakFødselMedBarnetIPDL />);
+        render(<HarOpprettetFPSakFødselMedBarnetIPDL.Component />);
 
         expect(await screen.findByText('Hvilket barn gjelder søknaden din?')).toBeInTheDocument();
         expect(
@@ -130,7 +131,7 @@ describe('<Forside>', () => {
         const mellomlagreSøknadOgNaviger = vi.fn();
 
         render(
-            <HarOpprettetFPSakFødselMedBarnetIPDL
+            <HarOpprettetFPSakFødselMedBarnetIPDL.Component
                 onDispatch={gåTilNesteSide}
                 mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger}
             />,
@@ -156,7 +157,7 @@ describe('<Forside>', () => {
     });
 
     it('skal vise velkommen-side med løpende behandling sak status og mulighet for endring', async () => {
-        render(<HarFPSakUnderBehandlingTermin />);
+        render(<HarFPSakUnderBehandlingTermin.Component />);
 
         expect(await screen.findByText('Søknad om foreldrepenger')).toBeInTheDocument();
         expect(screen.getByText('Barn med termin 28. juni 2024')).toBeInTheDocument();
@@ -166,7 +167,7 @@ describe('<Forside>', () => {
     });
 
     it('skal vise velkommen-side for endringssøknad med løpende behandling sak status og mulighet for endring', async () => {
-        render(<HarEndringssøknadUnderBehandlingAdopsjonBarnIPDL />);
+        render(<HarEndringssøknadUnderBehandlingAdopsjonBarnIPDL.Component />);
 
         expect(await screen.findByText('Søknad om foreldrepenger')).toBeInTheDocument();
         expect(screen.getByText('Evig Lykkelig adoptert 08. desember 2022')).toBeInTheDocument();
@@ -179,7 +180,7 @@ describe('<Forside>', () => {
     });
 
     it('skal vise flere saker', async () => {
-        render(<HarFlereSaker />);
+        render(<HarFlereSaker.Component />);
 
         expect(await screen.findByText('Søknad om foreldrepenger')).toBeInTheDocument();
         expect(screen.getByText('Evig Lykkelig født 06. desember 2022')).toBeInTheDocument();
@@ -191,7 +192,7 @@ describe('<Forside>', () => {
     });
 
     it('skal greie å vise sak på fødsel uten å ha mottat barn fra pdl"', async () => {
-        render(<HarSakFødselUtenBarnIPDL />);
+        render(<HarSakFødselUtenBarnIPDL.Component />);
 
         expect(await screen.findByText('Søknad om foreldrepenger')).toBeInTheDocument();
         expect(screen.getByText('Barn født 06. desember 2022')).toBeInTheDocument();
@@ -200,7 +201,7 @@ describe('<Forside>', () => {
     });
 
     it('skal greie å vise sak på adopsjon uten å ha mottat barn fra pdl', async () => {
-        render(<HarSakAdopsjonUtenBarnIPDL />);
+        render(<HarSakAdopsjonUtenBarnIPDL.Component />);
 
         expect(await screen.findByText('Søknad om foreldrepenger')).toBeInTheDocument();
         expect(screen.getByText('Barn adoptert 06. desember 2022')).toBeInTheDocument();
@@ -209,7 +210,7 @@ describe('<Forside>', () => {
     });
 
     it('skal greie å vise sak på adopsjon med navn på barna hentet fra PDL', async () => {
-        render(<HarSakAdopsjonMedBarnIPDL />);
+        render(<HarSakAdopsjonMedBarnIPDL.Component />);
 
         expect(await screen.findByText('Søknad om foreldrepenger')).toBeInTheDocument();
         expect(screen.getByText('Evig Lykkelig adoptert 06. desember 2022')).toBeInTheDocument();
@@ -218,7 +219,7 @@ describe('<Forside>', () => {
     });
 
     it('skal greie å vise sak med tvillinger med navn og skal ikke vise barna dobbelt når de også kommer inn fra PDL', async () => {
-        render(<HarSakFødselTvillinger />);
+        render(<HarSakFødselTvillinger.Component />);
 
         expect(await screen.findByText('Søknad om foreldrepenger')).toBeInTheDocument();
         expect(screen.getByText('Evig Lykkelig og Grønn født 06. desember 2022')).toBeInTheDocument();
@@ -227,7 +228,7 @@ describe('<Forside>', () => {
     });
 
     it('skal greie å vise sak med trillinger med navn', async () => {
-        render(<HarSakFødselTrillinger />);
+        render(<HarSakFødselTrillinger.Component />);
 
         expect(await screen.findByText('Søknad om foreldrepenger')).toBeInTheDocument();
         expect(screen.getByText('Evig Lykkelig, Grønn og Sommerlig født 06. desember 2022')).toBeInTheDocument();
@@ -238,7 +239,7 @@ describe('<Forside>', () => {
     //Ingen saker, og noen av barna er døde.
     it('skal vise ett barn fra PDL når ingen saker', async () => {
         vi.setSystemTime(new Date('2025-10-25'));
-        render(<HarIngenSakerOgEttBarn />);
+        render(<HarIngenSakerOgEttBarn.Component />);
 
         expect(await screen.findByText('Søknad om foreldrepenger')).toBeInTheDocument();
         expect(screen.getByText('Oriental født 06. desember 2022')).toBeInTheDocument();
@@ -246,7 +247,7 @@ describe('<Forside>', () => {
     });
 
     it('skal vise tvillinger fra PDL når ingen saker', async () => {
-        render(<HarIngenSakerOgTvillinger />);
+        render(<HarIngenSakerOgTvillinger.Component />);
 
         expect(await screen.findByText('Søknad om foreldrepenger')).toBeInTheDocument();
         expect(screen.getByText('Oriental og Vakker født 06. desember 2022')).toBeInTheDocument();
@@ -256,7 +257,7 @@ describe('<Forside>', () => {
     it('skal vise ett barn fra PDL uten navn når barnet er dødfødt for mindre enn 3 mnd siden', async () => {
         vi.setSystemTime(new Date('2022-10-25'));
 
-        render(<HarIngenSakerOgEtDødfødtBarn />);
+        render(<HarIngenSakerOgEtDødfødtBarn.Component />);
 
         expect(await screen.findByText('Søknad om foreldrepenger')).toBeInTheDocument();
         expect(screen.getByText('Barn født', { exact: false })).toBeInTheDocument();
@@ -268,7 +269,7 @@ describe('<Forside>', () => {
     it('skal ikke vise ett barn fra PDL når barnet er dødfødt for mer enn 3 mnd siden', async () => {
         vi.setSystemTime(new Date('2023-03-08'));
 
-        render(<HarIngenSakerOgEtDødfødtBarn />);
+        render(<HarIngenSakerOgEtDødfødtBarn.Component />);
 
         expect(await screen.findByText('Søknad om foreldrepenger')).toBeInTheDocument();
         expect(screen.queryByText('Barn født', { exact: false })).not.toBeInTheDocument();
@@ -280,7 +281,7 @@ describe('<Forside>', () => {
     it('skal vise ett barn fra PDL uten navn når barnet døde for mindre enn 3 mnd siden', async () => {
         vi.setSystemTime(new Date('2023-03-06'));
 
-        render(<HarIngenSakerOgEttDødtBarn />);
+        render(<HarIngenSakerOgEttDødtBarn.Component />);
 
         expect(await screen.findByText('Søknad om foreldrepenger')).toBeInTheDocument();
         expect(screen.getByText('Barn født', { exact: false })).toBeInTheDocument();
@@ -292,7 +293,7 @@ describe('<Forside>', () => {
     it('skal vise tvillinger fra PDL uten navn når begge barna døde for mindre enn 3 mnd siden', async () => {
         vi.setSystemTime(new Date('2023-03-06'));
 
-        render(<HarIngenSakerOgToDødeTvillinger />);
+        render(<HarIngenSakerOgToDødeTvillinger.Component />);
 
         expect(await screen.findByText('Søknad om foreldrepenger')).toBeInTheDocument();
         expect(screen.getByText('Tvillinger født', { exact: false })).toBeInTheDocument();
@@ -304,7 +305,7 @@ describe('<Forside>', () => {
     it('skal ikke vise tvillinger fra PDL når begge barna døde for mer enn 3 mnd siden', async () => {
         vi.setSystemTime(new Date('2023-03-08'));
 
-        render(<HarIngenSakerOgToDødeTvillinger />);
+        render(<HarIngenSakerOgToDødeTvillinger.Component />);
 
         expect(await screen.findByText('Søknad om foreldrepenger')).toBeInTheDocument();
         expect(screen.queryByText('Tvillinger født', { exact: false })).not.toBeInTheDocument();
@@ -316,7 +317,7 @@ describe('<Forside>', () => {
     it('skal vise tvillinger fra PDL uten navn når et av barna døde under fødsel for mindre enn 3 mnd siden', async () => {
         vi.setSystemTime(new Date('2022-10-25'));
 
-        render(<HarIngenSakerMedEnLevendeOgEnDødfødtTvilling />);
+        render(<HarIngenSakerMedEnLevendeOgEnDødfødtTvilling.Component />);
 
         expect(await screen.findByText('Søknad om foreldrepenger')).toBeInTheDocument();
         expect(screen.getByText('Tvillinger født', { exact: false })).toBeInTheDocument();
@@ -328,7 +329,7 @@ describe('<Forside>', () => {
     it('skal ikke vise noen av tvillinger fra PDL hvis den ene døde under fødsel for mer enn 3 mnd siden og det finnes ingen sak på barna', async () => {
         vi.setSystemTime(new Date('2023-03-25'));
 
-        render(<HarIngenSakerMedEnLevendeOgEnDødfødtTvilling />);
+        render(<HarIngenSakerMedEnLevendeOgEnDødfødtTvilling.Component />);
 
         expect(await screen.findByText('Søknad om foreldrepenger')).toBeInTheDocument();
         expect(screen.queryByText('Oriental')).not.toBeInTheDocument();
@@ -340,7 +341,7 @@ describe('<Forside>', () => {
     it('skal vise tvillinger fra PDL uten navn når et av barna døde for mindre enn 3 mnd siden', async () => {
         vi.setSystemTime(new Date('2022-02-25'));
 
-        render(<HarIngenSakerMedEnLevendeOgEnDødTvilling />);
+        render(<HarIngenSakerMedEnLevendeOgEnDødTvilling.Component />);
 
         expect(await screen.findByText('Søknad om foreldrepenger')).toBeInTheDocument();
         expect(screen.getByText('Tvillinger født', { exact: false })).toBeInTheDocument();
@@ -351,7 +352,7 @@ describe('<Forside>', () => {
 
     //Har saker der noen av barna er døde.
     it('skal vise velkommen-side med sak på fødsel tvillinger der den ene er død. Navn skal ikke vises', async () => {
-        render(<HarSakMedEnLevendeOgEnDødfødtTvilling />);
+        render(<HarSakMedEnLevendeOgEnDødfødtTvilling.Component />);
 
         expect(await screen.findByText('Hvilket barn gjelder søknaden din?')).toBeInTheDocument();
         expect(screen.getByText('Tvillinger født 06. desember 2022')).toBeInTheDocument();
@@ -362,7 +363,7 @@ describe('<Forside>', () => {
     it('skal vise velkommen-side med sak på fødsel der barnet døde for mer enn 3 mnd siden. Navn skal ikke vises', async () => {
         vi.setSystemTime(new Date('2023-04-01'));
 
-        render(<HarSakMedEtDødtBarn />);
+        render(<HarSakMedEtDødtBarn.Component />);
 
         expect(await screen.findByText('Hvilket barn gjelder søknaden din?', { exact: false })).toBeInTheDocument();
         expect(screen.getByText('Barn født 06. desember 2022')).toBeInTheDocument();
@@ -375,7 +376,7 @@ describe('<Forside>', () => {
     it('skal vise velkommen-side med sak på fødsel der barnet døde for mindre enn 3 mnd siden. Navn skal ikke vises', async () => {
         vi.setSystemTime(new Date('2022-12-10'));
 
-        render(<HarSakMedEtDødtBarn />);
+        render(<HarSakMedEtDødtBarn.Component />);
 
         expect(await screen.findByText('Hvilket barn gjelder søknaden din?', { exact: false })).toBeInTheDocument();
         expect(screen.getByText('Barn født', { exact: false })).toBeInTheDocument();
@@ -389,7 +390,7 @@ describe('<Forside>', () => {
     });
 
     it('skal vise velkommen-side med sak på adopsjon der barnet døde. Navn skal ikke vises', async () => {
-        render(<HarSakAdopsjonMedEtDødtBarn />);
+        render(<HarSakAdopsjonMedEtDødtBarn.Component />);
 
         expect(await screen.findByText('Hvilket barn gjelder søknaden din?')).toBeInTheDocument();
         expect(screen.getByText('Barn adoptert 06. desember 2022')).toBeInTheDocument();
@@ -400,7 +401,7 @@ describe('<Forside>', () => {
     });
 
     it('skal vise velkommen-side med sak på tvillinger som lever. Navn skal  vises', async () => {
-        render(<HarSakMedOppgittBarnTvillingerAlleLever />);
+        render(<HarSakMedOppgittBarnTvillingerAlleLever.Component />);
 
         expect(await screen.findByText('Hvilket barn gjelder søknaden din?')).toBeInTheDocument();
         expect(screen.getByText('Oriental og Vakker født 06. desember 2022')).toBeInTheDocument();
@@ -409,7 +410,7 @@ describe('<Forside>', () => {
     });
 
     it('skal vise velkommen-side med sak på tvillinger som der en er dødfødt. Navn skal ikkevises', async () => {
-        render(<HarSakMedOppgittBarnMedEnLevendeOgEnDødfødtTvilling />);
+        render(<HarSakMedOppgittBarnMedEnLevendeOgEnDødfødtTvilling.Component />);
         expect(await screen.findByText('Hvilket barn gjelder søknaden din?')).toBeInTheDocument();
         expect(screen.getByText('Tvillinger født 06. desember 2022')).toBeInTheDocument();
         expect(screen.getByText('Et annet barn')).toBeInTheDocument();
@@ -417,7 +418,7 @@ describe('<Forside>', () => {
     });
 
     it('skal vise velkommen-side med sak på trillinger som der en er død. Navn skal ikkevises', async () => {
-        render(<HarSakMedTrillingerEnErDød />);
+        render(<HarSakMedTrillingerEnErDød.Component />);
         expect(await screen.findByText('Hvilket barn gjelder søknaden din?')).toBeInTheDocument();
         expect(screen.getByText('Trillinger født 06. desember 2022')).toBeInTheDocument();
         expect(screen.getByText('Et annet barn')).toBeInTheDocument();
@@ -425,27 +426,27 @@ describe('<Forside>', () => {
     });
 
     it('skal koble sak med PDL barn født innen Termin - 17uker', async () => {
-        render(<HarSakPåTerminSomSkalKoblesMedFødtPDLBarnFødtInnenTerminMinus17uker />);
+        render(<HarSakPåTerminSomSkalKoblesMedFødtPDLBarnFødtInnenTerminMinus17uker.Component />);
         expect(await screen.findByText('Søknad om foreldrepenger')).toBeInTheDocument();
         expect(await screen.findByText('Hanne født 01. mars 2024')).toBeInTheDocument();
         expect(screen.getByText('Saksnummer 123456, saken er under behandling')).toBeInTheDocument();
         expect(screen.queryByText('Barn med termin 28. juni 2024')).not.toBeInTheDocument();
     });
     it('skal koble sak med PDL barn født innen Termin + 6 uker', async () => {
-        render(<HarSakPåTerminSomSkalKoblesMedFødtPDLBarnFødtInnenTerminPlus6uker />);
+        render(<HarSakPåTerminSomSkalKoblesMedFødtPDLBarnFødtInnenTerminPlus6uker.Component />);
         expect(await screen.findByText('Søknad om foreldrepenger')).toBeInTheDocument();
         expect(await screen.findByText('Hanne født 09. august 2024')).toBeInTheDocument();
         expect(screen.getByText('Saksnummer 123456, saken er under behandling')).toBeInTheDocument();
         expect(screen.queryByText('Barn med termin 28. juni 2024')).not.toBeInTheDocument();
     });
     it('skal ikke koble sak med PDL barn født før Termin - 17uker', async () => {
-        render(<HarSakPåTerminSomIkkeSkalKoblesMedPDLBarnFødtForTidlig />);
+        render(<HarSakPåTerminSomIkkeSkalKoblesMedPDLBarnFødtForTidlig.Component />);
         expect(await screen.findByText('Søknad om foreldrepenger')).toBeInTheDocument();
         expect(screen.getByText('Hanne født 29. februar 2024')).toBeInTheDocument();
         expect(screen.getByText('Barn med termin 28. juni 2024')).toBeInTheDocument();
     });
     it('skal ikke koble sak med PDL barn født etter Termin+6uker', async () => {
-        render(<HarSakPåTerminSomIkkeSkalKoblesMedMedPDLBarnFødtForSent />);
+        render(<HarSakPåTerminSomIkkeSkalKoblesMedMedPDLBarnFødtForSent.Component />);
         expect(await screen.findByText('Søknad om foreldrepenger')).toBeInTheDocument();
         expect(screen.getByText('Hanne født 10. august 2024')).toBeInTheDocument();
         expect(screen.getByText('Barn med termin 28. juni 2024')).toBeInTheDocument();

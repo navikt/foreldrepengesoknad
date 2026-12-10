@@ -1,12 +1,12 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { MemoryRouter } from 'react-router';
 import { saker } from 'storybookData/saker/saker';
 import { tidslinjeHendelserFP } from 'storybookData/tidslinjeHendelser/tidslinjeHendelser.ts';
 
+import preview from '../.storybook/preview';
 import { lagHandlers } from '../mock/scenarioer.ts';
 import { AppContainer } from './AppContainer';
 
-const meta = {
+const meta = preview.meta({
     title: 'AppContainer',
     component: AppContainer,
 
@@ -21,9 +21,6 @@ const meta = {
     beforeEach({ msw }) {
         msw.use(...lagHandlers({ saker, tidslinjePerSak: { '352011080': tidslinjeHendelserFP } }));
     },
-} satisfies Meta<typeof AppContainer>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

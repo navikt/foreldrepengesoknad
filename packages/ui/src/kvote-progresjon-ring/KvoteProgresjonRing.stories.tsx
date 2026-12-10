@@ -1,21 +1,17 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '../../.storybook/preview';
 import { KvoteProgresjonRing } from './KvoteProgresjonRing';
 
-const meta = {
+const meta = preview.meta({
     title: 'components/KvoteProgresjonRing',
     component: KvoteProgresjonRing,
     parameters: {
         layout: 'centered',
     },
-} satisfies Meta<typeof KvoteProgresjonRing>;
-
-export default meta;
-type Story = StoryObj<typeof meta>;
+});
 
 // ─── Mødrekvote ─────────────────────────────────────────────────────────────
 
-export const Modrekvote_Delvis: Story = {
+export const Modrekvote_Delvis = meta.story({
     name: 'Mødrekvote – delvis (95,8 %)',
     args: {
         tone: 'mor',
@@ -28,9 +24,9 @@ export const Modrekvote_Delvis: Story = {
         ),
         'aria-label': 'Mødrekvote: 18 veker og 1 dag av 19 veker lagt til',
     },
-};
+});
 
-export const Modrekvote_Tom: Story = {
+export const Modrekvote_Tom = meta.story({
     name: 'Mødrekvote – tom (0 %)',
     args: {
         tone: 'mor',
@@ -43,9 +39,9 @@ export const Modrekvote_Tom: Story = {
         ),
         'aria-label': 'Mødrekvote: 0 av 19 veker lagt til',
     },
-};
+});
 
-export const Modrekvote_Ferdig: Story = {
+export const Modrekvote_Ferdig = meta.story({
     name: 'Mødrekvote – ferdig (100 %)',
     args: {
         tone: 'mor',
@@ -55,11 +51,11 @@ export const Modrekvote_Ferdig: Story = {
         progressLabel: <strong>19 veker lagt til</strong>,
         'aria-label': 'Mødrekvote: ferdig, 19 veker lagt til',
     },
-};
+});
 
 // ─── Foreldrepengar før fødsel ───────────────────────────────────────────────
 
-export const ForFodsel_Tom: Story = {
+export const ForFodsel_Tom = meta.story({
     name: 'Før fødsel – tom (0 %)',
     args: {
         tone: 'mor',
@@ -72,9 +68,9 @@ export const ForFodsel_Tom: Story = {
         ),
         'aria-label': 'Foreldrepengar før fødsel: 0 av 3 veker lagt til',
     },
-};
+});
 
-export const ForFodsel_Ferdig: Story = {
+export const ForFodsel_Ferdig = meta.story({
     name: 'Før fødsel – ferdig (100 %)',
     args: {
         tone: 'mor',
@@ -84,11 +80,11 @@ export const ForFodsel_Ferdig: Story = {
         progressLabel: <strong>3 veker lagt til</strong>,
         'aria-label': 'Foreldrepengar før fødsel: ferdig, 3 veker lagt til',
     },
-};
+});
 
 // ─── Fedrekvote ──────────────────────────────────────────────────────────────
 
-export const Fedrekvote_Delvis: Story = {
+export const Fedrekvote_Delvis = meta.story({
     name: 'Fedrekvote – delvis (60 %)',
     args: {
         tone: 'far',
@@ -101,9 +97,9 @@ export const Fedrekvote_Delvis: Story = {
         ),
         'aria-label': 'Fedrekvote: 11 veker og 3 dagar av 19 veker lagt til',
     },
-};
+});
 
-export const Fedrekvote_Ferdig: Story = {
+export const Fedrekvote_Ferdig = meta.story({
     name: 'Fedrekvote – ferdig (100 %)',
     args: {
         tone: 'far',
@@ -113,11 +109,11 @@ export const Fedrekvote_Ferdig: Story = {
         progressLabel: <strong>19 veker lagt til</strong>,
         'aria-label': 'Fedrekvote: ferdig, 19 veker lagt til',
     },
-};
+});
 
 // ─── Fellesperiode ───────────────────────────────────────────────────────────
 
-export const Fellesperiode_Splitta: Story = {
+export const Fellesperiode_Splitta = meta.story({
     name: 'Fellesperiode – splitta (ca. 50/50)',
     args: {
         tone: 'felles',
@@ -132,9 +128,9 @@ export const Fellesperiode_Splitta: Story = {
         ],
         'aria-label': 'Fellesperiode: ferdig, 10 veker til Ada og 10 veker 1 dag til Erlend',
     },
-};
+});
 
-export const Fellesperiode_DelvisFordelt: Story = {
+export const Fellesperiode_DelvisFordelt = meta.story({
     name: 'Fellesperiode – delvis fordelt (30 % mor, 20 % far)',
     args: {
         tone: 'felles',
@@ -153,9 +149,9 @@ export const Fellesperiode_DelvisFordelt: Story = {
         ],
         'aria-label': 'Fellesperiode: 10 veker 1 dag av 20 veker 1 dag fordelt',
     },
-};
+});
 
-export const Fellesperiode_Tom: Story = {
+export const Fellesperiode_Tom = meta.story({
     name: 'Fellesperiode – tom',
     args: {
         tone: 'felles',
@@ -169,11 +165,11 @@ export const Fellesperiode_Tom: Story = {
         ),
         'aria-label': 'Fellesperiode: 0 av 20 veker 1 dag lagt til',
     },
-};
+});
 
 // ─── Mini (sticky-variant) ───────────────────────────────────────────────────
 
-export const Mini_Mor: Story = {
+export const Mini_Mor = meta.story({
     name: 'Mini – mødrekvote (80 %)',
     args: {
         tone: 'mor',
@@ -181,9 +177,9 @@ export const Mini_Mor: Story = {
         size: 'mini',
         'aria-label': 'Mødrekvote: 80 % planlagd',
     },
-};
+});
 
-export const Mini_Far_Ferdig: Story = {
+export const Mini_Far_Ferdig = meta.story({
     name: 'Mini – fedrekvote ferdig',
     args: {
         tone: 'far',
@@ -192,7 +188,7 @@ export const Mini_Far_Ferdig: Story = {
         size: 'mini',
         'aria-label': 'Fedrekvote: ferdig',
     },
-};
+});
 
 // ─── Samlestories ────────────────────────────────────────────────────────────
 
@@ -200,7 +196,7 @@ export const Mini_Far_Ferdig: Story = {
  * Dei fire ringane slik dei vises side om side i planleggjarwidgeten,
  * med bakgrunn frå designdokumentet.
  */
-export const AlleFireRingar: Story = {
+export const AlleFireRingar = meta.story({
     name: 'Alle fire – hovudvariant (scenario frå designdokumentet)',
     args: {
         tone: 'mor',
@@ -257,13 +253,13 @@ export const AlleFireRingar: Story = {
             />
         </div>
     ),
-};
+});
 
 /**
  * Kompakt sticky-rad med fire mini-ringar, slik dei vises
  * når brukaren har scrollla forbi hovudwidgeten.
  */
-export const MiniStickyRad: Story = {
+export const MiniStickyRad = meta.story({
     name: 'Mini – sticky-rad (alle fire)',
     args: {
         tone: 'mor',
@@ -288,4 +284,4 @@ export const MiniStickyRad: Story = {
             </span>
         </div>
     ),
-};
+});

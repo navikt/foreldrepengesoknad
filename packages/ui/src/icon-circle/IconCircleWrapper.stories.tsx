@@ -1,36 +1,33 @@
 import { CalendarIcon } from '@navikt/aksel-icons';
-import { Meta, StoryObj } from '@storybook/react-vite';
 
+import preview from '../../.storybook/preview';
 import { IconCircleWrapper } from './IconCircleWrapper';
 
-const meta = {
+const meta = preview.meta({
     title: 'components/IconCircleWrapper',
     component: IconCircleWrapper,
-} satisfies Meta<typeof IconCircleWrapper>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const GreenXlSizedIcon: Story = {
+export const GreenXlSizedIcon = meta.story({
     args: {
         children: <CalendarIcon width="24" height="25" aria-label="icon-label" />,
         color: 'green',
         size: 'xl',
     },
-};
+});
 
-export const BlueMediumSizedIcon: Story = {
+export const BlueMediumSizedIcon = meta.story({
     args: {
         children: <CalendarIcon width="24" height="25" aria-label="icon-label" />,
         color: 'blue',
         size: 'medium',
     },
-};
+});
 
-export const GrayLargeSizedIcon: Story = {
+export const GrayLargeSizedIcon = meta.story({
     args: {
         children: <CalendarIcon width="24" height="25" aria-label="icon-label" />,
         color: 'gray',
         size: 'large',
     },
-};
+});

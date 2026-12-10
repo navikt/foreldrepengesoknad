@@ -1,13 +1,13 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { ComponentProps } from 'react';
 import { Arbeidsstatus } from 'types/Arbeidssituasjon';
 import { HvemPlanleggerType } from 'types/HvemPlanlegger';
 
+import preview from '../../../../.storybook/preview';
 import { UforutsetteEndringer } from './UforutsetteEndringer';
 
 type StoryArgs = ComponentProps<typeof UforutsetteEndringer>;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steg/PlanenDeresSteg/components/UforutsetteEndringer',
     component: UforutsetteEndringer,
     render: ({ hvemPlanlegger, arbeidssituasjon, barnet }) => {
@@ -15,12 +15,9 @@ const meta = {
             <UforutsetteEndringer arbeidssituasjon={arbeidssituasjon} hvemPlanlegger={hvemPlanlegger} barnet={barnet} />
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const AdopsjonMorOgFarBeggeHarRett: Story = {
+export const AdopsjonMorOgFarBeggeHarRett = meta.story({
     args: {
         hvemPlanlegger: {
             type: HvemPlanleggerType.MOR_OG_FAR,
@@ -39,8 +36,8 @@ export const AdopsjonMorOgFarBeggeHarRett: Story = {
             erBarnetFødt: true,
         },
     },
-};
-export const AdopsjonMorOgFarKunMorHarRett: Story = {
+});
+export const AdopsjonMorOgFarKunMorHarRett = meta.story({
     args: {
         hvemPlanlegger: {
             type: HvemPlanleggerType.MOR_OG_FAR,
@@ -59,8 +56,8 @@ export const AdopsjonMorOgFarKunMorHarRett: Story = {
             erBarnetFødt: true,
         },
     },
-};
-export const FødselMorOgFarBeggeHarRett: Story = {
+});
+export const FødselMorOgFarBeggeHarRett = meta.story({
     args: {
         hvemPlanlegger: {
             type: HvemPlanleggerType.MOR_OG_FAR,
@@ -79,8 +76,8 @@ export const FødselMorOgFarBeggeHarRett: Story = {
             erBarnetFødt: true,
         },
     },
-};
-export const FødselMorOgFarKunMorHarRett: Story = {
+});
+export const FødselMorOgFarKunMorHarRett = meta.story({
     args: {
         hvemPlanlegger: {
             type: HvemPlanleggerType.MOR_OG_FAR,
@@ -99,10 +96,10 @@ export const FødselMorOgFarKunMorHarRett: Story = {
             erBarnetFødt: true,
         },
     },
-};
-export const FødselMorOgFarPrematur: Story = {
+});
+export const FødselMorOgFarPrematur = meta.story({
     args: {
-        ...FødselMorOgFarBeggeHarRett.args,
+        ...FødselMorOgFarBeggeHarRett.input.args,
         barnet: {
             antallBarn: '1',
             termindato: '2021-03-01',
@@ -111,8 +108,8 @@ export const FødselMorOgFarPrematur: Story = {
             erBarnetFødt: true,
         },
     },
-};
-export const FødselMorOgFarKunFarHarRett: Story = {
+});
+export const FødselMorOgFarKunFarHarRett = meta.story({
     args: {
         hvemPlanlegger: {
             type: HvemPlanleggerType.MOR_OG_FAR,
@@ -131,8 +128,8 @@ export const FødselMorOgFarKunFarHarRett: Story = {
             erBarnetFødt: true,
         },
     },
-};
-export const FødselMorOgMedmorBeggeHarRett: Story = {
+});
+export const FødselMorOgMedmorBeggeHarRett = meta.story({
     args: {
         hvemPlanlegger: {
             type: HvemPlanleggerType.MOR_OG_MEDMOR,
@@ -151,8 +148,8 @@ export const FødselMorOgMedmorBeggeHarRett: Story = {
             erBarnetFødt: true,
         },
     },
-};
-export const FødselMorOgMedmorKunMorHarRett: Story = {
+});
+export const FødselMorOgMedmorKunMorHarRett = meta.story({
     args: {
         hvemPlanlegger: {
             type: HvemPlanleggerType.MOR_OG_MEDMOR,
@@ -171,8 +168,8 @@ export const FødselMorOgMedmorKunMorHarRett: Story = {
             erBarnetFødt: true,
         },
     },
-};
-export const FødselMorOgMedmorKunMedmorHarRett: Story = {
+});
+export const FødselMorOgMedmorKunMedmorHarRett = meta.story({
     args: {
         hvemPlanlegger: {
             type: HvemPlanleggerType.MOR_OG_MEDMOR,
@@ -191,10 +188,10 @@ export const FødselMorOgMedmorKunMedmorHarRett: Story = {
             erBarnetFødt: true,
         },
     },
-};
-export const FødselMorOgMedmorKunMedmorHarRettPrematur: Story = {
+});
+export const FødselMorOgMedmorKunMedmorHarRettPrematur = meta.story({
     args: {
-        ...FødselMorOgMedmorKunMedmorHarRett.args,
+        ...FødselMorOgMedmorKunMedmorHarRett.input.args,
         barnet: {
             antallBarn: '1',
             termindato: '2021-03-01',
@@ -203,8 +200,8 @@ export const FødselMorOgMedmorKunMedmorHarRettPrematur: Story = {
             erBarnetFødt: true,
         },
     },
-};
-export const FødselFarOgFarBeggeHarRett: Story = {
+});
+export const FødselFarOgFarBeggeHarRett = meta.story({
     args: {
         hvemPlanlegger: {
             type: HvemPlanleggerType.FAR_OG_FAR,
@@ -223,8 +220,8 @@ export const FødselFarOgFarBeggeHarRett: Story = {
             erBarnetFødt: true,
         },
     },
-};
-export const FødselFarOgFarKunFarHarRett: Story = {
+});
+export const FødselFarOgFarKunFarHarRett = meta.story({
     args: {
         hvemPlanlegger: {
             type: HvemPlanleggerType.FAR_OG_FAR,
@@ -243,8 +240,8 @@ export const FødselFarOgFarKunFarHarRett: Story = {
             erBarnetFødt: true,
         },
     },
-};
-export const FødselFarOgFarKunMedfarHarRett: Story = {
+});
+export const FødselFarOgFarKunMedfarHarRett = meta.story({
     args: {
         hvemPlanlegger: {
             type: HvemPlanleggerType.FAR_OG_FAR,
@@ -263,8 +260,8 @@ export const FødselFarOgFarKunMedfarHarRett: Story = {
             erBarnetFødt: true,
         },
     },
-};
-export const FødselMorAleneomsorg: Story = {
+});
+export const FødselMorAleneomsorg = meta.story({
     args: {
         hvemPlanlegger: {
             type: HvemPlanleggerType.MOR,
@@ -280,8 +277,8 @@ export const FødselMorAleneomsorg: Story = {
             erBarnetFødt: true,
         },
     },
-};
-export const FødselFarAleneomsorg: Story = {
+});
+export const FødselFarAleneomsorg = meta.story({
     args: {
         hvemPlanlegger: {
             type: HvemPlanleggerType.FAR,
@@ -297,4 +294,4 @@ export const FødselFarAleneomsorg: Story = {
             erBarnetFødt: true,
         },
     },
-};
+});

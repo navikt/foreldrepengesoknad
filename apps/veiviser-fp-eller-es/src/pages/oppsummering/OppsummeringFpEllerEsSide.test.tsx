@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen, within } from '@testing-library/react';
 
 import { DEFAULT_SATSER } from '@navikt/fp-constants';
@@ -12,7 +11,7 @@ const {
     FarHarIkkeRett,
     MorHarRettTilEs,
     FarKanHaRettTilFp,
-} = composeStories(stories);
+} = stories;
 
 describe('<OppsummeringFpEllerEsSide>', () => {
     it.each([
@@ -29,7 +28,7 @@ describe('<OppsummeringFpEllerEsSide>', () => {
         ['MorHarRettTilEs', MorHarRettTilEs, ['Søk om engangsstønad', 'Mer om engangsstønad']],
         ['FarHarIkkeRett', FarHarIkkeRett, ['Mer om foreldrepenger', 'Mer om engangsstønad']],
     ])('%s: skal vise lenkeknappene som én lenke uten nøstet knapp', async (_navn, Story, lenketekster) => {
-        render(<Story />);
+        render(<Story.Component />);
 
         expect(await screen.findByText('Resultat')).toBeInTheDocument();
 
@@ -51,7 +50,7 @@ describe('<OppsummeringFpEllerEsSide>', () => {
         'skal vise riktig inntektsvilkår for månedslønn %s ved en årsgrense på 60 000',
         async (lønnPerMåned, oppfylt) => {
             render(
-                <FarKanHaRettTilFp
+                <FarKanHaRettTilFp.Component
                     satser={{ ...DEFAULT_SATSER, grunnbeløp: [{ ...DEFAULT_SATSER.grunnbeløp[0]!, verdi: 120_000 }] }}
                     fpEllerEsSituasjon={{
                         situasjon: 'far',
@@ -80,7 +79,7 @@ describe('<OppsummeringFpEllerEsSide>', () => {
 
     it('skal vise inntektsvilkåret som oppfylt på grensen selv om medlemsvilkåret ikke er oppfylt', async () => {
         render(
-            <FarHarIkkeRett
+            <FarHarIkkeRett.Component
                 satser={{ ...DEFAULT_SATSER, grunnbeløp: [{ ...DEFAULT_SATSER.grunnbeløp[0]!, verdi: 120_000 }] }}
                 fpEllerEsSituasjon={{
                     situasjon: 'far',
@@ -101,7 +100,7 @@ describe('<OppsummeringFpEllerEsSide>', () => {
     });
 
     it('skal vise oppsummering for mor som har tjent mer enn 200 000', async () => {
-        render(<MorHarTjentMerEnn200000OgHarRettTilFp />);
+        render(<MorHarTjentMerEnn200000OgHarRettTilFp.Component />);
 
         expect(await screen.findByText('Resultat')).toBeInTheDocument();
 
@@ -120,7 +119,7 @@ describe('<OppsummeringFpEllerEsSide>', () => {
     });
 
     it('skal vise oppsummering for mor som har tjent mindre enn 200 000', async () => {
-        render(<MorHarTjentMindreEnn200000OgHarRettTilFpOgEs />);
+        render(<MorHarTjentMindreEnn200000OgHarRettTilFpOgEs.Component />);
 
         expect(await screen.findByText('Resultat')).toBeInTheDocument();
 
@@ -150,7 +149,7 @@ describe('<OppsummeringFpEllerEsSide>', () => {
     });
 
     it('skal vise oppsummering for mor som ikke har rett fordi hun bor i utlandet og jobber der', async () => {
-        render(<MorHarIkkeRettJobberIkkeINorgeMenIUtlandet />);
+        render(<MorHarIkkeRettJobberIkkeINorgeMenIUtlandet.Component />);
         expect(await screen.findByText('Resultat')).toBeInTheDocument();
 
         expect(screen.getByText(/Det ser ut som at du verken har rett til foreldrepenger/)).toBeInTheDocument();
@@ -174,7 +173,7 @@ describe('<OppsummeringFpEllerEsSide>', () => {
     });
 
     it('skal vise oppsummering for far som ikke har rett', async () => {
-        render(<FarHarIkkeRett />);
+        render(<FarHarIkkeRett.Component />);
         expect(await screen.findByText('Resultat')).toBeInTheDocument();
 
         expect(screen.getByText(/Det ser ut som at du verken har rett til foreldrepenger/)).toBeInTheDocument();
@@ -200,7 +199,7 @@ describe('<OppsummeringFpEllerEsSide>', () => {
     });
 
     it('skal vise oppsummering for mor som kan ha rett til engangsstønad', async () => {
-        render(<MorHarRettTilEs />);
+        render(<MorHarRettTilEs.Component />);
         expect(await screen.findByText('Resultat')).toBeInTheDocument();
 
         expect(screen.getByText('Du kan ha rett til engangsstønad')).toBeInTheDocument();
@@ -224,7 +223,7 @@ describe('<OppsummeringFpEllerEsSide>', () => {
     });
 
     it('skal vise annen formulering (kan) for far som har rett til engangsstønad', async () => {
-        render(<FarKanHaRettTilFp />);
+        render(<FarKanHaRettTilFp.Component />);
         expect(await screen.findByText('Resultat')).toBeInTheDocument();
 
         expect(screen.getByText('Du kan ha rett til foreldrepenger')).toBeInTheDocument();

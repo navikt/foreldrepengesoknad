@@ -1,13 +1,12 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 
 import * as stories from './Umyndig.stories';
 
-const { UmyndigForeldrepenger, UmyndigEngangsstonad, UmyndigSvangerskapspenger } = composeStories(stories);
+const { UmyndigForeldrepenger, UmyndigEngangsstonad, UmyndigSvangerskapspenger } = stories;
 
 describe('<Umyndig>', () => {
     it('skal vise side for FP', async () => {
-        render(<UmyndigForeldrepenger />);
+        render(<UmyndigForeldrepenger.Component />);
         expect(await screen.findByText('Søknad om foreldrepenger')).toBeInTheDocument();
         expect(screen.getByText('Fordi du er under 18 år, må du sende papirsøknad')).toBeInTheDocument();
         expect(
@@ -20,12 +19,12 @@ describe('<Umyndig>', () => {
     });
 
     it('skal vise side for ES', async () => {
-        render(<UmyndigEngangsstonad />);
+        render(<UmyndigEngangsstonad.Component />);
         expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
     });
 
     it('skal vise side SVP', async () => {
-        render(<UmyndigSvangerskapspenger />);
+        render(<UmyndigSvangerskapspenger.Component />);
         expect(await screen.findByText('Søknad om svangerskapspenger')).toBeInTheDocument();
     });
 });

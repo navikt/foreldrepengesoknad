@@ -1,13 +1,9 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '../../.storybook/preview';
 import { SimpleErrorPage } from './SimpleErrorPage';
 
-const meta = {
+const meta = preview.meta({
     title: 'SimpleErrorPage',
     component: SimpleErrorPage,
-} satisfies Meta<typeof SimpleErrorPage>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {};
+export const Default = meta.story();

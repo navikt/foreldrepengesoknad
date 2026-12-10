@@ -1,10 +1,10 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { Action, ContextDataMap, ContextDataType, PlanleggerDataContext } from 'appData/PlanleggerDataContext';
 import { PlanleggerRoutes } from 'appData/routes';
 import { MemoryRouter } from 'react-router';
 import { action } from 'storybook/actions';
 import { HvemPlanleggerType } from 'types/HvemPlanlegger';
 
+import preview from '../../../.storybook/preview';
 import { HvemPlanleggerSteg } from './HvemPlanleggerSteg';
 
 type StoryArgs = {
@@ -12,7 +12,7 @@ type StoryArgs = {
     initialState?: ContextDataMap;
 };
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steg/HvemPlanleggerSteg',
     component: HvemPlanleggerSteg,
     render: ({ gåTilNesteSide = action('button-click'), initialState }) => {
@@ -24,16 +24,13 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {},
-};
+});
 
-export const MedEksisterendeData: Story = {
+export const MedEksisterendeData = meta.story({
     args: {
         initialState: {
             [ContextDataType.HVEM_PLANLEGGER]: {
@@ -49,4 +46,4 @@ export const MedEksisterendeData: Story = {
             },
         },
     },
-};
+});

@@ -1,10 +1,10 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { Action, EsDataContext } from 'appData/EsDataContext';
 import { Path } from 'appData/paths';
 import { ComponentProps } from 'react';
 import { MemoryRouter } from 'react-router';
 import { action } from 'storybook/actions';
 
+import preview from '../../.storybook/preview';
 import { Velkommen } from './Velkommen';
 
 const promiseAction = () => (): Promise<void> => {
@@ -16,7 +16,7 @@ type StoryArgs = {
     gåTilNesteSide?: (action: Action) => void;
 } & ComponentProps<typeof Velkommen>;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     component: Velkommen,
     render: ({ gåTilNesteSide = action('button-click'), ...rest }) => {
         return (
@@ -27,15 +27,12 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         startSøknad: action('button-click'),
         mellomlagreOgNaviger: promiseAction(),
         erVelkommen: false,
     },
-};
+});

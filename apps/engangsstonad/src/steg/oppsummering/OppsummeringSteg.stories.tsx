@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { ContextDataType, EsDataContext } from 'appData/EsDataContext';
 import { Path } from 'appData/paths';
 import dayjs from 'dayjs';
@@ -10,6 +9,7 @@ import { Dokumentasjon } from 'types/Dokumentasjon';
 import { AttachmentType, ISO_DATE_FORMAT, Skjemanummer } from '@navikt/fp-constants';
 import { BarnDto, Utenlandsopphold, UtenlandsoppholdPeriode } from '@navikt/fp-types';
 
+import preview from '../../../.storybook/preview';
 import { OppsummeringSteg } from './OppsummeringSteg';
 
 const promiseAction = () => () => {
@@ -43,7 +43,7 @@ type StoryArgs = {
     dokumentasjon?: Dokumentasjon;
 } & ComponentProps<typeof OppsummeringSteg>;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steg/OppsummeringSteg',
     component: OppsummeringSteg,
     render: ({
@@ -73,19 +73,16 @@ const meta = {
             </div>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const BarnetErFodt: Story = {
+export const BarnetErFodt = meta.story({
     args: {
         sendSøknad: promiseAction(),
         mellomlagreOgNaviger: promiseAction(),
     },
-};
+});
 
-export const AdopsjonAvEktefellesBarn: Story = {
+export const AdopsjonAvEktefellesBarn = meta.story({
     args: {
         sendSøknad: promiseAction(),
         omBarnet: {
@@ -112,9 +109,9 @@ export const AdopsjonAvEktefellesBarn: Story = {
         },
         mellomlagreOgNaviger: promiseAction(),
     },
-};
+});
 
-export const AdopsjonAvEktefellesFlereBarn: Story = {
+export const AdopsjonAvEktefellesFlereBarn = meta.story({
     args: {
         sendSøknad: promiseAction(),
         omBarnet: {
@@ -141,9 +138,9 @@ export const AdopsjonAvEktefellesFlereBarn: Story = {
         },
         mellomlagreOgNaviger: promiseAction(),
     },
-};
+});
 
-export const BarnetErIkkeFodt: Story = {
+export const BarnetErIkkeFodt = meta.story({
     args: {
         sendSøknad: promiseAction(),
         omBarnet: {
@@ -169,9 +166,9 @@ export const BarnetErIkkeFodt: Story = {
         },
         mellomlagreOgNaviger: promiseAction(),
     },
-};
+});
 
-export const HarTidligereOgFremtidigeUtenlandsopphold: Story = {
+export const HarTidligereOgFremtidigeUtenlandsopphold = meta.story({
     args: {
         sendSøknad: promiseAction(),
         utenlandsopphold: {
@@ -199,4 +196,4 @@ export const HarTidligereOgFremtidigeUtenlandsopphold: Story = {
         ],
         mellomlagreOgNaviger: promiseAction(),
     },
-};
+});

@@ -1,31 +1,27 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '../../../.storybook/preview';
 import { HøyInntektInfobox } from './HøyInntektInfobox';
 
-const meta = {
+const meta = preview.meta({
     title: 'components/HøyInntektInfobox',
     component: HøyInntektInfobox,
-} satisfies Meta<typeof HøyInntektInfobox>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         maxÅrslønnDekket: 700_000,
     },
-};
+});
 
-export const HarGråBakgrunn: Story = {
+export const HarGråBakgrunn = meta.story({
     args: {
         maxÅrslønnDekket: 700_000,
         isGray: true,
     },
-};
+});
 
-export const VisKrIkon: Story = {
+export const VisKrIkon = meta.story({
     args: {
         maxÅrslønnDekket: 700_000,
         showKrIcon: true,
     },
-};
+});

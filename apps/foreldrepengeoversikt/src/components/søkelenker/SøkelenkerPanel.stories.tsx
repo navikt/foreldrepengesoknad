@@ -1,10 +1,10 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { MemoryRouter } from 'react-router';
 
+import preview from '../../../.storybook/preview';
 import { LayoutWrapper } from '../../sections/LayoutWrapper';
 import { SøkelenkerPanel } from './SøkelenkerPanel';
 
-const meta = {
+const meta = preview.meta({
     title: 'SøkelenkerPanel',
     component: SøkelenkerPanel,
     render: (props) => {
@@ -16,15 +16,12 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<typeof SøkelenkerPanel>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const MedBakgrunn: Story = {
+export const MedBakgrunn = meta.story({
     args: {
         doBleed: true,
     },
-};
+});

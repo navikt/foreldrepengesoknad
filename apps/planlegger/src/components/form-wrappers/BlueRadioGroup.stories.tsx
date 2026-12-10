@@ -1,22 +1,16 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
+import { ComponentProps } from 'react';
 import { useForm } from 'react-hook-form';
 
 import { Radio } from '@navikt/ds-react';
 
 import { RhfForm } from '@navikt/fp-form-hooks';
 
+import preview from '../../../.storybook/preview';
 import { BlueRadioGroup } from './BlueRadioGroup';
 
-const meta = {
-    title: 'components/BlueRadioGroup',
-    component: BlueRadioGroup,
-    render: (args) => <FormWithBlueRadioGroup {...args} />,
-} satisfies Meta<typeof BlueRadioGroup>;
-export default meta;
+type Props = Omit<ComponentProps<typeof BlueRadioGroup>, 'name' | 'control' | 'children'>;
 
-type Story = StoryObj<typeof BlueRadioGroup>;
-
-const FormWithBlueRadioGroup = (args: Story) => {
+const FormWithBlueRadioGroup = (args: Props) => {
     const formMethods = useForm();
     return (
         <RhfForm formMethods={formMethods}>
@@ -28,8 +22,13 @@ const FormWithBlueRadioGroup = (args: Story) => {
     );
 };
 
-export const Default: Story = {
+const meta = preview.meta({
+    title: 'components/BlueRadioGroup',
+    component: FormWithBlueRadioGroup,
+});
+
+export const Default = meta.story({
     args: {
         label: 'Dette er en radioknapp som blir lysere når du trykker på den',
     },
-};
+});

@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { API_URLS } from 'api/queries';
 import { Action, ContextDataType, FpDataContext } from 'appData/FpDataContext';
@@ -29,6 +28,7 @@ import {
     UttakPeriodeDto,
 } from '@navikt/fp-types';
 
+import preview from '../../../.storybook/preview';
 import { OppsummeringSteg } from './OppsummeringSteg';
 
 const promiseAction = () => () => {
@@ -311,7 +311,7 @@ type StoryArgs = {
     gåTilNesteSide?: (action: Action) => void;
 } & ComponentProps<typeof OppsummeringSteg>;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steps/Oppsummering',
     component: OppsummeringSteg,
 
@@ -388,12 +388,9 @@ const meta = {
             </QueryClientProvider>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         erEndringssøknad: false,
         sendSøknad: () => Promise.resolve('SENDT'),
@@ -401,25 +398,25 @@ export const Default: Story = {
         avbrytSøknad: action('button-click'),
         mellomlagreSøknadOgNaviger: promiseAction(),
     },
-};
+});
 
-export const ManglerUttaksplan: Story = {
+export const ManglerUttaksplan = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         manglerUttaksplan: true,
     },
-};
+});
 
-export const ManglerUttaksperioderVedInnsending: Story = {
+export const ManglerUttaksperioderVedInnsending = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         sendSøknad: () => Promise.resolve('MANGLER_UTTAKSPERIODER'),
     },
-};
+});
 
-export const MorMedAnnenForelderUgift: Story = {
+export const MorMedAnnenForelderUgift = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         annenForelder: {
             erAleneOmOmsorg: false,
             fornavn: 'Espen',
@@ -438,11 +435,11 @@ export const MorMedAnnenForelderUgift: Story = {
             erGift: false,
         },
     },
-};
+});
 
-export const MorMedAleneOmsorg: Story = {
+export const MorMedAleneOmsorg = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         søkersituasjon: {
             situasjon: 'fødsel',
             rolle: 'mor',
@@ -455,11 +452,11 @@ export const MorMedAleneOmsorg: Story = {
             kanIkkeOppgis: false,
         },
     },
-};
+});
 
-export const FarMedAleneOmsorg: Story = {
+export const FarMedAleneOmsorg = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         søkersituasjon: {
             situasjon: 'fødsel',
             rolle: 'far',
@@ -481,11 +478,11 @@ export const FarMedAleneOmsorg: Story = {
         },
         uttaksplan: defaultUttaksplanFarAleneomsorg,
     },
-};
+});
 
-export const FarMedUførMorUgift: Story = {
+export const FarMedUførMorUgift = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         søkersituasjon: { situasjon: 'fødsel', rolle: 'far' },
         annenForelder: {
             erAleneOmOmsorg: false,
@@ -508,18 +505,18 @@ export const FarMedUførMorUgift: Story = {
         },
         uttaksplan: defaultUttaksplanFarAleneomsorg,
     },
-};
+});
 
-export const FarMedUførMorUgiftMedTaptPeriode: Story = {
+export const FarMedUførMorUgiftMedTaptPeriode = meta.story({
     args: {
-        ...FarMedUførMorUgift.args,
+        ...FarMedUførMorUgift.input.args,
         uttaksplan: defaultUttaksplanFarAleneomsorgMedTaptPeriode,
     },
-};
+});
 
-export const FarMedMorSomHarRettIEØS: Story = {
+export const FarMedMorSomHarRettIEØS = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         søkersituasjon: { situasjon: 'fødsel', rolle: 'far' },
         annenForelder: {
             erAleneOmOmsorg: false,
@@ -536,11 +533,11 @@ export const FarMedMorSomHarRettIEØS: Story = {
         },
         uttaksplan: defaultUttaksplanFar,
     },
-};
+});
 
-export const FarMedMorSomHarOppholdsSegIEØSMenIkkeHarRettIEØS: Story = {
+export const FarMedMorSomHarOppholdsSegIEØSMenIkkeHarRettIEØS = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         søkersituasjon: { situasjon: 'fødsel', rolle: 'far' },
         annenForelder: {
             erAleneOmOmsorg: false,
@@ -557,11 +554,11 @@ export const FarMedMorSomHarOppholdsSegIEØSMenIkkeHarRettIEØS: Story = {
         },
         uttaksplan: defaultUttaksplanFar,
     },
-};
+});
 
-export const FarMedMorSomHarRettINorge: Story = {
+export const FarMedMorSomHarRettINorge = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         søkersituasjon: { situasjon: 'fødsel', rolle: 'far' },
         annenForelder: {
             erAleneOmOmsorg: false,
@@ -576,10 +573,10 @@ export const FarMedMorSomHarRettINorge: Story = {
         },
         uttaksplan: defaultUttaksplanFar,
     },
-};
+});
 
-export const FarMedMorSomHarVedtak: Story = {
-    args: FarMedMorSomHarRettINorge.args,
+export const FarMedMorSomHarVedtak = meta.story({
+    args: FarMedMorSomHarRettINorge.input.args,
 
     beforeEach({ msw }) {
         msw.use(
@@ -587,11 +584,11 @@ export const FarMedMorSomHarVedtak: Story = {
             http.post(API_URLS.uttaksplan, () => HttpResponse.json(annenPartVedtak)),
         );
     },
-};
+});
 
-export const MorMedAdoptertBarn: Story = {
+export const MorMedAdoptertBarn = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         søkersituasjon: {
             rolle: 'mor',
             situasjon: 'adopsjon',
@@ -603,11 +600,11 @@ export const MorMedAdoptertBarn: Story = {
             fødselsdatoer: ['2021-01-01'],
         } satisfies Barn,
     },
-};
+});
 
-export const MorMedUtenlandsopphold: Story = {
+export const MorMedUtenlandsopphold = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         utenlandsopphold: {
             skalBoUtenforNorgeNeste12Mnd: true,
             harBoddUtenforNorgeSiste12Mnd: true,
@@ -628,11 +625,11 @@ export const MorMedUtenlandsopphold: Story = {
             },
         ],
     },
-};
+});
 
-export const MorMedArbeidsforholdOgAndreInntekter: Story = {
+export const MorMedArbeidsforholdOgAndreInntekter = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         arbeidsforholdOgInntekt: {
             harJobbetSomFrilans: true,
             harJobbetSomSelvstendigNæringsdrivende: false,
@@ -664,11 +661,11 @@ export const MorMedArbeidsforholdOgAndreInntekter: Story = {
             ],
         },
     },
-};
+});
 
-export const MorMedSelvstendigNæringsdrivende: Story = {
+export const MorMedSelvstendigNæringsdrivende = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         arbeidsforholdOgInntekt: {
             harJobbetSomFrilans: false,
             harJobbetSomSelvstendigNæringsdrivende: true,
@@ -689,11 +686,11 @@ export const MorMedSelvstendigNæringsdrivende: Story = {
         },
         søkerInfo: defaultSøkerinfoMor,
     },
-};
+});
 
-export const MorMedSelvstendigNæringsdrivendeUtenDiverse: Story = {
+export const MorMedSelvstendigNæringsdrivendeUtenDiverse = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         arbeidsforholdOgInntekt: {
             harJobbetSomFrilans: false,
             harJobbetSomSelvstendigNæringsdrivende: true,
@@ -713,11 +710,11 @@ export const MorMedSelvstendigNæringsdrivendeUtenDiverse: Story = {
         },
         søkerInfo: defaultSøkerinfoMor,
     },
-};
+});
 
-export const MorMedAndreInntekterJobbIUtlandet: Story = {
+export const MorMedAndreInntekterJobbIUtlandet = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         arbeidsforholdOgInntekt: {
             harJobbetSomFrilans: false,
             harJobbetSomSelvstendigNæringsdrivende: false,
@@ -747,11 +744,11 @@ export const MorMedAndreInntekterJobbIUtlandet: Story = {
         },
         søkerInfo: defaultSøkerinfoMor,
     },
-};
+});
 
-export const MorMedAndreInntekterMilitærtjeneste: Story = {
+export const MorMedAndreInntekterMilitærtjeneste = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         arbeidsforholdOgInntekt: {
             harJobbetSomFrilans: false,
             harJobbetSomSelvstendigNæringsdrivende: false,
@@ -769,7 +766,7 @@ export const MorMedAndreInntekterMilitærtjeneste: Story = {
         },
         søkerInfo: defaultSøkerinfoMor,
     },
-};
+});
 
 const FIL_INFO = {
     filesize: 1234,
@@ -794,9 +791,9 @@ const FIL_INFO_UTTAK_MED_PERIODE = {
     },
 };
 
-export const VisAlleVedlegg: Story = {
+export const VisAlleVedlegg = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         vedlegg: {
             ...defaultVedlegg,
             [Skjemanummer.ETTERLØNN_ELLER_SLUTTVEDERLAG]: [
@@ -940,15 +937,15 @@ export const VisAlleVedlegg: Story = {
             ],
         },
     },
-};
+});
 
-export const VisSendInnSenereVedlegg: Story = {
+export const VisSendInnSenereVedlegg = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         vedlegg: {
-            ...(VisAlleVedlegg.args?.vedlegg &&
+            ...(VisAlleVedlegg.input.args?.vedlegg &&
                 Object.fromEntries(
-                    Object.entries(VisAlleVedlegg.args.vedlegg).map((entry) => [
+                    Object.entries(VisAlleVedlegg.input.args.vedlegg).map((entry) => [
                         entry[0],
                         entry[1].map((value) => ({
                             ...value,
@@ -958,11 +955,11 @@ export const VisSendInnSenereVedlegg: Story = {
                 )),
         },
     },
-};
+});
 
-export const FarSøkerMorMåIkkeDokumentereArbeid: Story = {
+export const FarSøkerMorMåIkkeDokumentereArbeid = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         søkersituasjon: {
             situasjon: 'fødsel',
             rolle: 'far',
@@ -999,11 +996,11 @@ export const FarSøkerMorMåIkkeDokumentereArbeid: Story = {
             ),
         );
     },
-};
+});
 
-export const FarSøkerMorMåIkkeDokumentereArbeidMåDokumenterUtdanning: Story = {
+export const FarSøkerMorMåIkkeDokumentereArbeidMåDokumenterUtdanning = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         søkersituasjon: {
             situasjon: 'fødsel',
             rolle: 'far',
@@ -1049,11 +1046,11 @@ export const FarSøkerMorMåIkkeDokumentereArbeidMåDokumenterUtdanning: Story =
             ),
         );
     },
-};
+});
 
-export const FarSøkerMorMåDokumentereArbeid: Story = {
+export const FarSøkerMorMåDokumentereArbeid = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         søkersituasjon: {
             situasjon: 'fødsel',
             rolle: 'far',
@@ -1095,11 +1092,11 @@ export const FarSøkerMorMåDokumentereArbeid: Story = {
             ),
         );
     },
-};
+});
 
-export const FarErSøkerMorSøkerSamtidigUttakIFellesperiodeKreverDokumentasjon: Story = {
+export const FarErSøkerMorSøkerSamtidigUttakIFellesperiodeKreverDokumentasjon = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         søkersituasjon: {
             situasjon: 'fødsel',
             rolle: 'far',
@@ -1176,10 +1173,10 @@ export const FarErSøkerMorSøkerSamtidigUttakIFellesperiodeKreverDokumentasjon:
             </QueryClientProvider>
         );
     },
-};
+});
 
-export const FarErSøkerOgMorHarSøktUtenVedtak: Story = {
-    ...FarErSøkerMorSøkerSamtidigUttakIFellesperiodeKreverDokumentasjon,
+export const FarErSøkerOgMorHarSøktUtenVedtak = meta.story({
+    ...FarErSøkerMorSøkerSamtidigUttakIFellesperiodeKreverDokumentasjon.input,
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () =>
@@ -1203,11 +1200,11 @@ export const FarErSøkerOgMorHarSøktUtenVedtak: Story = {
             ),
         );
     },
-};
+});
 
-export const ErEndringssøknad: Story = {
+export const ErEndringssøknad = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         erEndringssøknad: true,
         annenForelder: {
             fornavn: 'Espen',
@@ -1218,11 +1215,11 @@ export const ErEndringssøknad: Story = {
             erAleneOmOmsorg: false,
         },
     },
-};
+});
 
-export const VisGradertPeriode: Story = {
+export const VisGradertPeriode = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         annenForelder: {
             fornavn: 'Espen',
             etternavn: 'Utvikler',
@@ -1257,11 +1254,11 @@ export const VisGradertPeriode: Story = {
             },
         ] satisfies UttakPeriodeDto[],
     },
-};
+});
 
-export const HarPerioderForBådeMorOgFar: Story = {
+export const HarPerioderForBådeMorOgFar = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         annenForelder: {
             fornavn: 'Espen',
             etternavn: 'Utvikler',
@@ -1341,7 +1338,7 @@ export const HarPerioderForBådeMorOgFar: Story = {
             },
         ] satisfies UttakPeriodeDto[],
     },
-};
+});
 
 const morsPerioderIEndringssøknad = [
     {
@@ -1364,9 +1361,9 @@ const farsPeriodeIEndringssøknad = {
 
 const opprinneligPlanIEndringssøknad = [...morsPerioderIEndringssøknad, farsPeriodeIEndringssøknad];
 
-const EndringssøknadMedFarsPerioder: Story = {
+const EndringssøknadMedFarsPerioder = meta.story({
     args: {
-        ...ErEndringssøknad.args,
+        ...ErEndringssøknad.input.args,
         opprinneligUttaksplan: opprinneligPlanIEndringssøknad,
     },
     beforeEach({ msw }) {
@@ -1381,12 +1378,10 @@ const EndringssøknadMedFarsPerioder: Story = {
             ),
         );
     },
-};
+});
 
-export const EndringssøknadMorHarLagtInnPerioderForFar: Story = {
-    ...EndringssøknadMedFarsPerioder,
+export const EndringssøknadMorHarLagtInnPerioderForFar = EndringssøknadMedFarsPerioder.extend({
     args: {
-        ...EndringssøknadMedFarsPerioder.args,
         uttaksplan: [
             ...opprinneligPlanIEndringssøknad,
             {
@@ -1396,24 +1391,20 @@ export const EndringssøknadMorHarLagtInnPerioderForFar: Story = {
             },
         ],
     },
-};
+});
 
-export const EndringssøknadMedUendredePerioderForFar: Story = {
-    ...EndringssøknadMedFarsPerioder,
+export const EndringssøknadMedUendredePerioderForFar = EndringssøknadMedFarsPerioder.extend({
     args: {
-        ...EndringssøknadMedFarsPerioder.args,
         uttaksplan: [
             ...morsPerioderIEndringssøknad,
             { ...farsPeriodeIEndringssøknad, tom: '2022-04-19' },
             { ...farsPeriodeIEndringssøknad, fom: '2022-04-20' },
         ],
     },
-};
+});
 
-export const EndringssøknadMorHarSlettetSisteDelAvUttaket: Story = {
-    ...EndringssøknadMedFarsPerioder,
+export const EndringssøknadMorHarSlettetSisteDelAvUttaket = EndringssøknadMedFarsPerioder.extend({
     args: {
-        ...EndringssøknadMedFarsPerioder.args,
         uttaksplan: [
             ...morsPerioderIEndringssøknad.filter(({ søker }) => søker.kontoType !== 'MØDREKVOTE'),
             {
@@ -1424,4 +1415,4 @@ export const EndringssøknadMorHarSlettetSisteDelAvUttaket: Story = {
             farsPeriodeIEndringssøknad,
         ],
     },
-};
+});

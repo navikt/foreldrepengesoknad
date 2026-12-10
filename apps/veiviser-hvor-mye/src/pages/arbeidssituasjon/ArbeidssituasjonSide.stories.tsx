@@ -1,12 +1,12 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { HvorMyeRoutes } from 'appData/routes';
 import { MemoryRouter } from 'react-router';
 
 import { DEFAULT_SATSER } from '@navikt/fp-constants';
 
+import preview from '../../../.storybook/preview';
 import { ArbeidssituasjonSide } from './ArbeidssituasjonSide';
 
-const meta = {
+const meta = preview.meta({
     title: 'hvorMye/ArbeidssituasjonSide',
     component: ArbeidssituasjonSide,
     render: (props) => {
@@ -16,15 +16,12 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<typeof ArbeidssituasjonSide>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         setArbeidssituasjon: () => {},
         arbeidssituasjon: undefined,
         satser: DEFAULT_SATSER,
     },
-};
+});

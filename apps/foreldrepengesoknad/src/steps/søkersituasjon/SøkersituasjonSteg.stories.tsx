@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { Action, ContextDataType, FpDataContext } from 'appData/FpDataContext';
 import { SøknadRoutes } from 'appData/routes';
 import { ComponentProps } from 'react';
@@ -8,6 +7,7 @@ import { action } from 'storybook/actions';
 import { SøkersituasjonFp } from '@navikt/fp-types';
 import { withQueryClient } from '@navikt/fp-utils-test';
 
+import preview from '../../../.storybook/preview';
 import { SøkersituasjonSteg } from './SøkersituasjonSteg';
 
 const promiseAction = () => () => {
@@ -20,7 +20,7 @@ type StoryArgs = {
     gåTilNesteSide?: (action: Action) => void;
 } & ComponentProps<typeof SøkersituasjonSteg>;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steps/SøkersituasjonSteg',
     component: SøkersituasjonSteg,
     decorators: [withQueryClient],
@@ -38,12 +38,9 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Mor: Story = {
+export const Mor = meta.story({
     args: {
         kjønn: 'K',
         arbeidsforhold: [],
@@ -51,21 +48,21 @@ export const Mor: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const Far: Story = {
+export const Far = meta.story({
     args: {
-        ...Mor.args,
+        ...Mor.input.args,
         kjønn: 'M',
     },
-};
+});
 
-export const HarMellomlagretData: Story = {
+export const HarMellomlagretData = meta.story({
     args: {
-        ...Mor.args,
+        ...Mor.input.args,
         søkersituasjon: {
             situasjon: 'adopsjon',
             rolle: 'mor',
         },
     },
-};
+});

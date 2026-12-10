@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { Action, ContextDataType, SvpDataContext } from 'appData/SvpDataContext';
 import { SøknadRoute } from 'appData/routes';
 import dayjs from 'dayjs';
@@ -12,6 +11,7 @@ import { AttachmentType, ISO_DATE_FORMAT, Skjemanummer } from '@navikt/fp-consta
 import { EGEN_NÆRING_ID } from '@navikt/fp-steg-egen-naering';
 import { FRILANS_ID, SvpPersonopplysningerDto_fpoversikt } from '@navikt/fp-types';
 
+import preview from '../../../.storybook/preview';
 import { OppsummeringSteg } from './OppsummeringSteg';
 
 const ARBEIDSFORHOLD_ID = '990322244';
@@ -86,7 +86,7 @@ type StoryArgs = {
     gåTilNesteSide?: (action: Action) => void;
 } & ComponentProps<typeof OppsummeringSteg>;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steps/OppsummeringSteg',
     component: OppsummeringSteg,
     render: ({ gåTilNesteSide = action('button-click'), ...rest }) => {
@@ -233,16 +233,13 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         sendSøknad: () => Promise.resolve(),
         søkerInfo: DEFAULT_SØKERINFO,
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: () => action('button-click'),
     },
-};
+});

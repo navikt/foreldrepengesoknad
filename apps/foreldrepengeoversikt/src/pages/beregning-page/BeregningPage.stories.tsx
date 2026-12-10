@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { HttpResponse, http } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import {
@@ -14,11 +13,12 @@ import {
 
 import { withQueryClient } from '@navikt/fp-utils-test';
 
+import preview from '../../../.storybook/preview';
 import { API_URLS } from '../../api/queries.ts';
 import { OversiktRoutes } from '../../routes/routes.ts';
 import { BeregningPage } from './BeregningPage.tsx';
 
-const meta = {
+const meta = preview.meta({
     title: 'Beregning',
     decorators: [withQueryClient],
 
@@ -36,12 +36,9 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const BeregningDirekteUtbetaling: Story = {
+export const BeregningDirekteUtbetaling = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.saker, () => HttpResponse.json(saker_beregning_direkte_utbetaling)),
@@ -52,9 +49,9 @@ export const BeregningDirekteUtbetaling: Story = {
     args: {
         saksnummer: '611',
     },
-};
+});
 
-export const BeregningDelvisRefusjon: Story = {
+export const BeregningDelvisRefusjon = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.saker, () => HttpResponse.json(saker_beregning_delvis_refusjon)),
@@ -65,9 +62,9 @@ export const BeregningDelvisRefusjon: Story = {
     args: {
         saksnummer: '613',
     },
-};
+});
 
-export const BeregningFullRefusjon: Story = {
+export const BeregningFullRefusjon = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.saker, () => HttpResponse.json(saker_beregning_full_refusjon)),
@@ -78,9 +75,9 @@ export const BeregningFullRefusjon: Story = {
     args: {
         saksnummer: '616',
     },
-};
+});
 
-export const BeregningSvpDirekteUtbetaling: Story = {
+export const BeregningSvpDirekteUtbetaling = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.saker, () => HttpResponse.json(saker_beregning_svp_direkte_utbetaling)),
@@ -91,9 +88,9 @@ export const BeregningSvpDirekteUtbetaling: Story = {
     args: {
         saksnummer: '701',
     },
-};
+});
 
-export const BeregningMedNaturalytelser: Story = {
+export const BeregningMedNaturalytelser = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.saker, () => HttpResponse.json(saker_beregning_direkte_utbetaling)),
@@ -128,9 +125,9 @@ export const BeregningMedNaturalytelser: Story = {
     args: {
         saksnummer: '611',
     },
-};
+});
 
-export const BeregningDagpenger: Story = {
+export const BeregningDagpenger = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.saker, () => HttpResponse.json(saker_beregning_dagpenger)),
@@ -153,9 +150,9 @@ export const BeregningDagpenger: Story = {
     args: {
         saksnummer: '801',
     },
-};
+});
 
-export const BeregningAAP: Story = {
+export const BeregningAAP = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.saker, () => HttpResponse.json(saker_beregning_aap)),
@@ -178,9 +175,9 @@ export const BeregningAAP: Story = {
     args: {
         saksnummer: '802',
     },
-};
+});
 
-export const BeregningKunYtelse: Story = {
+export const BeregningKunYtelse = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.saker, () => HttpResponse.json(saker_beregning_kun_ytelse)),
@@ -203,9 +200,9 @@ export const BeregningKunYtelse: Story = {
     args: {
         saksnummer: '803',
     },
-};
+});
 
-export const BeregningCrossYear: Story = {
+export const BeregningCrossYear = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.saker, () => HttpResponse.json(saker_beregning_cross_year)),
@@ -216,4 +213,4 @@ export const BeregningCrossYear: Story = {
     args: {
         saksnummer: '901',
     },
-};
+});

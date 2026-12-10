@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { Action, ContextDataType, PlanleggerDataContext } from 'appData/PlanleggerDataContext';
 import { PlanleggerRoutes } from 'appData/routes';
 import { ComponentProps } from 'react';
@@ -8,14 +7,13 @@ import { HvemPlanlegger, HvemPlanleggerType } from 'types/HvemPlanlegger';
 
 import { DEFAULT_SATSER } from '@navikt/fp-constants';
 
+import preview from '../../../.storybook/preview';
 import { ArbeidssituasjonSteg } from './ArbeidssituasjonSteg';
 
 type StoryArgs = {
     hvemPlanlegger: HvemPlanlegger;
     gåTilNesteSide?: (action: Action) => void;
 } & ComponentProps<typeof ArbeidssituasjonSteg>;
-
-type Story = StoryObj<typeof meta>;
 
 const customRenderer = ({ hvemPlanlegger, gåTilNesteSide = action('button-click'), satser }: StoryArgs) => {
     return (
@@ -38,14 +36,13 @@ const customRenderer = ({ hvemPlanlegger, gåTilNesteSide = action('button-click
     );
 };
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steg/ArbeidssituasjonSteg',
     component: ArbeidssituasjonSteg,
     render: customRenderer,
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-export const ArbeidssituasjonMorOgFar: Story = {
+export const ArbeidssituasjonMorOgFar = meta.story({
     args: {
         hvemPlanlegger: {
             navnPåFar: 'Espen Utvikler',
@@ -54,18 +51,18 @@ export const ArbeidssituasjonMorOgFar: Story = {
         },
         satser: DEFAULT_SATSER,
     },
-};
+});
 
-export const ArbeidssituasjonAleneforsørger: Story = {
+export const ArbeidssituasjonAleneforsørger = meta.story({
     args: {
         hvemPlanlegger: {
             type: HvemPlanleggerType.MOR,
         },
         satser: DEFAULT_SATSER,
     },
-};
+});
 
-export const ArbeidssituasjonMorOgMedmorUtenNavn: Story = {
+export const ArbeidssituasjonMorOgMedmorUtenNavn = meta.story({
     args: {
         hvemPlanlegger: {
             navnPåMor: 'Esther Utvikler',
@@ -74,9 +71,9 @@ export const ArbeidssituasjonMorOgMedmorUtenNavn: Story = {
         },
         satser: DEFAULT_SATSER,
     },
-};
+});
 
-export const ArbeidssituasjonFarOgFar: Story = {
+export const ArbeidssituasjonFarOgFar = meta.story({
     args: {
         hvemPlanlegger: {
             navnPåFar: 'Espen Utvikler',
@@ -85,4 +82,4 @@ export const ArbeidssituasjonFarOgFar: Story = {
         },
         satser: DEFAULT_SATSER,
     },
-};
+});

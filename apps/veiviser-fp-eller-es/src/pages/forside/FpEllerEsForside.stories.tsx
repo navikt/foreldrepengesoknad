@@ -1,16 +1,15 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { FpEllerEsRoutes } from 'appData/routes';
 import { MemoryRouter } from 'react-router';
 
+import preview from '../../../.storybook/preview';
 import { FpEllerEsForside } from './FpEllerEsForside';
 
-const meta = {
+const meta = preview.meta({
     title: 'fpEllerEs/FpEllerEsForside',
     component: FpEllerEsForside,
-} satisfies Meta<typeof FpEllerEsForside>;
-export default meta;
+});
 
-export const Default: StoryObj = {
+export const Default = meta.story({
     render: () => {
         return (
             <MemoryRouter initialEntries={[FpEllerEsRoutes.SITUASJON]}>
@@ -18,4 +17,4 @@ export const Default: StoryObj = {
             </MemoryRouter>
         );
     },
-};
+});

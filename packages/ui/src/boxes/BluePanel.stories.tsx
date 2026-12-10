@@ -1,25 +1,21 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '../../.storybook/preview';
 import { BluePanel } from './BluePanel';
 
-const meta = {
+const meta = preview.meta({
     title: 'components/BluePanel',
     component: BluePanel,
-} satisfies Meta<typeof BluePanel>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         isDarkBlue: false,
         children: <div>blue</div>,
     },
-};
+});
 
-export const DarkBlueHeader: Story = {
+export const DarkBlueHeader = meta.story({
     args: {
         isDarkBlue: true,
         children: <div>dark blue</div>,
     },
-};
+});

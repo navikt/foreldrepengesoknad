@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { screen } from '@testing-library/react';
 
 import { forventIngenUuFeil } from '@navikt/fp-utils-test/a11y';
@@ -14,9 +13,9 @@ import * as situasjonStories from './pages/situasjon/SituasjonSide.stories';
 type KøyrbarStory = { run: () => Promise<void> };
 
 const SIDER: Array<[string, KøyrbarStory]> = [
-    ['Forside', composeStories(forsideStories).Default],
-    ['Situasjon', composeStories(situasjonStories).Default],
-    ['Oppsummering', composeStories(oppsummeringStories).MorHarTjentMerEnn200000OgHarRettTilFp],
+    ['Forside', forsideStories.Default],
+    ['Situasjon', situasjonStories.Default],
+    ['Oppsummering', oppsummeringStories.MorHarTjentMerEnn200000OgHarRettTilFp],
 ];
 
 describe('tilgjengelegheit', () => {

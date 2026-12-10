@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/EsDataContext';
@@ -6,14 +5,14 @@ import { Path } from 'appData/paths';
 
 import * as stories from './UtenlandsoppholdSteg.stories';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 describe('<UtenlandsoppholdSteg>', () => {
     it('skal oppgi at en har bodd i Norge og skal bo i Norge', async () => {
         const nesteStegFn = vi.fn();
         const mellomlagreOgNaviger = vi.fn();
 
-        render(<Default gåTilNesteSide={nesteStegFn} mellomlagreOgNaviger={mellomlagreOgNaviger} />);
+        render(<Default.Component gåTilNesteSide={nesteStegFn} mellomlagreOgNaviger={mellomlagreOgNaviger} />);
 
         expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
         expect(screen.getAllByText('Bo i utlandet')).toHaveLength(2);
@@ -57,7 +56,7 @@ describe('<UtenlandsoppholdSteg>', () => {
         const nesteStegFn = vi.fn();
         const mellomlagreOgNaviger = vi.fn();
 
-        render(<Default gåTilNesteSide={nesteStegFn} mellomlagreOgNaviger={mellomlagreOgNaviger} />);
+        render(<Default.Component gåTilNesteSide={nesteStegFn} mellomlagreOgNaviger={mellomlagreOgNaviger} />);
 
         expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
 
@@ -93,7 +92,7 @@ describe('<UtenlandsoppholdSteg>', () => {
         const nesteStegFn = vi.fn();
         const mellomlagreOgNaviger = vi.fn();
 
-        render(<Default gåTilNesteSide={nesteStegFn} mellomlagreOgNaviger={mellomlagreOgNaviger} />);
+        render(<Default.Component gåTilNesteSide={nesteStegFn} mellomlagreOgNaviger={mellomlagreOgNaviger} />);
 
         expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
 
@@ -130,7 +129,7 @@ describe('<UtenlandsoppholdSteg>', () => {
         const nesteStegFn = vi.fn();
         const mellomlagreOgNaviger = vi.fn();
 
-        render(<Default gåTilNesteSide={nesteStegFn} mellomlagreOgNaviger={mellomlagreOgNaviger} />);
+        render(<Default.Component gåTilNesteSide={nesteStegFn} mellomlagreOgNaviger={mellomlagreOgNaviger} />);
 
         expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
 

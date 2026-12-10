@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/FpDataContext';
@@ -6,14 +5,16 @@ import { SøknadRoutes } from 'appData/routes';
 
 import * as stories from './SøkersituasjonSteg.stories';
 
-const { Mor, Far } = composeStories(stories);
+const { Mor, Far } = stories;
 
 describe('<SøkersituasjonSteg>', () => {
     it('skal ha født og søke som mor', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        render(<Mor gåTilNesteSide={gåTilNesteSide} mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger} />);
+        render(
+            <Mor.Component gåTilNesteSide={gåTilNesteSide} mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger} />,
+        );
 
         expect(await screen.findByText('Velg det som gjelder for deg')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Fødsel'));
@@ -45,7 +46,9 @@ describe('<SøkersituasjonSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        render(<Mor gåTilNesteSide={gåTilNesteSide} mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger} />);
+        render(
+            <Mor.Component gåTilNesteSide={gåTilNesteSide} mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger} />,
+        );
 
         expect(await screen.findByText('Velg det som gjelder for deg')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Fødsel'));
@@ -72,7 +75,9 @@ describe('<SøkersituasjonSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        render(<Mor gåTilNesteSide={gåTilNesteSide} mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger} />);
+        render(
+            <Mor.Component gåTilNesteSide={gåTilNesteSide} mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger} />,
+        );
 
         expect(await screen.findByText('Velg det som gjelder for deg')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Adopsjon'));
@@ -99,7 +104,9 @@ describe('<SøkersituasjonSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        render(<Far gåTilNesteSide={gåTilNesteSide} mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger} />);
+        render(
+            <Far.Component gåTilNesteSide={gåTilNesteSide} mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger} />,
+        );
 
         expect(await screen.findByText('Velg det som gjelder for deg')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Adopsjon'));

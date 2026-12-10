@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { Action, ContextDataType, FpDataContext } from 'appData/FpDataContext';
 import { SøknadRoutes } from 'appData/routes';
 import { ComponentProps } from 'react';
@@ -8,6 +7,7 @@ import { action } from 'storybook/actions';
 import { FpPersonopplysningerDto_fpoversikt, SelvstendigNæringDto_fpoversikt } from '@navikt/fp-types';
 import { withQueryClient } from '@navikt/fp-utils-test';
 
+import preview from '../../../.storybook/preview';
 import { EgenNæringSteg } from './EgenNæringSteg';
 
 const DEFAULT_SELVSTENDIG_NÆRING = [
@@ -28,7 +28,7 @@ type StoryArgs = {
     selvstendigNæring?: SelvstendigNæringDto_fpoversikt[];
 } & ComponentProps<typeof EgenNæringSteg>;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steps/EgenNæringSteg',
     component: EgenNæringSteg,
     decorators: [withQueryClient],
@@ -65,15 +65,12 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: () => action('button-click'),
         søkerInfo: {} as FpPersonopplysningerDto_fpoversikt,
     },
-};
+});

@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import dayjs from 'dayjs';
@@ -8,13 +7,13 @@ import { capitalizeFirstLetter } from '@navikt/fp-utils';
 
 import * as stories from './ArbeidssituasjonSide.stories';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 describe('<ArbeidssituasjonSide>', () => {
     it('skal sette en sidetittel som inkluderer sidens overskrift', async () => {
         render(
             <SidetittelProvider appTittel="Hvor mye kan jeg få i foreldrepenger?">
-                <Default />
+                <Default.Component />
             </SidetittelProvider>,
         );
 
@@ -24,7 +23,7 @@ describe('<ArbeidssituasjonSide>', () => {
 
     it('skal velge arbeidstaker eller frilanser', async () => {
         const setArbeidssituasjon = vi.fn();
-        const utils = render(<Default setArbeidssituasjon={setArbeidssituasjon} />);
+        const utils = render(<Default.Component setArbeidssituasjon={setArbeidssituasjon} />);
 
         expect(await screen.findByText('Hvor mye kan jeg få i foreldrepenger?')).toBeInTheDocument();
 
@@ -65,7 +64,7 @@ describe('<ArbeidssituasjonSide>', () => {
 
     it('skal velge at en får utbetaling fra Nav', async () => {
         const setArbeidssituasjon = vi.fn();
-        const utils = render(<Default setArbeidssituasjon={setArbeidssituasjon} />);
+        const utils = render(<Default.Component setArbeidssituasjon={setArbeidssituasjon} />);
 
         expect(await screen.findByText('Hvor mye kan jeg få i foreldrepenger?')).toBeInTheDocument();
 
@@ -106,7 +105,7 @@ describe('<ArbeidssituasjonSide>', () => {
 
     it('skal velge både arbeidstaker eller frilanser og at en får utbetaling fra Nav', async () => {
         const setArbeidssituasjon = vi.fn();
-        const utils = render(<Default setArbeidssituasjon={setArbeidssituasjon} />);
+        const utils = render(<Default.Component setArbeidssituasjon={setArbeidssituasjon} />);
 
         expect(await screen.findByText('Hvor mye kan jeg få i foreldrepenger?')).toBeInTheDocument();
 
@@ -147,7 +146,7 @@ describe('<ArbeidssituasjonSide>', () => {
 
     it('skal regne gjennomsnitt av lønn med desimalkomma', async () => {
         const setArbeidssituasjon = vi.fn();
-        const utils = render(<Default setArbeidssituasjon={setArbeidssituasjon} />);
+        const utils = render(<Default.Component setArbeidssituasjon={setArbeidssituasjon} />);
 
         expect(await screen.findByText('Hvor mye kan jeg få i foreldrepenger?')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Arbeidstaker eller frilanser'));
@@ -179,7 +178,7 @@ describe('<ArbeidssituasjonSide>', () => {
     });
 
     it('skal velge at en er selvstendig næringsdrivende og få beskjed om at en ikke kan bruke veiviseren', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Hvor mye kan jeg få i foreldrepenger?')).toBeInTheDocument();
 
@@ -199,7 +198,7 @@ describe('<ArbeidssituasjonSide>', () => {
 
     it('skal velge en så lav månedsinntekt at en ikke har rett til foreldrepenger', async () => {
         const setArbeidssituasjon = vi.fn();
-        const utils = render(<Default setArbeidssituasjon={setArbeidssituasjon} />);
+        const utils = render(<Default.Component setArbeidssituasjon={setArbeidssituasjon} />);
 
         expect(await screen.findByText('Hvor mye kan jeg få i foreldrepenger?')).toBeInTheDocument();
 
@@ -243,7 +242,7 @@ describe('<ArbeidssituasjonSide>', () => {
 
     it('skal velge en så høy månedsinntekt at en ikke får dekket alt', async () => {
         const setArbeidssituasjon = vi.fn();
-        const utils = render(<Default setArbeidssituasjon={setArbeidssituasjon} />);
+        const utils = render(<Default.Component setArbeidssituasjon={setArbeidssituasjon} />);
 
         expect(await screen.findByText('Hvor mye kan jeg få i foreldrepenger?')).toBeInTheDocument();
 

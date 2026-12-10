@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -13,7 +12,7 @@ const {
     ForForeldrepengerMedFrilansoppdrag,
     ForForeldrepengerMedSelvstendigNæring,
     HarIngenArbeidsforhold,
-} = composeStories(stories);
+} = stories;
 
 const manueltLagtTilNæring = {
     navnPåNæringen: 'Fiskebåten',
@@ -32,7 +31,7 @@ describe('<ArbeidsforholdOgInntektPanel>', () => {
     });
 
     it('skal vise inntektswizard i stedet for spørsmål om arbeid i utlandet for svangerskapspenger', async () => {
-        render(<ForSvangerskapspenger />);
+        render(<ForSvangerskapspenger.Component />);
 
         expect(await screen.findAllByText('Arbeidsforhold og inntekt')).toHaveLength(2);
         expect(screen.getByRole('button', { name: 'Legg til inntekt' })).toBeInTheDocument();
@@ -41,7 +40,7 @@ describe('<ArbeidsforholdOgInntektPanel>', () => {
     });
 
     it('skal vise og åpne wizard for andre inntekter', async () => {
-        render(<ForForeldrepenger />);
+        render(<ForForeldrepenger.Component />);
 
         expect(await screen.findAllByText('Arbeidsforhold og inntekt')).toHaveLength(2);
         expect(screen.getByText('Legg til inntekt')).toBeInTheDocument();
@@ -52,7 +51,7 @@ describe('<ArbeidsforholdOgInntektPanel>', () => {
     });
 
     it('skal vise definisjoner av arbeidsforhold og inntekt i et lukket kort', async () => {
-        render(<ForForeldrepenger />);
+        render(<ForForeldrepenger.Component />);
 
         await screen.findAllByText('Arbeidsforhold og inntekt');
 
@@ -78,7 +77,7 @@ describe('<ArbeidsforholdOgInntektPanel>', () => {
     });
 
     it('skal vise definisjoner av arbeidsforhold og inntekt for svangerskapspenger', async () => {
-        render(<ForSvangerskapspenger />);
+        render(<ForSvangerskapspenger.Component />);
 
         await screen.findAllByText('Arbeidsforhold og inntekt');
 
@@ -88,7 +87,7 @@ describe('<ArbeidsforholdOgInntektPanel>', () => {
     });
 
     it('skal vise informasjon om arbeidsgiverkontakt under arbeidsforholdene', async () => {
-        render(<ForForeldrepengerMedFrilansoppdrag />);
+        render(<ForForeldrepengerMedFrilansoppdrag.Component />);
 
         await screen.findAllByText('Arbeidsforhold og inntekt');
 
@@ -101,7 +100,7 @@ describe('<ArbeidsforholdOgInntektPanel>', () => {
     });
 
     it('skal ikke vise informasjon om arbeidsgiverkontakt uten arbeidsforhold', async () => {
-        render(<HarIngenArbeidsforhold />);
+        render(<HarIngenArbeidsforhold.Component />);
 
         await screen.findAllByText('Arbeidsforhold og inntekt');
 
@@ -109,7 +108,7 @@ describe('<ArbeidsforholdOgInntektPanel>', () => {
     });
 
     it('skal vise andre inntekter som en egen boks i sammendraget', async () => {
-        render(<ForForeldrepengerMedAndreInntekter />);
+        render(<ForForeldrepengerMedAndreInntekter.Component />);
 
         expect(await screen.findAllByText('Arbeidsforhold og inntekt')).toHaveLength(2);
 
@@ -122,7 +121,7 @@ describe('<ArbeidsforholdOgInntektPanel>', () => {
 
     it('skal fjerne en annen inntekt fra context-arrayet', async () => {
         const saveAndreInntektskilder = vi.fn();
-        render(<ForForeldrepengerMedAndreInntekter saveAndreInntektskilder={saveAndreInntektskilder} />);
+        render(<ForForeldrepengerMedAndreInntekter.Component saveAndreInntektskilder={saveAndreInntektskilder} />);
 
         await screen.findAllByText('Arbeidsforhold og inntekt');
         await userEvent.click(screen.getByRole('button', { name: /^Fjern Jobb i utlandet,/ }));
@@ -133,7 +132,7 @@ describe('<ArbeidsforholdOgInntektPanel>', () => {
 
     it('skal appende en ny inntekt til eksisterende inntekter', async () => {
         const saveAndreInntektskilder = vi.fn();
-        render(<ForForeldrepengerMedAndreInntekter saveAndreInntektskilder={saveAndreInntektskilder} />);
+        render(<ForForeldrepengerMedAndreInntekter.Component saveAndreInntektskilder={saveAndreInntektskilder} />);
 
         await screen.findAllByText('Arbeidsforhold og inntekt');
         await userEvent.click(screen.getByRole('button', { name: 'Legg til inntekt' }));
@@ -156,7 +155,7 @@ describe('<ArbeidsforholdOgInntektPanel>', () => {
     });
 
     it('skal vise informasjon når søker ikke har registrerte næringer', async () => {
-        render(<ForForeldrepenger />);
+        render(<ForForeldrepenger.Component />);
 
         await screen.findAllByText('Arbeidsforhold og inntekt');
 
@@ -166,7 +165,7 @@ describe('<ArbeidsforholdOgInntektPanel>', () => {
     });
 
     it('skal ikke vise informasjon om manglende næring når søker har registrert næring', async () => {
-        render(<ForForeldrepengerMedSelvstendigNæring />);
+        render(<ForForeldrepengerMedSelvstendigNæring.Component />);
 
         await screen.findAllByText('Arbeidsforhold og inntekt');
 
@@ -179,7 +178,7 @@ describe('<ArbeidsforholdOgInntektPanel>', () => {
         ['uten registrert næring', ForForeldrepenger],
         ['med registrert næring', ForForeldrepengerMedSelvstendigNæring],
     ])('skal vise informasjon om feil eller mangler for næring %s', async (_, Story) => {
-        render(<Story />);
+        render(<Story.Component />);
 
         await screen.findAllByText('Arbeidsforhold og inntekt');
         await userEvent.click(screen.getByRole('button', { name: 'Er det feil eller mangler i oversikten?' }));
@@ -189,7 +188,7 @@ describe('<ArbeidsforholdOgInntektPanel>', () => {
     });
 
     it('skal vise selvstendig næring som en egen boks i sammendraget', async () => {
-        render(<ForForeldrepengerMedSelvstendigNæring />);
+        render(<ForForeldrepengerMedSelvstendigNæring.Component />);
 
         expect(await screen.findAllByText('Arbeidsforhold og inntekt')).toHaveLength(2);
         expect(screen.getByRole('heading', { name: 'Kari Konsulent' })).toBeInTheDocument();
@@ -199,7 +198,7 @@ describe('<ArbeidsforholdOgInntektPanel>', () => {
 
     it('skal fjerne manuelt lagt til egen næring fra context', async () => {
         const saveEgenNæring = vi.fn();
-        render(<ForForeldrepenger egenNæring={manueltLagtTilNæring} saveEgenNæring={saveEgenNæring} />);
+        render(<ForForeldrepenger.Component egenNæring={manueltLagtTilNæring} saveEgenNæring={saveEgenNæring} />);
 
         await screen.findAllByText('Arbeidsforhold og inntekt');
         await userEvent.click(screen.getByRole('button', { name: /^Fjern Fiskebåten,/ }));
@@ -209,7 +208,7 @@ describe('<ArbeidsforholdOgInntektPanel>', () => {
     });
 
     it('skal ikke kunne fjerne egen næring når den kommer fra registeret', async () => {
-        render(<ForForeldrepengerMedSelvstendigNæring egenNæring={manueltLagtTilNæring} />);
+        render(<ForForeldrepengerMedSelvstendigNæring.Component egenNæring={manueltLagtTilNæring} />);
 
         await screen.findAllByText('Arbeidsforhold og inntekt');
 
@@ -219,7 +218,7 @@ describe('<ArbeidsforholdOgInntektPanel>', () => {
 
     it('skal lagre selvstendig næringsdrivende når næring finnes i registeret', async () => {
         const saveOnNext = vi.fn();
-        render(<ForForeldrepengerMedSelvstendigNæring saveOnNext={saveOnNext} />);
+        render(<ForForeldrepengerMedSelvstendigNæring.Component saveOnNext={saveOnNext} />);
 
         await screen.findAllByText('Arbeidsforhold og inntekt');
         await userEvent.click(screen.getByRole('button', { name: 'Neste steg' }));
@@ -233,7 +232,7 @@ describe('<ArbeidsforholdOgInntektPanel>', () => {
 
     it('skal lagre selvstendig næringsdrivende når næring er lagt til manuelt', async () => {
         const saveOnNext = vi.fn();
-        render(<ForForeldrepenger egenNæring={manueltLagtTilNæring} saveOnNext={saveOnNext} />);
+        render(<ForForeldrepenger.Component egenNæring={manueltLagtTilNæring} saveOnNext={saveOnNext} />);
 
         await screen.findAllByText('Arbeidsforhold og inntekt');
         await userEvent.click(screen.getByRole('button', { name: 'Neste steg' }));
@@ -254,10 +253,12 @@ describe('<ArbeidsforholdOgInntektPanel>', () => {
                 næringstype: 'ANNEN',
             },
         ] as const;
-        const { rerender } = render(<ForForeldrepenger registrerteNæringer={[]} saveOnNext={saveOnNext} />);
+        const { rerender } = render(<ForForeldrepenger.Component registrerteNæringer={[]} saveOnNext={saveOnNext} />);
 
         await screen.findAllByText('Arbeidsforhold og inntekt');
-        rerender(<ForForeldrepenger registrerteNæringer={[...registrerteNæringer]} saveOnNext={saveOnNext} />);
+        rerender(
+            <ForForeldrepenger.Component registrerteNæringer={[...registrerteNæringer]} saveOnNext={saveOnNext} />,
+        );
         await screen.findByText('Kari Konsulent');
         await userEvent.click(screen.getByRole('button', { name: 'Neste steg' }));
 
@@ -269,7 +270,7 @@ describe('<ArbeidsforholdOgInntektPanel>', () => {
     });
 
     it('skal vise alle inntektstyper når selvstendig næring finnes i registeret', async () => {
-        render(<ForForeldrepengerMedSelvstendigNæring />);
+        render(<ForForeldrepengerMedSelvstendigNæring.Component />);
 
         await screen.findAllByText('Arbeidsforhold og inntekt');
         await userEvent.click(screen.getByRole('button', { name: 'Legg til inntekt' }));
@@ -283,7 +284,7 @@ describe('<ArbeidsforholdOgInntektPanel>', () => {
     it('skal utlede at søker ikke har hatt arbeid i utlandet når ingen slik inntekt er lagt til', async () => {
         const saveOnNext = vi.fn();
 
-        render(<ForSvangerskapspenger saveOnNext={saveOnNext} />);
+        render(<ForSvangerskapspenger.Component saveOnNext={saveOnNext} />);
 
         expect(await screen.findAllByText('Arbeidsforhold og inntekt')).toHaveLength(2);
         await userEvent.click(screen.getByRole('button', { name: 'Neste steg' }));
@@ -298,7 +299,7 @@ describe('<ArbeidsforholdOgInntektPanel>', () => {
 
     it('skal la SVP-søker gå videre med arbeid i utlandet som eneste inntektskilde', async () => {
         render(
-            <ForSvangerskapspenger
+            <ForSvangerskapspenger.Component
                 aktiveArbeidsforhold={[]}
                 andreInntektskilder={[
                     {
@@ -321,7 +322,7 @@ describe('<ArbeidsforholdOgInntektPanel>', () => {
     it('skal avslutte søknad', async () => {
         const onAvsluttOgSlett = vi.fn();
 
-        render(<ForSvangerskapspenger onFortsettSenere={vi.fn()} onAvsluttOgSlett={onAvsluttOgSlett} />);
+        render(<ForSvangerskapspenger.Component onFortsettSenere={vi.fn()} onAvsluttOgSlett={onAvsluttOgSlett} />);
 
         expect(await screen.findAllByText('Arbeidsforhold og inntekt')).toHaveLength(2);
 
@@ -334,7 +335,7 @@ describe('<ArbeidsforholdOgInntektPanel>', () => {
     it('skal gå til et tidligere steg', async () => {
         const onStepChange = vi.fn();
 
-        render(<ForSvangerskapspenger onStepChange={onStepChange} />);
+        render(<ForSvangerskapspenger.Component onStepChange={onStepChange} />);
 
         await userEvent.click(screen.getByText('Barnet'));
 

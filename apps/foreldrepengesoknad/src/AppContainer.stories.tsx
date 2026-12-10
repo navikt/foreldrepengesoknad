@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { API_URLS } from 'api/queries';
 import { SøknadRoutes } from 'appData/routes';
 import { FpMellomlagretData } from 'appData/useMellomlagreSøknad';
@@ -12,6 +11,7 @@ import { uttaksplanMedFarSomAnnenPart, uttaksplanMedMorSomAnnenPart } from 'stor
 
 import { FellesUttaksplanDto, FpPersonopplysningerDto_fpoversikt } from '@navikt/fp-types';
 
+import preview from '../.storybook/preview';
 import { lagHandlers } from '../mock/scenarioer.ts';
 import { AppContainer } from './AppContainer';
 
@@ -23,7 +23,7 @@ const lagStoryHandlers = (personopplysninger: FpPersonopplysningerDto_fpoversikt
     ...lagHandlers({ søkerinfo: personopplysninger, saker, uttaksplan }),
 ];
 
-const meta = {
+const meta = preview.meta({
     component: AppContainer,
 
     beforeEach({ msw }) {
@@ -37,30 +37,27 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
+export const SøkerErMann = meta.story();
 
-export const SøkerErMann: Story = {};
-
-export const SøkerErKvinne: Story = {
+export const SøkerErKvinne = meta.story({
     beforeEach({ msw }) {
         msw.use(...lagStoryHandlers(søkerinfoKvinne, uttaksplanMedFarSomAnnenPart));
     },
-};
+});
 
-export const MedMellomlagretSøknad: Story = {
+export const MedMellomlagretSøknad = meta.story({
     beforeEach({ msw }) {
         msw.use(http.get(API_URLS.mellomlagring, () => HttpResponse.json(mellomlagretSøknad)));
     },
-};
+});
 
-export const MedMellomlagretEndringssøknad: Story = {
+export const MedMellomlagretEndringssøknad = meta.story({
     beforeEach({ msw }) {
         msw.use(http.get(API_URLS.mellomlagring, () => HttpResponse.json(mellomlagretEndringssøknad)));
     },
-};
+});
 
 const fellesUttaksplanUtenPerioder = {
     antallBarn: 1,
@@ -72,7 +69,7 @@ const fellesUttaksplanUtenPerioder = {
 // Gjenopptatt på «Den andre forelderen» med lagret felles uttaksplan. Når brukeren krysser av for at
 // den andre forelderen ikke kan oppgis, hentes uttaksplanen på nytt med ny nøkkel. Bruk «Neste steg»
 // for å sjekke at brukeren går videre og ikke sendes tilbake til steget søknaden ble gjenopptatt på.
-export const MedMellomlagretSøknadPåAnnenForelder: Story = {
+export const MedMellomlagretSøknadPåAnnenForelder = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.mellomlagring, () =>
@@ -96,9 +93,9 @@ export const MedMellomlagretSøknadPåAnnenForelder: Story = {
             http.post(API_URLS.uttaksplan, () => HttpResponse.json(fellesUttaksplanUtenPerioder)),
         );
     },
-};
+});
 
-export const MedUtdatertEndringssøknad: Story = {
+export const MedUtdatertEndringssøknad = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.mellomlagring, () =>
@@ -109,4 +106,4 @@ export const MedUtdatertEndringssøknad: Story = {
             ),
         );
     },
-};
+});

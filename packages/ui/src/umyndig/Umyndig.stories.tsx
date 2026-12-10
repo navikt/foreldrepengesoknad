@@ -1,31 +1,27 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '../../.storybook/preview';
 import { Umyndig } from './Umyndig';
 
-const meta = {
+const meta = preview.meta({
     component: Umyndig,
     render: (props) => {
         return <Umyndig {...props} />;
     },
-} satisfies Meta<typeof Umyndig>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const UmyndigForeldrepenger: Story = {
+export const UmyndigForeldrepenger = meta.story({
     args: {
         appName: 'foreldrepengesoknad',
     },
-};
+});
 
-export const UmyndigEngangsstonad: Story = {
+export const UmyndigEngangsstonad = meta.story({
     args: {
         appName: 'engangsstonad',
     },
-};
+});
 
-export const UmyndigSvangerskapspenger: Story = {
+export const UmyndigSvangerskapspenger = meta.story({
     args: {
         appName: 'svangerskapspengesoknad',
     },
-};
+});

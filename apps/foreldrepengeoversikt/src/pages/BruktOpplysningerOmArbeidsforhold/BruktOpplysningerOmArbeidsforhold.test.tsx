@@ -1,15 +1,14 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 
 import { getLenker } from '@navikt/fp-utils';
 
 import * as stories from './BruktOpplysningerOmArbeidsforhold.stories';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 describe('<BruktOpplysningerOmArbeidsforhold>', () => {
     it('viser informasjon med lenke til arbeidsforhold i kjøremiljøet', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Nav har hentet opplysninger om arbeidsforholdet ditt')).toBeInTheDocument();
 

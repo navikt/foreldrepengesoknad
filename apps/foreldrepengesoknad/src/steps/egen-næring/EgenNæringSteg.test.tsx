@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/FpDataContext';
@@ -7,14 +6,19 @@ import dayjs from 'dayjs';
 
 import * as stories from './EgenNæringSteg.stories';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 describe('<EgenNæringSteg>', () => {
     it('skal gå til neste steg når informasjon er korrekt', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        render(<Default gåTilNesteSide={gåTilNesteSide} mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger} />);
+        render(
+            <Default.Component
+                gåTilNesteSide={gåTilNesteSide}
+                mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger}
+            />,
+        );
 
         expect(await screen.findByText('Opplysninger fra Brønnøysundregistrene')).toBeInTheDocument();
         expect(screen.getByText('Kari Konsulent')).toBeInTheDocument();

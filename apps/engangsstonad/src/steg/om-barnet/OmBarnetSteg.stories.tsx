@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { Action, ContextDataType, EsDataContext } from 'appData/EsDataContext';
 import { Path } from 'appData/paths';
 import { ComponentProps } from 'react';
@@ -8,6 +7,7 @@ import { Dokumentasjon } from 'types/Dokumentasjon';
 
 import { BarnDto, Situasjon } from '@navikt/fp-types';
 
+import preview from '../../../.storybook/preview';
 import { OmBarnetSteg } from './OmBarnetSteg';
 
 const promiseAction = () => (): Promise<void> => {
@@ -22,7 +22,7 @@ type StoryArgs = {
     gåTilNesteSide: (action: Action) => void;
 } & ComponentProps<typeof OmBarnetSteg>;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steg/OmBarnetSteg',
     component: OmBarnetSteg,
     render: ({ søkersituasjon, omBarnet, dokumentasjon, kjønn, gåTilNesteSide, mellomlagreOgNaviger }) => {
@@ -41,34 +41,31 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const VisSideForAdopsjonKvinne: Story = {
+export const VisSideForAdopsjonKvinne = meta.story({
     args: {
         søkersituasjon: 'adopsjon',
         kjønn: 'K',
         gåTilNesteSide: action('button-click'),
         mellomlagreOgNaviger: promiseAction(),
     },
-};
+});
 
-export const VisSideForAdopsjonMann: Story = {
+export const VisSideForAdopsjonMann = meta.story({
     args: {
         søkersituasjon: 'adopsjon',
         kjønn: 'M',
         gåTilNesteSide: action('button-click'),
         mellomlagreOgNaviger: promiseAction(),
     },
-};
+});
 
-export const VisSideForFodsel: Story = {
+export const VisSideForFodsel = meta.story({
     args: {
         søkersituasjon: 'fødsel',
         kjønn: 'K',
         gåTilNesteSide: action('button-click'),
         mellomlagreOgNaviger: promiseAction(),
     },
-};
+});

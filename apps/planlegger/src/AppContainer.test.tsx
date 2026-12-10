@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import dayjs from 'dayjs';
@@ -8,7 +7,7 @@ import { DDMMYYYY_DATE_FORMAT } from '@navikt/fp-constants';
 import { endreFordelingMedSlider } from '../vitest/testHelpers';
 import * as stories from './AppContainer.stories';
 
-const { DefaultMockaStønadskvoterOgSatser } = composeStories(stories);
+const { DefaultMockaStønadskvoterOgSatser } = stories;
 
 // Denne testen har kun ein test grunna at context ikkje blir sletta mellom testande. Skriv derfor testane i Planlegger.test.tsx
 

@@ -1,10 +1,10 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { HvorMyeRoutes } from 'appData/routes';
 import { MemoryRouter } from 'react-router';
 
 import { DEFAULT_SATSER } from '@navikt/fp-constants';
 import { KontoBeregningDto } from '@navikt/fp-types';
 
+import preview from '../../../.storybook/preview';
 import { Arbeidssituasjon } from '../arbeidssituasjon/ArbeidssituasjonSide';
 import { OppsummeringSide } from './OppsummeringSide';
 
@@ -63,7 +63,7 @@ interface StoryArgs {
     arbeidssituasjon: Arbeidssituasjon;
 }
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'hvorMye/OppsummeringSide',
     component: OppsummeringSide,
     render: (props) => {
@@ -73,12 +73,9 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<typeof OppsummeringSide & StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const ArbeidstakerMed20000Imåneden: Story = {
+export const ArbeidstakerMed20000Imåneden = meta.story({
     args: {
         stønadskvoter: STØNADSKVOTER,
         satser: DEFAULT_SATSER,
@@ -91,11 +88,11 @@ export const ArbeidstakerMed20000Imåneden: Story = {
             lønnMåned3: '20000',
         },
     },
-};
+});
 
-export const ArbeidstakerMed100000Imåneden: Story = {
+export const ArbeidstakerMed100000Imåneden = meta.story({
     args: {
-        ...ArbeidstakerMed20000Imåneden.args,
+        ...ArbeidstakerMed20000Imåneden.input.args,
         arbeidssituasjon: {
             erArbeidstakerEllerFrilanser: true,
             erSelvstendigNæringsdrivende: false,
@@ -105,11 +102,11 @@ export const ArbeidstakerMed100000Imåneden: Story = {
             lønnMåned3: '100000',
         },
     },
-};
+});
 
-export const ArbeidstakerMed1000Imåneden: Story = {
+export const ArbeidstakerMed1000Imåneden = meta.story({
     args: {
-        ...ArbeidstakerMed20000Imåneden.args,
+        ...ArbeidstakerMed20000Imåneden.input.args,
         arbeidssituasjon: {
             erArbeidstakerEllerFrilanser: true,
             erSelvstendigNæringsdrivende: false,
@@ -119,11 +116,11 @@ export const ArbeidstakerMed1000Imåneden: Story = {
             lønnMåned3: '1000',
         },
     },
-};
+});
 
-export const ArbeidstakerMed10000IMåneden: Story = {
+export const ArbeidstakerMed10000IMåneden = meta.story({
     args: {
-        ...ArbeidstakerMed20000Imåneden.args,
+        ...ArbeidstakerMed20000Imåneden.input.args,
         arbeidssituasjon: {
             erArbeidstakerEllerFrilanser: true,
             erSelvstendigNæringsdrivende: false,
@@ -133,4 +130,4 @@ export const ArbeidstakerMed10000IMåneden: Story = {
             lønnMåned3: '10000',
         },
     },
-};
+});

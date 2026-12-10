@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { Action, ContextDataType, PlanleggerDataContext } from 'appData/PlanleggerDataContext';
 import { PlanleggerRoutes } from 'appData/routes';
 import { ComponentProps } from 'react';
@@ -21,6 +20,7 @@ import {
     IKKE_DELT_UTTAK_100_MOR,
 } from '@navikt/fp-utils-test';
 
+import preview from '../../../.storybook/preview';
 import { PlanenDeresSteg } from './PlanenDeresSteg';
 
 const MINSTERETTER = {
@@ -37,7 +37,7 @@ type StoryArgs = {
     gåTilNesteSide?: (action: Action) => void;
 } & ComponentProps<typeof PlanenDeresSteg>;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steg/PlanenDeresSteg/Fødsel',
     component: PlanenDeresSteg,
     render: ({
@@ -66,12 +66,9 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const MorOgFarBeggeHarRett: Story = {
+export const MorOgFarBeggeHarRett = meta.story({
     args: {
         hvemPlanlegger: {
             navnPåMor: 'Olga Utvikler',
@@ -105,11 +102,11 @@ export const MorOgFarBeggeHarRett: Story = {
             },
         },
     },
-};
+});
 
-export const MorOgFarKunMorHarRett: Story = {
+export const MorOgFarKunMorHarRett = meta.story({
     args: {
-        ...MorOgFarBeggeHarRett.args,
+        ...MorOgFarBeggeHarRett.input.args,
         fordeling: undefined,
         arbeidssituasjon: {
             status: Arbeidsstatus.JOBBER,
@@ -126,11 +123,11 @@ export const MorOgFarKunMorHarRett: Story = {
             },
         },
     },
-};
+});
 
-export const MorOgFarKunFarHarRettMorUfør: Story = {
+export const MorOgFarKunFarHarRettMorUfør = meta.story({
     args: {
-        ...MorOgFarBeggeHarRett.args,
+        ...MorOgFarBeggeHarRett.input.args,
         fordeling: undefined,
         arbeidssituasjon: {
             status: Arbeidsstatus.UFØR,
@@ -147,11 +144,11 @@ export const MorOgFarKunFarHarRettMorUfør: Story = {
             },
         },
     },
-};
+});
 
-export const MorOgFarKunFarHarRettMorIngenAvDisse: Story = {
+export const MorOgFarKunFarHarRettMorIngenAvDisse = meta.story({
     args: {
-        ...MorOgFarBeggeHarRett.args,
+        ...MorOgFarBeggeHarRett.input.args,
         fordeling: undefined,
         arbeidssituasjon: {
             status: Arbeidsstatus.INGEN,
@@ -168,55 +165,55 @@ export const MorOgFarKunFarHarRettMorIngenAvDisse: Story = {
             },
         },
     },
-};
+});
 
-export const MorOgMedmorBeggeHarRett: Story = {
+export const MorOgMedmorBeggeHarRett = meta.story({
     args: {
-        ...MorOgFarBeggeHarRett.args,
+        ...MorOgFarBeggeHarRett.input.args,
         hvemPlanlegger: {
             navnPåMor: 'Olga Utvikler',
             navnPåMedmor: 'Helga Utvikler',
             type: HvemPlanleggerType.MOR_OG_MEDMOR,
         },
     },
-};
+});
 
-export const MorOgMedmorKunMorHarRett: Story = {
+export const MorOgMedmorKunMorHarRett = meta.story({
     args: {
-        ...MorOgFarKunMorHarRett.args,
+        ...MorOgFarKunMorHarRett.input.args,
         hvemPlanlegger: {
             navnPåMor: 'Olga Utvikler',
             navnPåMedmor: 'Helga Utvikler',
             type: HvemPlanleggerType.MOR_OG_MEDMOR,
         },
     },
-};
+});
 
-export const MorOgMedmorKunMedmorHarRettMorUfør: Story = {
+export const MorOgMedmorKunMedmorHarRettMorUfør = meta.story({
     args: {
-        ...MorOgFarKunFarHarRettMorUfør.args,
+        ...MorOgFarKunFarHarRettMorUfør.input.args,
         hvemPlanlegger: {
             navnPåMor: 'Olga Utvikler',
             navnPåMedmor: 'Helga Utvikler',
             type: HvemPlanleggerType.MOR_OG_MEDMOR,
         },
     },
-};
+});
 
-export const MorOgMedmorKunMedmorHarRettMorIngenAvDisse: Story = {
+export const MorOgMedmorKunMedmorHarRettMorIngenAvDisse = meta.story({
     args: {
-        ...MorOgFarKunFarHarRettMorIngenAvDisse.args,
+        ...MorOgFarKunFarHarRettMorIngenAvDisse.input.args,
         hvemPlanlegger: {
             navnPåMor: 'Olga Utvikler',
             navnPåMedmor: 'Helga Utvikler',
             type: HvemPlanleggerType.MOR_OG_MEDMOR,
         },
     },
-};
+});
 
-export const BareMorSøkerOgHarRett: Story = {
+export const BareMorSøkerOgHarRett = meta.story({
     args: {
-        ...MorOgFarBeggeHarRett.args,
+        ...MorOgFarBeggeHarRett.input.args,
         hvemPlanlegger: {
             type: HvemPlanleggerType.MOR,
         },
@@ -225,13 +222,13 @@ export const BareMorSøkerOgHarRett: Story = {
             status: Arbeidsstatus.JOBBER,
             jobberAnnenPart: undefined,
         },
-        stønadskvoter: MorOgFarKunMorHarRett.args?.stønadskvoter,
+        stønadskvoter: MorOgFarKunMorHarRett.input.args?.stønadskvoter,
     },
-};
+});
 
-export const BareFarSøkerAleneOmOmsorg: Story = {
+export const BareFarSøkerAleneOmOmsorg = meta.story({
     args: {
-        ...MorOgFarBeggeHarRett.args,
+        ...MorOgFarBeggeHarRett.input.args,
         hvemPlanlegger: {
             type: HvemPlanleggerType.FAR,
         },
@@ -251,11 +248,11 @@ export const BareFarSøkerAleneOmOmsorg: Story = {
             },
         },
     },
-};
+});
 
-export const FarOgFarBeggeHarRett: Story = {
+export const FarOgFarBeggeHarRett = meta.story({
     args: {
-        ...MorOgFarBeggeHarRett.args,
+        ...MorOgFarBeggeHarRett.input.args,
         fordeling: undefined,
         hvemPlanlegger: {
             navnPåFar: 'Espen Utvikler',
@@ -273,11 +270,11 @@ export const FarOgFarBeggeHarRett: Story = {
             },
         },
     },
-};
+});
 
-export const FarOgFarKunFarHarRett: Story = {
+export const FarOgFarKunFarHarRett = meta.story({
     args: {
-        ...FarOgFarBeggeHarRett.args,
+        ...FarOgFarBeggeHarRett.input.args,
         fordeling: undefined,
         arbeidssituasjon: {
             status: Arbeidsstatus.JOBBER,
@@ -294,11 +291,11 @@ export const FarOgFarKunFarHarRett: Story = {
             },
         },
     },
-};
+});
 
-export const FarOgFarKunMedfarHarRett: Story = {
+export const FarOgFarKunMedfarHarRett = meta.story({
     args: {
-        ...FarOgFarBeggeHarRett.args,
+        ...FarOgFarBeggeHarRett.input.args,
         fordeling: undefined,
         arbeidssituasjon: {
             status: Arbeidsstatus.INGEN,
@@ -315,11 +312,11 @@ export const FarOgFarKunMedfarHarRett: Story = {
             },
         },
     },
-};
+});
 
-export const BarnetErFødtPlanleggerDagenEtterTermindato: Story = {
+export const BarnetErFødtPlanleggerDagenEtterTermindato = meta.story({
     args: {
-        ...MorOgFarBeggeHarRett.args,
+        ...MorOgFarBeggeHarRett.input.args,
         omBarnet: {
             erFødsel: true,
             erBarnetFødt: true,
@@ -328,4 +325,4 @@ export const BarnetErFødtPlanleggerDagenEtterTermindato: Story = {
             antallBarn: '1',
         },
     },
-};
+});

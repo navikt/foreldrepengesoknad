@@ -1,16 +1,15 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, waitFor } from '@testing-library/react';
 
 import { SidetittelProvider } from '../../sidetittel/Sidetittel';
 import * as stories from './Step.stories';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 describe('<Step>', () => {
     it('skal sette sidetittel med stegnavn, stegnummer og apptittel', async () => {
         render(
             <SidetittelProvider appTittel="Søknad om foreldrepenger">
-                <Default />
+                <Default.Component />
             </SidetittelProvider>,
         );
 
@@ -20,7 +19,7 @@ describe('<Step>', () => {
     it('skal sette tilbake apptittel når steget forsvinner', async () => {
         const { rerender } = render(
             <SidetittelProvider appTittel="Søknad om foreldrepenger">
-                <Default />
+                <Default.Component />
             </SidetittelProvider>,
         );
         await waitFor(() => expect(document.title).toBe('Annet – Steg 2 av 3 – Søknad om foreldrepenger'));

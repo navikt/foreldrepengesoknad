@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/SvpDataContext';
@@ -9,12 +8,12 @@ import { ISO_DATE_FORMAT } from '@navikt/fp-constants';
 
 import * as stories from './TilretteleggingSteg.stories';
 
-const { ForArbeidsforhold, ForArbeidsforholdMedUtfyltTilrettelegging } = composeStories(stories);
+const { ForArbeidsforhold, ForArbeidsforholdMedUtfyltTilrettelegging } = stories;
 
 describe('<TilretteleggingSteg>', () => {
     const user = userEvent.setup();
     it('skal vise feilmelding når ingenting er fylt eller huket av', async () => {
-        render(<ForArbeidsforhold />);
+        render(<ForArbeidsforhold.Component />);
 
         expect(await screen.findByText('Søknad om svangerskapspenger')).toBeInTheDocument();
         expect(
@@ -32,7 +31,7 @@ describe('<TilretteleggingSteg>', () => {
         const mellomlagreSøknadOgNaviger = vi.fn();
 
         render(
-            <ForArbeidsforhold
+            <ForArbeidsforhold.Component
                 gåTilNesteSide={gåTilNesteSide}
                 mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger}
             />,
@@ -79,7 +78,7 @@ describe('<TilretteleggingSteg>', () => {
     });
 
     it('validering av for sen tilrettelegging', async () => {
-        render(<ForArbeidsforhold />);
+        render(<ForArbeidsforhold.Component />);
 
         expect(
             await screen.findByText('Fra hvilken dato har du behov for tilrettelegging eller omplassering?'),
@@ -98,7 +97,7 @@ describe('<TilretteleggingSteg>', () => {
     });
 
     it('redusert valgt', async () => {
-        render(<ForArbeidsforhold />);
+        render(<ForArbeidsforhold.Component />);
 
         expect(await screen.findByText('Jeg kan jobbe redusert')).toBeInTheDocument();
         await user.click(screen.getByText('Jeg kan jobbe redusert'));
@@ -111,7 +110,7 @@ describe('<TilretteleggingSteg>', () => {
     });
 
     it('spørsmål om fra-dato vises når man har valgt at man ikke kan jobbe', async () => {
-        render(<ForArbeidsforhold />);
+        render(<ForArbeidsforhold.Component />);
         expect(await screen.findByText('Jeg kan ikke jobbe')).toBeInTheDocument();
         await user.click(screen.getByText('Jeg kan ikke jobbe'));
 
@@ -121,7 +120,7 @@ describe('<TilretteleggingSteg>', () => {
     });
 
     it('redusert valgt, ikke oppgitt stillingsprosent', async () => {
-        render(<ForArbeidsforhold />);
+        render(<ForArbeidsforhold.Component />);
 
         expect(await screen.findByText('Jeg kan jobbe redusert')).toBeInTheDocument();
         await user.click(screen.getByText('Jeg kan jobbe redusert'));
@@ -136,7 +135,7 @@ describe('<TilretteleggingSteg>', () => {
     });
 
     it('spørsmål om stillingsprosent skal vises når redusert arbeidstid og samme stillingsprosent er valgt', async () => {
-        render(<ForArbeidsforhold />);
+        render(<ForArbeidsforhold.Component />);
         expect(await screen.findByText('Jeg kan jobbe redusert')).toBeInTheDocument();
 
         await user.click(screen.getByText('Jeg kan jobbe redusert'));
@@ -146,7 +145,7 @@ describe('<TilretteleggingSteg>', () => {
     });
 
     it('feilmelding ved ikke oppgitt stillingsprosent', async () => {
-        render(<ForArbeidsforhold />);
+        render(<ForArbeidsforhold.Component />);
 
         expect(await screen.findByText('Jeg kan jobbe redusert')).toBeInTheDocument();
 
@@ -159,7 +158,7 @@ describe('<TilretteleggingSteg>', () => {
         expect(screen.getAllByText('Du må oppgi stillingsprosenten du skal jobbe.')[0]).toBeInTheDocument();
     });
     it('feilmelding ved stillingsprosent i feil format', async () => {
-        render(<ForArbeidsforhold />);
+        render(<ForArbeidsforhold.Component />);
 
         expect(await screen.findByText('Jeg kan jobbe redusert')).toBeInTheDocument();
 
@@ -174,7 +173,7 @@ describe('<TilretteleggingSteg>', () => {
         expect(screen.getAllByText('Stillingsprosent må være et tall.')[0]).toBeInTheDocument();
     });
     it('feilmelding ved ikke oppgitt redusert fra-dato', async () => {
-        render(<ForArbeidsforhold />);
+        render(<ForArbeidsforhold.Component />);
 
         expect(await screen.findByText('Jeg kan jobbe redusert')).toBeInTheDocument();
 
@@ -187,7 +186,7 @@ describe('<TilretteleggingSteg>', () => {
         expect(screen.getAllByText('Du må oppgi fra hvilken dato du skal jobbe redusert.')[0]).toBeInTheDocument();
     });
     it('feilmelding ved ikke oppgitt redusert til-dato', async () => {
-        render(<ForArbeidsforhold />);
+        render(<ForArbeidsforhold.Component />);
 
         expect(await screen.findByText('Jeg kan jobbe redusert')).toBeInTheDocument();
 
@@ -205,7 +204,7 @@ describe('<TilretteleggingSteg>', () => {
     });
 
     it('redusert frem til en dato valgt', async () => {
-        render(<ForArbeidsforhold />);
+        render(<ForArbeidsforhold.Component />);
 
         expect(await screen.findByText('Jeg kan jobbe redusert')).toBeInTheDocument();
 
@@ -219,7 +218,7 @@ describe('<TilretteleggingSteg>', () => {
     });
 
     it('validering av dato på feil format', async () => {
-        render(<ForArbeidsforhold />);
+        render(<ForArbeidsforhold.Component />);
 
         expect(
             await screen.findByText('Fra hvilken dato har du behov for tilrettelegging eller omplassering?'),
@@ -264,7 +263,7 @@ describe('<TilretteleggingSteg>', () => {
     });
 
     it('fra-dato for redusert jobb blir forhåndsutfylt med datoen for behov for tilrettelegging', async () => {
-        render(<ForArbeidsforhold />);
+        render(<ForArbeidsforhold.Component />);
 
         const behovFomInput = await screen.findByLabelText(
             'Fra hvilken dato har du behov for tilrettelegging eller omplassering?',
@@ -281,7 +280,7 @@ describe('<TilretteleggingSteg>', () => {
     });
 
     it('fra-dato for å være borte fra jobb blir forhåndsutfylt med datoen for behov for tilrettelegging', async () => {
-        render(<ForArbeidsforhold />);
+        render(<ForArbeidsforhold.Component />);
 
         const behovFomInput = await screen.findByLabelText(
             'Fra hvilken dato har du behov for tilrettelegging eller omplassering?',
@@ -297,7 +296,7 @@ describe('<TilretteleggingSteg>', () => {
     });
 
     it('forhåndsutfylling overskriver ikke datoen søkeren allerede har oppgitt', async () => {
-        render(<ForArbeidsforholdMedUtfyltTilrettelegging />);
+        render(<ForArbeidsforholdMedUtfyltTilrettelegging.Component />);
 
         expect(await screen.findByLabelText('Fra hvilken dato skal du jobbe redusert?')).toHaveValue(
             dayjs().add(10, 'days').format('DD.MM.YYYY'),
@@ -305,7 +304,7 @@ describe('<TilretteleggingSteg>', () => {
     });
 
     it('forhåndsutfyller ikke når behovsdatoen er ufullstendig', async () => {
-        render(<ForArbeidsforhold />);
+        render(<ForArbeidsforhold.Component />);
 
         const behovFomInput = await screen.findByLabelText(
             'Fra hvilken dato har du behov for tilrettelegging eller omplassering?',
@@ -325,7 +324,7 @@ describe('<TilretteleggingSteg>', () => {
     it('forhåndsutfylt fra-dato kan endres av søkeren', async () => {
         const gåTilNesteSide = vi.fn();
 
-        render(<ForArbeidsforhold gåTilNesteSide={gåTilNesteSide} />);
+        render(<ForArbeidsforhold.Component gåTilNesteSide={gåTilNesteSide} />);
 
         const behovFomInput = await screen.findByLabelText(
             'Fra hvilken dato har du behov for tilrettelegging eller omplassering?',

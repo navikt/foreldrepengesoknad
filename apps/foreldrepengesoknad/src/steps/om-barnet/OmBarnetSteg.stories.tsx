@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { API_URLS } from 'api/queries';
 import { Action, AdopsjonFraPlanlegger, ContextDataType, FpDataContext } from 'appData/FpDataContext';
 import { SøknadRoutes } from 'appData/routes';
@@ -13,6 +12,7 @@ import { BarnType } from '@navikt/fp-constants';
 import { Barn, FpPersonopplysningerDto_fpoversikt, SøkersituasjonFp } from '@navikt/fp-types';
 import { withQueryClient } from '@navikt/fp-utils-test';
 
+import preview from '../../../.storybook/preview';
 import { OmBarnetSteg } from './OmBarnetSteg';
 
 const promiseAction = () => () => {
@@ -86,7 +86,7 @@ type StoryArgs = {
     adopsjonFraPlanlegger?: AdopsjonFraPlanlegger;
 } & ComponentProps<typeof OmBarnetSteg>;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steps/OmBarnetSteg',
     component: OmBarnetSteg,
     decorators: [withQueryClient],
@@ -120,12 +120,9 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const MorFødsel: Story = {
+export const MorFødsel = meta.story({
     args: {
         søkerInfo: defaultSøkerinfo,
         søknadGjelderNyttBarn: true,
@@ -133,53 +130,53 @@ export const MorFødsel: Story = {
         avbrytSøknad: () => action('button-click'),
         barn: undefined,
     },
-};
+});
 
-export const FarFødsel: Story = {
+export const FarFødsel = meta.story({
     args: {
-        ...MorFødsel.args,
+        ...MorFødsel.input.args,
         søkerInfo: { ...defaultSøkerinfo, kjønn: 'M' },
         søkersituasjon: {
             situasjon: 'fødsel',
             rolle: 'far',
         },
     },
-};
+});
 
-export const MedmorFødsel: Story = {
+export const MedmorFødsel = meta.story({
     args: {
-        ...MorFødsel.args,
+        ...MorFødsel.input.args,
         søkersituasjon: {
             situasjon: 'fødsel',
             rolle: 'medmor',
         },
     },
-};
+});
 
-export const ForAdopsjon: Story = {
+export const ForAdopsjon = meta.story({
     args: {
-        ...MorFødsel.args,
+        ...MorFødsel.input.args,
         søkersituasjon: {
             situasjon: 'adopsjon',
             rolle: 'mor',
         },
     },
-};
+});
 
-export const AdopsjonFraPlanleggeren: Story = {
+export const AdopsjonFraPlanleggeren = meta.story({
     args: {
-        ...ForAdopsjon.args,
+        ...ForAdopsjon.input.args,
         adopsjonFraPlanlegger: {
             adopsjonsdato: '2026-05-05',
             fødselsdatoer: ['2024-01-10'],
             antallBarn: 1,
         },
     },
-};
+});
 
-export const RegistrertBarnFødselFar: Story = {
+export const RegistrertBarnFødselFar = meta.story({
     args: {
-        ...MorFødsel.args,
+        ...MorFødsel.input.args,
         søknadGjelderNyttBarn: false,
         søkersituasjon: {
             situasjon: 'fødsel',
@@ -192,11 +189,11 @@ export const RegistrertBarnFødselFar: Story = {
             type: BarnType.FØDT,
         },
     },
-};
+});
 
-export const RegistrertBarnFødselMor: Story = {
+export const RegistrertBarnFødselMor = meta.story({
     args: {
-        ...MorFødsel.args,
+        ...MorFødsel.input.args,
         søknadGjelderNyttBarn: false,
         søkersituasjon: {
             situasjon: 'fødsel',
@@ -209,11 +206,11 @@ export const RegistrertBarnFødselMor: Story = {
             type: BarnType.FØDT,
         },
     },
-};
+});
 
-export const RegistrertBarnAdopsjonMor: Story = {
+export const RegistrertBarnAdopsjonMor = meta.story({
     args: {
-        ...MorFødsel.args,
+        ...MorFødsel.input.args,
         søknadGjelderNyttBarn: false,
         søkersituasjon: {
             situasjon: 'adopsjon',
@@ -226,11 +223,11 @@ export const RegistrertBarnAdopsjonMor: Story = {
             type: BarnType.FØDT,
         },
     },
-};
+});
 
-export const RegistrertBarnTrillingerDerEnErDød: Story = {
+export const RegistrertBarnTrillingerDerEnErDød = meta.story({
     args: {
-        ...MorFødsel.args,
+        ...MorFødsel.input.args,
         søknadGjelderNyttBarn: false,
         søkersituasjon: {
             situasjon: 'fødsel',
@@ -316,11 +313,11 @@ export const RegistrertBarnTrillingerDerEnErDød: Story = {
             selvstendigNæring: [],
         },
     },
-};
+});
 
-export const SøknadPåUregistrertBarnSomErFødt: Story = {
+export const SøknadPåUregistrertBarnSomErFødt = meta.story({
     args: {
-        ...MorFødsel.args,
+        ...MorFødsel.input.args,
         søknadGjelderNyttBarn: false,
         søkersituasjon: {
             situasjon: 'fødsel',
@@ -334,11 +331,11 @@ export const SøknadPåUregistrertBarnSomErFødt: Story = {
         },
         søkerInfo: { ...defaultSøkerinfo, barn: [] },
     },
-};
+});
 
-export const FarFødselMorHarVedtak: Story = {
+export const FarFødselMorHarVedtak = meta.story({
     args: {
-        ...MorFødsel.args,
+        ...MorFødsel.input.args,
         søknadGjelderNyttBarn: false,
         søkersituasjon: {
             situasjon: 'fødsel',
@@ -384,10 +381,10 @@ export const FarFødselMorHarVedtak: Story = {
     beforeEach({ msw }) {
         msw.use(http.post(API_URLS.uttaksplan, () => HttpResponse.json(annenPartVedtak)));
     },
-};
+});
 
-export const RegistrertBarnMedTermindatoFraTidligereSøknad: Story = {
-    args: FarFødselMorHarVedtak.args,
+export const RegistrertBarnMedTermindatoFraTidligereSøknad = meta.story({
+    args: FarFødselMorHarVedtak.input.args,
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () =>
@@ -404,4 +401,4 @@ export const RegistrertBarnMedTermindatoFraTidligereSøknad: Story = {
             ),
         );
     },
-};
+});

@@ -4,7 +4,7 @@ import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
 
 import { setupStorybookTests } from '@navikt/fp-utils-test/vitest';
 
-import * as globalStorybookConfig from '../.storybook/preview';
+import '../.storybook/preview';
 
 vi.mock(import('@navikt/nav-dekoratoren-moduler'), async (importOriginal) => ({
     // Behold blant annet Events, som sporingen trenger selv når språkfunksjonene mockes.
@@ -13,7 +13,7 @@ vi.mock(import('@navikt/nav-dekoratoren-moduler'), async (importOriginal) => ({
     onLanguageSelect: vi.fn(),
 }));
 
-setupStorybookTests(globalStorybookConfig, { scrollTo: true, streams: true });
+setupStorybookTests({ scrollTo: true, streams: true });
 
 dayjs.extend(isSameOrAfter);
 

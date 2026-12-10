@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -21,11 +20,11 @@ const {
     FarOgFarKunFarHarRett,
     FarOgFarKunMedfarHarRett,
     MorOgMedmorKunMorHarRettOmsorgsovertakelseIHelgen,
-} = composeStories(stories);
+} = stories;
 
 describe('<PlanenDeresSteg - adopsjon>', () => {
     it('skal vise korrekt data for adopsjon - mor og far - begge har rett', async () => {
-        render(<MorOgFarBeggeHarRett />);
+        render(<MorOgFarBeggeHarRett.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -60,7 +59,7 @@ describe('<PlanenDeresSteg - adopsjon>', () => {
     });
 
     it('skal legge fars kvote først når far er valgt til å starte permisjonen', async () => {
-        render(<MorOgFarBeggeHarRett fordeling={{ antallDagerSøker1: 0, hvemStarterPermisjon: 'søker2' }} />);
+        render(<MorOgFarBeggeHarRett.Component fordeling={{ antallDagerSøker1: 0, hvemStarterPermisjon: 'søker2' }} />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -81,7 +80,7 @@ describe('<PlanenDeresSteg - adopsjon>', () => {
 
     it('skal beholde hvem som starter permisjonen i url-en når dekningsgrad endres', async () => {
         history.replaceState(null, '', '/');
-        render(<MorOgFarBeggeHarRett fordeling={{ antallDagerSøker1: 0, hvemStarterPermisjon: 'søker2' }} />);
+        render(<MorOgFarBeggeHarRett.Component fordeling={{ antallDagerSøker1: 0, hvemStarterPermisjon: 'søker2' }} />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -95,7 +94,7 @@ describe('<PlanenDeresSteg - adopsjon>', () => {
     });
 
     it('skal beholde uendret rekkefølge (mor/blå først) for far og far når søker1 starter', async () => {
-        render(<FarOgFarBeggeHarRett fordeling={{ antallDagerSøker1: 0, hvemStarterPermisjon: 'søker1' }} />);
+        render(<FarOgFarBeggeHarRett.Component fordeling={{ antallDagerSøker1: 0, hvemStarterPermisjon: 'søker1' }} />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -104,7 +103,7 @@ describe('<PlanenDeresSteg - adopsjon>', () => {
     });
 
     it('skal legge fars kvote (grønn) først for far og far når søker2 starter', async () => {
-        render(<FarOgFarBeggeHarRett fordeling={{ antallDagerSøker1: 0, hvemStarterPermisjon: 'søker2' }} />);
+        render(<FarOgFarBeggeHarRett.Component fordeling={{ antallDagerSøker1: 0, hvemStarterPermisjon: 'søker2' }} />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -113,7 +112,7 @@ describe('<PlanenDeresSteg - adopsjon>', () => {
     });
 
     it('skal vise korrekt data for adopsjon - mor og far - kun mor har rett', async () => {
-        render(<MorOgFarKunMorHarRett />);
+        render(<MorOgFarKunMorHarRett.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -140,7 +139,7 @@ describe('<PlanenDeresSteg - adopsjon>', () => {
     });
 
     it('skal vise korrekt data for adopsjon - mor og far - kun far har rett fordi mor er ufør', async () => {
-        render(<MorOgFarKunFarHarRettMorErUfør />);
+        render(<MorOgFarKunFarHarRettMorErUfør.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -172,7 +171,7 @@ describe('<PlanenDeresSteg - adopsjon>', () => {
     });
 
     it('skal vise korrekt data for adopsjon - mor og far - kun far har rett', async () => {
-        render(<MorOgFarKunFarHarRettMorIngenAvDisse />);
+        render(<MorOgFarKunFarHarRettMorIngenAvDisse.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -204,7 +203,7 @@ describe('<PlanenDeresSteg - adopsjon>', () => {
     });
 
     it('skal vise korrekt data for adopsjon - mor og medmor - begge har rett', async () => {
-        render(<MorOgMedmorBeggeHarRett />);
+        render(<MorOgMedmorBeggeHarRett.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -239,7 +238,7 @@ describe('<PlanenDeresSteg - adopsjon>', () => {
     });
 
     it('skal vise korrekt data for adopsjon - mor og medmor - kun mor har rett', async () => {
-        render(<MorOgMedmorKunMorHarRett />);
+        render(<MorOgMedmorKunMorHarRett.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -266,7 +265,7 @@ describe('<PlanenDeresSteg - adopsjon>', () => {
     });
 
     it('skal vise korrekt data for adopsjon - mor og medmor - kun medmor har rett fordi mor er ufør', async () => {
-        render(<MorOgMedmorKunMedmorHarRettMorErUfør />);
+        render(<MorOgMedmorKunMedmorHarRettMorErUfør.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -298,7 +297,7 @@ describe('<PlanenDeresSteg - adopsjon>', () => {
     });
 
     it('skal vise korrekt data for adopsjon - mor og medmor - kun medmor har rett', async () => {
-        render(<MorOgMedmorKunMedmorHarRettMorIngenAvDisse />);
+        render(<MorOgMedmorKunMedmorHarRettMorIngenAvDisse.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -330,7 +329,7 @@ describe('<PlanenDeresSteg - adopsjon>', () => {
     });
 
     it('skal vise korrekt data for adopsjon - mor søker og har rett', async () => {
-        render(<BareMorSøkerOgHarRett />);
+        render(<BareMorSøkerOgHarRett.Component />);
 
         expect(await screen.findByText('Planen din')).toBeInTheDocument();
 
@@ -357,7 +356,7 @@ describe('<PlanenDeresSteg - adopsjon>', () => {
     });
 
     it('skal vise korrekt data for adopsjon - far søker og har rett', async () => {
-        render(<BareFarSøkerAleneOmOmsorg />);
+        render(<BareFarSøkerAleneOmOmsorg.Component />);
 
         expect(await screen.findByText('Planen din')).toBeInTheDocument();
 
@@ -384,7 +383,7 @@ describe('<PlanenDeresSteg - adopsjon>', () => {
     });
 
     it('skal vise korrekt data for fødsel - far og far søker - begge har rett', async () => {
-        render(<FarOgFarBeggeHarRett />);
+        render(<FarOgFarBeggeHarRett.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -421,7 +420,7 @@ describe('<PlanenDeresSteg - adopsjon>', () => {
     });
 
     it('skal vise korrekt data for fødsel - far og far søker - kun far har rett', async () => {
-        render(<FarOgFarKunFarHarRett />);
+        render(<FarOgFarKunFarHarRett.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -449,7 +448,7 @@ describe('<PlanenDeresSteg - adopsjon>', () => {
     });
 
     it('skal vise korrekt data for fødsel - far og far søker - kun medfar har rett', async () => {
-        render(<FarOgFarKunMedfarHarRett />);
+        render(<FarOgFarKunMedfarHarRett.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -472,7 +471,7 @@ describe('<PlanenDeresSteg - adopsjon>', () => {
     });
 
     it('skal vise korrekt data for adopsjon - mor og medmor - kun mor har rett med omsorgsovertakelse i helgen', async () => {
-        render(<MorOgMedmorKunMorHarRettOmsorgsovertakelseIHelgen />);
+        render(<MorOgMedmorKunMorHarRettOmsorgsovertakelseIHelgen.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 

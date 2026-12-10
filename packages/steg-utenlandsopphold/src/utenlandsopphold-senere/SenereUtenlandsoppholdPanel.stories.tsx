@@ -1,16 +1,13 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { action } from 'storybook/actions';
 
+import preview from '../../.storybook/preview';
 import { SenereUtenlandsoppholdPanel } from './SenereUtenlandsoppholdPanel';
 
-const meta = {
+const meta = preview.meta({
     component: SenereUtenlandsoppholdPanel,
-} satisfies Meta<typeof SenereUtenlandsoppholdPanel>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         saveOnNext: action('button-click'),
         onAvsluttOgSlett: action('button-click'),
@@ -31,4 +28,4 @@ export const Default: Story = {
             },
         ],
     },
-};
+});

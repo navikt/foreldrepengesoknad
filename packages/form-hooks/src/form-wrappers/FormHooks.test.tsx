@@ -1,14 +1,13 @@
-import { composeStories } from '@storybook/react-vite';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import * as stories from './FormHooks.stories';
 
-const { VisFormkomponenter } = composeStories(stories);
+const { VisFormkomponenter } = stories;
 
 describe('<FormHooks>', () => {
     it('skal sjekke at input-komponenter fungerer', async () => {
-        const utils = render(<VisFormkomponenter />);
+        const utils = render(<VisFormkomponenter.Component />);
 
         await userEvent.click(screen.getByText('Dette er en radioknapp'));
 
@@ -23,7 +22,7 @@ describe('<FormHooks>', () => {
     });
 
     it('skal sjekke at formatterTallTextField fungerer som forventet', async () => {
-        const utils = render(<VisFormkomponenter />);
+        const utils = render(<VisFormkomponenter.Component />);
 
         const norskMinusTegn = '\u2212';
         const norskMellomRom = '\u00A0';
@@ -63,7 +62,7 @@ describe('<FormHooks>', () => {
     });
 
     it('skal sjekke datoinput komponent støtter riktige formater', async () => {
-        render(<VisFormkomponenter />);
+        render(<VisFormkomponenter.Component />);
 
         const dateLabel = screen.getByText('Dette er en datepicker');
         const datofelt = dateLabel.closest('div')?.querySelector('input') as HTMLInputElement;
@@ -99,7 +98,7 @@ describe('<FormHooks>', () => {
     });
 
     it('skal tolke dato uten innledende null og vise den med null etter blur', async () => {
-        render(<VisFormkomponenter />);
+        render(<VisFormkomponenter.Component />);
 
         const datofelt = screen
             .getByText('Dette er en datepicker')
@@ -128,7 +127,7 @@ describe('<FormHooks>', () => {
     });
 
     it('skal tolke dato uten innledende null i datoperiode', async () => {
-        render(<VisFormkomponenter />);
+        render(<VisFormkomponenter.Component />);
 
         const fomFelt = screen.getAllByLabelText('Fom')[0]!;
         await userEvent.type(fomFelt, '5.8.2024');

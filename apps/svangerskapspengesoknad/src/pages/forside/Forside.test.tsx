@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/SvpDataContext';
@@ -6,7 +5,7 @@ import { SøknadRoute } from 'appData/routes';
 
 import * as stories from './Forside.stories';
 
-const { Default, MedEksisterendeSøknad } = composeStories(stories);
+const { Default, MedEksisterendeSøknad } = stories;
 
 describe('<Forside>', () => {
     it('skal ikke kunne gå videre uten å ha godkjent vilkår', async () => {
@@ -15,7 +14,7 @@ describe('<Forside>', () => {
         const mellomlagreSøknadOgNaviger = vi.fn();
 
         await Default.run({
-            args: { ...Default.args, setHarGodkjentVilkår, gåTilNesteSide, mellomlagreSøknadOgNaviger },
+            args: { ...Default.composed.args, setHarGodkjentVilkår, gåTilNesteSide, mellomlagreSøknadOgNaviger },
         });
 
         expect(await screen.findByText('Søknad om svangerskapspenger')).toBeInTheDocument();
@@ -54,7 +53,7 @@ describe('<Forside>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
         await MedEksisterendeSøknad.run({
-            args: { ...MedEksisterendeSøknad.args, setHarGodkjentVilkår, gåTilNesteSide, mellomlagreSøknadOgNaviger },
+            args: { ...MedEksisterendeSøknad.composed.args, setHarGodkjentVilkår, gåTilNesteSide, mellomlagreSøknadOgNaviger },
         });
 
         expect(await screen.findByText('Søknad om svangerskapspenger')).toBeInTheDocument();

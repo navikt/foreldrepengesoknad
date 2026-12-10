@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/FpDataContext';
@@ -6,7 +5,7 @@ import { SøknadRoutes } from 'appData/routes';
 
 import * as stories from './ArbeidsforholdOgInntektSteg.stories';
 
-const { Default, IngenAktiveArbeidsforhold } = composeStories(stories);
+const { Default, IngenAktiveArbeidsforhold } = stories;
 
 describe('<ArbeidsforholdOgInntektSteg>', () => {
     const egenNæringFraInntektsstepper = {
@@ -22,7 +21,7 @@ describe('<ArbeidsforholdOgInntektSteg>', () => {
         const mellomlagreSøknadOgNaviger = vi.fn();
 
         await Default.run({
-            args: { ...Default.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
+            args: { ...Default.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
         });
 
         expect(await screen.findByText('Søknad om foreldrepenger')).toBeInTheDocument();
@@ -50,7 +49,7 @@ describe('<ArbeidsforholdOgInntektSteg>', () => {
     it('skal fortsatt kunne søke selv om det verken finnes arbeidsforhold, frilansoppdrag eller registrert næring (FP blokkerer ikke, kun SVP gjør det)', async () => {
         await IngenAktiveArbeidsforhold.run({
             args: {
-                ...IngenAktiveArbeidsforhold.args,
+                ...IngenAktiveArbeidsforhold.composed.args,
                 arbeidsforhold: [],
                 frilansoppdrag: [],
                 registrerteNæringer: [],
@@ -74,7 +73,7 @@ describe('<ArbeidsforholdOgInntektSteg>', () => {
 
         await Default.run({
             args: {
-                ...Default.args,
+                ...Default.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
                 egenNæring: egenNæringFraInntektsstepper,

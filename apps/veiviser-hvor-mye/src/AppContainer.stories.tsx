@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { API_URLS } from 'appData/queries';
 import { HttpResponse, http } from 'msw';
 import { StrictMode } from 'react';
@@ -6,6 +5,7 @@ import { MemoryRouter } from 'react-router';
 
 import type { KontoBeregningResultatDto } from '@navikt/fp-types';
 
+import preview from '../.storybook/preview';
 import { AppContainer } from './AppContainer';
 
 const STØNADSKVOTER_FALLBACK = {
@@ -66,7 +66,7 @@ const createKontoHandler = () =>
         }
     });
 
-const meta = {
+const meta = preview.meta({
     title: 'AppContainer',
     component: AppContainer,
 
@@ -83,15 +83,12 @@ const meta = {
             </StrictMode>
         );
     },
-} satisfies Meta;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
+export const HvorMyeVeiviser = meta.story();
 
-export const HvorMyeVeiviser: Story = {};
-
-export const HvorMyeVeiviserMockaStønadskvoterOgSatser: Story = {
+export const HvorMyeVeiviserMockaStønadskvoterOgSatser = meta.story({
     beforeEach({ msw }) {
         msw.use(createKontoHandler());
     },
-};
+});

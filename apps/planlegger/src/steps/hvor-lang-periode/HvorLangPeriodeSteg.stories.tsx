@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { Action, ContextDataType, PlanleggerDataContext } from 'appData/PlanleggerDataContext';
 import { PlanleggerRoutes } from 'appData/routes';
 import { ComponentProps } from 'react';
@@ -21,6 +20,7 @@ import {
     IKKE_DELT_UTTAK_100_MOR,
 } from '@navikt/fp-utils-test';
 
+import preview from '../../../.storybook/preview';
 import { HvorLangPeriodeSteg } from './HvorLangPeriodeSteg';
 
 const MINSTERETTER = {
@@ -35,7 +35,7 @@ type StoryArgs = {
     gåTilNesteSide?: (action: Action) => void;
 } & ComponentProps<typeof HvorLangPeriodeSteg>;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steg/HvorLangPeriodePlanleggerSteg',
     component: HvorLangPeriodeSteg,
     render: ({
@@ -60,12 +60,9 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const FlereForsørgereEttBarnKunMorHarRett: Story = {
+export const FlereForsørgereEttBarnKunMorHarRett = meta.story({
     args: {
         hvemPlanlegger: {
             navnPåFar: 'Espen Utvikler',
@@ -93,9 +90,9 @@ export const FlereForsørgereEttBarnKunMorHarRett: Story = {
             },
         },
     },
-};
+});
 
-export const FlereForsørgereEttBarnBeggeHarRettAdopsjon: Story = {
+export const FlereForsørgereEttBarnBeggeHarRettAdopsjon = meta.story({
     args: {
         hvemPlanlegger: {
             navnPåFar: 'Espen Utvikler',
@@ -123,13 +120,13 @@ export const FlereForsørgereEttBarnBeggeHarRettAdopsjon: Story = {
             },
         },
     },
-};
+});
 
-export const FlereForsørgereToBarn: Story = {
+export const FlereForsørgereToBarn = meta.story({
     args: {
-        ...FlereForsørgereEttBarnKunMorHarRett.args,
+        ...FlereForsørgereEttBarnKunMorHarRett.input.args,
         omBarnet: {
-            ...FlereForsørgereEttBarnKunMorHarRett.args.omBarnet,
+            ...FlereForsørgereEttBarnKunMorHarRett.input.args.omBarnet,
             antallBarn: '2',
         },
         hvemPlanlegger: {
@@ -152,9 +149,9 @@ export const FlereForsørgereToBarn: Story = {
             },
         },
     },
-};
+});
 
-export const AleneforsørgerMorEttBarn: Story = {
+export const AleneforsørgerMorEttBarn = meta.story({
     args: {
         hvemPlanlegger: {
             type: HvemPlanleggerType.MOR,
@@ -179,9 +176,9 @@ export const AleneforsørgerMorEttBarn: Story = {
             },
         },
     },
-};
+});
 
-export const FlereForsørgereKunFarHarRett: Story = {
+export const FlereForsørgereKunFarHarRett = meta.story({
     args: {
         hvemPlanlegger: {
             navnPåFar: 'Espen Utvikler',
@@ -209,8 +206,8 @@ export const FlereForsørgereKunFarHarRett: Story = {
             },
         },
     },
-};
-export const FlereForsørgereFarOgFarKunFar1HarRettAdopsjon: Story = {
+});
+export const FlereForsørgereFarOgFarKunFar1HarRettAdopsjon = meta.story({
     args: {
         hvemPlanlegger: {
             navnPåFar: 'Espen Utvikler',
@@ -239,9 +236,9 @@ export const FlereForsørgereFarOgFarKunFar1HarRettAdopsjon: Story = {
             },
         },
     },
-};
+});
 
-export const FlereForsørgereFarOgFarKunFar1HarRettFødsel: Story = {
+export const FlereForsørgereFarOgFarKunFar1HarRettFødsel = meta.story({
     args: {
         hvemPlanlegger: {
             navnPåFar: 'Espen Utvikler',
@@ -269,9 +266,9 @@ export const FlereForsørgereFarOgFarKunFar1HarRettFødsel: Story = {
             },
         },
     },
-};
+});
 
-export const AleneforsørgerFarToBarn: Story = {
+export const AleneforsørgerFarToBarn = meta.story({
     args: {
         hvemPlanlegger: {
             type: HvemPlanleggerType.FAR,
@@ -296,9 +293,9 @@ export const AleneforsørgerFarToBarn: Story = {
             } satisfies KontoBeregningDto,
         },
     },
-};
+});
 
-export const FarOgFarBeggeHarRett: Story = {
+export const FarOgFarBeggeHarRett = meta.story({
     args: {
         hvemPlanlegger: {
             navnPåFar: 'Espen Utvikler',
@@ -338,4 +335,4 @@ export const FarOgFarBeggeHarRett: Story = {
             } satisfies KontoBeregningDto,
         },
     },
-};
+});

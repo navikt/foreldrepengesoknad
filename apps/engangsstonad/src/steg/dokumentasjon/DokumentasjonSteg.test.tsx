@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/EsDataContext';
@@ -10,14 +9,14 @@ import { Attachment } from '@navikt/fp-types';
 
 import * as stories from './DokumentasjonSteg.stories';
 
-const { Terminbekreftelse, Adopsjonsbekreftelse } = composeStories(stories);
+const { Terminbekreftelse, Adopsjonsbekreftelse } = stories;
 
 describe('<DokumentasjonSteg>', () => {
     it('skal laste opp terminbekreftelse', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreOgNaviger = vi.fn();
         await Terminbekreftelse.run({
-            args: { ...Terminbekreftelse.args, gåTilNesteSide, mellomlagreOgNaviger },
+            args: { ...Terminbekreftelse.composed.args, gåTilNesteSide, mellomlagreOgNaviger },
         });
         expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
 
@@ -83,7 +82,7 @@ describe('<DokumentasjonSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreOgNaviger = vi.fn();
         await Adopsjonsbekreftelse.run({
-            args: { ...Adopsjonsbekreftelse.args, gåTilNesteSide, mellomlagreOgNaviger },
+            args: { ...Adopsjonsbekreftelse.composed.args, gåTilNesteSide, mellomlagreOgNaviger },
         });
         expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
 

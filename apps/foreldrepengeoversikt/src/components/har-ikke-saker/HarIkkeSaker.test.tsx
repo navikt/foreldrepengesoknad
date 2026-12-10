@@ -1,13 +1,12 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 
 import * as stories from './HarIkkeSaker.stories';
 
-const { HarOppdatertSak, Default } = composeStories(stories);
+const { HarOppdatertSak, Default } = stories;
 
 describe('<HarIkkeSaker>', () => {
     it('skal vise infotekst og lenker', async () => {
-        render(<HarOppdatertSak />);
+        render(<HarOppdatertSak.Component />);
 
         expect(
             await screen.findByText('Du har ingen søknader om foreldrepenger, engangsstønad eller svangerskapspenger'),
@@ -19,7 +18,7 @@ describe('<HarIkkeSaker>', () => {
     });
 
     it('skal kun vise lenker', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Les om hva du har rett på')).toBeInTheDocument();
         expect(screen.getByText('Søk om foreldrepenger')).toBeInTheDocument();

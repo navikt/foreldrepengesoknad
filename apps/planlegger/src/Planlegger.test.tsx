@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import dayjs from 'dayjs';
@@ -14,7 +13,7 @@ const {
     MedValidertKontoKall,
     MedUgyldigLenke,
     MedLenkeUtenData,
-} = composeStories(stories);
+} = stories;
 
 describe('<Planlegger>', () => {
     it('skal vise startsiden når lenken til et steg ikke har data', async () => {

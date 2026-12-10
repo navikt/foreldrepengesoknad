@@ -1,14 +1,13 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import * as stories from './OppsummeringSteg.stories';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 describe('<OppsummeringSteg>', () => {
     it('skal vise feilmelding når vilkår ikke er godkjent', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Søknad om svangerskapspenger')).toBeInTheDocument();
         expect(screen.getAllByText('Oppsummering')).toHaveLength(2);
@@ -21,7 +20,7 @@ describe('<OppsummeringSteg>', () => {
     it('skal ikke vise feilmelding, vilkår er godkjent', async () => {
         const sendSøknad = vi.fn();
 
-        render(<Default sendSøknad={sendSøknad} />);
+        render(<Default.Component sendSøknad={sendSøknad} />);
 
         expect(
             await screen.findByText(

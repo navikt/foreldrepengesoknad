@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { ComponentProps } from 'react';
 import { action } from 'storybook/actions';
 import { ForeldreInfo } from 'types/ForeldreInfo';
@@ -6,6 +5,7 @@ import { ForeldreInfo } from 'types/ForeldreInfo';
 import { BarnType } from '@navikt/fp-constants';
 import { Barn } from '@navikt/fp-types';
 
+import preview from '../../../.storybook/preview';
 import { UttaksplanDataProvider } from '../../context/UttaksplanDataContext';
 import { HvaErMulig } from './HvaErMulig';
 
@@ -34,7 +34,7 @@ const DEFAULT_BARN_FØDSEL = {
 
 type StoryArgs = ComponentProps<typeof UttaksplanDataProvider> & ComponentProps<typeof HvaErMulig>;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'HvaErMulig',
     component: HvaErMulig,
     args: {
@@ -84,18 +84,15 @@ const meta = {
             </UttaksplanDataProvider>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const FødselMorOgFarBeggeHarRett: Story = {
+export const FødselMorOgFarBeggeHarRett = meta.story({
     args: {
         erEndringssøknad: false,
     },
-};
+});
 
-export const FødselMorOgFarBeggeHarRettTvilling: Story = {
+export const FødselMorOgFarBeggeHarRettTvilling = meta.story({
     args: {
         barn: {
             type: BarnType.FØDT,
@@ -105,9 +102,9 @@ export const FødselMorOgFarBeggeHarRettTvilling: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
-export const FødselMorOgFarKunMorHarRett: Story = {
+export const FødselMorOgFarKunMorHarRett = meta.story({
     args: {
         foreldreInfo: {
             ...DEFAULT_FORELDREINFO,
@@ -115,9 +112,9 @@ export const FødselMorOgFarKunMorHarRett: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
-export const FødselMorOgFarKunFarHarRett: Story = {
+export const FødselMorOgFarKunFarHarRett = meta.story({
     args: {
         foreldreInfo: {
             ...DEFAULT_FORELDREINFO,
@@ -126,9 +123,9 @@ export const FødselMorOgFarKunFarHarRett: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
-export const FødselMorOgMedmorBeggeHarRett: Story = {
+export const FødselMorOgMedmorBeggeHarRett = meta.story({
     args: {
         foreldreInfo: {
             ...DEFAULT_FORELDREINFO,
@@ -141,9 +138,9 @@ export const FødselMorOgMedmorBeggeHarRett: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
-export const FødselMorOgMedmorKunMorHarRett: Story = {
+export const FødselMorOgMedmorKunMorHarRett = meta.story({
     args: {
         foreldreInfo: {
             ...DEFAULT_FORELDREINFO,
@@ -157,9 +154,9 @@ export const FødselMorOgMedmorKunMorHarRett: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
-export const FødselMorOgMedmorKunMedmorHarRett: Story = {
+export const FødselMorOgMedmorKunMedmorHarRett = meta.story({
     args: {
         foreldreInfo: {
             ...DEFAULT_FORELDREINFO,
@@ -173,10 +170,10 @@ export const FødselMorOgMedmorKunMedmorHarRett: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
 // TODO (TOR) Usikker på korleis dette skal settast opp
-export const FødselFarOgFarBeggeHarRett: Story = {
+export const FødselFarOgFarBeggeHarRett = meta.story({
     args: {
         erFarOgFar: true,
         foreldreInfo: {
@@ -190,10 +187,10 @@ export const FødselFarOgFarBeggeHarRett: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
 // TODO (TOR) Usikker på korleis dette skal settast opp
-export const FødselFarOgFarKunFar1HarRett: Story = {
+export const FødselFarOgFarKunFar1HarRett = meta.story({
     args: {
         erFarOgFar: true,
         foreldreInfo: {
@@ -208,7 +205,7 @@ export const FødselFarOgFarKunFar1HarRett: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
 /**
  * Modellerer den faktiske kombinasjonen fra produksjon: den innloggede søkeren
@@ -217,7 +214,7 @@ export const FødselFarOgFarKunFar1HarRett: Story = {
  * behandles likt som `FødselFarOgFarKunFar1HarRett` over (ingen mor-spesifikt
  * innhold), selv om `søker` her er `FAR_MEDMOR` i stedet for `MOR`.
  */
-export const FødselFarOgFarKunEnAvDemHarRettSøkerErFarMedmor: Story = {
+export const FødselFarOgFarKunEnAvDemHarRettSøkerErFarMedmor = meta.story({
     args: {
         erFarOgFar: true,
         foreldreInfo: {
@@ -232,9 +229,9 @@ export const FødselFarOgFarKunEnAvDemHarRettSøkerErFarMedmor: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
-export const FødselAleneforsørgerMor: Story = {
+export const FødselAleneforsørgerMor = meta.story({
     args: {
         foreldreInfo: {
             ...DEFAULT_FORELDREINFO,
@@ -242,9 +239,9 @@ export const FødselAleneforsørgerMor: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
-export const FødselAleneforsørgerFar: Story = {
+export const FødselAleneforsørgerFar = meta.story({
     args: {
         foreldreInfo: {
             ...DEFAULT_FORELDREINFO,
@@ -253,9 +250,9 @@ export const FødselAleneforsørgerFar: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
-export const AdopsjonMorOgFarBeggeHarRett: Story = {
+export const AdopsjonMorOgFarBeggeHarRett = meta.story({
     args: {
         barn: {
             type: BarnType.ADOPTERT_ANNET_BARN,
@@ -265,9 +262,9 @@ export const AdopsjonMorOgFarBeggeHarRett: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
-export const AdopsjonMorOgFarBeggeHarRettTvilling: Story = {
+export const AdopsjonMorOgFarBeggeHarRettTvilling = meta.story({
     args: {
         barn: {
             type: BarnType.ADOPTERT_ANNET_BARN,
@@ -277,4 +274,4 @@ export const AdopsjonMorOgFarBeggeHarRettTvilling: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});

@@ -1,4 +1,3 @@
-import { composeStories, composeStory } from '@storybook/react-vite';
 import { screen, waitFor, within } from '@testing-library/react';
 import { vi } from 'vitest';
 
@@ -20,16 +19,10 @@ const {
     UkjentSak,
     EngangsstønadTestAvSkyraNyligInnsending,
     SvangerskapspengerTestAvSkyraNyligInnsending,
-} = composeStories(stories);
+} = stories;
 
-const ForeldrepengerSkyraNN = composeStory(
-    { ...stories.ForeldrepengerTestAvSkyraNyligInnsending, globals: { locale: 'nn' } },
-    stories.default,
-);
-const ForeldrepengerSkyraEN = composeStory(
-    { ...stories.ForeldrepengerTestAvSkyraNyligInnsending, globals: { locale: 'en' } },
-    stories.default,
-);
+const ForeldrepengerSkyraNN = ForeldrepengerTestAvSkyraNyligInnsending.extend({ globals: { locale: 'nn' } });
+const ForeldrepengerSkyraEN = ForeldrepengerTestAvSkyraNyligInnsending.extend({ globals: { locale: 'en' } });
 
 describe('<Saksoversikt>', () => {
     it('skal vise hvor mye engangsstønad en har rett på', async () => {

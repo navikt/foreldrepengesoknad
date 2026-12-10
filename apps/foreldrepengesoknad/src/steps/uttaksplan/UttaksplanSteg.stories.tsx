@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { API_URLS } from 'api/queries';
 import { Action, ContextDataType, FpDataContext, OpprinneligUttaksplan } from 'appData/FpDataContext';
 import { SøknadRoutes } from 'appData/routes';
@@ -36,6 +35,7 @@ import {
     withQueryClient,
 } from '@navikt/fp-utils-test';
 
+import preview from '../../../.storybook/preview';
 import { UttaksplanSteg } from './UttaksplanSteg';
 
 const søkerInfoKvinne = {
@@ -91,7 +91,7 @@ type StoryArgs = {
     annenPartRedigerbar?: boolean;
 } & ComponentProps<typeof UttaksplanSteg>;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steps/UttaksplanSteg',
     component: UttaksplanSteg,
     decorators: [withQueryClient],
@@ -150,12 +150,9 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const FødselMorOgFarBeggeHarRett: Story = {
+export const FødselMorOgFarBeggeHarRett = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -202,9 +199,9 @@ export const FødselMorOgFarBeggeHarRett: Story = {
             fordelingValg: FellesperiodeFordelingValg.VIL_VELGE,
         },
     },
-};
+});
 
-export const FødselMorOgFarKunMorHarRett: Story = {
+export const FødselMorOgFarKunMorHarRett = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -224,7 +221,7 @@ export const FødselMorOgFarKunMorHarRett: Story = {
     },
 
     args: {
-        ...FødselMorOgFarBeggeHarRett.args,
+        ...FødselMorOgFarBeggeHarRett.input.args,
         søkerInfo: søkerInfoKvinne,
         søkersituasjon: {
             situasjon: 'fødsel',
@@ -251,12 +248,10 @@ export const FødselMorOgFarKunMorHarRett: Story = {
             oppstartAvForeldrepengerValg: OppstartValg.TRE_UKER_FØR_FØDSEL,
         },
     },
-};
+});
 
-export const FødselMorOgMedmorBeggeHarRett: Story = {
-    beforeEach: FødselMorOgFarBeggeHarRett.beforeEach,
+export const FødselMorOgMedmorBeggeHarRett = FødselMorOgFarBeggeHarRett.extend({
     args: {
-        ...FødselMorOgFarBeggeHarRett.args,
         annenForelder: {
             fnr: '31430574828',
             fornavn: 'Trude',
@@ -268,12 +263,10 @@ export const FødselMorOgMedmorBeggeHarRett: Story = {
             harOppholdtSegIEØS: false,
         },
     },
-};
+});
 
-export const FødselMorOgMedmorKunMorHarRett: Story = {
-    beforeEach: FødselMorOgFarKunMorHarRett.beforeEach,
+export const FødselMorOgMedmorKunMorHarRett = FødselMorOgFarKunMorHarRett.extend({
     args: {
-        ...FødselMorOgFarKunMorHarRett.args,
         annenForelder: {
             fnr: '31430574828',
             fornavn: 'Trude',
@@ -288,9 +281,9 @@ export const FødselMorOgMedmorKunMorHarRett: Story = {
             oppstartAvForeldrepengerValg: OppstartValg.TRE_UKER_FØR_FØDSEL,
         },
     },
-};
+});
 
-export const FødselMorOgMedmorKunMedmorHarRettMorUfør: Story = {
+export const FødselMorOgMedmorKunMedmorHarRettMorUfør = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -335,9 +328,9 @@ export const FødselMorOgMedmorKunMedmorHarRettMorUfør: Story = {
             oppstartAvForeldrepengerValg: OppstartValg.FAMILIEHENDELSESDATO,
         },
     },
-};
+});
 
-export const FødselBareFarSøkerAleneOmOmsorg: Story = {
+export const FødselBareFarSøkerAleneOmOmsorg = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -357,7 +350,7 @@ export const FødselBareFarSøkerAleneOmOmsorg: Story = {
     },
 
     args: {
-        ...FødselMorOgFarBeggeHarRett.args,
+        ...FødselMorOgFarBeggeHarRett.input.args,
         søkerInfo: søkerInfoMann,
         søkersituasjon: {
             situasjon: 'fødsel',
@@ -377,9 +370,9 @@ export const FødselBareFarSøkerAleneOmOmsorg: Story = {
             oppstartAvForeldrepengerValg: OppstartValg.DATO_FOR_ALENEOMSORG,
         },
     },
-};
+});
 
-export const AdopsjonMorOgFarBeggeHarRett: Story = {
+export const AdopsjonMorOgFarBeggeHarRett = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -426,9 +419,9 @@ export const AdopsjonMorOgFarBeggeHarRett: Story = {
             fordelingValg: FellesperiodeFordelingValg.VIL_VELGE,
         },
     },
-};
+});
 
-export const AdopsjonMorOgFarKunMorHarRett: Story = {
+export const AdopsjonMorOgFarKunMorHarRett = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -472,9 +465,9 @@ export const AdopsjonMorOgFarKunMorHarRett: Story = {
             oppstartAvForeldrepengerValg: OppstartValg.FAMILIEHENDELSESDATO,
         },
     },
-};
+});
 
-export const AdopsjonMorOgFarKunFarHarRettMorErUfør: Story = {
+export const AdopsjonMorOgFarKunFarHarRettMorErUfør = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -519,12 +512,10 @@ export const AdopsjonMorOgFarKunFarHarRettMorErUfør: Story = {
             oppstartAvForeldrepengerValg: OppstartValg.FAMILIEHENDELSESDATO,
         },
     },
-};
+});
 
-export const AdopsjonMorOgMedmorBeggeHarRett: Story = {
-    beforeEach: AdopsjonMorOgFarBeggeHarRett.beforeEach,
+export const AdopsjonMorOgMedmorBeggeHarRett = AdopsjonMorOgFarBeggeHarRett.extend({
     args: {
-        ...AdopsjonMorOgFarBeggeHarRett.args,
         søkerInfo: søkerInfoKvinne,
         søkersituasjon: {
             situasjon: 'adopsjon',
@@ -552,12 +543,10 @@ export const AdopsjonMorOgMedmorBeggeHarRett: Story = {
             fordelingValg: FellesperiodeFordelingValg.VIL_VELGE,
         },
     },
-};
+});
 
-export const AdopsjonMorOgMedmorKunMorHarRett: Story = {
-    beforeEach: AdopsjonMorOgFarKunMorHarRett.beforeEach,
+export const AdopsjonMorOgMedmorKunMorHarRett = AdopsjonMorOgFarKunMorHarRett.extend({
     args: {
-        ...AdopsjonMorOgFarKunMorHarRett.args,
         annenForelder: {
             fnr: '31430574828',
             fornavn: 'Trude',
@@ -567,12 +556,10 @@ export const AdopsjonMorOgMedmorKunMorHarRett: Story = {
             harRettPåForeldrepengerINorge: false,
         },
     },
-};
+});
 
-export const AdopsjonMorOgMedmorKunMedmorHarRettMorErUfør: Story = {
-    beforeEach: AdopsjonMorOgFarKunFarHarRettMorErUfør.beforeEach,
+export const AdopsjonMorOgMedmorKunMedmorHarRettMorErUfør = AdopsjonMorOgFarKunFarHarRettMorErUfør.extend({
     args: {
-        ...AdopsjonMorOgFarKunFarHarRettMorErUfør.args,
         annenForelder: {
             fnr: '31430574828',
             fornavn: 'Trude',
@@ -583,12 +570,10 @@ export const AdopsjonMorOgMedmorKunMedmorHarRettMorErUfør: Story = {
             erMorUfør: true,
         },
     },
-};
+});
 
-export const AdopsjonBareFarSøkerAleneOmOmsorg: Story = {
-    beforeEach: AdopsjonMorOgFarKunMorHarRett.beforeEach,
+export const AdopsjonBareFarSøkerAleneOmOmsorg = AdopsjonMorOgFarKunMorHarRett.extend({
     args: {
-        ...AdopsjonMorOgFarKunMorHarRett.args,
         søkerInfo: søkerInfoMann,
         søkersituasjon: {
             situasjon: 'adopsjon',
@@ -603,11 +588,11 @@ export const AdopsjonBareFarSøkerAleneOmOmsorg: Story = {
             harRettPåForeldrepengerINorge: false,
         },
     },
-};
+});
 
 // Story som reproduserer buggen der uttaksplanen har tomme perioder (perioder: []).
 // API returnerer en gyldig uttaksplan, men uten perioder. Dette resulterte tidligere i en tom uttaksplan.
-export const FødselMorOgFarBeggeHarRettAnnenPartTomtVedtak: Story = {
+export const FødselMorOgFarBeggeHarRettAnnenPartTomtVedtak = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () =>
@@ -634,14 +619,14 @@ export const FødselMorOgFarBeggeHarRettAnnenPartTomtVedtak: Story = {
     },
 
     args: {
-        ...FødselMorOgFarBeggeHarRett.args,
+        ...FødselMorOgFarBeggeHarRett.input.args,
     },
-};
+});
 
 // Story der far med begge rett melder at han ønsker å starte på termin.
 // Forslaget skal kun inneholde to uker med uttak (fedrekvote simultant med mødrekvote),
 // ikke gjenstående fedrekvote plassert langt frem i tid.
-export const FødselFarBeggeHarRettStarterPåTermin: Story = {
+export const FødselFarBeggeHarRettStarterPåTermin = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -684,7 +669,7 @@ export const FødselFarBeggeHarRettStarterPåTermin: Story = {
             oppstartAvForeldrepengerValg: OppstartValg.FAMILIEHENDELSESDATO,
         },
     },
-};
+});
 
 const INNVILGET_RESULTAT = {
     innvilget: true,
@@ -712,7 +697,7 @@ const MORS_SØKTE_PERIODER: UttakPeriodeDto[] = [
 ];
 
 // Far søker etter at mor har sendt inn søknaden sin. Backend avgjer om mor sine periodar kan endrast.
-export const FødselFarSøkerEtterAtMorHarSøkt: Story = {
+export const FødselFarSøkerEtterAtMorHarSøkt = meta.story({
     beforeEach({ msw, args }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () =>
@@ -739,10 +724,10 @@ export const FødselFarSøkerEtterAtMorHarSøkt: Story = {
         );
     },
     args: {
-        ...FødselFarBeggeHarRettStarterPåTermin.args,
+        ...FødselFarBeggeHarRettStarterPåTermin.input.args,
         annenPartRedigerbar: false,
     },
-};
+});
 
 // Plan lastet fra en eksisterende, ikke-vedtatt sak: alle periodene har resultat (kommer fra gjeldende vedtak).
 const INNVILGET_PLAN_FRA_EKSISTERENDE_SAK: UttakPeriodeDto[] = [
@@ -774,7 +759,7 @@ const INNVILGET_PLAN_FRA_EKSISTERENDE_SAK: UttakPeriodeDto[] = [
  * og planen er forhåndsutfylt med innvilgede perioder (resultat satt). Brukeren skal kunne gå videre
  * uten å få feilmeldingen "Du må gjøre en endring for å kunne søke om endring".
  */
-export const NySøknadFørVedtakMedEksisterendeSak: Story = {
+export const NySøknadFørVedtakMedEksisterendeSak = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.saker, () =>
@@ -806,12 +791,12 @@ export const NySøknadFørVedtakMedEksisterendeSak: Story = {
         );
     },
     args: {
-        ...FødselMorOgFarBeggeHarRett.args,
+        ...FødselMorOgFarBeggeHarRett.input.args,
         erEndringssøknad: false,
         valgtEksisterendeSaksnr: '123456789',
         uttaksplan: INNVILGET_PLAN_FRA_EKSISTERENDE_SAK,
     },
-};
+});
 
 // Søknad overført frå planleggeren: uttaksplanen ligg i context, men fordeling manglar (planleggeren
 // sender ikkje med fordeling). Brukast for å verifisere at "Tilbakestill plan" hentar opp den overførte
@@ -855,22 +840,18 @@ const planleggerUttaksplan = [
     },
 ] satisfies UttakPeriodeDto[];
 
-export const FødselMorOgFarBeggeHarRettOverførtFraPlanlegger: Story = {
-    beforeEach: FødselMorOgFarBeggeHarRett.beforeEach,
+export const FødselMorOgFarBeggeHarRettOverførtFraPlanlegger = FødselMorOgFarBeggeHarRett.extend({
     args: {
-        ...FødselMorOgFarBeggeHarRett.args,
         fordeling: undefined,
         uttaksplan: planleggerUttaksplan,
         kommerFraPlanlegger: true,
     },
-};
+});
 
 // Planen inneheld berre den andre forelderen sine perioder. Innsendinga filtrerer bort desse,
 // så søknaden ville blitt sendt utan uttaksperioder om ein ikkje stoppa brukaren her.
-export const FødselFarAleneOmOmsorgKunAnnenPartsPerioder: Story = {
-    beforeEach: FødselBareFarSøkerAleneOmOmsorg.beforeEach,
+export const FødselFarAleneOmOmsorgKunAnnenPartsPerioder = FødselBareFarSøkerAleneOmOmsorg.extend({
     args: {
-        ...FødselBareFarSøkerAleneOmOmsorg.args,
         annenForelder: {
             fnr: '31430574828',
             fornavn: 'Trude',
@@ -886,4 +867,4 @@ export const FødselFarAleneOmOmsorgKunAnnenPartsPerioder: Story = {
             søker ? { fom, tom, annenPart: søker } : [],
         ),
     },
-};
+});

@@ -1,10 +1,10 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { MemoryRouter } from 'react-router';
 import { saker } from 'storybookData/saker/saker';
 
+import preview from '../../../.storybook/preview';
 import { HarSaker } from './HarSaker';
 
-const meta = {
+const meta = preview.meta({
     title: 'HarSaker',
     component: HarSaker,
     render: (props) => {
@@ -14,12 +14,9 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<typeof HarSaker>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         harMinstEttArbeidsforhold: false,
         grupperteSaker: [
@@ -33,4 +30,4 @@ export const Default: Story = {
             },
         ],
     },
-};
+});

@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 
 import * as stories from './BarnehageplassSteg.stories';
@@ -8,11 +7,11 @@ const {
     FlereForsørgereBarnFødtSeptemberStartSeptember,
     AleneforsørgerToBarnFødtJanuarStartAugust,
     FlereForsørgereAdoptertBarnFødtJanuarStartJuni2027,
-} = composeStories(stories);
+} = stories;
 
 describe('<BarnehageplassSteg>', () => {
     it('skal vise barnehageplass i august for barn med termindato i desember', async () => {
-        render(<FlereForsørgereBarnTerminDesemberStartAugustOmToÅr />);
+        render(<FlereForsørgereBarnTerminDesemberStartAugustOmToÅr.Component />);
 
         expect(await screen.findAllByText('Barnehageplass')).toHaveLength(2);
 
@@ -20,7 +19,7 @@ describe('<BarnehageplassSteg>', () => {
     });
 
     it('skal vise barnehageplass i september for barn født i september', async () => {
-        render(<FlereForsørgereBarnFødtSeptemberStartSeptember />);
+        render(<FlereForsørgereBarnFødtSeptemberStartSeptember.Component />);
 
         expect(await screen.findAllByText('Barnehageplass')).toHaveLength(2);
 
@@ -28,7 +27,7 @@ describe('<BarnehageplassSteg>', () => {
     });
 
     it('skal vise barnehageplass i august for aleneforsørger med to barn født i januar', async () => {
-        render(<AleneforsørgerToBarnFødtJanuarStartAugust />);
+        render(<AleneforsørgerToBarnFødtJanuarStartAugust.Component />);
 
         expect(await screen.findAllByText('Barnehageplass')).toHaveLength(2);
 
@@ -36,7 +35,7 @@ describe('<BarnehageplassSteg>', () => {
     });
 
     it('skal vise barnehageplass basert på sluttdato for adoptert barn', async () => {
-        render(<FlereForsørgereAdoptertBarnFødtJanuarStartJuni2027 />);
+        render(<FlereForsørgereAdoptertBarnFødtJanuarStartJuni2027.Component />);
 
         expect(await screen.findByText('Barnehageplass')).toBeInTheDocument();
 

@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/SvpDataContext';
@@ -7,11 +6,11 @@ import dayjs from 'dayjs';
 
 import * as stories from './ArbeidIUtlandetSteg.stories';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 describe('<ArbeidIUtlandetSteg>', () => {
     it('skal vise feilmelding når ingenting er utfylt', async () => {
-        render(<Default />);
+        render(<Default.Component />);
         expect(await screen.findByText('Søknad om svangerskapspenger')).toBeInTheDocument();
         expect(screen.getByText('Neste steg')).toBeInTheDocument();
 
@@ -27,7 +26,12 @@ describe('<ArbeidIUtlandetSteg>', () => {
         vi.setSystemTime(new Date('2024-03-25'));
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
-        render(<Default gåTilNesteSide={gåTilNesteSide} mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger} />);
+        render(
+            <Default.Component
+                gåTilNesteSide={gåTilNesteSide}
+                mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger}
+            />,
+        );
 
         expect(await screen.findByText('Hvilket land har du jobbet i?')).toBeInTheDocument();
 
@@ -89,7 +93,7 @@ describe('<ArbeidIUtlandetSteg>', () => {
     });
 
     it('skal vise feilmelding når dato er i feil format', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Når startet du i jobben?')).toBeInTheDocument();
         const startdatoInput = screen.getByLabelText('Når startet du i jobben?');
@@ -113,7 +117,7 @@ describe('<ArbeidIUtlandetSteg>', () => {
     });
 
     it('validering når sluttdato er tidligere enn startdato', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Når startet du i jobben?')).toBeInTheDocument();
         const startdatoInput = screen.getByLabelText('Når startet du i jobben?');
@@ -133,7 +137,7 @@ describe('<ArbeidIUtlandetSteg>', () => {
     });
 
     it('validering når startdato er etter dagens dato', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Når startet du i jobben?')).toBeInTheDocument();
         const startdatoInput = screen.getByLabelText('Når startet du i jobben?');
@@ -145,7 +149,7 @@ describe('<ArbeidIUtlandetSteg>', () => {
     });
 
     it('validering når sluttdato er for over 5 måneder siden', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Når startet du i jobben?')).toBeInTheDocument();
         const startdatoInput = screen.getByLabelText('Når startet du i jobben?');
@@ -169,7 +173,7 @@ describe('<ArbeidIUtlandetSteg>', () => {
     });
 
     it('validering når flere arbeidsforhold er lagt til', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Legg til flere arbeidsforhold i utlandet')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Legg til flere arbeidsforhold i utlandet'));
@@ -178,7 +182,7 @@ describe('<ArbeidIUtlandetSteg>', () => {
     });
 
     it('validering når arbeidsforhold er slettet', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Hvilket land har du jobbet i?')).toBeInTheDocument();
 

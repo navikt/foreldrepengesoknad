@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -18,7 +17,7 @@ const {
     ESAdopsjonAvslag,
     ESAdopsjonInnvilget,
     ESUnderBehandling,
-} = composeStories(stories);
+} = stories;
 
 describe('<Tidslinje>', () => {
     it('FP - Adopsjon', async () => {
@@ -261,7 +260,7 @@ describe('<Tidslinje>', () => {
 
     it('ES - adopsjon innvilget - senere dato', async () => {
         await ESAdopsjonInnvilget.run({
-            args: { ...ESAdopsjonInnvilget.args, mockDate: new Date('2025-12-31').getTime() },
+            args: { ...ESAdopsjonInnvilget.composed.args, mockDate: new Date('2025-12-31').getTime() },
         });
         const container = document.body;
 

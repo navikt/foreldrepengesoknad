@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/SvpDataContext';
@@ -9,11 +8,11 @@ import { ISO_DATE_FORMAT } from '@navikt/fp-constants';
 
 import * as stories from './BarnetSteg.stories';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 describe('<BarnetSteg>', () => {
     it('skal ikke måtte oppgi fødselsdato om barnet ikke er født', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Søknad om svangerskapspenger')).toBeInTheDocument();
         expect(screen.getByText('Er barnet født?')).toBeInTheDocument();
@@ -32,7 +31,12 @@ describe('<BarnetSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        render(<Default gåTilNesteSide={gåTilNesteSide} mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger} />);
+        render(
+            <Default.Component
+                gåTilNesteSide={gåTilNesteSide}
+                mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger}
+            />,
+        );
 
         expect(await screen.findByText('Søknad om svangerskapspenger')).toBeInTheDocument();
 
@@ -67,7 +71,7 @@ describe('<BarnetSteg>', () => {
     });
 
     it('skal måtte oppgi fødselsdato om barnet er født', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Søknad om svangerskapspenger')).toBeInTheDocument();
         expect(screen.getByText('Er barnet født?')).toBeInTheDocument();
@@ -82,7 +86,7 @@ describe('<BarnetSteg>', () => {
     });
 
     it('validering av for tidlig termindato (lengre enn 1 måned siden)', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Søknad om svangerskapspenger')).toBeInTheDocument();
         expect(screen.getByText('Er barnet født?')).toBeInTheDocument();
@@ -103,7 +107,7 @@ describe('<BarnetSteg>', () => {
     });
 
     it('validering av for tidlig termindato og manglende fødselsdato', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Søknad om svangerskapspenger')).toBeInTheDocument();
         expect(screen.getByText('Er barnet født?')).toBeInTheDocument();
@@ -121,7 +125,7 @@ describe('<BarnetSteg>', () => {
     });
 
     it('validering av manglende termindato', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Søknad om svangerskapspenger')).toBeInTheDocument();
         expect(screen.getByText('Er barnet født?')).toBeInTheDocument();
@@ -137,7 +141,7 @@ describe('<BarnetSteg>', () => {
     });
 
     it('validering av for sen termindato', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Er barnet født?')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Nei'));
@@ -150,7 +154,7 @@ describe('<BarnetSteg>', () => {
     });
 
     it('validering av termindato på feil format', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Er barnet født?')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Nei'));
@@ -163,7 +167,7 @@ describe('<BarnetSteg>', () => {
     });
 
     it('validering av for tidlig termindato', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Er barnet født?')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Ja'));
@@ -181,7 +185,7 @@ describe('<BarnetSteg>', () => {
     });
 
     it('validering av for sen fødselsdato', async () => {
-        render(<Default />);
+        render(<Default.Component />);
         expect(await screen.findByText('Er barnet født?')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Ja'));
 
@@ -198,7 +202,7 @@ describe('<BarnetSteg>', () => {
     });
 
     it('validering av manglende fødselsdato', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Er barnet født?')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Ja'));
@@ -209,7 +213,7 @@ describe('<BarnetSteg>', () => {
     });
 
     it('validering av fødselsdato på feil format', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Er barnet født?')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Ja'));
