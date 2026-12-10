@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { HttpResponse, http } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { dokumenter } from 'storybookData/dokumenter/dokumenter';
@@ -20,6 +19,7 @@ import { uttaksplan } from 'storybookData/uttaksplan/uttaksplan';
 import { OversiktPersonopplysningerDto_fpoversikt, Saker_fpoversikt } from '@navikt/fp-types';
 import { withQueryClient } from '@navikt/fp-utils-test';
 
+import preview from '../../../.storybook/preview';
 import { API_URLS } from '../../api/queries.ts';
 import { OversiktRoutes } from '../../routes/routes';
 import { Saksoversikt } from './Saksoversikt';
@@ -29,7 +29,7 @@ type StoryArgs = {
     saksnummer: string;
 };
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'Saksoversikt',
     decorators: [withQueryClient],
     render: ({ saksnummer, ...props }) => {
@@ -43,12 +43,9 @@ const meta = {
             </div>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Foreldrepenger: Story = {
+export const Foreldrepenger = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.dokumenter, () => HttpResponse.json(dokumenter)),
@@ -63,9 +60,9 @@ export const Foreldrepenger: Story = {
         søkerinfo: søkerinfo,
         saksnummer: '1',
     },
-};
+});
 
-export const ForeldrepengerUtenUttaksplan: Story = {
+export const ForeldrepengerUtenUttaksplan = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.dokumenter, () => HttpResponse.json(dokumenter)),
@@ -80,9 +77,9 @@ export const ForeldrepengerUtenUttaksplan: Story = {
         søkerinfo: søkerinfo,
         saksnummer: '1',
     },
-};
+});
 
-export const ForeldrepengerFeilVedHentingAvUttaksplan: Story = {
+export const ForeldrepengerFeilVedHentingAvUttaksplan = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.dokumenter, () => HttpResponse.json(dokumenter)),
@@ -97,9 +94,9 @@ export const ForeldrepengerFeilVedHentingAvUttaksplan: Story = {
         søkerinfo: søkerinfo,
         saksnummer: '1',
     },
-};
+});
 
-export const UkjentSak: Story = {
+export const UkjentSak = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.dokumenter, () => HttpResponse.json([])),
@@ -113,7 +110,7 @@ export const UkjentSak: Story = {
         søkerinfo: søkerinfo,
         saksnummer: '999999999',
     },
-};
+});
 
 const lagEngangsstønadHandlers = (antallBarn: number) => [
     http.get(API_URLS.saker, () =>
@@ -141,7 +138,7 @@ const lagEngangsstønadHandlers = (antallBarn: number) => [
     http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json()),
 ];
 
-export const Engangsstønad: Story = {
+export const Engangsstønad = meta.story({
     beforeEach({ msw }) {
         msw.use(
             ...lagEngangsstønadHandlers(1),
@@ -153,9 +150,9 @@ export const Engangsstønad: Story = {
         søkerinfo: søkerinfo,
         saksnummer: '352011079',
     },
-};
+});
 
-export const EngangsstønadTvillinger: Story = {
+export const EngangsstønadTvillinger = meta.story({
     beforeEach({ msw }) {
         msw.use(
             ...lagEngangsstønadHandlers(2),
@@ -163,8 +160,8 @@ export const EngangsstønadTvillinger: Story = {
         );
     },
 
-    args: Engangsstønad.args,
-};
+    args: Engangsstønad.input.args,
+});
 
 const svangerskapspengerHandlers = [
     http.get(API_URLS.dokumenter, () => HttpResponse.json(dokumenter)),
@@ -179,7 +176,7 @@ const svangerskapspengerHandlers = [
     http.post(API_URLS.uttaksplan, () => HttpResponse.json(uttaksplan)),
 ];
 
-export const Svangerskapspenger: Story = {
+export const Svangerskapspenger = meta.story({
     beforeEach({ msw }) {
         msw.use(
             ...svangerskapspengerHandlers,
@@ -191,9 +188,9 @@ export const Svangerskapspenger: Story = {
         saksnummer: '202',
         søkerinfo: søkerinfo,
     },
-};
+});
 
-export const ForeldrepengerTestAvSkyraNyligInnsending: Story = {
+export const ForeldrepengerTestAvSkyraNyligInnsending = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.dokumenter, () => HttpResponse.json(dokumenter)),
@@ -208,9 +205,9 @@ export const ForeldrepengerTestAvSkyraNyligInnsending: Story = {
         søkerinfo: søkerinfo,
         saksnummer: '1',
     },
-};
+});
 
-export const ForeldrepengerTestAvSkyraGammelInnsending: Story = {
+export const ForeldrepengerTestAvSkyraGammelInnsending = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.dokumenter, () => HttpResponse.json(dokumenter)),
@@ -225,9 +222,9 @@ export const ForeldrepengerTestAvSkyraGammelInnsending: Story = {
         søkerinfo: søkerinfo,
         saksnummer: '1',
     },
-};
+});
 
-export const ForeldrepengerEndringssøknad: Story = {
+export const ForeldrepengerEndringssøknad = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.dokumenter, () => HttpResponse.json(dokumenter)),
@@ -242,9 +239,9 @@ export const ForeldrepengerEndringssøknad: Story = {
         søkerinfo: søkerinfo,
         saksnummer: '1',
     },
-};
+});
 
-export const EngangsstønadTestAvSkyraNyligInnsending: Story = {
+export const EngangsstønadTestAvSkyraNyligInnsending = meta.story({
     beforeEach({ msw }) {
         msw.use(
             ...lagEngangsstønadHandlers(1),
@@ -252,10 +249,10 @@ export const EngangsstønadTestAvSkyraNyligInnsending: Story = {
         );
     },
 
-    args: Engangsstønad.args,
-};
+    args: Engangsstønad.input.args,
+});
 
-export const SvangerskapspengerTestAvSkyraNyligInnsending: Story = {
+export const SvangerskapspengerTestAvSkyraNyligInnsending = meta.story({
     beforeEach({ msw }) {
         msw.use(
             ...svangerskapspengerHandlers,
@@ -263,5 +260,5 @@ export const SvangerskapspengerTestAvSkyraNyligInnsending: Story = {
         );
     },
 
-    args: Svangerskapspenger.args,
-};
+    args: Svangerskapspenger.input.args,
+});

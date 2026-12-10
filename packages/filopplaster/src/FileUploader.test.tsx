@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -6,8 +5,7 @@ import { AttachmentType, Skjemanummer } from '@navikt/fp-constants';
 
 import * as stories from './FileUploader.stories';
 
-const { Default, OpplastningTimeout, OpplastningNettverksfeilForFørsteFil, AlleMuligeOpplastningsFeil } =
-    composeStories(stories);
+const { Default, OpplastningTimeout, OpplastningNettverksfeilForFørsteFil, AlleMuligeOpplastningsFeil } = stories;
 
 describe('FileUploader', () => {
     it('skal laste opp en fil', async () => {
@@ -27,7 +25,7 @@ describe('FileUploader', () => {
     it('skal varsle parent om pending og ferdig opplastet vedlegg', async () => {
         const updateAttachments = vi.fn();
 
-        await Default.run({ args: { ...Default.args, updateAttachments } });
+        await Default.run({ args: { ...Default.composed.args, updateAttachments } });
 
         const file = new File(['hello'], 'test-document.pdf', { type: 'application/pdf' });
 
@@ -56,7 +54,7 @@ describe('FileUploader', () => {
 
         await Default.run({
             args: {
-                ...Default.args,
+                ...Default.composed.args,
                 updateAttachments,
                 existingAttachments: [
                     {
@@ -102,7 +100,7 @@ describe('FileUploader', () => {
         const updateAttachments = vi.fn();
 
         await OpplastningNettverksfeilForFørsteFil.run({
-            args: { ...OpplastningNettverksfeilForFørsteFil.args, updateAttachments },
+            args: { ...OpplastningNettverksfeilForFørsteFil.composed.args, updateAttachments },
         });
 
         const fil1 = new File(['hello'], 'fil-1.pdf', { type: 'application/pdf' });
@@ -124,7 +122,7 @@ describe('FileUploader', () => {
     it('skal beholde begge vedleggene når to filer med samme navn lastes opp samtidig', async () => {
         const updateAttachments = vi.fn();
 
-        await Default.run({ args: { ...Default.args, updateAttachments } });
+        await Default.run({ args: { ...Default.composed.args, updateAttachments } });
 
         const liten = new File(['a'], 'samme-navn.pdf', { type: 'application/pdf' });
         const stor = new File(['abcdef'], 'samme-navn.pdf', { type: 'application/pdf' });
@@ -149,7 +147,7 @@ describe('FileUploader', () => {
     it('skal beholde begge vedleggene når to ulike filer med samme navn velges etter hverandre', async () => {
         const updateAttachments = vi.fn();
 
-        await Default.run({ args: { ...Default.args, updateAttachments } });
+        await Default.run({ args: { ...Default.composed.args, updateAttachments } });
 
         const første = new File(['a'], 'scan.pdf', { type: 'application/pdf' });
         const andre = new File(['abcdef'], 'scan.pdf', { type: 'application/pdf' });
@@ -181,7 +179,7 @@ describe('FileUploader', () => {
     it('skal erstatte vedlegget når samme fil velges på nytt', async () => {
         const updateAttachments = vi.fn();
 
-        await Default.run({ args: { ...Default.args, updateAttachments } });
+        await Default.run({ args: { ...Default.composed.args, updateAttachments } });
 
         const fil = new File(['hello'], 'scan.pdf', { type: 'application/pdf' });
 
@@ -209,7 +207,7 @@ describe('FileUploader', () => {
 
         await Default.run({
             args: {
-                ...Default.args,
+                ...Default.composed.args,
                 updateAttachments,
                 existingAttachments: [
                     {
@@ -267,7 +265,7 @@ describe('FileUploader', () => {
     });
 
     it('skal ha et fokuserbart element med id både før og etter at fillimit er nådd', async () => {
-        await Default.run({ args: { ...Default.args, id: 'vedlegg-id', multiple: false } });
+        await Default.run({ args: { ...Default.composed.args, id: 'vedlegg-id', multiple: false } });
 
         expect(await screen.findByRole('button', { name: /Velg fil/ })).toHaveAttribute('id', 'vedlegg-id');
 

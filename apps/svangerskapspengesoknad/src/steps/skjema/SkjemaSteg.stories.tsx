@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { Action, ContextDataType, SvpDataContext } from 'appData/SvpDataContext';
 import { API_URLS } from 'appData/queries';
 import { SøknadRoute, TILRETTELEGGING_PARAM, addTilretteleggingIdToRoute } from 'appData/routes';
@@ -18,6 +17,7 @@ import {
     NæringDto,
 } from '@navikt/fp-types';
 
+import preview from '../../../.storybook/preview';
 import { SkjemaSteg } from './SkjemaSteg';
 
 const file1 = new File(['abc'.repeat(100_000)], 'Filnavn1.jpg');
@@ -59,7 +59,7 @@ type StoryArgs = {
     egenNæring?: NæringDto;
 } & ComponentProps<typeof SkjemaSteg>;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steps/SkjemaSteg',
     component: SkjemaSteg,
     render: ({
@@ -99,12 +99,9 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const SkalIkkeFeileOpplasting: Story = {
+export const SkalIkkeFeileOpplasting = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(
@@ -130,20 +127,18 @@ export const SkalIkkeFeileOpplasting: Story = {
             harJobbetSomSelvstendigNæringsdrivende: false,
         },
     },
-};
+});
 
-export const SkalFeileOpplasting: Story = {
+export const SkalFeileOpplasting = meta.story({
     beforeEach({ msw }) {
         msw.use(http.post(API_URLS.sendVedlegg, () => new HttpResponse(null, { status: 400 })));
     },
 
-    args: SkalIkkeFeileOpplasting.args,
-};
+    args: SkalIkkeFeileOpplasting.input.args,
+});
 
-export const MedVedlegg: Story = {
-    beforeEach: SkalIkkeFeileOpplasting.beforeEach,
+export const MedVedlegg = SkalIkkeFeileOpplasting.extend({
     args: {
-        ...SkalIkkeFeileOpplasting.args,
         vedlegg: {
             [ARBEIDSGIVER_ID]: [
                 {
@@ -161,21 +156,17 @@ export const MedVedlegg: Story = {
             ],
         },
     },
-};
+});
 
-export const MedToTilrettelegginger: Story = {
-    beforeEach: SkalIkkeFeileOpplasting.beforeEach,
+export const MedToTilrettelegginger = SkalIkkeFeileOpplasting.extend({
     args: {
-        ...SkalIkkeFeileOpplasting.args,
         arbeidsforhold: DEFAULT_ARBEIDSFORHOLD.map(({ tom: _tom, ...arbeidsforhold }) => arbeidsforhold),
         valgteArbeidsforhold: [ARBEIDSGIVER_ID, ANNEN_ARBEIDSGIVER_ID],
     },
-};
+});
 
-export const ErTypeFrilans: Story = {
-    beforeEach: SkalIkkeFeileOpplasting.beforeEach,
+export const ErTypeFrilans = SkalIkkeFeileOpplasting.extend({
     args: {
-        ...SkalIkkeFeileOpplasting.args,
         valgtTilretteleggingId: FRILANS_ID,
         valgteArbeidsforhold: [FRILANS_ID],
         frilans: {
@@ -187,12 +178,10 @@ export const ErTypeFrilans: Story = {
             harJobbetSomSelvstendigNæringsdrivende: false,
         },
     },
-};
+});
 
-export const ErTypeEgenNæring: Story = {
-    beforeEach: SkalIkkeFeileOpplasting.beforeEach,
+export const ErTypeEgenNæring = SkalIkkeFeileOpplasting.extend({
     args: {
-        ...SkalIkkeFeileOpplasting.args,
         valgtTilretteleggingId: EGEN_NÆRING_ID,
         valgteArbeidsforhold: [EGEN_NÆRING_ID],
         egenNæring: {
@@ -206,12 +195,10 @@ export const ErTypeEgenNæring: Story = {
             harJobbetSomSelvstendigNæringsdrivende: true,
         },
     },
-};
+});
 
-export const KanMaxHaToVedlegg: Story = {
-    beforeEach: SkalIkkeFeileOpplasting.beforeEach,
+export const KanMaxHaToVedlegg = SkalIkkeFeileOpplasting.extend({
     args: {
-        ...SkalIkkeFeileOpplasting.args,
         valgtTilretteleggingId: ARBEIDSGIVER_ID,
         vedlegg: {
             [ARBEIDSGIVER_ID]: [
@@ -243,4 +230,4 @@ export const KanMaxHaToVedlegg: Story = {
         },
         maxAntallVedlegg: 2,
     },
-};
+});

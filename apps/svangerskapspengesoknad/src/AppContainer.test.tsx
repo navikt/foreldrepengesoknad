@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import dayjs from 'dayjs';
@@ -10,7 +9,7 @@ import { forlatSøknaden } from './app-data/forlatSøknaden';
 
 vi.mock('./app-data/forlatSøknaden', () => ({ forlatSøknaden: vi.fn() }));
 
-const { VisAppKvinneMedArbeid, MellomlagringFeiler } = composeStories(stories);
+const { VisAppKvinneMedArbeid, MellomlagringFeiler } = stories;
 
 const fortsettSenere = async () => {
     await userEvent.click(screen.getByRole('button', { name: 'Fortsett senere' }));

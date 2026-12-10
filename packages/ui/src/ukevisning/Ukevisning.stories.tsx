@@ -5,7 +5,6 @@ import {
     PencilIcon,
     TrashIcon,
 } from '@navikt/aksel-icons';
-import { Meta, StoryObj } from '@storybook/react-vite';
 import dayjs from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import { useMemo, useState } from 'react';
@@ -25,19 +24,17 @@ import {
     VStack,
 } from '@navikt/ds-react';
 
+import preview from '../../.storybook/preview';
 import { PersonEnkelIkon, PersonGruppeIkon, PersonIkon, SolIkon } from '../icons/PeriodeIkoner';
 import { Ukevisning, finnFørsteDagIIsoUke } from './Ukevisning';
 import { UkevisningPeriode, UkevisningPeriodeType } from './types/UkevisningPeriode';
 
 dayjs.extend(isoWeek);
 
-const meta = {
+const meta = preview.meta({
     title: 'Ukevisning',
     component: Ukevisning,
-} satisfies Meta<typeof Ukevisning>;
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // ---------------------------------------------------------------------------
 // Mock-data — same scenario som i konseptskissa (uke 20, 2026 – 11.–17. mai)
@@ -88,31 +85,31 @@ const PERIODER_UKE_20_2026: UkevisningPeriode[] = [
     },
 ];
 
-export const Standard: Story = {
+export const Standard = meta.story({
     args: {
         year: 2026,
         week: 20,
         periods: PERIODER_UKE_20_2026,
         hideWeekend: false,
     },
-};
+});
 
-export const HelgSkjult: Story = {
+export const HelgSkjult = meta.story({
     args: {
-        ...Standard.args,
+        ...Standard.input.args,
         hideWeekend: true,
     },
-};
+});
 
-export const TomUke: Story = {
+export const TomUke = meta.story({
     args: {
         year: 2026,
         week: 21,
         periods: [],
     },
-};
+});
 
-export const PeriodeInnIHelgen: Story = {
+export const PeriodeInnIHelgen = meta.story({
     name: 'Periode som strekker seg inn i helgen',
     args: {
         year: 2026,
@@ -130,15 +127,15 @@ export const PeriodeInnIHelgen: Story = {
         ],
         hideWeekend: false,
     },
-};
+});
 
-export const PeriodeInnIHelgenMedHelgSkjult: Story = {
+export const PeriodeInnIHelgenMedHelgSkjult = meta.story({
     name: 'Same periode – ingen dødt helg-hale når helg er skjult',
     args: {
-        ...PeriodeInnIHelgen.args,
+        ...PeriodeInnIHelgen.input.args,
         hideWeekend: true,
     },
-};
+});
 
 // ---------------------------------------------------------------------------
 // Interaktiv demo
@@ -390,10 +387,10 @@ const InteraktivDemo = () => {
     );
 };
 
-export const Interaktiv: Story = {
-    args: Standard.args,
+export const Interaktiv = meta.story({
+    args: Standard.input.args,
     render: () => <InteraktivDemo />,
-};
+});
 
 // ---------------------------------------------------------------------------
 // Dokumentasjon av designutfordringane, henta frå notatfeltet i konseptskissa
@@ -401,8 +398,8 @@ export const Interaktiv: Story = {
 // fordi det forklarer designvala som er gjort i Ukevisning.
 // ---------------------------------------------------------------------------
 
-export const OmDesignet: Story = {
-    args: Standard.args,
+export const OmDesignet = meta.story({
+    args: Standard.input.args,
     render: () => (
         <VStack gap="space-16" maxWidth="640px">
             <Heading size="small" level="2">
@@ -440,4 +437,4 @@ export const OmDesignet: Story = {
             </List>
         </VStack>
     ),
-};
+});

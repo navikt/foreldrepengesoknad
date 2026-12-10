@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/EsDataContext';
@@ -9,7 +8,7 @@ import { DDMMYYYY_DATE_FORMAT, ISO_DATE_FORMAT } from '@navikt/fp-constants';
 
 import * as stories from './OmBarnetSteg.stories';
 
-const { VisSideForAdopsjonKvinne, VisSideForAdopsjonMann, VisSideForFodsel } = composeStories(stories);
+const { VisSideForAdopsjonKvinne, VisSideForAdopsjonMann, VisSideForFodsel } = stories;
 
 const velgSvar = (spørsmål: string, svar: 'Ja' | 'Nei') =>
     userEvent.click(within(screen.getByRole('radiogroup', { name: spørsmål })).getByRole('radio', { name: svar }));
@@ -20,7 +19,10 @@ describe('<OmBarnetSteg>', () => {
         const mellomlagreOgNaviger = vi.fn();
 
         const utils = render(
-            <VisSideForAdopsjonKvinne gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={mellomlagreOgNaviger} />,
+            <VisSideForAdopsjonKvinne.Component
+                gåTilNesteSide={gåTilNesteSide}
+                mellomlagreOgNaviger={mellomlagreOgNaviger}
+            />,
         );
         expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
 
@@ -74,7 +76,10 @@ describe('<OmBarnetSteg>', () => {
         const mellomlagreOgNaviger = vi.fn();
 
         const utils = render(
-            <VisSideForAdopsjonMann gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={mellomlagreOgNaviger} />,
+            <VisSideForAdopsjonMann.Component
+                gåTilNesteSide={gåTilNesteSide}
+                mellomlagreOgNaviger={mellomlagreOgNaviger}
+            />,
         );
         expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
 
@@ -129,7 +134,10 @@ describe('<OmBarnetSteg>', () => {
         const mellomlagreOgNaviger = vi.fn();
 
         const utils = render(
-            <VisSideForAdopsjonKvinne gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={mellomlagreOgNaviger} />,
+            <VisSideForAdopsjonKvinne.Component
+                gåTilNesteSide={gåTilNesteSide}
+                mellomlagreOgNaviger={mellomlagreOgNaviger}
+            />,
         );
         expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
 
@@ -192,7 +200,7 @@ describe('<OmBarnetSteg>', () => {
         const mellomlagreOgNaviger = vi.fn();
 
         const utils = render(
-            <VisSideForFodsel gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={mellomlagreOgNaviger} />,
+            <VisSideForFodsel.Component gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={mellomlagreOgNaviger} />,
         );
         expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
 
@@ -248,7 +256,7 @@ describe('<OmBarnetSteg>', () => {
         const mellomlagreOgNaviger = vi.fn();
 
         const utils = render(
-            <VisSideForFodsel gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={mellomlagreOgNaviger} />,
+            <VisSideForFodsel.Component gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={mellomlagreOgNaviger} />,
         );
         expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
 
@@ -293,7 +301,7 @@ describe('<OmBarnetSteg>', () => {
         const mellomlagreOgNaviger = vi.fn();
 
         const utils = render(
-            <VisSideForFodsel gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={mellomlagreOgNaviger} />,
+            <VisSideForFodsel.Component gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={mellomlagreOgNaviger} />,
         );
         expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
 
@@ -314,7 +322,7 @@ describe('<OmBarnetSteg>', () => {
         const mellomlagreOgNaviger = vi.fn();
 
         const utils = render(
-            <VisSideForFodsel gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={mellomlagreOgNaviger} />,
+            <VisSideForFodsel.Component gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={mellomlagreOgNaviger} />,
         );
         expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
 
@@ -360,7 +368,7 @@ describe('<OmBarnetSteg>', () => {
         const gåTilNesteSide = vi.fn();
 
         const utils = render(
-            <VisSideForFodsel
+            <VisSideForFodsel.Component
                 omBarnet={{
                     type: 'adopsjon',
                     antallBarn: 1,
@@ -394,7 +402,7 @@ describe('<OmBarnetSteg>', () => {
         const gåTilNesteSide = vi.fn();
 
         render(
-            <VisSideForFodsel
+            <VisSideForFodsel.Component
                 omBarnet={{ type: 'termin', antallBarn: 1, termindato: dayjs().format(ISO_DATE_FORMAT) }}
                 dokumentasjon={{ terminbekreftelsedato: dayjs().format(ISO_DATE_FORMAT), vedlegg: [] }}
                 gåTilNesteSide={gåTilNesteSide}
@@ -423,7 +431,7 @@ describe('<OmBarnetSteg>', () => {
         const gåTilNesteSide = vi.fn();
 
         render(
-            <VisSideForFodsel
+            <VisSideForFodsel.Component
                 omBarnet={{ type: 'termin', antallBarn: 1, termindato: dayjs().format(ISO_DATE_FORMAT) }}
                 dokumentasjon={{ terminbekreftelsedato: dayjs().format(ISO_DATE_FORMAT), vedlegg: [] }}
                 gåTilNesteSide={gåTilNesteSide}

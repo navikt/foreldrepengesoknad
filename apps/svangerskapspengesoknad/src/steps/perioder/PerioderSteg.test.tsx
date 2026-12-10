@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/SvpDataContext';
@@ -7,13 +6,13 @@ import dayjs from 'dayjs';
 
 import * as stories from './PerioderSteg.stories';
 
-const { Default, FlereStillinger, FremTilFødselsdato } = composeStories(stories);
+const { Default, FlereStillinger, FremTilFødselsdato } = stories;
 
 describe('<PerioderSteg>', () => {
     const user = userEvent.setup();
 
     it('feilmelding når ingenting er utfylt', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Søknad om svangerskapspenger')).toBeInTheDocument();
         expect(screen.getByText('Du skal jobbe fra:')).toBeInTheDocument();
@@ -34,7 +33,12 @@ describe('<PerioderSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        render(<Default gåTilNesteSide={gåTilNesteSide} mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger} />);
+        render(
+            <Default.Component
+                gåTilNesteSide={gåTilNesteSide}
+                mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger}
+            />,
+        );
 
         expect(await screen.findByText('Du skal jobbe fra:')).toBeInTheDocument();
 
@@ -84,7 +88,7 @@ describe('<PerioderSteg>', () => {
     });
 
     it('validering av dato på feil format', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Du skal jobbe fra:')).toBeInTheDocument();
 
@@ -108,7 +112,7 @@ describe('<PerioderSteg>', () => {
     });
 
     it('frem til-dato skal vises når frem til er valgt', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Til:')).toBeInTheDocument();
         await user.click(screen.getByText('Frem til en dato'));
@@ -116,7 +120,7 @@ describe('<PerioderSteg>', () => {
     });
 
     it('validering av stillingsprosent på feil format', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Til:')).toBeInTheDocument();
         expect(screen.getByText('Hvilken stillingsprosent skal du jobbe i denne perioden?')).toBeInTheDocument();
@@ -128,7 +132,7 @@ describe('<PerioderSteg>', () => {
     });
 
     it('validering av negativ stillingsprosent', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Til:')).toBeInTheDocument();
         const stillingsprosentInput = screen.getByLabelText('Hvilken stillingsprosent skal du jobbe i denne perioden?');
@@ -139,7 +143,7 @@ describe('<PerioderSteg>', () => {
     });
 
     it('vis ny periode når legg til ny periode er valgt', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Legg til ny periode')).toBeInTheDocument();
         await user.click(screen.getByText('Legg til ny periode'));
@@ -148,7 +152,7 @@ describe('<PerioderSteg>', () => {
     });
 
     it('ny periode skal fortsette der forrige slapp', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         const fradatoInput = screen.getAllByText('Du skal jobbe fra:')[0]!;
         await user.type(fradatoInput, dayjs('2024-01-13').format('DD.MM.YYYY'));
@@ -177,7 +181,7 @@ describe('<PerioderSteg>', () => {
     });
 
     it('fjern perioden hvis slett perioden er klikket på', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Legg til ny periode')).toBeInTheDocument();
         await user.click(screen.getByText('Legg til ny periode'));
@@ -197,7 +201,7 @@ describe('<PerioderSteg>', () => {
     });
 
     it('slettknappen skal bruke siste dag med svangerskapspenger når det er valgt etter en til-dato', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         await user.click(await screen.findByText('Legg til ny periode'));
         await user.type(screen.getAllByText('Du skal jobbe fra:')[1]!, '01.01.2024');
@@ -212,7 +216,7 @@ describe('<PerioderSteg>', () => {
     });
 
     it('feilmelding ved overlappende perioder', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Legg til ny periode')).toBeInTheDocument();
         await user.click(screen.getByText('Legg til ny periode'));
@@ -249,7 +253,7 @@ describe('<PerioderSteg>', () => {
     });
 
     it('skal vise felttekst "frem til fødselsdato" når fødselsdato er etter dagen før tre veker før termin', async () => {
-        render(<FremTilFødselsdato />);
+        render(<FremTilFødselsdato.Component />);
 
         expect(await screen.findAllByText('Perioder med tilrettelegging')).toHaveLength(2);
 
@@ -263,7 +267,7 @@ describe('<PerioderSteg>', () => {
     });
 
     it('stillingsprosenten skal valideres mot samlet stillingsprosent (30%) på skjæringstidspunktet', async () => {
-        render(<FlereStillinger />);
+        render(<FlereStillinger.Component />);
         expect(await screen.findByText('Du skal jobbe fra:')).toBeInTheDocument();
         const førsteDatoFom = screen.getByText('Du skal jobbe fra:');
         await user.type(førsteDatoFom, dayjs('2023-10-02').format('DD.MM.YYYY'));
@@ -287,7 +291,7 @@ describe('<PerioderSteg>', () => {
     });
 
     it('stillingsprosenten skal valideres mot samlet stillingsprosent (100 %) fordi et av stillingsprosentene på skjæringstidspunktet er på 0%', async () => {
-        render(<FlereStillinger />);
+        render(<FlereStillinger.Component />);
 
         expect(await screen.findByText('Du skal jobbe fra:')).toBeInTheDocument();
         const førsteDatoFom = screen.getByText('Du skal jobbe fra:');
@@ -312,7 +316,7 @@ describe('<PerioderSteg>', () => {
     });
 
     it('Det skal ikke være lov å legge til ny periode etter en periode full tilrettelegging', async () => {
-        render(<FlereStillinger />);
+        render(<FlereStillinger.Component />);
 
         expect(await screen.findByText('Du skal jobbe fra:')).toBeInTheDocument();
         const førsteDatoFom = screen.getByText('Du skal jobbe fra:');
@@ -343,7 +347,7 @@ describe('<PerioderSteg>', () => {
     });
 
     it('Det skal ikke være lov å gå videre med kun full tilrettelegging', async () => {
-        render(<FlereStillinger />);
+        render(<FlereStillinger.Component />);
 
         expect(await screen.findByText('Du skal jobbe fra:')).toBeInTheDocument();
         const førsteDatoFom = screen.getByText('Du skal jobbe fra:');

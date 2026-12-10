@@ -1,12 +1,12 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { MemoryRouter } from 'react-router';
 import { SAK_1, SAK_2, SAK_3, SAK_4 } from 'storybookData/saker/svpsaker';
 
+import preview from '../../../.storybook/preview';
 import { LayoutWrapper } from '../../sections/LayoutWrapper';
 import { SvangerskapspengeSak } from '../../types/Sak';
 import { Svangerskapspenger } from './Svangerskapspenger';
 
-const meta = {
+const meta = preview.meta({
     title: 'SVP oversikt',
     component: Svangerskapspenger,
     render: (props) => {
@@ -18,35 +18,32 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<typeof Svangerskapspenger>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Case1: Story = {
+export const Case1 = meta.story({
     args: {
         svpSak: SAK_1,
     },
-};
-export const Case2: Story = {
+});
+export const Case2 = meta.story({
     args: {
         svpSak: SAK_2,
     },
-};
+});
 
-export const Case3: Story = {
+export const Case3 = meta.story({
     args: {
         svpSak: SAK_3,
     },
-};
+});
 
-export const Case4: Story = {
+export const Case4 = meta.story({
     args: {
         svpSak: SAK_4,
     },
-};
+});
 
-export const SøknadUtenVedtak: Story = {
+export const SøknadUtenVedtak = meta.story({
     args: {
         svpSak: {
             ytelse: 'SVANGERSKAPSPENGER',
@@ -115,9 +112,9 @@ export const SøknadUtenVedtak: Story = {
             oppdatertTidspunkt: '2025-03-12T09:19:42.706',
         } satisfies SvangerskapspengeSak,
     },
-};
+});
 
-export const SøknadMedFlereDeltidsArbeidsforhold: Story = {
+export const SøknadMedFlereDeltidsArbeidsforhold = meta.story({
     args: {
         svpSak: {
             ytelse: 'SVANGERSKAPSPENGER',
@@ -239,4 +236,4 @@ export const SøknadMedFlereDeltidsArbeidsforhold: Story = {
             oppdatertTidspunkt: '2025-03-18T14:56:41.456',
         } satisfies SvangerskapspengeSak,
     },
-};
+});

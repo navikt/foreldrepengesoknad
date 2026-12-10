@@ -1,59 +1,55 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '../../../.storybook/preview';
 import { KontonummerInfo } from './KontonummerInfo';
 
-const meta = {
+const meta = preview.meta({
     title: 'KontonummerInfo',
     component: KontonummerInfo,
-} satisfies Meta<typeof KontonummerInfo>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const ForForeldrepenger: Story = {
+export const ForForeldrepenger = meta.story({
     args: {
         kontonummer: '1212123132',
         ytelse: 'FORELDREPENGER',
         harMinstEttArbeidsforhold: true,
     },
-};
+});
 
-export const ForForeldrepengerUtenArbeidsforhold: Story = {
+export const ForForeldrepengerUtenArbeidsforhold = meta.story({
     args: {
         kontonummer: '1212123132',
         ytelse: 'FORELDREPENGER',
         harMinstEttArbeidsforhold: false,
     },
-};
+});
 
-export const ForEngangsstønad: Story = {
+export const ForEngangsstønad = meta.story({
     args: {
         kontonummer: '1212123132',
         ytelse: 'ENGANGSSTØNAD',
         harMinstEttArbeidsforhold: true,
     },
-};
+});
 
-export const ForSvangerskapspenger: Story = {
+export const ForSvangerskapspenger = meta.story({
     args: {
         kontonummer: '1212123132',
         ytelse: 'SVANGERSKAPSPENGER',
         harMinstEttArbeidsforhold: true,
     },
-};
+});
 
-export const ForSvangerskapspengerUtenArbeidsforhold: Story = {
+export const ForSvangerskapspengerUtenArbeidsforhold = meta.story({
     args: {
         kontonummer: '1212123132',
         ytelse: 'SVANGERSKAPSPENGER',
         harMinstEttArbeidsforhold: false,
     },
-};
+});
 
-export const HarIkkeKontonr: Story = {
+export const HarIkkeKontonr = meta.story({
     args: {
         ytelse: 'ENGANGSSTØNAD',
         kontonummer: undefined,
         harMinstEttArbeidsforhold: true,
     },
-};
+});

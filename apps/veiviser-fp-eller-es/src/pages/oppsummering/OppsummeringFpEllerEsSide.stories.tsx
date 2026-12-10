@@ -1,12 +1,12 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { FpEllerEsRoutes } from 'appData/routes';
 import { MemoryRouter } from 'react-router';
 
 import { DEFAULT_SATSER } from '@navikt/fp-constants';
 
+import preview from '../../../.storybook/preview';
 import { OppsummeringFpEllerEsSide } from './OppsummeringFpEllerEsSide';
 
-const meta = {
+const meta = preview.meta({
     title: 'fpEllerEs/OppsummeringFpEllerEsSide',
     component: OppsummeringFpEllerEsSide,
     render: (props) => {
@@ -16,12 +16,9 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<typeof OppsummeringFpEllerEsSide>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const MorHarTjentMerEnn200000OgHarRettTilFp: Story = {
+export const MorHarTjentMerEnn200000OgHarRettTilFp = meta.story({
     args: {
         satser: DEFAULT_SATSER,
         fpEllerEsSituasjon: {
@@ -34,8 +31,8 @@ export const MorHarTjentMerEnn200000OgHarRettTilFp: Story = {
             jobberDuINorge: true,
         },
     },
-};
-export const MorHarTjentMindreEnn200000OgHarRettTilFpOgEs: Story = {
+});
+export const MorHarTjentMindreEnn200000OgHarRettTilFpOgEs = meta.story({
     args: {
         satser: DEFAULT_SATSER,
         fpEllerEsSituasjon: {
@@ -48,8 +45,8 @@ export const MorHarTjentMindreEnn200000OgHarRettTilFpOgEs: Story = {
             jobberDuINorge: true,
         },
     },
-};
-export const FarKanHaRettTilFp: Story = {
+});
+export const FarKanHaRettTilFp = meta.story({
     args: {
         satser: DEFAULT_SATSER,
         fpEllerEsSituasjon: {
@@ -62,8 +59,8 @@ export const FarKanHaRettTilFp: Story = {
             jobberDuINorge: true,
         },
     },
-};
-export const FarKanHaRettTilEs: Story = {
+});
+export const FarKanHaRettTilEs = meta.story({
     args: {
         satser: DEFAULT_SATSER,
         fpEllerEsSituasjon: {
@@ -76,8 +73,8 @@ export const FarKanHaRettTilEs: Story = {
             jobberDuINorge: true,
         },
     },
-};
-export const MorHarRettTilEs: Story = {
+});
+export const MorHarRettTilEs = meta.story({
     args: {
         satser: DEFAULT_SATSER,
         fpEllerEsSituasjon: {
@@ -90,9 +87,9 @@ export const MorHarRettTilEs: Story = {
             jobberDuINorge: true,
         },
     },
-};
+});
 
-export const MorHarRettBorIkkeINorgeMenJobberINorge: Story = {
+export const MorHarRettBorIkkeINorgeMenJobberINorge = meta.story({
     args: {
         satser: DEFAULT_SATSER,
         fpEllerEsSituasjon: {
@@ -105,9 +102,9 @@ export const MorHarRettBorIkkeINorgeMenJobberINorge: Story = {
             jobberDuINorge: true,
         },
     },
-};
+});
 
-export const FarHarIkkeRett: Story = {
+export const FarHarIkkeRett = meta.story({
     args: {
         satser: DEFAULT_SATSER,
         fpEllerEsSituasjon: {
@@ -120,8 +117,8 @@ export const FarHarIkkeRett: Story = {
             jobberDuINorge: false,
         },
     },
-};
-export const MorHarIkkeRettJobberIkkeINorgeMenIUtlandet: Story = {
+});
+export const MorHarIkkeRettJobberIkkeINorgeMenIUtlandet = meta.story({
     args: {
         satser: DEFAULT_SATSER,
         fpEllerEsSituasjon: {
@@ -134,4 +131,4 @@ export const MorHarIkkeRettJobberIkkeINorgeMenIUtlandet: Story = {
             jobberDuINorge: false,
         },
     },
-};
+});

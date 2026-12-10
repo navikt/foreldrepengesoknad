@@ -1,15 +1,14 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 
 import { getLenker } from '@navikt/fp-utils';
 
 import * as stories from './SøkelenkerPanel.stories';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 describe('<SøkelenkerPanel>', () => {
     it('skal vise lenker', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Les om hva du har rett på')).toBeInTheDocument();
         expect(screen.getByText('Søk om foreldrepenger')).toBeInTheDocument();
@@ -20,7 +19,7 @@ describe('<SøkelenkerPanel>', () => {
     it('lenker til søknadene i kjøremiljøet og beholder informasjonssiden på nav.no', async () => {
         const lenker = getLenker();
 
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByRole('link', { name: 'Søk om foreldrepenger' })).toHaveAttribute(
             'href',

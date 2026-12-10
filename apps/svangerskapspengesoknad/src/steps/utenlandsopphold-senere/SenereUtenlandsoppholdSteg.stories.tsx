@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { Action, ContextDataType, SvpDataContext } from 'appData/SvpDataContext';
 import { SøknadRoute } from 'appData/routes';
 import { ComponentProps } from 'react';
@@ -7,6 +6,7 @@ import { action } from 'storybook/actions';
 
 import { Utenlandsopphold } from '@navikt/fp-types';
 
+import preview from '../../../.storybook/preview';
 import { SenereUtenlandsoppholdSteg } from './SenereUtenlandsoppholdSteg';
 
 const promiseAction = () => () => {
@@ -24,7 +24,7 @@ type StoryArgs = {
     gåTilNesteSide?: (action: Action) => void;
 } & ComponentProps<typeof SenereUtenlandsoppholdSteg>;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steps/SenereUtenlandsoppholdSteg',
     component: SenereUtenlandsoppholdSteg,
     render: ({ gåTilNesteSide = action('button-click'), utenlandsforhold = defaultUtenlandsopphold, ...rest }) => {
@@ -41,16 +41,13 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
         arbeidsforhold: [],
         harRegistrertNæring: false,
     },
-};
+});

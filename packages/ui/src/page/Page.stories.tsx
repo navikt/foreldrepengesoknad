@@ -1,25 +1,21 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '../../.storybook/preview';
 import { Page } from './Page';
 
-const meta = {
+const meta = preview.meta({
     title: 'components/Page',
     component: Page,
-} satisfies Meta<typeof Page>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         header: <div>Dette er header</div>,
         children: <div>Dette er children</div>,
     },
-};
+});
 
-export const HarAvrundedeNedreHjørner: Story = {
+export const HarAvrundedeNedreHjørner = meta.story({
     args: {
         header: <div>Dette er header</div>,
         children: <div>Dette er children</div>,
     },
-};
+});

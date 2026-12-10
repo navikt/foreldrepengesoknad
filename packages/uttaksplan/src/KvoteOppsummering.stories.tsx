@@ -1,9 +1,9 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { ComponentProps } from 'react';
 
 import { BarnType } from '@navikt/fp-constants';
 import { KontoBeregningDto } from '@navikt/fp-types';
 
+import preview from '../.storybook/preview';
 import { KvoteOppsummering } from './KvoteOppsummering';
 import { UttaksplanDataProvider } from './context/UttaksplanDataContext';
 import { ForeldreInfo } from './types/ForeldreInfo';
@@ -18,34 +18,34 @@ const DEFAULT_FORELDRE_INFO = {
     erMedmorDelAvSøknaden: false,
 } satisfies ForeldreInfo;
 
-const meta = {
-    component: KvoteOppsummering,
-    args: {
-        foreldreInfo: DEFAULT_FORELDRE_INFO,
-        barn: {
-            type: BarnType.UFØDT,
-            termindato: '2025-05-06',
-            antallBarn: 1,
+const meta = preview
+    .type<{
+        args: Omit<ComponentProps<typeof UttaksplanDataProvider>, 'children'> &
+            ComponentProps<typeof KvoteOppsummering>;
+    }>()
+    .meta({
+        component: KvoteOppsummering,
+        args: {
+            foreldreInfo: DEFAULT_FORELDRE_INFO,
+            barn: {
+                type: BarnType.UFØDT,
+                termindato: '2025-05-06',
+                antallBarn: 1,
+            },
+            visStatusIkoner: true,
+            harAktivitetskravIPeriodeUtenUttak: true,
+            erInnsyn: true,
+            erPeriodeneTilAnnenPartLåst: false,
         },
-        visStatusIkoner: true,
-        harAktivitetskravIPeriodeUtenUttak: true,
-        erInnsyn: true,
-        erPeriodeneTilAnnenPartLåst: false,
-    },
-    render: (args) => {
-        const { visStatusIkoner, erInnsyn, ...rest } = args;
-        return (
-            <UttaksplanDataProvider {...rest}>
-                <KvoteOppsummering erInnsyn={erInnsyn} visStatusIkoner={visStatusIkoner} />
-            </UttaksplanDataProvider>
-        );
-    },
-} satisfies Meta<
-    Omit<ComponentProps<typeof UttaksplanDataProvider>, 'children'> & ComponentProps<typeof KvoteOppsummering>
->;
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+        render: (args) => {
+            const { visStatusIkoner, erInnsyn, ...rest } = args;
+            return (
+                <UttaksplanDataProvider {...rest}>
+                    <KvoteOppsummering erInnsyn={erInnsyn} visStatusIkoner={visStatusIkoner} />
+                </UttaksplanDataProvider>
+            );
+        },
+    });
 
 const kontoNårBeggeHarRett = {
     kontoer: [
@@ -76,7 +76,7 @@ const kontoNårBeggeHarRett = {
     },
 } satisfies KontoBeregningDto;
 
-export const BeggeRettMorIngenDagerBrukt: Story = {
+export const BeggeRettMorIngenDagerBrukt = meta.story({
     args: {
         valgtStønadskvote: kontoNårBeggeHarRett,
         foreldreInfo: {
@@ -86,11 +86,11 @@ export const BeggeRettMorIngenDagerBrukt: Story = {
         perioder: [],
         erEndringssøknad: false,
     },
-};
+});
 
-export const BeggeRettFarOgFarIngenDagerBrukt: Story = {
+export const BeggeRettFarOgFarIngenDagerBrukt = meta.story({
     args: {
-        ...BeggeRettMorIngenDagerBrukt.args,
+        ...BeggeRettMorIngenDagerBrukt.input.args,
         foreldreInfo: {
             ...DEFAULT_FORELDRE_INFO,
             rettighetType: 'BEGGE_RETT',
@@ -98,9 +98,9 @@ export const BeggeRettFarOgFarIngenDagerBrukt: Story = {
             erFarOgFar: true,
         },
     },
-};
+});
 
-export const BeggeRettMorAlleDagerBrukt: Story = {
+export const BeggeRettMorAlleDagerBrukt = meta.story({
     args: {
         valgtStønadskvote: kontoNårBeggeHarRett,
         perioder: [
@@ -161,9 +161,9 @@ export const BeggeRettMorAlleDagerBrukt: Story = {
         },
         erEndringssøknad: true,
     },
-};
+});
 
-export const BeggeRettMorForMangeDagerBrukt: Story = {
+export const BeggeRettMorForMangeDagerBrukt = meta.story({
     args: {
         valgtStønadskvote: kontoNårBeggeHarRett,
         perioder: [
@@ -205,9 +205,9 @@ export const BeggeRettMorForMangeDagerBrukt: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
-export const BeggeRettMorMedGraderingOgFellesUttak: Story = {
+export const BeggeRettMorMedGraderingOgFellesUttak = meta.story({
     args: {
         valgtStønadskvote: kontoNårBeggeHarRett,
         perioder: [
@@ -248,9 +248,9 @@ export const BeggeRettMorMedGraderingOgFellesUttak: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
-export const BeggeRettMorLedigeDager: Story = {
+export const BeggeRettMorLedigeDager = meta.story({
     args: {
         valgtStønadskvote: kontoNårBeggeHarRett,
         perioder: [
@@ -291,9 +291,9 @@ export const BeggeRettMorLedigeDager: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
-export const BeggeRettMorLedigeDagerMedDagerFørFødselFaltBort: Story = {
+export const BeggeRettMorLedigeDagerMedDagerFørFødselFaltBort = meta.story({
     args: {
         barn: {
             type: BarnType.FØDT,
@@ -339,7 +339,7 @@ export const BeggeRettMorLedigeDagerMedDagerFørFødselFaltBort: Story = {
             rettighetType: 'BEGGE_RETT',
         },
     },
-};
+});
 
 const kontoNårBareFarHarRett = {
     kontoer: [
@@ -362,7 +362,7 @@ const kontoNårBareFarHarRett = {
     },
 } satisfies KontoBeregningDto;
 
-export const EnRettFarAlleDagerBrukt: Story = {
+export const EnRettFarAlleDagerBrukt = meta.story({
     args: {
         valgtStønadskvote: kontoNårBareFarHarRett,
         perioder: [
@@ -394,9 +394,9 @@ export const EnRettFarAlleDagerBrukt: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
-export const EnRettFarLedigeDager: Story = {
+export const EnRettFarLedigeDager = meta.story({
     args: {
         valgtStønadskvote: kontoNårBareFarHarRett,
         perioder: [
@@ -429,7 +429,7 @@ export const EnRettFarLedigeDager: Story = {
         erInnsyn: false,
         erEndringssøknad: false,
     },
-};
+});
 
 const kontoNårBareMorHarRett = {
     kontoer: [
@@ -452,7 +452,7 @@ const kontoNårBareMorHarRett = {
     },
 } satisfies KontoBeregningDto;
 
-export const EnRettMorAlleDagerBrukt: Story = {
+export const EnRettMorAlleDagerBrukt = meta.story({
     args: {
         valgtStønadskvote: kontoNårBareMorHarRett,
         perioder: [
@@ -474,9 +474,9 @@ export const EnRettMorAlleDagerBrukt: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
-export const EnRettMorLedigeDager: Story = {
+export const EnRettMorLedigeDager = meta.story({
     args: {
         valgtStønadskvote: kontoNårBareMorHarRett,
         perioder: [
@@ -498,9 +498,9 @@ export const EnRettMorLedigeDager: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
-export const AleneomsorgMorLedigeDager: Story = {
+export const AleneomsorgMorLedigeDager = meta.story({
     args: {
         valgtStønadskvote: kontoNårBareMorHarRett,
         perioder: [
@@ -522,9 +522,9 @@ export const AleneomsorgMorLedigeDager: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
-export const AleneomsorgFarLedigeDager: Story = {
+export const AleneomsorgFarLedigeDager = meta.story({
     args: {
         valgtStønadskvote: {
             kontoer: [
@@ -561,9 +561,9 @@ export const AleneomsorgFarLedigeDager: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
-export const AleneomsorgFarForMangeDager: Story = {
+export const AleneomsorgFarForMangeDager = meta.story({
     args: {
         valgtStønadskvote: {
             kontoer: [
@@ -600,11 +600,11 @@ export const AleneomsorgFarForMangeDager: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
-export const BeggeRettMorOgMedmorMorIngenDagerBrukt: Story = {
+export const BeggeRettMorOgMedmorMorIngenDagerBrukt = meta.story({
     args: {
-        ...BeggeRettMorIngenDagerBrukt.args,
+        ...BeggeRettMorIngenDagerBrukt.input.args,
         foreldreInfo: {
             ...DEFAULT_FORELDRE_INFO,
             navnPåForeldre: {
@@ -616,9 +616,9 @@ export const BeggeRettMorOgMedmorMorIngenDagerBrukt: Story = {
             erMedmorDelAvSøknaden: true,
         },
     },
-};
+});
 
-export const MorHarPrematuruker: Story = {
+export const MorHarPrematuruker = meta.story({
     name: 'Mor har prematuruker',
     args: {
         valgtStønadskvote: {
@@ -689,9 +689,9 @@ export const MorHarPrematuruker: Story = {
         },
         erEndringssøknad: true,
     },
-};
+});
 
-export const BeggeRettMangeOvertrukneDagerMedOverføringsÅrsak: Story = {
+export const BeggeRettMangeOvertrukneDagerMedOverføringsÅrsak = meta.story({
     args: {
         valgtStønadskvote: kontoNårBeggeHarRett,
         foreldreInfo: {
@@ -737,10 +737,10 @@ export const BeggeRettMangeOvertrukneDagerMedOverføringsÅrsak: Story = {
         ],
         erEndringssøknad: false,
     },
-};
+});
 
 // TFP-6964: Fri utsettelse med pleiepenger etter termin skal ikkje teljast som brukte dagar
-export const BeggeRettMedFriUtsettelseAnnenPart: Story = {
+export const BeggeRettMedFriUtsettelseAnnenPart = meta.story({
     name: 'Fri utsettelse frå annen part skal ikkje teljast',
     args: {
         valgtStønadskvote: kontoNårBeggeHarRett,
@@ -809,10 +809,10 @@ export const BeggeRettMedFriUtsettelseAnnenPart: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
 // TFP-6964: Variant der trekkerDager er undefined (kan skje med eldre vedtak)
-export const BeggeRettMedFriUtsettelseUtenTrekkerDager: Story = {
+export const BeggeRettMedFriUtsettelseUtenTrekkerDager = meta.story({
     name: 'Fri utsettelse utan trekkerDager-flagg skal ikkje teljast',
     args: {
         valgtStønadskvote: kontoNårBeggeHarRett,
@@ -870,9 +870,9 @@ export const BeggeRettMedFriUtsettelseUtenTrekkerDager: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
-export const BHFRMedAvslåttePerioder: Story = {
+export const BHFRMedAvslåttePerioder = meta.story({
     args: {
         valgtStønadskvote: kontoNårBareFarHarRett,
         perioder: [
@@ -949,4 +949,4 @@ export const BHFRMedAvslåttePerioder: Story = {
         erInnsyn: false,
         erEndringssøknad: true,
     },
-};
+});

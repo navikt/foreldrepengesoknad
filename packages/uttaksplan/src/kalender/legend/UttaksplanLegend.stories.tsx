@@ -1,10 +1,10 @@
 import { HeartFillIcon } from '@navikt/aksel-icons';
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { ComponentProps } from 'react';
 import { action } from 'storybook/actions';
 
 import { BarnType } from '@navikt/fp-constants';
 
+import preview from '../../../.storybook/preview';
 import { UttaksplanDataProvider } from '../../context/UttaksplanDataContext';
 import { UttaksplanLegend } from './UttaksplanLegend';
 
@@ -13,49 +13,48 @@ const MINSTERETTER = {
     toTette: 0,
 };
 
-const meta = {
-    title: 'UttaksplanLegend',
-    component: UttaksplanLegend,
-    args: {
-        valgtStønadskvote: {
-            kontoer: [
-                { konto: 'MØDREKVOTE', dager: 95 },
-                { konto: 'FEDREKVOTE', dager: 95 },
-                { konto: 'FELLESPERIODE', dager: 101 },
-                { konto: 'FORELDREPENGER_FØR_FØDSEL', dager: 15 },
-            ],
-            minsteretter: MINSTERETTER,
+const meta = preview
+    .type<{ args: ComponentProps<typeof UttaksplanDataProvider> & ComponentProps<typeof UttaksplanLegend> }>()
+    .meta({
+        title: 'UttaksplanLegend',
+        component: UttaksplanLegend,
+        args: {
+            valgtStønadskvote: {
+                kontoer: [
+                    { konto: 'MØDREKVOTE', dager: 95 },
+                    { konto: 'FEDREKVOTE', dager: 95 },
+                    { konto: 'FELLESPERIODE', dager: 101 },
+                    { konto: 'FORELDREPENGER_FØR_FØDSEL', dager: 15 },
+                ],
+                minsteretter: MINSTERETTER,
+            },
+            children: null,
+            selectLegend: action('select-legend'),
+            skjulTekstSomDefault: false,
         },
-        children: null,
-        selectLegend: action('select-legend'),
-        skjulTekstSomDefault: false,
-    },
-    render: (args) => {
-        return (
-            <UttaksplanDataProvider
-                foreldreInfo={args.foreldreInfo}
-                barn={args.barn}
-                valgtStønadskvote={args.valgtStønadskvote}
-                harAktivitetskravIPeriodeUtenUttak={false}
-                perioder={args.perioder}
-                erPeriodeneTilAnnenPartLåst={false}
-                erEndringssøknad={args.erEndringssøknad}
-            >
-                <UttaksplanLegend
-                    perioderForKalendervisning={args.perioderForKalendervisning}
-                    selectLegend={args.selectLegend}
-                    readOnly={args.readOnly}
-                    skjulTekstSomDefault={args.skjulTekstSomDefault}
-                />
-            </UttaksplanDataProvider>
-        );
-    },
-} satisfies Meta<ComponentProps<typeof UttaksplanDataProvider> & ComponentProps<typeof UttaksplanLegend>>;
-export default meta;
+        render: (args) => {
+            return (
+                <UttaksplanDataProvider
+                    foreldreInfo={args.foreldreInfo}
+                    barn={args.barn}
+                    valgtStønadskvote={args.valgtStønadskvote}
+                    harAktivitetskravIPeriodeUtenUttak={false}
+                    perioder={args.perioder}
+                    erPeriodeneTilAnnenPartLåst={false}
+                    erEndringssøknad={args.erEndringssøknad}
+                >
+                    <UttaksplanLegend
+                        perioderForKalendervisning={args.perioderForKalendervisning}
+                        selectLegend={args.selectLegend}
+                        readOnly={args.readOnly}
+                        skjulTekstSomDefault={args.skjulTekstSomDefault}
+                    />
+                </UttaksplanDataProvider>
+            );
+        },
+    });
 
-type Story = StoryObj<typeof meta>;
-
-export const VisAlleMedTekst: Story = {
+export const VisAlleMedTekst = meta.story({
     args: {
         perioderForKalendervisning: [
             {
@@ -178,11 +177,11 @@ export const VisAlleMedTekst: Story = {
         erPeriodeneTilAnnenPartLåst: false,
         erEndringssøknad: false,
     },
-};
-export const VisAlleUtenTekst: Story = {
+});
+export const VisAlleUtenTekst = meta.story({
     args: {
-        ...VisAlleMedTekst.args,
+        ...VisAlleMedTekst.input.args,
         skjulTekstSomDefault: true,
         readOnly: true,
     },
-};
+});

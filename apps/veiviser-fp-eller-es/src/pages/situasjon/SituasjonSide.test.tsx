@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -6,7 +5,7 @@ import { SidetittelProvider } from '@navikt/fp-ui';
 
 import * as stories from './SituasjonSide.stories';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 const velgSvar = (spørsmål: string, svar: 'Ja' | 'Nei') => {
     const radiogruppe = screen.getByText(spørsmål).closest('fieldset');
@@ -28,7 +27,7 @@ describe('<SituasjonSide>', () => {
     it('setter sidetittelen for situasjonssiden', async () => {
         render(
             <SidetittelProvider appTittel="Foreldrepenger eller engangsstønad?">
-                <Default />
+                <Default.Component />
             </SidetittelProvider>,
         );
 
@@ -38,7 +37,7 @@ describe('<SituasjonSide>', () => {
 
     it('skal ha rett til foreldrepenger når mor er i arbeid, har inntekt over grensen og bor i Norge', async () => {
         const setFpEllerEsSituasjon = vi.fn();
-        const utils = render(<Default setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
+        const utils = render(<Default.Component setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
 
         expect(await screen.findByText('Foreldrepenger eller engangsstønad')).toBeInTheDocument();
 
@@ -76,7 +75,7 @@ describe('<SituasjonSide>', () => {
 
     it('skal ha rett til foreldrepenger når en ikke bor i Norge men er medlem av folketrygden', async () => {
         const setFpEllerEsSituasjon = vi.fn();
-        const utils = render(<Default setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
+        const utils = render(<Default.Component setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
 
         expect(await screen.findByText('Foreldrepenger eller engangsstønad')).toBeInTheDocument();
 
@@ -117,7 +116,7 @@ describe('<SituasjonSide>', () => {
 
     it('skal ikke ha rett til foreldrepenger når en ikke bor i Norge og ikke er medlem av folketrygden', async () => {
         const setFpEllerEsSituasjon = vi.fn();
-        const utils = render(<Default setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
+        const utils = render(<Default.Component setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
 
         expect(await screen.findByText('Foreldrepenger eller engangsstønad')).toBeInTheDocument();
 
@@ -164,7 +163,7 @@ describe('<SituasjonSide>', () => {
 
     it('skal har rett til engangsstønad når mor har inntekt under grensen og bor i Norge', async () => {
         const setFpEllerEsSituasjon = vi.fn();
-        const utils = render(<Default setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
+        const utils = render(<Default.Component setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
 
         expect(await screen.findByText('Foreldrepenger eller engangsstønad')).toBeInTheDocument();
 
@@ -202,7 +201,7 @@ describe('<SituasjonSide>', () => {
 
     it('skal har rett til engangsstønad når mor har inntekt under grensen, ikke bor i Norge men har medlemskap i folketrygden', async () => {
         const setFpEllerEsSituasjon = vi.fn();
-        const utils = render(<Default setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
+        const utils = render(<Default.Component setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
 
         expect(await screen.findByText('Foreldrepenger eller engangsstønad')).toBeInTheDocument();
 
@@ -243,7 +242,7 @@ describe('<SituasjonSide>', () => {
 
     it('skal ikke ha rett til engangsstønad når mor har inntekt under grensen, ikke bor i Norge og ikke har medlemskap i folketrygden', async () => {
         const setFpEllerEsSituasjon = vi.fn();
-        const utils = render(<Default setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
+        const utils = render(<Default.Component setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
 
         expect(await screen.findByText('Foreldrepenger eller engangsstønad')).toBeInTheDocument();
 
@@ -284,7 +283,7 @@ describe('<SituasjonSide>', () => {
 
     it('skal ha rett til engangsstønad når en ikke har inntekt de siste 6 av 10 månendene, men bor i Norge', async () => {
         const setFpEllerEsSituasjon = vi.fn();
-        render(<Default setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
+        render(<Default.Component setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
 
         expect(await screen.findByText('Foreldrepenger eller engangsstønad')).toBeInTheDocument();
 
@@ -323,7 +322,7 @@ describe('<SituasjonSide>', () => {
 
     it('skal ha rett til engangsstønad når en ikke har inntekt de siste 6 av 10 månendene, ikke bor i Norge, men har medlemskap i Folketrygden', async () => {
         const setFpEllerEsSituasjon = vi.fn();
-        render(<Default setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
+        render(<Default.Component setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
 
         expect(await screen.findByText('Foreldrepenger eller engangsstønad')).toBeInTheDocument();
 
@@ -371,7 +370,7 @@ describe('<SituasjonSide>', () => {
             'ikke bor i Norge og ikke har medlemskap i Folketrygden',
         async () => {
             const setFpEllerEsSituasjon = vi.fn();
-            render(<Default setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
+            render(<Default.Component setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
 
             expect(await screen.findByText('Foreldrepenger eller engangsstønad')).toBeInTheDocument();
 
@@ -416,7 +415,7 @@ describe('<SituasjonSide>', () => {
 
     it('skal ha rett til foreldrepenger når en ikke er arbeidstaker men har andre inntektskilder', async () => {
         const setFpEllerEsSituasjon = vi.fn();
-        const utils = render(<Default setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
+        const utils = render(<Default.Component setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
 
         expect(await screen.findByText('Foreldrepenger eller engangsstønad')).toBeInTheDocument();
 
@@ -457,7 +456,7 @@ describe('<SituasjonSide>', () => {
 
     it('skal ha rett til engangsstønad når en ikke er arbeidstaker og ikke har andre inntektskilder, men bor i Norge', async () => {
         const setFpEllerEsSituasjon = vi.fn();
-        render(<Default setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
+        render(<Default.Component setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
 
         expect(await screen.findByText('Foreldrepenger eller engangsstønad')).toBeInTheDocument();
 
@@ -492,7 +491,7 @@ describe('<SituasjonSide>', () => {
 
     it('Melding om 1/2G skal først vises onBlur, men så skjules hvis man deretter skriver høyere beløp', async () => {
         const setFpEllerEsSituasjon = vi.fn();
-        const utils = render(<Default setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
+        const utils = render(<Default.Component setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
         await userEvent.click(screen.getByText('Mor'));
         await velgSvar(arbeidEllerNav, 'Ja');
         await velgSvar(harHattInntekt, 'Ja');
@@ -529,7 +528,7 @@ describe('<SituasjonSide>', () => {
         'For å kunne ha rett til foreldrepenger eller engangsstønad må man være medlem av folketrygden';
 
     it('skal ikke vise oppfølgingsspørsmål eller infobokser før forrige spørsmål er besvart', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Hvem er du?')).toBeInTheDocument();
         expect(screen.queryByText(arbeidEllerNav)).not.toBeInTheDocument();
@@ -558,7 +557,7 @@ describe('<SituasjonSide>', () => {
     });
 
     it('skal vise oppfølgingsspørsmål og infobokser når svaret er nei', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         await userEvent.click(await screen.findByText('Mor'));
         await velgSvar(arbeidEllerNav, 'Nei');
@@ -584,7 +583,7 @@ describe('<SituasjonSide>', () => {
     });
 
     it('skal vise infoboks om inntekt når en ikke har hatt inntekt 6 av 10 måneder', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         await userEvent.click(await screen.findByText('Mor'));
         await velgSvar(arbeidEllerNav, 'Ja');
@@ -595,7 +594,7 @@ describe('<SituasjonSide>', () => {
     });
 
     it('skal skjule oppfølgingsspørsmål og infobokser når et tidligere svar endres og etterfølgende svar nullstilles', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         await userEvent.click(await screen.findByText('Mor'));
         await velgSvar(arbeidEllerNav, 'Ja');

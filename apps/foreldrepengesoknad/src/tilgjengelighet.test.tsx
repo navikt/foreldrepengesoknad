@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { screen } from '@testing-library/react';
 
 import { forventIngenUuFeil } from '@navikt/fp-utils-test/a11y';
@@ -26,21 +25,21 @@ import * as uttaksplanStories from './steps/uttaksplan/UttaksplanSteg.stories';
 type KøyrbarStory = { run: () => Promise<void> };
 
 const SIDER: Array<[string, KøyrbarStory]> = [
-    ['Forside', composeStories(forsideStories).Default],
-    ['Søkersituasjon', composeStories(søkersituasjonStories).Mor],
-    ['Om barnet', composeStories(omBarnetStories).MorFødsel],
-    ['Annen forelder', composeStories(annenForelderStories).MorUfødtBarn],
-    ['Periode med foreldrepenger', composeStories(periodeMedForeldrepengerStories).MorFødselDeltUttak],
-    ['Fordeling', composeStories(fordelingStories).MorDeltUttakEttBarnTermin],
-    ['Uttaksplan', composeStories(uttaksplanStories).FødselMorOgFarBeggeHarRett],
-    ['Manglende vedlegg', composeStories(manglendeVedleggStories).Termindatodokumentasjon],
-    ['Utenlandsopphold', composeStories(utenlandsoppholdStories).Default],
-    ['Tidligere utenlandsopphold', composeStories(tidligereUtenlandsoppholdStories).Default],
-    ['Senere utenlandsopphold', composeStories(senereUtenlandsoppholdStories).Default],
-    ['Arbeidsforhold og inntekt', composeStories(arbeidsforholdOgInntektStories).Default],
-    ['Frilans', composeStories(frilansStories).Default],
-    ['Egen næring', composeStories(egenNæringStories).Default],
-    ['Oppsummering', composeStories(oppsummeringStories).Default],
+    ['Forside', forsideStories.Default],
+    ['Søkersituasjon', søkersituasjonStories.Mor],
+    ['Om barnet', omBarnetStories.MorFødsel],
+    ['Annen forelder', annenForelderStories.MorUfødtBarn],
+    ['Periode med foreldrepenger', periodeMedForeldrepengerStories.MorFødselDeltUttak],
+    ['Fordeling', fordelingStories.MorDeltUttakEttBarnTermin],
+    ['Uttaksplan', uttaksplanStories.FødselMorOgFarBeggeHarRett],
+    ['Manglende vedlegg', manglendeVedleggStories.Termindatodokumentasjon],
+    ['Utenlandsopphold', utenlandsoppholdStories.Default],
+    ['Tidligere utenlandsopphold', tidligereUtenlandsoppholdStories.Default],
+    ['Senere utenlandsopphold', senereUtenlandsoppholdStories.Default],
+    ['Arbeidsforhold og inntekt', arbeidsforholdOgInntektStories.Default],
+    ['Frilans', frilansStories.Default],
+    ['Egen næring', egenNæringStories.Default],
+    ['Oppsummering', oppsummeringStories.Default],
 ];
 
 describe('tilgjengelegheit', () => {

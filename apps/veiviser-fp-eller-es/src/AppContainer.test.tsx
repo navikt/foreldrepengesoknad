@@ -1,10 +1,9 @@
-import { composeStories } from '@storybook/react-vite';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import * as stories from './AppContainer.stories';
 
-const { FpEllerEsVeiviserMockaStønadskvoterOgSatser } = composeStories(stories);
+const { FpEllerEsVeiviserMockaStønadskvoterOgSatser } = stories;
 
 const svarJa = (spørsmål: string) =>
     userEvent.click(within(screen.getByRole('radiogroup', { name: spørsmål })).getByRole('radio', { name: 'Ja' }));

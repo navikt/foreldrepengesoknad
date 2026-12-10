@@ -1,5 +1,5 @@
 import { setupStorybookTests } from '@navikt/fp-utils-test/vitest';
 
-import * as globalStorybookConfig from '../.storybook/preview';
+import '../.storybook/preview';
 
-setupStorybookTests(globalStorybookConfig);
+setupStorybookTests();

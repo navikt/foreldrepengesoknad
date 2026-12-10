@@ -1,12 +1,10 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect } from 'vitest';
 
 import * as stories from './EttersendingPage.stories';
 
-const { SkalIkkeFeileOpplasting, SkalFeileOpplasting, SkalSendeEttersending, SkalFeileInnsending } =
-    composeStories(stories);
+const { SkalIkkeFeileOpplasting, SkalFeileOpplasting, SkalSendeEttersending, SkalFeileInnsending } = stories;
 
 const lastOppOgSend = async () => {
     await userEvent.selectOptions(await screen.findByLabelText('Hva inneholder dokumentene dine?'), 'I000060');
@@ -112,7 +110,7 @@ describe('<EttersendingPage>', () => {
     });
 
     it('skal filtrere bort irrelevante dokumenttyper basert på verdier i queryparam', () => {
-        const utils = render(<SkalIkkeFeileOpplasting skjematypeQueryParamValue="I000141,I000063" />);
+        const utils = render(<SkalIkkeFeileOpplasting.Component skjematypeQueryParamValue="I000141,I000063" />);
 
         const select = utils.getByLabelText('Hva inneholder dokumentene dine?');
         const preselectedOption = within(select).getByRole('option', { selected: true });
@@ -128,7 +126,7 @@ describe('<EttersendingPage>', () => {
     });
 
     it('skal preselektere dokumenttype dersom kun én manglende dokumenttype i queryparam', () => {
-        const utils = render(<SkalIkkeFeileOpplasting skjematypeQueryParamValue="I000141" />);
+        const utils = render(<SkalIkkeFeileOpplasting.Component skjematypeQueryParamValue="I000141" />);
         const select = utils.getByLabelText('Hva inneholder dokumentene dine?');
         const preselectedOption = () => within(select).getByRole('option', { selected: true });
 

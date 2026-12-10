@@ -1,9 +1,9 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { action } from 'storybook/actions';
 
 import { EksternArbeidsforholdDto_fpoversikt, SelvstendigNæringDto_fpoversikt } from '@navikt/fp-types';
 
+import preview from '../.storybook/preview';
 import { ArbeidsforholdOgInntektPanel } from './ArbeidsforholdOgInntektPanel';
 import { type AndreInntektskilder } from './types/AndreInntektskilder';
 
@@ -60,7 +60,7 @@ const DEFAULT_ANDRE_INNTEKTSKILDER = [
     },
 ] satisfies AndreInntektskilder[];
 
-const meta = {
+const meta = preview.meta({
     component: ArbeidsforholdOgInntektPanel,
     render: (args) => {
         const [andreInntektskilder, setAndreInntektskilder] = useState(args.andreInntektskilder);
@@ -82,12 +82,9 @@ const meta = {
             />
         );
     },
-} satisfies Meta<typeof ArbeidsforholdOgInntektPanel>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const ForSvangerskapspenger: Story = {
+export const ForSvangerskapspenger = meta.story({
     args: {
         aktiveArbeidsforhold: DEFAULT_ARBEIDSFORHOLD,
         frilansoppdrag: [],
@@ -112,40 +109,40 @@ export const ForSvangerskapspenger: Story = {
         ],
         appOrigin: 'svangerskapspengesoknad',
     },
-};
+});
 
-export const ForForeldrepenger: Story = {
+export const ForForeldrepenger = meta.story({
     args: {
-        ...ForSvangerskapspenger.args,
+        ...ForSvangerskapspenger.input.args,
         appOrigin: 'foreldrepengesoknad',
     },
-};
+});
 
-export const HarIngenArbeidsforhold: Story = {
+export const HarIngenArbeidsforhold = meta.story({
     args: {
-        ...ForSvangerskapspenger.args,
+        ...ForSvangerskapspenger.input.args,
         appOrigin: 'foreldrepengesoknad',
         aktiveArbeidsforhold: [],
     },
-};
+});
 
-export const ForForeldrepengerMedFrilansoppdrag: Story = {
+export const ForForeldrepengerMedFrilansoppdrag = meta.story({
     args: {
-        ...ForForeldrepenger.args,
+        ...ForForeldrepenger.input.args,
         frilansoppdrag: DEFAULT_FRILANSOPPDRAG,
     },
-};
+});
 
-export const ForForeldrepengerMedSelvstendigNæring: Story = {
+export const ForForeldrepengerMedSelvstendigNæring = meta.story({
     args: {
-        ...ForForeldrepenger.args,
+        ...ForForeldrepenger.input.args,
         registrerteNæringer: DEFAULT_SELVSTENDIG_NÆRING,
     },
-};
+});
 
-export const ForForeldrepengerMedAndreInntekter: Story = {
+export const ForForeldrepengerMedAndreInntekter = meta.story({
     args: {
-        ...ForForeldrepenger.args,
+        ...ForForeldrepenger.input.args,
         andreInntektskilder: DEFAULT_ANDRE_INNTEKTSKILDER,
     },
-};
+});

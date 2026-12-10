@@ -1,20 +1,17 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { action } from 'storybook/actions';
 
+import preview from '../../.storybook/preview';
 import { ErrorPage } from './ErrorPage';
 
-const meta = {
+const meta = preview.meta({
     title: 'ErrorPage',
     component: ErrorPage,
-} satisfies Meta<typeof ErrorPage>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         appName: 'engangsstonad',
         errorMessage: 'Kall mot url: ‘/hjelpemidler/barnebriller/api/vilkarsgrunnlag’ feilet,  At S.kallFeilet',
         retryCallback: action('button-click'),
     },
-};
+});

@@ -1,13 +1,13 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { saker } from 'storybookData/saker/saker';
 
 import { withQueryClient } from '@navikt/fp-utils-test';
 
+import preview from '../../../.storybook/preview';
 import { OversiktRoutes } from '../../routes/routes';
 import { DinSakHeader } from './Header';
 
-const meta = {
+const meta = preview.meta({
     title: 'DinSakHeader',
     component: DinSakHeader,
     decorators: [withQueryClient],
@@ -20,16 +20,13 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<typeof DinSakHeader>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const DefaultDinSakHeader: Story = {
+export const DefaultDinSakHeader = meta.story({
     args: {
         sak: {
             ...saker.foreldrepenger[0]!,
             ytelse: 'FORELDREPENGER',
         },
     },
-};
+});

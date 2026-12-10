@@ -1,10 +1,10 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { StrictMode } from 'react';
 import { MemoryRouter } from 'react-router';
 
+import preview from '../.storybook/preview';
 import { AppContainer } from './AppContainer';
 
-const meta = {
+const meta = preview.meta({
     title: 'AppContainer',
     component: AppContainer,
     render: () => {
@@ -16,11 +16,8 @@ const meta = {
             </StrictMode>
         );
     },
-} satisfies Meta;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
+export const FpEllerEsVeiviser = meta.story();
 
-export const FpEllerEsVeiviser: Story = {};
-
-export const FpEllerEsVeiviserMockaStønadskvoterOgSatser: Story = {};
+export const FpEllerEsVeiviserMockaStønadskvoterOgSatser = meta.story();

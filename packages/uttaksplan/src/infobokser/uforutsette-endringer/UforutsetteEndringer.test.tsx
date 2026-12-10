@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 
 import * as stories from './UforutsetteEndringer.stories';
@@ -20,16 +19,16 @@ const {
     FødselMorOgMedmorKunMedmorHarRett,
     FødselMorOgMedmorKunMedmorHarRettPrematur,
     FødselMorOgMedmorKunMorHarRett,
-} = composeStories(stories);
+} = stories;
 
 describe('<UforutsetteEndringer>', () => {
     it('skal gi kortet et tilgjengelig navn fra den synlige tittelen', async () => {
-        render(<FødselMorOgFarBeggeHarRett />);
+        render(<FødselMorOgFarBeggeHarRett.Component />);
         expect(await screen.findByRole('region', { name: 'Uforutsette endringer' })).toBeInTheDocument();
     });
     //MorOgFar
     it('skal vise info for mor og far adopsjon hvor begge har rett', async () => {
-        render(<AdopsjonMorOgFarBeggeHarRett />);
+        render(<AdopsjonMorOgFarBeggeHarRett.Component />);
 
         expect(await screen.findByText('Uforutsette endringer')).toBeInTheDocument();
         expect(screen.getByText('Hvis du blir syk i din periode med foreldrepenger')).toBeInTheDocument();
@@ -48,7 +47,7 @@ describe('<UforutsetteEndringer>', () => {
     });
 
     it('skal vise info for mor og far adopsjon hvor kun mor har rett', async () => {
-        render(<AdopsjonMorOgFarKunMorHarRett />);
+        render(<AdopsjonMorOgFarKunMorHarRett.Component />);
 
         expect(await screen.findByText('Uforutsette endringer')).toBeInTheDocument();
         expect(screen.getByText('Hvis du blir syk når du har foreldrepenger')).toBeInTheDocument();
@@ -67,7 +66,7 @@ describe('<UforutsetteEndringer>', () => {
     });
 
     it('mor og far fødsel hvor begge har rett', async () => {
-        render(<FødselMorOgFarBeggeHarRett />);
+        render(<FødselMorOgFarBeggeHarRett.Component />);
 
         expect(await screen.findByText('Uforutsette endringer')).toBeInTheDocument();
 
@@ -90,7 +89,7 @@ describe('<UforutsetteEndringer>', () => {
     });
 
     it('mor og far fødsel hvor barnet er født prematurt', async () => {
-        render(<FødselMorOgFarPrematur />);
+        render(<FødselMorOgFarPrematur.Component />);
 
         expect(await screen.findByText('Uforutsette endringer')).toBeInTheDocument();
         expect(screen.getByText('Barnet blir født før 33. svangerskapsuke')).toBeInTheDocument();
@@ -116,7 +115,7 @@ describe('<UforutsetteEndringer>', () => {
     });
 
     it('mor og far fødsel hvor kun mor har rett', async () => {
-        render(<FødselMorOgFarKunMorHarRett />);
+        render(<FødselMorOgFarKunMorHarRett.Component />);
 
         expect(await screen.findByText('Uforutsette endringer')).toBeInTheDocument();
 
@@ -130,7 +129,7 @@ describe('<UforutsetteEndringer>', () => {
     });
 
     it('mor og far fødsel hvor kun far har rett', async () => {
-        render(<FødselMorOgFarKunFarHarRett />);
+        render(<FødselMorOgFarKunFarHarRett.Component />);
 
         expect(await screen.findByText('Uforutsette endringer')).toBeInTheDocument();
 
@@ -148,7 +147,7 @@ describe('<UforutsetteEndringer>', () => {
     });
 
     it('mor og far fødsel hvor kun far har rett og barnet er født prematurt', async () => {
-        render(<FødselMorOgFarKunFarHarRettPrematur />);
+        render(<FødselMorOgFarKunFarHarRettPrematur.Component />);
 
         expect(await screen.findByText('Uforutsette endringer')).toBeInTheDocument();
         expect(screen.queryByText('Hvis barnet er innlagt på sykehus')).not.toBeInTheDocument();
@@ -158,7 +157,7 @@ describe('<UforutsetteEndringer>', () => {
 
     // Mor og medmor
     it('mor og medmor fødsel hvor begge har rett', async () => {
-        render(<FødselMorOgMedmorBeggeHarRett />);
+        render(<FødselMorOgMedmorBeggeHarRett.Component />);
 
         expect(await screen.findByText('Uforutsette endringer')).toBeInTheDocument();
 
@@ -172,7 +171,7 @@ describe('<UforutsetteEndringer>', () => {
     });
 
     it('mor og medmor fødsel hvor kun mor har rett', async () => {
-        render(<FødselMorOgMedmorKunMorHarRett />);
+        render(<FødselMorOgMedmorKunMorHarRett.Component />);
 
         expect(await screen.findByText('Uforutsette endringer')).toBeInTheDocument();
 
@@ -186,7 +185,7 @@ describe('<UforutsetteEndringer>', () => {
     });
 
     it('mor og medmor fødsel hvor kun medmor har rett', async () => {
-        render(<FødselMorOgMedmorKunMedmorHarRett />);
+        render(<FødselMorOgMedmorKunMedmorHarRett.Component />);
 
         expect(await screen.findByText('Uforutsette endringer')).toBeInTheDocument();
 
@@ -204,7 +203,7 @@ describe('<UforutsetteEndringer>', () => {
     });
 
     it('mor og medmor fødsel hvor kun medmor har rett og barnet er født prematurt', async () => {
-        render(<FødselMorOgMedmorKunMedmorHarRettPrematur />);
+        render(<FødselMorOgMedmorKunMedmorHarRettPrematur.Component />);
 
         expect(await screen.findByText('Uforutsette endringer')).toBeInTheDocument();
         expect(screen.queryByText('Hvis barnet er innlagt på sykehus')).not.toBeInTheDocument();
@@ -214,7 +213,7 @@ describe('<UforutsetteEndringer>', () => {
 
     // Far og far
     it('far og far fødsel hvor begge har rett', async () => {
-        render(<FødselFarOgFarBeggeHarRett />);
+        render(<FødselFarOgFarBeggeHarRett.Component />);
 
         expect(await screen.findByText('Uforutsette endringer')).toBeInTheDocument();
 
@@ -232,7 +231,7 @@ describe('<UforutsetteEndringer>', () => {
     });
 
     it('far og far fødsel hvor kun far har rett', async () => {
-        render(<FødselFarOgFarKunFarHarRett />);
+        render(<FødselFarOgFarKunFarHarRett.Component />);
 
         expect(await screen.findByText('Uforutsette endringer')).toBeInTheDocument();
 
@@ -250,7 +249,7 @@ describe('<UforutsetteEndringer>', () => {
     });
 
     it('far og far fødsel hvor kun medfar har rett', async () => {
-        render(<FødselFarOgFarKunMedfarHarRett />);
+        render(<FødselFarOgFarKunMedfarHarRett.Component />);
 
         expect(await screen.findByText('Uforutsette endringer')).toBeInTheDocument();
 
@@ -269,7 +268,7 @@ describe('<UforutsetteEndringer>', () => {
 
     // Aleneomsorg
     it('alenemor fødsel', async () => {
-        render(<FødselMorAleneomsorg />);
+        render(<FødselMorAleneomsorg.Component />);
 
         expect(await screen.findByText('Uforutsette endringer')).toBeInTheDocument();
 
@@ -283,7 +282,7 @@ describe('<UforutsetteEndringer>', () => {
     });
 
     it('alenefar fødsel', async () => {
-        render(<FødselFarAleneomsorg />);
+        render(<FødselFarAleneomsorg.Component />);
 
         expect(await screen.findByText('Uforutsette endringer')).toBeInTheDocument();
 

@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/SvpDataContext';
@@ -9,15 +8,14 @@ import { Attachment } from '@navikt/fp-types';
 
 import * as stories from './SkjemaSteg.stories';
 
-const { SkalIkkeFeileOpplasting, MedVedlegg, MedToTilrettelegginger, ErTypeFrilans, KanMaxHaToVedlegg } =
-    composeStories(stories);
+const { SkalIkkeFeileOpplasting, MedVedlegg, MedToTilrettelegginger, ErTypeFrilans, KanMaxHaToVedlegg } = stories;
 
 describe('<SkjemaSteg>', () => {
     it('skal vise feilmelding når en ikke har lastet opp minst ett vedlegg', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
         await SkalIkkeFeileOpplasting.run({
-            args: { ...SkalIkkeFeileOpplasting.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
+            args: { ...SkalIkkeFeileOpplasting.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
         });
 
         expect(await screen.findByText('Søknad om svangerskapspenger')).toBeInTheDocument();

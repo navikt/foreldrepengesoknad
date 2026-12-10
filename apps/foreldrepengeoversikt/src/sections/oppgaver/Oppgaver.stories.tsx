@@ -1,13 +1,13 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { HttpResponse, http } from 'msw';
 import { MemoryRouter } from 'react-router';
 
 import { withQueryClient } from '@navikt/fp-utils-test';
 
+import preview from '../../../.storybook/preview';
 import { API_URLS } from '../../api/queries.ts';
 import { Oppgaver } from './Oppgaver';
 
-const meta = {
+const meta = preview.meta({
     title: 'Oppgaver',
     component: Oppgaver,
     decorators: [withQueryClient],
@@ -18,12 +18,9 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<typeof Oppgaver>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.minidialog, () =>
@@ -40,9 +37,9 @@ export const Default: Story = {
     args: {
         saksnummer: '352011079',
     },
-};
+});
 
-export const FeilIMinidialogApiKall: Story = {
+export const FeilIMinidialogApiKall = meta.story({
     beforeEach({ msw }) {
         msw.use(http.get(API_URLS.minidialog, () => new HttpResponse(null, { status: 400 })));
     },
@@ -50,4 +47,4 @@ export const FeilIMinidialogApiKall: Story = {
     args: {
         saksnummer: '352011079',
     },
-};
+});

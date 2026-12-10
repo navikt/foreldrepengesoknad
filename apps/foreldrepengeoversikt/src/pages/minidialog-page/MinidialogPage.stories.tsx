@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { HttpResponse, delay, http } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { saker } from 'storybookData/saker/saker';
@@ -7,11 +6,12 @@ import { søkerinfo } from 'storybookData/sokerinfo/sokerinfo.ts';
 import { TilbakekrevingUttalelseOppgave_fpoversikt } from '@navikt/fp-types';
 import { withQueryClient } from '@navikt/fp-utils-test';
 
+import preview from '../../../.storybook/preview';
 import { API_URLS } from '../../api/queries.ts';
 import { OversiktRoutes } from './../../routes/routes';
 import { MinidialogPage } from './MinidialogPage';
 
-const meta = {
+const meta = preview.meta({
     title: 'MinidialogPage',
     component: MinidialogPage,
     decorators: [withQueryClient],
@@ -27,12 +27,9 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<typeof MinidialogPage>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     beforeEach({ msw }) {
         msw.use(
             // I produksjon er saker-spørringa alt henta (og dermed alltid ferdig) før
@@ -54,9 +51,9 @@ export const Default: Story = {
             http.post(API_URLS.ettersend, () => new HttpResponse(null, { status: 200 })),
         );
     },
-};
+});
 
-export const FeilVedHentingAvMinidialog: Story = {
+export const FeilVedHentingAvMinidialog = meta.story({
     beforeEach({ msw }) {
         let antallKall = 0;
         msw.use(
@@ -76,9 +73,9 @@ export const FeilVedHentingAvMinidialog: Story = {
             http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
         );
     },
-};
+});
 
-export const FeilVedBakgrunnshentingAvMinidialog: Story = {
+export const FeilVedBakgrunnshentingAvMinidialog = meta.story({
     beforeEach({ msw }) {
         let antallKall = 0;
         msw.use(
@@ -99,4 +96,4 @@ export const FeilVedBakgrunnshentingAvMinidialog: Story = {
             http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
         );
     },
-};
+});

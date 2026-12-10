@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/PlanleggerDataContext';
@@ -8,13 +7,13 @@ import { DDMMYYYY_DATE_FORMAT, ISO_DATE_FORMAT } from '@navikt/fp-constants';
 
 import * as stories from './OmBarnetSteg.stories';
 
-const { AleneforsørgerFar, FlereForsørgereMorOgMor } = composeStories(stories);
+const { AleneforsørgerFar, FlereForsørgereMorOgMor } = stories;
 
 describe('<OmBarnetPlanleggerSteg>', () => {
     it('skal velge at barnet ikke er født for far som aleneforsørger', async () => {
         const gåTilNesteSide = vi.fn();
 
-        const utils = render(<AleneforsørgerFar gåTilNesteSide={gåTilNesteSide} />);
+        const utils = render(<AleneforsørgerFar.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findAllByText('Barnet')).toHaveLength(2);
 
@@ -48,7 +47,7 @@ describe('<OmBarnetPlanleggerSteg>', () => {
     it('skal velge at barnet ikke er født for far som aleneforsørger, termindato har vært', async () => {
         const gåTilNesteSide = vi.fn();
 
-        const utils = render(<AleneforsørgerFar gåTilNesteSide={gåTilNesteSide} />);
+        const utils = render(<AleneforsørgerFar.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findAllByText('Barnet')).toHaveLength(2);
 
@@ -83,7 +82,7 @@ describe('<OmBarnetPlanleggerSteg>', () => {
     it('skal velge at barnet er født for far som aleneforsørger', async () => {
         const gåTilNesteSide = vi.fn();
 
-        const utils = render(<AleneforsørgerFar gåTilNesteSide={gåTilNesteSide} />);
+        const utils = render(<AleneforsørgerFar.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findAllByText('Barnet')).toHaveLength(2);
 
@@ -125,7 +124,7 @@ describe('<OmBarnetPlanleggerSteg>', () => {
 
         vi.setSystemTime(new Date('2024-01-01'));
 
-        const utils = render(<AleneforsørgerFar gåTilNesteSide={gåTilNesteSide} />);
+        const utils = render(<AleneforsørgerFar.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findAllByText('Barnet')).toHaveLength(2);
 
@@ -165,7 +164,7 @@ describe('<OmBarnetPlanleggerSteg>', () => {
     it('skal velge adopsjon for far som aleneforsørger', async () => {
         const gåTilNesteSide = vi.fn();
 
-        const utils = render(<AleneforsørgerFar gåTilNesteSide={gåTilNesteSide} />);
+        const utils = render(<AleneforsørgerFar.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findAllByText('Barnet')).toHaveLength(2);
 
@@ -200,7 +199,7 @@ describe('<OmBarnetPlanleggerSteg>', () => {
     });
 
     it('skal ikke kunne velge adopsjon for mor og medmor', async () => {
-        render(<FlereForsørgereMorOgMor />);
+        render(<FlereForsørgereMorOgMor.Component />);
 
         expect(await screen.findAllByText('Barnet')).toHaveLength(2);
 

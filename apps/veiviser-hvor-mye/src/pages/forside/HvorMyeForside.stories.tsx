@@ -1,18 +1,15 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { HvorMyeRoutes } from 'appData/routes';
 import { MemoryRouter } from 'react-router';
 
+import preview from '../../../.storybook/preview';
 import { HvorMyeForside } from './HvorMyeForside';
 
-const meta = {
+const meta = preview.meta({
     title: 'hvorMye/HvorMyeForside',
     component: HvorMyeForside,
-} satisfies Meta<typeof HvorMyeForside>;
-export default meta;
+});
 
-type Story = StoryObj;
-
-export const Default: Story = {
+export const Default = meta.story({
     render: () => {
         return (
             <MemoryRouter initialEntries={[HvorMyeRoutes.ARBEIDSSITUASJON]}>
@@ -20,4 +17,4 @@ export const Default: Story = {
             </MemoryRouter>
         );
     },
-};
+});

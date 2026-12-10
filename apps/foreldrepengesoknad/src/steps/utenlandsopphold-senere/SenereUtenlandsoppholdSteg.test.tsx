@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { fireEvent, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/FpDataContext';
@@ -10,7 +9,7 @@ import { UtenlandsoppholdPeriode } from '@navikt/fp-types';
 
 import * as stories from './SenereUtenlandsoppholdSteg.stories';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 describe('<SenereUtenlandsoppholdSteg>', () => {
     it('skal fylle ut fremtidig utenlandsopphold og gå videre til inntektsinformasjon', async () => {
@@ -18,7 +17,7 @@ describe('<SenereUtenlandsoppholdSteg>', () => {
         const mellomlagreSøknadOgNaviger = vi.fn();
         await Default.run({
             args: {
-                ...Default.args,
+                ...Default.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -64,7 +63,7 @@ describe('<SenereUtenlandsoppholdSteg>', () => {
         const mellomlagreSøknadOgNaviger = vi.fn();
         await Default.run({
             args: {
-                ...Default.args,
+                ...Default.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -88,7 +87,7 @@ describe('<SenereUtenlandsoppholdSteg>', () => {
         const mellomlagreSøknadOgNaviger = vi.fn();
         await Default.run({
             args: {
-                ...Default.args,
+                ...Default.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
                 utenlandsopphold: {

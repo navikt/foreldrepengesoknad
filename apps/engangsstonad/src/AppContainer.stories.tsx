@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { ContextDataType } from 'appData/EsDataContext';
 import { Path } from 'appData/paths';
 import { API_URLS } from 'appData/queries';
@@ -8,6 +7,7 @@ import { MemoryRouter } from 'react-router';
 
 import { EsPersonopplysningerDto_fpoversikt } from '@navikt/fp-types';
 
+import preview from '../.storybook/preview';
 import { AppContainer } from './AppContainer';
 
 const KVITTERING = {
@@ -34,7 +34,7 @@ const HANDLERS = [
     http.post(API_URLS.sendVedlegg, () => new HttpResponse(null, { status: 200 })),
 ];
 
-const meta = {
+const meta = preview.meta({
     title: 'Applikasjon - Engangsstønad (AppContainer)',
     component: AppContainer,
     render: () => {
@@ -44,12 +44,9 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const SøkerErKvinne: Story = {
+export const SøkerErKvinne = meta.story({
     beforeEach({ msw }) {
         msw.use(
             ...HANDLERS,
@@ -57,9 +54,9 @@ export const SøkerErKvinne: Story = {
             http.get(API_URLS.mellomlagring, () => new HttpResponse(null, { status: 204 })),
         );
     },
-};
+});
 
-export const MellomlagringFeiler: Story = {
+export const MellomlagringFeiler = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.mellomlagring, () => new HttpResponse(null, { status: 500 })),
@@ -68,9 +65,9 @@ export const MellomlagringFeiler: Story = {
             http.get(API_URLS.mellomlagring, () => new HttpResponse(null, { status: 204 })),
         );
     },
-};
+});
 
-export const SøkerErKvinneMedMellomlagretData: Story = {
+export const SøkerErKvinneMedMellomlagretData = meta.story({
     beforeEach({ msw }) {
         msw.use(
             ...HANDLERS,
@@ -87,9 +84,9 @@ export const SøkerErKvinneMedMellomlagretData: Story = {
             ),
         );
     },
-};
+});
 
-export const SøkerErMann: Story = {
+export const SøkerErMann = meta.story({
     beforeEach({ msw }) {
         msw.use(
             ...HANDLERS,
@@ -107,4 +104,4 @@ export const SøkerErMann: Story = {
             http.get(API_URLS.mellomlagring, () => new HttpResponse(null, { status: 204 })),
         );
     },
-};
+});

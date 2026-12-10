@@ -1,32 +1,29 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { action } from 'storybook/actions';
 
+import preview from '../../.storybook/preview';
 import { RegisterdataUtdatert } from './RegisterdataUtdatert';
 
-const meta = {
+const meta = preview.meta({
     title: 'pages/RegisterdataUtdatert',
     component: RegisterdataUtdatert,
     args: {
         slettMellomlagringOgLastSidePåNytt: action('button-click'),
     },
-} satisfies Meta;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Svangerskapspenger: Story = {
+export const Svangerskapspenger = meta.story({
     args: {
         appName: 'svangerskapspengesoknad',
     },
-};
-export const Foreldrepenger: Story = {
+});
+export const Foreldrepenger = meta.story({
     args: {
         appName: 'foreldrepengesoknad',
     },
-};
+});
 
-export const Engangsstønad: Story = {
+export const Engangsstønad = meta.story({
     args: {
         appName: 'engangsstonad',
     },
-};
+});

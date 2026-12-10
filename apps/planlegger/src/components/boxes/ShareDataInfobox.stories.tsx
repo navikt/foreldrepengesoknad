@@ -1,17 +1,13 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '../../../.storybook/preview';
 import { ShareDataInfobox } from './ShareDataInfobox';
 
-const meta = {
+const meta = preview.meta({
     title: 'components/ShareDataInfobox',
     component: ShareDataInfobox,
-} satisfies Meta<typeof ShareDataInfobox>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         erAlenesøker: true,
     },
-};
+});

@@ -1,9 +1,9 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { action } from 'storybook/actions';
 
+import preview from '../../.storybook/preview';
 import { UtenlandsoppholdPanel } from './UtenlandsoppholdPanel';
 
-const meta = {
+const meta = preview.meta({
     component: UtenlandsoppholdPanel,
     args: {
         saveOnNext: action('saveOnNext'),
@@ -17,12 +17,9 @@ const meta = {
             control: { type: 'radio' },
         },
     },
-} satisfies Meta<typeof UtenlandsoppholdPanel>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         stepConfig: [
             {
@@ -38,4 +35,4 @@ export const Default: Story = {
         ],
         stønadstype: 'Engangsstønad',
     },
-};
+});

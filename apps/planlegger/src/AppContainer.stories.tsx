@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { API_URLS } from 'appData/queries';
 import { HttpResponse, http } from 'msw';
 import { StrictMode } from 'react';
@@ -6,6 +5,7 @@ import { MemoryRouter } from 'react-router';
 
 import { KontoBeregningResultatDto } from '@navikt/fp-types';
 
+import preview from '../.storybook/preview';
 import { AppContainer } from './AppContainer';
 
 const STØNADSKVOTER = {
@@ -59,7 +59,7 @@ const STØNADSKVOTER = {
     },
 } satisfies KontoBeregningResultatDto;
 
-const meta = {
+const meta = preview.meta({
     title: 'AppContainer',
     component: AppContainer,
 
@@ -91,17 +91,14 @@ const meta = {
             </StrictMode>
         );
     },
-} satisfies Meta;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const DefaultMockaStønadskvoterOgSatser: Story = {
-    ...Default,
+export const DefaultMockaStønadskvoterOgSatser = meta.story({
+    ...Default.input,
 
     beforeEach({ msw }) {
         msw.use(http.post(API_URLS.konto, () => HttpResponse.json(STØNADSKVOTER)));
     },
-};
+});

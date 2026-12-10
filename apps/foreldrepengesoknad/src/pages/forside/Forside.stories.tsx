@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { Action, FpDataContext } from 'appData/FpDataContext';
 import { SøknadRoutes } from 'appData/routes';
 import { ComponentProps } from 'react';
@@ -13,6 +12,7 @@ import {
 } from '@navikt/fp-types';
 import { withQueryClient } from '@navikt/fp-utils-test';
 
+import preview from '../../../.storybook/preview';
 import { Forside } from './Forside';
 
 const promiseAction = () => () => {
@@ -223,7 +223,7 @@ type StoryArgs = {
     onDispatch?: (action: Action) => void;
 } & ComponentProps<typeof Forside>;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'pages/Forside',
     component: Forside,
     decorators: [withQueryClient],
@@ -236,12 +236,9 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         harGodkjentVilkår: false,
         saker: [],
@@ -249,207 +246,207 @@ export const Default: Story = {
         oppdaterSøknadsmetadata: action('button-click'),
         mellomlagreSøknadOgNaviger: promiseAction(),
     },
-};
+});
 
-export const HarAlleredeLestOgForstått: Story = {
+export const HarAlleredeLestOgForstått = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         harGodkjentVilkår: true,
     },
-};
+});
 
-export const HarOpprettetFPSakFødselMedBarnetIPDL: Story = {
+export const HarOpprettetFPSakFødselMedBarnetIPDL = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         saker: [sakOpprettetFødsel],
         søkerInfo: getSøkerinfoMedBarn([ettBarn]),
     },
-};
+});
 
-export const HarFPSakUnderBehandlingTermin: Story = {
+export const HarFPSakUnderBehandlingTermin = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         saker: [sakUnderBehandlingTermin],
     },
-};
+});
 
-export const HarEndringssøknadUnderBehandlingAdopsjonBarnIPDL: Story = {
+export const HarEndringssøknadUnderBehandlingAdopsjonBarnIPDL = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         saker: [erEndringssøknadUnderBehandlingAdopsjon],
         søkerInfo: getSøkerinfoMedBarn([ettBarn]),
     },
-};
+});
 
-export const HarAvsluttetFPSak: Story = {
+export const HarAvsluttetFPSak = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         saker: [sakAvsluttet],
         søkerInfo: getSøkerinfoMedBarn([ettBarn]),
     },
-};
+});
 
-export const HarFlereSaker: Story = {
+export const HarFlereSaker = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         saker: [sakOpprettetFødsel, { ...sakUnderBehandlingTermin, saksnummer: '555555' }],
         søkerInfo: getSøkerinfoMedBarn([ettBarn]),
     },
-};
+});
 
-export const HarSakFødselUtenBarnIPDL: Story = {
+export const HarSakFødselUtenBarnIPDL = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         saker: [sakUtenBarnFødsel],
     },
-};
+});
 
-export const HarSakAdopsjonUtenBarnIPDL: Story = {
+export const HarSakAdopsjonUtenBarnIPDL = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         saker: [sakEttBarnAdopsjon],
     },
-};
+});
 
-export const HarSakAdopsjonMedBarnIPDL: Story = {
+export const HarSakAdopsjonMedBarnIPDL = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         saker: [sakEttBarnAdopsjon],
         søkerInfo: getSøkerinfoMedBarn([ettBarn]),
     },
-};
+});
 
-export const HarSakFødselTvillinger: Story = {
+export const HarSakFødselTvillinger = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         saker: [sakMedTvillinger],
         søkerInfo: getSøkerinfoMedBarn([ettBarn, annetBarnSammeDato]),
     },
-};
+});
 
-export const HarSakFødselTrillinger: Story = {
+export const HarSakFødselTrillinger = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         saker: [sakMedTrillinger],
         søkerInfo: getSøkerinfoMedBarn([ettBarn, annetBarnSammeDato, tredjeBarnSammeDato]),
     },
-};
+});
 
-export const HarIngenSakerOgEttBarn: Story = {
+export const HarIngenSakerOgEttBarn = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         saker: [],
         søkerInfo: getSøkerinfoMedBarn([levendeBarn]),
     },
-};
+});
 
-export const HarIngenSakerOgTvillinger: Story = {
+export const HarIngenSakerOgTvillinger = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         saker: [],
         søkerInfo: getSøkerinfoMedBarn([levendeBarn, levendeTvilling]),
     },
-};
+});
 
-export const HarIngenSakerOgEttDødtBarn: Story = {
+export const HarIngenSakerOgEttDødtBarn = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         saker: [],
         søkerInfo: getSøkerinfoMedBarn([dødtBarn]),
     },
-};
+});
 
-export const HarIngenSakerOgToDødeTvillinger: Story = {
+export const HarIngenSakerOgToDødeTvillinger = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         saker: [],
         søkerInfo: getSøkerinfoMedBarn([dødtBarn, dødTvilling]),
     },
-};
+});
 
-export const HarIngenSakerOgEtDødfødtBarn: Story = {
+export const HarIngenSakerOgEtDødfødtBarn = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         saker: [],
         søkerInfo: getSøkerinfoMedBarn([dødfødtBarn]),
     },
-};
+});
 
-export const HarIngenSakerOgToDødfødteBarn: Story = {
+export const HarIngenSakerOgToDødfødteBarn = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         saker: [],
         søkerInfo: getSøkerinfoMedBarn([dødfødtBarn, dødfødtBarn]),
     },
-};
+});
 
-export const HarIngenSakerMedEnLevendeOgEnDødfødtTvilling: Story = {
+export const HarIngenSakerMedEnLevendeOgEnDødfødtTvilling = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         saker: [],
         søkerInfo: getSøkerinfoMedBarn([levendeBarn, dødfødtBarn]),
     },
-};
+});
 
-export const HarIngenSakerMedEnLevendeOgEnDødTvilling: Story = {
+export const HarIngenSakerMedEnLevendeOgEnDødTvilling = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         saker: [],
         søkerInfo: getSøkerinfoMedBarn([levendeBarn, dødTvilling]),
     },
-};
+});
 
-export const HarSakMedEnLevendeOgEnDødfødtTvilling: Story = {
+export const HarSakMedEnLevendeOgEnDødfødtTvilling = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         saker: [sakMedTvillinger],
         søkerInfo: getSøkerinfoMedBarn([levendeBarn, dødfødtBarn]),
     },
-};
+});
 
-export const HarSakMedEtDødtBarn: Story = {
+export const HarSakMedEtDødtBarn = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         saker: [sakOpprettetFødsel],
         søkerInfo: getSøkerinfoMedBarn([dødtBarn]),
     },
-};
+});
 
-export const HarSakAdopsjonMedEtDødtBarn: Story = {
+export const HarSakAdopsjonMedEtDødtBarn = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         saker: [sakEttBarnAdopsjon],
         søkerInfo: getSøkerinfoMedBarn([dødtBarn]),
     },
-};
+});
 
-export const HarSakMedOppgittBarnTvillingerAlleLever: Story = {
+export const HarSakMedOppgittBarnTvillingerAlleLever = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         saker: [getSakMedTvillinger(['1', '2'])],
         søkerInfo: getSøkerinfoMedBarn([levendeBarn, levendeTvilling]),
     },
-};
+});
 
-export const HarSakMedOppgittBarnMedEnLevendeOgEnDødfødtTvilling: Story = {
+export const HarSakMedOppgittBarnMedEnLevendeOgEnDødfødtTvilling = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         saker: [getSakMedTvillinger(['1'])],
         søkerInfo: getSøkerinfoMedBarn([levendeBarn, dødfødtBarn]),
     },
-};
+});
 
-export const HarSakMedTrillingerEnErDød: Story = {
+export const HarSakMedTrillingerEnErDød = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         saker: [sakMedTrillinger],
         søkerInfo: getSøkerinfoMedBarn([ettBarn, annetBarnSammeDato, dødfødtBarn]),
     },
-};
+});
 
-export const HarSakPåTerminSomSkalKoblesMedFødtPDLBarnFødtInnenTerminMinus17uker: Story = {
+export const HarSakPåTerminSomSkalKoblesMedFødtPDLBarnFødtInnenTerminMinus17uker = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         saker: [sakUnderBehandlingTermin],
         søkerInfo: getSøkerinfoMedBarn([
             {
@@ -463,11 +460,11 @@ export const HarSakPåTerminSomSkalKoblesMedFødtPDLBarnFødtInnenTerminMinus17u
             },
         ]),
     },
-};
+});
 
-export const HarSakPåTerminSomSkalKoblesMedFødtPDLBarnFødtInnenTerminPlus6uker: Story = {
+export const HarSakPåTerminSomSkalKoblesMedFødtPDLBarnFødtInnenTerminPlus6uker = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         saker: [sakUnderBehandlingTermin],
         søkerInfo: getSøkerinfoMedBarn([
             {
@@ -481,11 +478,11 @@ export const HarSakPåTerminSomSkalKoblesMedFødtPDLBarnFødtInnenTerminPlus6uke
             },
         ]),
     },
-};
+});
 
-export const HarSakPåTerminSomIkkeSkalKoblesMedPDLBarnFødtForTidlig: Story = {
+export const HarSakPåTerminSomIkkeSkalKoblesMedPDLBarnFødtForTidlig = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         saker: [sakUnderBehandlingTermin],
         søkerInfo: getSøkerinfoMedBarn([
             {
@@ -499,11 +496,11 @@ export const HarSakPåTerminSomIkkeSkalKoblesMedPDLBarnFødtForTidlig: Story = {
             },
         ]),
     },
-};
+});
 
-export const HarSakPåTerminSomIkkeSkalKoblesMedMedPDLBarnFødtForSent: Story = {
+export const HarSakPåTerminSomIkkeSkalKoblesMedMedPDLBarnFødtForSent = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         saker: [sakUnderBehandlingTermin],
         søkerInfo: getSøkerinfoMedBarn([
             {
@@ -517,4 +514,4 @@ export const HarSakPåTerminSomIkkeSkalKoblesMedMedPDLBarnFødtForSent: Story = 
             },
         ]),
     },
-};
+});

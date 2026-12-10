@@ -1,15 +1,14 @@
 import { StrollerIcon } from '@navikt/aksel-icons';
-import { StoryObj } from '@storybook/react-vite';
 import { MemoryRouter } from 'react-router';
 
 import { Tag, VStack } from '@navikt/ds-react';
 
+import preview from '../../../.storybook/preview';
 import { LenkePanel } from './LenkePanel';
 
 // NOTE til Tor. Vet ikke om det jeg driver med her er blasfemi for en Storybook entusiast, men syntes det var litt kjekt å kunne se alle variantene i ett view.
-const meta = {
+const meta = preview.meta({
     title: 'LenkePanel',
-    component: LenkePanel,
     render: () => {
         return (
             <MemoryRouter>
@@ -65,11 +64,6 @@ const meta = {
             </MemoryRouter>
         );
     },
-};
-export default meta;
+});
 
-type Story = StoryObj;
-
-export const Default: Story = {
-    args: {},
-};
+export const Default = meta.story();

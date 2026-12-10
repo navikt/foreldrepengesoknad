@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { API_URLS } from 'api/queries';
 import { Action, ContextDataType, FpDataContext } from 'appData/FpDataContext';
 import { SøknadRoutes } from 'appData/routes';
@@ -21,6 +20,7 @@ import {
 } from '@navikt/fp-types';
 import { withQueryClient } from '@navikt/fp-utils-test';
 
+import preview from '../../../.storybook/preview';
 import { ManglendeVedlegg } from './ManglendeVedlegg';
 
 const promiseAction = () => () => {
@@ -132,7 +132,7 @@ type StoryArgs = {
     gåTilNesteSide?: (action: Action) => void;
 } & ComponentProps<typeof ManglendeVedlegg>;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steps/ManglendeVedlegg',
     component: ManglendeVedlegg,
     decorators: [withQueryClient],
@@ -183,10 +183,7 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 const arbeidsforholdMorJobber80Prosent = [
     {
@@ -198,7 +195,7 @@ const arbeidsforholdMorJobber80Prosent = [
     },
 ];
 
-export const Termindatodokumentasjon: Story = {
+export const Termindatodokumentasjon = meta.story({
     args: {
         søkerInfo: defaultSøkerinfo,
         barn: {
@@ -210,11 +207,11 @@ export const Termindatodokumentasjon: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const Omsorgsovertakelsedokumentasjon: Story = {
+export const Omsorgsovertakelsedokumentasjon = meta.story({
     args: {
-        ...Termindatodokumentasjon.args,
+        ...Termindatodokumentasjon.input.args,
         situasjon: 'adopsjon',
         barn: {
             antallBarn: 1,
@@ -224,9 +221,9 @@ export const Omsorgsovertakelsedokumentasjon: Story = {
             fødselsdatoer: ['2022-01-01'],
         },
     },
-};
+});
 
-export const Aleneomsorgdokumentasjon: Story = {
+export const Aleneomsorgdokumentasjon = meta.story({
     args: {
         søkerInfo: defaultSøkerinfo,
         annenForelder: {
@@ -238,9 +235,9 @@ export const Aleneomsorgdokumentasjon: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const HarAndreInntektskilderMilitærtjeneste: Story = {
+export const HarAndreInntektskilderMilitærtjeneste = meta.story({
     args: {
         søkerInfo: defaultSøkerinfo,
         arbeidsforholdOgInntekt: {
@@ -264,9 +261,9 @@ export const HarAndreInntektskilderMilitærtjeneste: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const HarAndreInntektskilderEtterlønn: Story = {
+export const HarAndreInntektskilderEtterlønn = meta.story({
     args: {
         søkerInfo: defaultSøkerinfo,
         arbeidsforholdOgInntekt: {
@@ -289,9 +286,9 @@ export const HarAndreInntektskilderEtterlønn: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const FarSøkerMorJobberMerEnn75ProsentMåIkkeDokumentereArbeid: Story = {
+export const FarSøkerMorJobberMerEnn75ProsentMåIkkeDokumentereArbeid = meta.story({
     args: {
         søkerInfo: {
             ...defaultSøkerinfoFar,
@@ -334,9 +331,9 @@ export const FarSøkerMorJobberMerEnn75ProsentMåIkkeDokumentereArbeid: Story = 
             ),
         );
     },
-};
+});
 
-export const FarSøkerMorJobberMindreEnn75ProsentMåDokumentereArbeid: Story = {
+export const FarSøkerMorJobberMindreEnn75ProsentMåDokumentereArbeid = meta.story({
     args: {
         søkerInfo: {
             ...defaultSøkerinfoFar,
@@ -384,10 +381,10 @@ export const FarSøkerMorJobberMindreEnn75ProsentMåDokumentereArbeid: Story = {
             ),
         );
     },
-};
+});
 
-export const MorsArbeidMedTregOpplasting: Story = {
-    args: FarSøkerMorJobberMindreEnn75ProsentMåDokumentereArbeid.args,
+export const MorsArbeidMedTregOpplasting = meta.story({
+    args: FarSøkerMorJobberMindreEnn75ProsentMåDokumentereArbeid.input.args,
     beforeEach({ msw }) {
         msw.use(
             http.post(
@@ -400,9 +397,9 @@ export const MorsArbeidMedTregOpplasting: Story = {
             }),
         );
     },
-};
+});
 
-export const FarSøkerMorMåIkkeDokumentereArbeidMåDokumenterUtdanning: Story = {
+export const FarSøkerMorMåIkkeDokumentereArbeidMåDokumenterUtdanning = meta.story({
     args: {
         søkerInfo: defaultSøkerinfoFar,
         rolle: 'far',
@@ -436,9 +433,9 @@ export const FarSøkerMorMåIkkeDokumentereArbeidMåDokumenterUtdanning: Story =
             }),
         );
     },
-};
+});
 
-export const BareFarHarRettSøkerMorJobberMerEnn75ProsentMåIkkeDokumentereArbeid: Story = {
+export const BareFarHarRettSøkerMorJobberMerEnn75ProsentMåIkkeDokumentereArbeid = meta.story({
     args: {
         søkerInfo: {
             ...defaultSøkerinfoFar,
@@ -485,9 +482,9 @@ export const BareFarHarRettSøkerMorJobberMerEnn75ProsentMåIkkeDokumentereArbei
             ),
         );
     },
-};
+});
 
-export const FarTarUtFedrekvoteEtterFødselUtenSamtidigMåDokumentereMorsSykdomEllerInnleggelse: Story = {
+export const FarTarUtFedrekvoteEtterFødselUtenSamtidigMåDokumentereMorsSykdomEllerInnleggelse = meta.story({
     args: {
         søkerInfo: {
             ...defaultSøkerinfoFar,
@@ -519,11 +516,11 @@ export const FarTarUtFedrekvoteEtterFødselUtenSamtidigMåDokumentereMorsSykdomE
             ),
         );
     },
-};
+});
 
-export const FarTarUtFedrekvoteFørTerminUtenSamtidigMåIkkeDokumentereMorsSykdomEllerInnleggelse: Story = {
+export const FarTarUtFedrekvoteFørTerminUtenSamtidigMåIkkeDokumentereMorsSykdomEllerInnleggelse = meta.story({
     args: {
-        ...FarTarUtFedrekvoteEtterFødselUtenSamtidigMåDokumentereMorsSykdomEllerInnleggelse.args,
+        ...FarTarUtFedrekvoteEtterFødselUtenSamtidigMåDokumentereMorsSykdomEllerInnleggelse.input.args,
         barn: {
             antallBarn: 1,
             type: BarnType.UFØDT,
@@ -541,13 +538,13 @@ export const FarTarUtFedrekvoteFørTerminUtenSamtidigMåIkkeDokumentereMorsSykdo
             },
         ],
     },
-};
+});
 
 // Regresjonstest: uttaksplanen krev ikkje dokumentasjon, men det ligg framleis eit manuelt
 // opplasta vedlegg i context (t.d. etter at brukaren endra planen). Steget skal då framleis
 // vere synleg slik at «Endre svar» frå oppsummeringa ikkje navigerer til eit steg utanfor
 // steglista og kastar «Ingen valgte steg funnet».
-export const KreverIngenDokumentasjonMenHarOpplastetVedlegg: Story = {
+export const KreverIngenDokumentasjonMenHarOpplastetVedlegg = meta.story({
     args: {
         søkerInfo: defaultSøkerinfo,
         erEndringssøknad: false,
@@ -570,4 +567,4 @@ export const KreverIngenDokumentasjonMenHarOpplastetVedlegg: Story = {
             ],
         },
     },
-};
+});

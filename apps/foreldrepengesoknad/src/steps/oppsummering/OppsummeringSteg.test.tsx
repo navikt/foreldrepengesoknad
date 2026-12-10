@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/FpDataContext';
@@ -36,7 +35,7 @@ const {
     EndringssøknadMorHarLagtInnPerioderForFar,
     EndringssøknadMedUendredePerioderForFar,
     EndringssøknadMorHarSlettetSisteDelAvUttaket,
-} = composeStories(stories);
+} = stories;
 
 describe('<Oppsummering>', () => {
     afterEach(() => {
@@ -53,7 +52,7 @@ describe('<Oppsummering>', () => {
     it('Skal bekrefte vilkårene og sende inn søknad', async () => {
         const sendSøknad = vi.fn();
 
-        await Default.run({ args: { ...Default.args, sendSøknad } });
+        await Default.run({ args: { ...Default.composed.args, sendSøknad } });
 
         expect(screen.queryByText('Du må bekrefte at du har oppgitt riktige opplysninger')).not.toBeInTheDocument();
 
@@ -75,7 +74,7 @@ describe('<Oppsummering>', () => {
     });
 
     it('Skal vise informasjon om barnet, men har ikke info om andre foreldre eller arbeidsforhold', () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(screen.getAllByText('Barnet')).toHaveLength(2);
         const barnetDiv = getCardDiv(screen.getAllByText('Barnet')[1]!);
@@ -98,7 +97,7 @@ describe('<Oppsummering>', () => {
     });
 
     it('Skal vise informasjon om farskapserklæring', () => {
-        render(<MorMedAnnenForelderUgift />);
+        render(<MorMedAnnenForelderUgift.Component />);
 
         expect(screen.getAllByText('Den andre forelderen')).toHaveLength(2);
         const denAndreForelderenDiv = getCardDiv(screen.getAllByText('Den andre forelderen')[1]!);
@@ -126,7 +125,7 @@ describe('<Oppsummering>', () => {
     });
 
     it('Skal vise riktig informasjon om aleneomsorg', () => {
-        render(<MorMedAleneOmsorg />);
+        render(<MorMedAleneOmsorg.Component />);
 
         expect(screen.getAllByText('Den andre forelderen')).toHaveLength(2);
         const denAndreForelderenDiv = getCardDiv(screen.getAllByText('Den andre forelderen')[1]!);
@@ -144,7 +143,7 @@ describe('<Oppsummering>', () => {
     });
 
     it('Skal vise riktig informasjon om aleneomsorg og info om farskapserklæring', () => {
-        render(<FarMedAleneOmsorg />);
+        render(<FarMedAleneOmsorg.Component />);
 
         expect(screen.getAllByText('Den andre forelderen')).toHaveLength(2);
         const denAndreForelderenDiv = getCardDiv(screen.getAllByText('Den andre forelderen')[1]!);
@@ -162,7 +161,7 @@ describe('<Oppsummering>', () => {
     });
 
     it('Skal vise informasjon om adoptert barn', async () => {
-        render(<MorMedAdoptertBarn />);
+        render(<MorMedAdoptertBarn.Component />);
 
         expect(await screen.findAllByText('Oppsummering')).toHaveLength(2);
 
@@ -181,7 +180,7 @@ describe('<Oppsummering>', () => {
     });
 
     it('Skal vise informasjon om utenlandsopphold', async () => {
-        render(<MorMedUtenlandsopphold />);
+        render(<MorMedUtenlandsopphold.Component />);
 
         expect(await screen.findAllByText('Oppsummering')).toHaveLength(2);
         await userEvent.click(screen.getAllByText('Bo i utlandet')[1]!);
@@ -205,7 +204,7 @@ describe('<Oppsummering>', () => {
     });
 
     it('Skal vise informasjon om arbeidsforhold og andre inntekter', async () => {
-        render(<MorMedArbeidsforholdOgAndreInntekter />);
+        render(<MorMedArbeidsforholdOgAndreInntekter.Component />);
 
         expect(await screen.findAllByText('Arbeidsforhold og inntekt')).toHaveLength(2);
         expect(
@@ -222,7 +221,7 @@ describe('<Oppsummering>', () => {
     });
 
     it('Skal vise landnavn og ikke landkode for jobb i utlandet', async () => {
-        render(<MorMedAndreInntekterJobbIUtlandet />);
+        render(<MorMedAndreInntekterJobbIUtlandet.Component />);
 
         expect(await screen.findAllByText('Oppsummering')).toHaveLength(2);
         await userEvent.click(screen.getAllByText('Andre inntekter')[1]!);
@@ -295,7 +294,7 @@ describe('<Oppsummering>', () => {
 
     it('skal vise en gjenopprettingsside når uttaksplanen mangler', async () => {
         const gåTilNesteSide = vi.fn();
-        render(<ManglerUttaksplan gåTilNesteSide={gåTilNesteSide} />);
+        render(<ManglerUttaksplan.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(screen.getByRole('heading', { name: 'Planen din mangler' })).toBeInTheDocument();
         expect(screen.getByText('Du må fullføre planen før du kan se oppsummeringen.')).toBeInTheDocument();
@@ -312,7 +311,7 @@ describe('<Oppsummering>', () => {
     it('skal sende brukeren til planen når innsendingen stoppes fordi planen mangler perioder', async () => {
         const gåTilNesteSide = vi.fn();
         await ManglerUttaksperioderVedInnsending.run({
-            args: { ...ManglerUttaksperioderVedInnsending.args, gåTilNesteSide },
+            args: { ...ManglerUttaksperioderVedInnsending.composed.args, gåTilNesteSide },
         });
 
         await userEvent.click(
@@ -335,7 +334,7 @@ describe('<Oppsummering>', () => {
     });
 
     it('Skal vise "Foreldrepenger uten aktivitetskrav" når mor er ufør', async () => {
-        render(<FarMedUførMorUgift />);
+        render(<FarMedUførMorUgift.Component />);
 
         const dinPlanDiv = getCardDiv(screen.getByText('Din plan'));
         const periodeRow = await screen.findByText('Onsdag 24.11.21 - tirsdag 14.12.21');
@@ -351,7 +350,7 @@ describe('<Oppsummering>', () => {
     });
 
     it('Skal vise avslått periode som trekker dager som «Trekte dager», ikke som uttak', async () => {
-        render(<FarMedUførMorUgiftMedTaptPeriode />);
+        render(<FarMedUførMorUgiftMedTaptPeriode.Component />);
 
         const dinPlanDiv = getCardDiv(screen.getByText('Din plan'));
         const periodeRow = await dinPlanDiv.findByText('Onsdag 08.06.22 - tirsdag 21.06.22');
@@ -362,7 +361,7 @@ describe('<Oppsummering>', () => {
     });
 
     it('Skal vise informasjon om at mor har rett til foreldrepenger i EØS', async () => {
-        render(<FarMedMorSomHarRettIEØS />);
+        render(<FarMedMorSomHarRettIEØS.Component />);
 
         expect(await screen.findAllByText('Oppsummering')).toHaveLength(2);
 
@@ -412,7 +411,7 @@ describe('<Oppsummering>', () => {
     });
 
     it('Skal vise informasjon om at mor har hatt opphold men ikke rett til foreldrepenger i EØS', async () => {
-        render(<FarMedMorSomHarRettIEØS />);
+        render(<FarMedMorSomHarRettIEØS.Component />);
 
         expect(await screen.findAllByText('Oppsummering')).toHaveLength(2);
 
@@ -451,7 +450,7 @@ describe('<Oppsummering>', () => {
     });
 
     it('Skal vise informasjon om at mor har rett til foreldrepenger i Norge og ikke vise info om EØS eller uføretrygd', async () => {
-        render(<FarMedMorSomHarRettINorge />);
+        render(<FarMedMorSomHarRettINorge.Component />);
 
         expect(await screen.findAllByText('Oppsummering')).toHaveLength(2);
 
@@ -483,7 +482,12 @@ describe('<Oppsummering>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        render(<Default gåTilNesteSide={gåTilNesteSide} mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger} />);
+        render(
+            <Default.Component
+                gåTilNesteSide={gåTilNesteSide}
+                mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger}
+            />,
+        );
 
         expect(await screen.findAllByText('Oppsummering')).toHaveLength(2);
         await userEvent.click(screen.getByText('Forrige steg'));
@@ -503,7 +507,7 @@ describe('<Oppsummering>', () => {
         const mellomlagreSøknadOgNaviger = vi.fn();
 
         render(
-            <ErEndringssøknad
+            <ErEndringssøknad.Component
                 gåTilNesteSide={gåTilNesteSide}
                 mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger}
             />,
@@ -676,7 +680,7 @@ describe('<Oppsummering>', () => {
 
     it('Skal ikke vise samtidig uttak når annen part har ferie i perioden', async () => {
         render(
-            <FarMedMorSomHarRettINorge
+            <FarMedMorSomHarRettINorge.Component
                 uttaksplan={[
                     {
                         fom: '2022-04-13',
@@ -703,7 +707,7 @@ describe('<Oppsummering>', () => {
 
     it('Skal vise samtidig uttak for begge foreldre selv om bare én har oppgitt prosent, men ikke når bare søker har uttak', async () => {
         render(
-            <FarMedMorSomHarRettINorge
+            <FarMedMorSomHarRettINorge.Component
                 uttaksplan={[
                     {
                         fom: '2022-03-30',
@@ -739,7 +743,7 @@ describe('<Oppsummering>', () => {
     });
     it('Skal vise registrert valg om flerbarnsdager selv om perioden ikke lenger er samtidig uttak', async () => {
         render(
-            <FarMedMorSomHarRettINorge
+            <FarMedMorSomHarRettINorge.Component
                 barn={{ type: BarnType.FØDT, fødselsdatoer: ['2021-03-15'], antallBarn: 2 }}
                 uttaksplan={[
                     {

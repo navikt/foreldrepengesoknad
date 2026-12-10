@@ -1,16 +1,12 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '../../../.storybook/preview';
 import { Step } from './Step';
 
-const meta = {
+const meta = preview.meta({
     title: 'step/Step',
     component: Step,
-} satisfies Meta<typeof Step>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         steps: [
             { id: 'test', label: 'Om Barnet', isSelected: false },
@@ -19,4 +15,4 @@ export const Default: Story = {
         ],
         children: <>Her er det noe kult innhold</>,
     },
-};
+});

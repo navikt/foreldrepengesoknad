@@ -1,41 +1,38 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { action } from 'storybook/actions';
 
+import preview from '../../.storybook/preview';
 import { StepButtons } from './StepButtons';
 
-const meta = {
+const meta = preview.meta({
     component: StepButtons,
-} satisfies Meta<typeof StepButtons>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const VisNeste: Story = {
+export const VisNeste = meta.story({
     args: {
         isNextButtonVisible: true,
         isSendButton: false,
         isDisabledAndLoading: false,
         goToPreviousStep: action('button-click'),
     },
-};
+});
 
-export const SkjulNeste: Story = {
+export const SkjulNeste = meta.story({
     args: {
-        ...VisNeste.args,
+        ...VisNeste.input.args,
         isNextButtonVisible: false,
     },
-};
+});
 
-export const SendSøknaden: Story = {
+export const SendSøknaden = meta.story({
     args: {
-        ...VisNeste.args,
+        ...VisNeste.input.args,
         isSendButton: true,
     },
-};
+});
 
-export const IsDisabledAndLoading: Story = {
+export const IsDisabledAndLoading = meta.story({
     args: {
-        ...VisNeste.args,
+        ...VisNeste.input.args,
         isDisabledAndLoading: true,
     },
-};
+});

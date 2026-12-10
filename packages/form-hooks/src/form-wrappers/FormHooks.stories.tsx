@@ -1,9 +1,9 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import dayjs from 'dayjs';
 import { useForm } from 'react-hook-form';
 
 import { Alert, BodyShort, Checkbox, HStack, Heading, Label, Radio, VStack } from '@navikt/ds-react';
 
+import preview from '../../.storybook/preview';
 import { RhfCheckbox } from './RhfCheckbox';
 import { RhfCheckboxGroup } from './RhfCheckboxGroup';
 import { RhfCombobox } from './RhfCombobox';
@@ -198,10 +198,9 @@ const FormHooksStory = () => {
     );
 };
 
-const meta = {
+const meta = preview.meta({
     title: 'FormHooks',
     component: FormHooksStory,
-} satisfies Meta;
-export default meta;
+});
 
-export const VisFormkomponenter: StoryObj = {};
+export const VisFormkomponenter = meta.story();

@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { Action, ContextDataType, SvpDataContext } from 'appData/SvpDataContext';
 import { SøknadRoute, TILRETTELEGGING_PARAM, addTilretteleggingIdToRoute } from 'appData/routes';
 import { ComponentProps } from 'react';
@@ -9,6 +8,7 @@ import { DelivisTilretteleggingPeriodeType, DelvisTilrettelegging, IngenTilrette
 
 import { EksternArbeidsforholdDto_fpoversikt } from '@navikt/fp-types';
 
+import preview from '../../../.storybook/preview';
 import { PerioderSteg } from './PerioderSteg';
 
 const TILRETTELEGGING_ID = '263929546-6215-9868-5127-161910165730101';
@@ -95,7 +95,7 @@ type StoryArgs = {
     valgtTilretteleggingId?: string;
 } & ComponentProps<typeof PerioderSteg>;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steps/PerioderSteg',
     component: PerioderSteg,
     render: ({
@@ -131,12 +131,9 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         arbeidsforhold: DEFAULT_ARBEIDSFORHOLD,
         harRegistrertNæring: false,
@@ -149,11 +146,11 @@ export const Default: Story = {
             behovForTilretteleggingFom: '2023-09-01',
         } satisfies DelvisTilrettelegging,
     },
-};
+});
 
-export const FremTilFødselsdato: Story = {
+export const FremTilFødselsdato = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         tilrettelegging: {
             type: 'delvis',
             delvisTilretteleggingPeriodeType: DelivisTilretteleggingPeriodeType.VARIERTE_PERIODER,
@@ -165,11 +162,11 @@ export const FremTilFødselsdato: Story = {
             fødselsdato: '2023-02-18',
         },
     },
-};
+});
 
-export const FlereStillinger: Story = {
+export const FlereStillinger = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         valgtTilretteleggingId: ANNEN_TILRETTELEGGING_ID,
         valgteArbeidsforhold: [ANNEN_TILRETTELEGGING_ID],
         tilrettelegging: {
@@ -178,4 +175,4 @@ export const FlereStillinger: Story = {
             delvisTilretteleggingPeriodeType: DelivisTilretteleggingPeriodeType.VARIERTE_PERIODER,
         } satisfies DelvisTilrettelegging,
     },
-};
+});

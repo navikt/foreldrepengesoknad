@@ -1,51 +1,48 @@
 import { TasklistStartIcon } from '@navikt/aksel-icons';
-import { Meta, StoryObj } from '@storybook/react-vite';
 
+import preview from '../../.storybook/preview';
 import { Infobox } from './Infobox';
 
-const meta = {
+const meta = preview.meta({
     title: 'components/Infobox',
     component: Infobox,
-} satisfies Meta<typeof Infobox>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         header: <div>Dette er en header</div>,
         children: <div>Dette er et barn</div>,
         color: 'blue',
     },
-};
+});
 
-export const GråttPanel: Story = {
+export const GråttPanel = meta.story({
     args: {
         header: <div>Dette er en header</div>,
         children: <div>Dette er et barn</div>,
         color: 'gray',
     },
-};
+});
 
-export const MedIkon: Story = {
+export const MedIkon = meta.story({
     args: {
         header: <div>Dette er en header</div>,
         children: <div>Dette er et barn</div>,
         icon: <TasklistStartIcon height={28} width={28} color="#236B7D" aria-hidden />,
         color: 'blue',
     },
-};
-export const UtenHeaderMedIkon: Story = {
+});
+export const UtenHeaderMedIkon = meta.story({
     args: {
         children: <div>Dette er et barn</div>,
         icon: <TasklistStartIcon height={28} width={28} color="#236B7D" aria-hidden />,
         color: 'blue',
     },
-};
+});
 
-export const UtenHeaderUtenIkon: Story = {
+export const UtenHeaderUtenIkon = meta.story({
     args: {
         children: <div>Dette er et barn</div>,
         color: 'blue',
     },
-};
+});

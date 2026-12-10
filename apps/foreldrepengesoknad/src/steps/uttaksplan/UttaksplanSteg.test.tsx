@@ -1,4 +1,4 @@
-import { composeStories } from '@storybook/react-vite';
+import { composeStory } from '@storybook/react-vite';
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/FpDataContext';
@@ -22,13 +22,13 @@ const {
     FødselMorOgFarBeggeHarRettOverførtFraPlanlegger,
     FødselFarAleneOmOmsorgKunAnnenPartsPerioder,
     FødselFarSøkerEtterAtMorHarSøkt,
-} = composeStories(stories);
+} = stories;
 
 describe('<UttaksplanSteg>', () => {
     // Storybook avmonterer en story først når neste story kjøres. Uten dette står den siste storyen
     // montert når jsdom rives ned, og ventende timere (f.eks. i Aksel Tabs) feiler med «window is not defined».
     afterAll(async () => {
-        await FødselMorOgFarBeggeHarRett.load();
+        await composeStory({}, {}).load();
     });
 
     describe('automatisk justering i endringssøknad før fødsel', () => {
@@ -56,7 +56,7 @@ describe('<UttaksplanSteg>', () => {
 
             await FødselFarBeggeHarRettStarterPåTermin.run({
                 args: {
-                    ...FødselFarBeggeHarRettStarterPåTermin.args,
+                    ...FødselFarBeggeHarRettStarterPåTermin.composed.args,
                     erEndringssøknad: true,
                     harJustertUttakVedFødsel: true,
                     gåTilNesteSide,
@@ -94,7 +94,7 @@ describe('<UttaksplanSteg>', () => {
 
             await FødselFarBeggeHarRettStarterPåTermin.run({
                 args: {
-                    ...FødselFarBeggeHarRettStarterPåTermin.args,
+                    ...FødselFarBeggeHarRettStarterPåTermin.composed.args,
                     erEndringssøknad: true,
                     gåTilNesteSide,
                     uttaksplan: [
@@ -125,7 +125,7 @@ describe('<UttaksplanSteg>', () => {
 
             await FødselFarBeggeHarRettStarterPåTermin.run({
                 args: {
-                    ...FødselFarBeggeHarRettStarterPåTermin.args,
+                    ...FødselFarBeggeHarRettStarterPåTermin.composed.args,
                     erEndringssøknad: true,
                     harJustertUttakVedFødsel: true,
                     gåTilNesteSide,
@@ -159,7 +159,7 @@ describe('<UttaksplanSteg>', () => {
 
         await FødselMorOgFarBeggeHarRett.run({
             args: {
-                ...FødselMorOgFarBeggeHarRett.args,
+                ...FødselMorOgFarBeggeHarRett.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -198,7 +198,7 @@ describe('<UttaksplanSteg>', () => {
 
         await FødselFarSøkerEtterAtMorHarSøkt.run({
             args: {
-                ...FødselFarSøkerEtterAtMorHarSøkt.args,
+                ...FødselFarSøkerEtterAtMorHarSøkt.composed.args,
                 gåTilNesteSide,
                 uttaksplan: [
                     {
@@ -229,7 +229,7 @@ describe('<UttaksplanSteg>', () => {
 
         await FødselFarSøkerEtterAtMorHarSøkt.run({
             args: {
-                ...FødselFarSøkerEtterAtMorHarSøkt.args,
+                ...FødselFarSøkerEtterAtMorHarSøkt.composed.args,
                 gåTilNesteSide,
                 uttaksplan: [
                     {
@@ -259,7 +259,7 @@ describe('<UttaksplanSteg>', () => {
 
         await FødselMorOgFarBeggeHarRettAnnenPartTomtVedtak.run({
             args: {
-                ...FødselMorOgFarBeggeHarRettAnnenPartTomtVedtak.args,
+                ...FødselMorOgFarBeggeHarRettAnnenPartTomtVedtak.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -288,7 +288,7 @@ describe('<UttaksplanSteg>', () => {
 
         await FødselMorOgFarBeggeHarRett.run({
             args: {
-                ...FødselMorOgFarBeggeHarRett.args,
+                ...FødselMorOgFarBeggeHarRett.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -322,7 +322,7 @@ describe('<UttaksplanSteg>', () => {
 
         await FødselMorOgFarBeggeHarRett.run({
             args: {
-                ...FødselMorOgFarBeggeHarRett.args,
+                ...FødselMorOgFarBeggeHarRett.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -363,7 +363,7 @@ describe('<UttaksplanSteg>', () => {
 
         await FødselMorOgFarBeggeHarRett.run({
             args: {
-                ...FødselMorOgFarBeggeHarRett.args,
+                ...FødselMorOgFarBeggeHarRett.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -404,7 +404,7 @@ describe('<UttaksplanSteg>', () => {
 
         await NySøknadFørVedtakMedEksisterendeSak.run({
             args: {
-                ...NySøknadFørVedtakMedEksisterendeSak.args,
+                ...NySøknadFørVedtakMedEksisterendeSak.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -430,7 +430,7 @@ describe('<UttaksplanSteg>', () => {
 
         await NySøknadFørVedtakMedEksisterendeSak.run({
             args: {
-                ...NySøknadFørVedtakMedEksisterendeSak.args,
+                ...NySøknadFørVedtakMedEksisterendeSak.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
                 erEndringssøknad: true,
@@ -449,12 +449,12 @@ describe('<UttaksplanSteg>', () => {
 
         await NySøknadFørVedtakMedEksisterendeSak.run({
             args: {
-                ...NySøknadFørVedtakMedEksisterendeSak.args,
+                ...NySøknadFørVedtakMedEksisterendeSak.composed.args,
                 gåTilNesteSide,
                 erEndringssøknad: true,
                 opprinneligUttaksplan: {
-                    saksnummer: NySøknadFørVedtakMedEksisterendeSak.args.valgtEksisterendeSaksnr!,
-                    perioder: NySøknadFørVedtakMedEksisterendeSak.args.uttaksplan!,
+                    saksnummer: NySøknadFørVedtakMedEksisterendeSak.composed.args.valgtEksisterendeSaksnr!,
+                    perioder: NySøknadFørVedtakMedEksisterendeSak.composed.args.uttaksplan!,
                 },
             },
         });
@@ -477,7 +477,7 @@ describe('<UttaksplanSteg>', () => {
 
     it('skal stoppe endringssøknad når bruker bare har lagt til ferie etter eksisterende uttak', async () => {
         const gåTilNesteSide = vi.fn();
-        const eksisterendePlan = NySøknadFørVedtakMedEksisterendeSak.args.uttaksplan!;
+        const eksisterendePlan = NySøknadFørVedtakMedEksisterendeSak.composed.args.uttaksplan!;
         const ferie: UttakPeriodeDto = {
             fom: '2024-09-23',
             tom: '2024-09-27',
@@ -486,7 +486,7 @@ describe('<UttaksplanSteg>', () => {
 
         await NySøknadFørVedtakMedEksisterendeSak.run({
             args: {
-                ...NySøknadFørVedtakMedEksisterendeSak.args,
+                ...NySøknadFørVedtakMedEksisterendeSak.composed.args,
                 gåTilNesteSide,
                 erEndringssøknad: true,
                 uttaksplan: [...eksisterendePlan, ferie],
@@ -508,7 +508,7 @@ describe('<UttaksplanSteg>', () => {
 
     it('TFP-7005: skal kunne gå videre i endringssøknad når ferie legges over eksisterende uttak', async () => {
         const gåTilNesteSide = vi.fn();
-        const [foreldrepengerFørFødsel, mødrekvote] = NySøknadFørVedtakMedEksisterendeSak.args.uttaksplan!;
+        const [foreldrepengerFørFødsel, mødrekvote] = NySøknadFørVedtakMedEksisterendeSak.composed.args.uttaksplan!;
         const ferie: UttakPeriodeDto = {
             fom: '2024-09-16',
             tom: '2024-09-20',
@@ -517,7 +517,7 @@ describe('<UttaksplanSteg>', () => {
 
         await NySøknadFørVedtakMedEksisterendeSak.run({
             args: {
-                ...NySøknadFørVedtakMedEksisterendeSak.args,
+                ...NySøknadFørVedtakMedEksisterendeSak.composed.args,
                 gåTilNesteSide,
                 erEndringssøknad: true,
                 uttaksplan: [foreldrepengerFørFødsel!, { ...mødrekvote!, tom: '2024-09-13' }, ferie],
@@ -540,7 +540,7 @@ describe('<UttaksplanSteg>', () => {
 
         await FødselFarAleneOmOmsorgKunAnnenPartsPerioder.run({
             args: {
-                ...FødselFarAleneOmOmsorgKunAnnenPartsPerioder.args,
+                ...FødselFarAleneOmOmsorgKunAnnenPartsPerioder.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -564,7 +564,7 @@ describe('<UttaksplanSteg>', () => {
 
         await FødselMorOgFarBeggeHarRettOverførtFraPlanlegger.run({
             args: {
-                ...FødselMorOgFarBeggeHarRettOverførtFraPlanlegger.args,
+                ...FødselMorOgFarBeggeHarRettOverførtFraPlanlegger.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -607,7 +607,7 @@ describe('<UttaksplanSteg>', () => {
         'avgrenser tilbakestilling til snapshot og skjult fordeling til gjenbruk: %s',
         async (gjenbruk) => {
             const onDispatch = vi.fn();
-            const args = NySøknadFørVedtakMedEksisterendeSak.args;
+            const args = NySøknadFørVedtakMedEksisterendeSak.composed.args;
             await NySøknadFørVedtakMedEksisterendeSak.run({
                 args: {
                     ...args,
@@ -657,7 +657,7 @@ describe('<UttaksplanSteg>', () => {
 
         await FødselMorOgFarBeggeHarRett.run({
             args: {
-                ...FødselMorOgFarBeggeHarRett.args,
+                ...FødselMorOgFarBeggeHarRett.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -678,7 +678,7 @@ describe('<UttaksplanSteg>', () => {
 
         await FødselFarBeggeHarRettStarterPåTermin.run({
             args: {
-                ...FødselFarBeggeHarRettStarterPåTermin.args,
+                ...FødselFarBeggeHarRettStarterPåTermin.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -723,7 +723,7 @@ describe('<UttaksplanSteg>', () => {
         'skal respektere annenPartRedigerbar=$annenPartRedigerbar for mor sine søkte perioder',
         async ({ annenPartRedigerbar, kanRedigere }) => {
             await FødselFarSøkerEtterAtMorHarSøkt.run({
-                args: { ...FødselFarSøkerEtterAtMorHarSøkt.args, annenPartRedigerbar },
+                args: { ...FødselFarSøkerEtterAtMorHarSøkt.composed.args, annenPartRedigerbar },
             });
 
             expect(await screen.findAllByText('Din plan med foreldrepenger')).toHaveLength(2);

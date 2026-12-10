@@ -1,10 +1,10 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { HttpResponse, http } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { søkerinfo } from 'storybookData/sokerinfo/sokerinfo.ts';
 
 import { withQueryClient } from '@navikt/fp-utils-test';
 
+import preview from '../../../.storybook/preview';
 import { API_URLS } from '../../api/queries.ts';
 import { OversiktRoutes } from '../../routes/routes';
 import { SakOppslag } from '../../types/SakOppslag';
@@ -15,12 +15,12 @@ interface QueryParamAwareEttersendingPage {
     skjematypeQueryParamValue?: string;
 }
 
-const meta: Meta<QueryParamAwareEttersendingPage> = {
+const meta = preview.type<{ args: QueryParamAwareEttersendingPage }>().meta({
     title: 'EttersendingPage',
     component: EttersendingPage,
     decorators: [withQueryClient],
     render: (props) => {
-        const { skjematypeQueryParamValue, ...rest } = props as QueryParamAwareEttersendingPage;
+        const { skjematypeQueryParamValue, ...rest } = props;
         const queryString = skjematypeQueryParamValue ? `?skjematype=${skjematypeQueryParamValue}` : '';
         return (
             <MemoryRouter initialEntries={[`/${OversiktRoutes.ETTERSEND}/1${queryString}`]}>
@@ -30,13 +30,9 @@ const meta: Meta<QueryParamAwareEttersendingPage> = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<typeof EttersendingPage>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const SkalIkkeFeileOpplasting: Story = {
+export const SkalIkkeFeileOpplasting = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.lastOppESVedlegg, () => {
@@ -64,9 +60,9 @@ export const SkalIkkeFeileOpplasting: Story = {
             svangerskapspenger: [],
         },
     },
-};
+});
 
-export const SkalFeileOpplasting: Story = {
+export const SkalFeileOpplasting = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.lastOppESVedlegg, () => {
@@ -75,10 +71,10 @@ export const SkalFeileOpplasting: Story = {
         );
     },
 
-    args: SkalIkkeFeileOpplasting.args,
-};
+    args: SkalIkkeFeileOpplasting.input.args,
+});
 
-export const SkalSendeEttersending: Story = {
+export const SkalSendeEttersending = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.lastOppESVedlegg, () => new HttpResponse(JSON.stringify('test-uuid'), { status: 200 })),
@@ -87,10 +83,10 @@ export const SkalSendeEttersending: Story = {
         );
     },
 
-    args: SkalIkkeFeileOpplasting.args,
-};
+    args: SkalIkkeFeileOpplasting.input.args,
+});
 
-export const SkalFeileInnsending: Story = {
+export const SkalFeileInnsending = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.lastOppESVedlegg, () => new HttpResponse(JSON.stringify('test-uuid'), { status: 200 })),
@@ -99,5 +95,5 @@ export const SkalFeileInnsending: Story = {
         );
     },
 
-    args: SkalIkkeFeileOpplasting.args,
-};
+    args: SkalIkkeFeileOpplasting.input.args,
+});

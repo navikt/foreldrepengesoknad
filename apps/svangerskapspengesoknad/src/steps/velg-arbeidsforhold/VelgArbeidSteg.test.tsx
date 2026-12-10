@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, renderHook, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataMap, ContextDataType, SvpDataContext, useContextComplete } from 'appData/SvpDataContext';
@@ -16,7 +15,7 @@ import nbMessages from '../../intl/nb_NO.json';
 import { VelgArbeidSteg } from './VelgArbeidSteg';
 import * as stories from './VelgArbeidSteg.stories';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 describe('<VelgArbeidSteg>', () => {
     it.each([
@@ -169,7 +168,7 @@ describe('<VelgArbeidSteg>', () => {
         };
 
         render(
-            <Default
+            <Default.Component
                 gåTilNesteSide={gåTilNesteSide}
                 valgteArbeidsforhold={['975326209', '990322244']}
                 tilretteleggingerVedlegg={{ '975326209': [vedlegg], '990322244': [vedlegg] }}
@@ -187,7 +186,7 @@ describe('<VelgArbeidSteg>', () => {
     });
 
     it('skal vise feilmelding hvis ingen arbeidsforhold er avhuket', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Søknad om svangerskapspenger')).toBeInTheDocument();
         expect(
@@ -206,7 +205,12 @@ describe('<VelgArbeidSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        render(<Default gåTilNesteSide={gåTilNesteSide} mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger} />);
+        render(
+            <Default.Component
+                gåTilNesteSide={gåTilNesteSide}
+                mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger}
+            />,
+        );
 
         expect(await screen.findByText('Sykehuset i Vestfold')).toBeInTheDocument();
 
@@ -235,7 +239,7 @@ describe('<VelgArbeidSteg>', () => {
     });
 
     it('skal ikke vise infoboks når kunn ett arbeidsforhold er valgt', async () => {
-        render(<Default />);
+        render(<Default.Component />);
         expect(await screen.findByText('Sykehuset i Vestfold')).toBeInTheDocument();
 
         await userEvent.click(screen.getByText('Sykehuset i Vestfold'));
@@ -244,7 +248,7 @@ describe('<VelgArbeidSteg>', () => {
     });
 
     it('skal vise infoboks når mer enn ett arbeidsforhold er valgt', async () => {
-        render(<Default />);
+        render(<Default.Component />);
         expect(await screen.findByText('Sykehuset i Vestfold')).toBeInTheDocument();
 
         await userEvent.click(screen.getByText('Sykehuset i Vestfold'));
@@ -258,7 +262,7 @@ describe('<VelgArbeidSteg>', () => {
         const mellomlagreSøknadOgNaviger = vi.fn();
 
         render(
-            <Default
+            <Default.Component
                 gåTilNesteSide={gåTilNesteSide}
                 mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger}
                 valgteArbeidsforhold={['975326209', '990322244']}

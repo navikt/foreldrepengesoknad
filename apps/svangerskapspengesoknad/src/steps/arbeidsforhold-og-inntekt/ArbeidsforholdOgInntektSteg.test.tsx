@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { renderHook, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataMap, ContextDataType, SvpDataContext, useContextComplete } from 'appData/SvpDataContext';
@@ -15,7 +14,7 @@ import nbMessages from '../../intl/nb_NO.json';
 import { ArbeidsforholdOgInntektSteg } from './ArbeidsforholdOgInntektSteg';
 import * as stories from './ArbeidsforholdOgInntektSteg.stories';
 
-const { Default, MedFrilansoppdrag } = composeStories(stories);
+const { Default, MedFrilansoppdrag } = stories;
 
 describe('<ArbeidsforholdOgInntektSteg>', () => {
     beforeEach(() => {
@@ -42,7 +41,7 @@ describe('<ArbeidsforholdOgInntektSteg>', () => {
         const mellomlagreSøknadOgNaviger = vi.fn();
 
         await Default.run({
-            args: { ...Default.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
+            args: { ...Default.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
         });
 
         expect(await screen.findByText('Søknad om svangerskapspenger')).toBeInTheDocument();
@@ -113,7 +112,7 @@ describe('<ArbeidsforholdOgInntektSteg>', () => {
 
         await Default.run({
             args: {
-                ...Default.args,
+                ...Default.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
                 egenNæring: egenNæringFraInntektsstepper,

@@ -1,4 +1,3 @@
-import { composeStories, composeStory } from '@storybook/react-vite';
 import { focusManager } from '@tanstack/react-query';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -24,7 +23,7 @@ import { AppContainer, queryClient } from './AppContainer';
 import * as stories from './AppContainer.stories';
 import messages from './intl/nb_NO.json';
 
-const { SøkerErMann, SøkerErKvinne } = composeStories(stories);
+const { SøkerErMann, SøkerErKvinne } = stories;
 
 const PLANLEGGER_DATA =
     'eyJPTV9CQVJORVQiOnsiZXJGw7hkc2VsIjp0cnVlLCJhbnRhbGxCYXJuIjoiMSIsImVyQmFybmV0RsO4ZHQiOnRydWUsImbDuGRzZWxzZGF0byI6IjIwMjYtMDUtMDUiLCJ0ZXJtaW5kYXRvIjoiMjAyNi0wNS0wMiJ9LCJIVk9SX0xBTkdfUEVSSU9ERSI6eyJkZWtuaW5nc2dyYWQiOiIxMDAifSwiRk9SREVMSU5HIjp7ImFudGFsbERhZ2VyU8O4a2VyMSI6NjB9LCJVVFRBS1NQTEFOIjpbeyJmb20iOiIyMDI2LTA0LTE0IiwidG9tIjoiMjAyNi0wNS0wNCIsInPDuGtlciI6eyJmb3JlbGRlciI6Ik1PUiIsImtvbnRvVHlwZSI6IkZPUkVMRFJFUEVOR0VSX0bDmFJfRsOYRFNFTCIsImZsZXJiYXJuc2RhZ2VyIjpmYWxzZX19LHsiZm9tIjoiMjAyNi0wNS0wNSIsInRvbSI6IjIwMjYtMDgtMTciLCJzw7hrZXIiOnsiZm9yZWxkZXIiOiJNT1IiLCJrb250b1R5cGUiOiJNw5hEUkVLVk9URSIsImZsZXJiYXJuc2RhZ2VyIjpmYWxzZX19LHsiZm9tIjoiMjAyNi0wOC0xOCIsInRvbSI6IjIwMjYtMTEtMDkiLCJzw7hrZXIiOnsiZm9yZWxkZXIiOiJNT1IiLCJrb250b1R5cGUiOiJGRUxMRVNQRVJJT0RFIiwiZmxlcmJhcm5zZGFnZXIiOmZhbHNlfX0seyJmb20iOiIyMDI2LTExLTEwIiwidG9tIjoiMjAyNi0xMS0xMyIsInPDuGtlciI6eyJmb3JlbGRlciI6IkZBUl9NRURNT1IiLCJrb250b1R5cGUiOiJGRURSRUtWT1RFIiwiZmxlcmJhcm5zZGFnZXIiOmZhbHNlfX0seyJmb20iOiIyMDI2LTExLTE2IiwidG9tIjoiMjAyNi0xMS0yNyIsInPDuGtlciI6eyJmb3JlbGRlciI6Ik1PUiIsInV0c2V0dGVsc2XDhXJzYWsiOiJGRVJJRSIsImZsZXJiYXJuc2RhZ2VyIjpmYWxzZX19LHsiZm9tIjoiMjAyNi0xMS0zMCIsInRvbSI6IjIwMjctMDItMjIiLCJzw7hrZXIiOnsiZm9yZWxkZXIiOiJGQVJfTUVETU9SIiwia29udG9UeXBlIjoiRkVEUkVLVk9URSIsImZsZXJiYXJuc2RhZ2VyIjpmYWxzZX19LHsiZm9tIjoiMjAyNy0wMi0yMyIsInRvbSI6IjIwMjctMDMtMjIiLCJzw7hrZXIiOnsia29udG9UeXBlIjoiRkVMTEVTUEVSSU9ERSIsIm1vcnNBa3Rpdml0ZXQiOiJUUkVOR0VSX0hKRUxQIiwiZm9yZWxkZXIiOiJGQVJfTUVETU9SIiwiZmxlcmJhcm5zZGFnZXIiOmZhbHNlfX1dfQ==';
@@ -56,37 +55,30 @@ const importUrl = `/?${new URLSearchParams({
     ),
 })}`;
 
-const lagOppstartshistorie = (historie: typeof stories.SøkerErMann, url: string) => {
+const lagOppstartshistorie = (historie: Pick<typeof stories.SøkerErMann, 'extend'>, url: string) => {
     const lagreUtkast = vi.fn<(data: FpMellomlagretData) => void>();
     const slettUtkast = vi.fn();
-    const Historie = composeStory(
-        {
-            ...historie,
-            beforeEach: [
-                ...[historie.beforeEach ?? []].flat(),
-                ({ msw }) => {
-                    msw.use(
-                        http.post(API_URLS.mellomlagring, async ({ request }) => {
-                            lagreUtkast((await request.json()) as FpMellomlagretData);
-                            return new HttpResponse(null, { status: 200 });
-                        }),
-                        http.delete(API_URLS.mellomlagring, () => {
-                            slettUtkast();
-                            return new HttpResponse(null, { status: 200 });
-                        }),
-                    );
-                },
-            ],
-        },
-        {
-            ...stories.default,
-            render: () => (
-                <MemoryRouter initialEntries={[url]}>
-                    <AppContainer />
-                </MemoryRouter>
-            ),
-        },
-    );
+    const Historie = historie.extend({
+        beforeEach: [
+            ({ msw }) => {
+                msw.use(
+                    http.post(API_URLS.mellomlagring, async ({ request }) => {
+                        lagreUtkast((await request.json()) as FpMellomlagretData);
+                        return new HttpResponse(null, { status: 200 });
+                    }),
+                    http.delete(API_URLS.mellomlagring, () => {
+                        slettUtkast();
+                        return new HttpResponse(null, { status: 200 });
+                    }),
+                );
+            },
+        ],
+        render: () => (
+            <MemoryRouter initialEntries={[url]}>
+                <AppContainer />
+            </MemoryRouter>
+        ),
+    });
     return { Historie, lagreUtkast, slettUtkast };
 };
 
@@ -126,10 +118,8 @@ describe('<AppContainer>', () => {
         };
         let opprinneligPlan: UttakPeriodeDto[] | undefined;
         const { Historie, lagreUtkast } = lagOppstartshistorie(
-            {
-                ...stories.MedMellomlagretSøknad,
+            stories.MedMellomlagretSøknad.extend({
                 beforeEach: [
-                    ...[stories.MedMellomlagretSøknad.beforeEach ?? []].flat(),
                     async ({ msw }) => {
                         const lagret = await ky.get(API_URLS.mellomlagring).json<FpMellomlagretData>();
                         opprinneligPlan = lagret.UTTAKSPLAN;
@@ -162,7 +152,7 @@ describe('<AppContainer>', () => {
                         );
                     },
                 ],
-            },
+            }),
             route,
         );
         await Historie.run();
@@ -267,15 +257,13 @@ describe('<AppContainer>', () => {
         { name: 'HTTP error', response: () => new HttpResponse(null, { status: 500 }) },
     ])('shows the error page when fetching the existing plan fails with a $name', async ({ response }) => {
         const { Historie, lagreUtkast, slettUtkast } = lagOppstartshistorie(
-            {
-                ...stories.MedMellomlagretEndringssøknad,
+            stories.MedMellomlagretEndringssøknad.extend({
                 beforeEach: [
-                    ...[stories.MedMellomlagretEndringssøknad.beforeEach ?? []].flat(),
                     ({ msw }) => {
                         msw.use(http.post(API_URLS.uttaksplan, response));
                     },
                 ],
-            },
+            }),
             '/',
         );
         await Historie.run();
@@ -290,15 +278,13 @@ describe('<AppContainer>', () => {
 
     it('does not show the error page for a successful response without a plan', async () => {
         const { Historie } = lagOppstartshistorie(
-            {
-                ...stories.MedMellomlagretEndringssøknad,
+            stories.MedMellomlagretEndringssøknad.extend({
                 beforeEach: [
-                    ...[stories.MedMellomlagretEndringssøknad.beforeEach ?? []].flat(),
                     ({ msw }) => {
                         msw.use(http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })));
                     },
                 ],
-            },
+            }),
             '/',
         );
         await Historie.run();
@@ -323,18 +309,11 @@ describe('<AppContainer>', () => {
     });
 
     it('skal varsle skjermleser med alert når lagring feiler ved fortsett senere', async () => {
-        const Historie = composeStory(
-            {
-                ...stories.MedMellomlagretSøknad,
-                beforeEach: [
-                    ...[stories.MedMellomlagretSøknad.beforeEach ?? []].flat(),
-                    ({ msw }) => {
-                        msw.use(http.post(API_URLS.mellomlagring, () => new HttpResponse(null, { status: 400 })));
-                    },
-                ],
+        const Historie = stories.MedMellomlagretSøknad.extend({
+            beforeEach({ msw }) {
+                msw.use(http.post(API_URLS.mellomlagring, () => new HttpResponse(null, { status: 400 })));
             },
-            stories.default,
-        );
+        });
         await Historie.run();
 
         await userEvent.click(await screen.findByRole('button', { name: 'Fortsett senere' }));
@@ -394,10 +373,8 @@ describe('<AppContainer>', () => {
     it('skal ikke sjekke registerdata på nytt for opprinnelig grunnlag når vinduet får fokus', async () => {
         let returnerEndretPlan = false;
         const { Historie } = lagOppstartshistorie(
-            {
-                ...stories.MedMellomlagretSøknadPåAnnenForelder,
+            stories.MedMellomlagretSøknadPåAnnenForelder.extend({
                 beforeEach: [
-                    ...[stories.MedMellomlagretSøknadPåAnnenForelder.beforeEach ?? []].flat(),
                     ({ msw }) => {
                         msw.use(
                             http.post(API_URLS.uttaksplan, () => {
@@ -411,7 +388,7 @@ describe('<AppContainer>', () => {
                         );
                     },
                 ],
-            },
+            }),
             '/',
         );
         await Historie.run();
@@ -439,10 +416,8 @@ describe('<AppContainer>', () => {
         let hentSisteLagredeUtkast = false;
         let antallHentingerAvUtkast = 0;
         const { Historie, lagreUtkast } = lagOppstartshistorie(
-            {
-                ...stories.MedMellomlagretSøknadPåAnnenForelder,
+            stories.MedMellomlagretSøknadPåAnnenForelder.extend({
                 beforeEach: [
-                    ...[stories.MedMellomlagretSøknadPåAnnenForelder.beforeEach ?? []].flat(),
                     ({ msw }) => {
                         msw.use(
                             http.post(API_URLS.uttaksplan, async ({ request }) => {
@@ -465,7 +440,7 @@ describe('<AppContainer>', () => {
                         );
                     },
                 ],
-            },
+            }),
             '/',
         );
         await Historie.run();
@@ -665,26 +640,20 @@ describe('<AppContainer>', () => {
 
         await userEvent.click(screen.getByText('Neste steg'));
 
-        expect(
-            await screen.findAllByText('Du må oppgi om søknaden gjelder stebarnsadopsjon'),
-        ).not.toHaveLength(0);
+        expect(await screen.findAllByText('Du må oppgi om søknaden gjelder stebarnsadopsjon')).not.toHaveLength(0);
         expect(screen.getAllByText('Barnet')).toHaveLength(2);
     });
 
     it('skal gå gjennom applikasjonen med forhåndsutfylte data fra planleggeren', async () => {
         const planleggerData = PLANLEGGER_DATA;
 
-        const SøkerErKvinneMedPlanleggerData = composeStory(
-            { ...stories.SøkerErKvinne },
-            {
-                ...stories.default,
-                render: () => (
-                    <MemoryRouter initialEntries={[`/?planleggerData=${planleggerData}`]}>
-                        <AppContainer />
-                    </MemoryRouter>
-                ),
-            },
-        );
+        const SøkerErKvinneMedPlanleggerData = stories.SøkerErKvinne.extend({
+            render: () => (
+                <MemoryRouter initialEntries={[`/?planleggerData=${planleggerData}`]}>
+                    <AppContainer />
+                </MemoryRouter>
+            ),
+        });
 
         await SøkerErKvinneMedPlanleggerData.run();
 
@@ -784,22 +753,16 @@ describe('<AppContainer>', () => {
     });
 
     it('skal fordele periodene fra planleggeren etter søkers forelder når far søker', async () => {
-        const SøkerErMannMedPlanleggerData = composeStory(
-            {
-                ...stories.SøkerErMann,
-                beforeEach({ msw }) {
-                    msw.use(http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })));
-                },
+        const SøkerErMannMedPlanleggerData = stories.SøkerErMann.extend({
+            beforeEach({ msw }) {
+                msw.use(http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })));
             },
-            {
-                ...stories.default,
-                render: () => (
-                    <MemoryRouter initialEntries={[`/?planleggerData=${PLANLEGGER_DATA}`]}>
-                        <AppContainer />
-                    </MemoryRouter>
-                ),
-            },
-        );
+            render: () => (
+                <MemoryRouter initialEntries={[`/?planleggerData=${PLANLEGGER_DATA}`]}>
+                    <AppContainer />
+                </MemoryRouter>
+            ),
+        });
         const kyPost = vi.spyOn(ky, 'post');
 
         await SøkerErMannMedPlanleggerData.run();

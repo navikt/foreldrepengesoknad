@@ -1,9 +1,9 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { MemoryRouter } from 'react-router';
 
+import preview from '../../../.storybook/preview';
 import { OppgaveLenkepanel } from './OppgaveLenkepanel';
 
-const meta = {
+const meta = preview.meta({
     title: 'OppgaveLenkepanel',
     component: OppgaveLenkepanel,
     render: (props) => {
@@ -13,12 +13,9 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<typeof OppgaveLenkepanel>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         tittel: 'Tittel',
         minidialogInnslag: {
@@ -26,4 +23,4 @@ export const Default: Story = {
             saksnummer: '1',
         },
     },
-};
+});

@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { Action, ContextDataType, SvpDataContext } from 'appData/SvpDataContext';
 import { SøknadRoute } from 'appData/routes';
 import { ComponentProps } from 'react';
@@ -14,6 +13,7 @@ import {
     NæringDto,
 } from '@navikt/fp-types';
 
+import preview from '../../../.storybook/preview';
 import { VelgArbeidSteg } from './VelgArbeidSteg';
 
 const promiseAction = () => () => {
@@ -79,7 +79,7 @@ type StoryArgs = {
     frilans?: Frilans;
 } & ComponentProps<typeof VelgArbeidSteg>;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steps/VelgArbeidSteg',
     component: VelgArbeidSteg,
     render: ({
@@ -115,12 +115,9 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: () => action('button-click'),
@@ -132,11 +129,11 @@ export const Default: Story = {
             harJobbetSomSelvstendigNæringsdrivende: false,
         },
     },
-};
+});
 
-export const MedNæringsvalg: Story = {
+export const MedNæringsvalg = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         arbeidsforholdOgInntekt: {
             harHattArbeidIUtlandet: false,
             harJobbetSomFrilans: false,
@@ -149,11 +146,11 @@ export const MedNæringsvalg: Story = {
             næringstype: 'FISKE',
         },
     },
-};
+});
 
-export const MedFrilansvalg: Story = {
+export const MedFrilansvalg = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         arbeidsforholdOgInntekt: {
             harHattArbeidIUtlandet: false,
             harJobbetSomFrilans: true,
@@ -163,4 +160,4 @@ export const MedFrilansvalg: Story = {
             oppstart: '2024-01-01',
         },
     },
-};
+});

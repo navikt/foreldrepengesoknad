@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { API_URLS } from 'api/queries';
 import { Action, ContextDataType, FpDataContext } from 'appData/FpDataContext';
 import { SøknadRoutes } from 'appData/routes';
@@ -21,6 +20,7 @@ import {
 } from '@navikt/fp-types';
 import { withQueryClient } from '@navikt/fp-utils-test';
 
+import preview from '../../../.storybook/preview';
 import { FordelingSteg } from './FordelingSteg';
 
 const uttaksplanFar = {
@@ -149,7 +149,7 @@ type StoryArgs = {
     arbeidsforhold: EksternArbeidsforholdDto_fpoversikt[];
 } & ComponentProps<typeof FordelingSteg>;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steps/FordelingSteg',
     component: FordelingSteg,
     decorators: [withQueryClient],
@@ -174,10 +174,7 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 //ALENEOMSORG
 
@@ -189,7 +186,7 @@ const DEFAULT_STØNADSKONTO = {
     },
 } satisfies KontoBeregningDto;
 
-export const MorAleneomsorgDekning80EttBarnFør1Okt2021: Story = {
+export const MorAleneomsorgDekning80EttBarnFør1Okt2021 = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -243,9 +240,9 @@ export const MorAleneomsorgDekning80EttBarnFør1Okt2021: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const MorAleneomsorgEttBarnPrematurFødsel: Story = {
+export const MorAleneomsorgEttBarnPrematurFødsel = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -303,9 +300,9 @@ export const MorAleneomsorgEttBarnPrematurFødsel: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const MorAleneomsorgAdopsjonTrillinger: Story = {
+export const MorAleneomsorgAdopsjonTrillinger = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -350,9 +347,9 @@ export const MorAleneomsorgAdopsjonTrillinger: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const FarMedmorAleneomsorgFødtTvillinger: Story = {
+export const FarMedmorAleneomsorgFødtTvillinger = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -402,9 +399,9 @@ export const FarMedmorAleneomsorgFødtTvillinger: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const FarMedmorAleneomsorgFødtFireBarnFør1Okt2021: Story = {
+export const FarMedmorAleneomsorgFødtFireBarnFør1Okt2021 = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -454,9 +451,9 @@ export const FarMedmorAleneomsorgFødtFireBarnFør1Okt2021: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const FarMedmorAleneomsorgFødtTreBarnFørWLB: Story = {
+export const FarMedmorAleneomsorgFødtTreBarnFørWLB = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -506,9 +503,9 @@ export const FarMedmorAleneomsorgFødtTreBarnFørWLB: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const FarMedmorAleneomsorgEttBarnTerminEtterWLB: Story = {
+export const FarMedmorAleneomsorgEttBarnTerminEtterWLB = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -557,9 +554,9 @@ export const FarMedmorAleneomsorgEttBarnTerminEtterWLB: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const FarMedmorAleneomsorgPrematurtFødtBarn: Story = {
+export const FarMedmorAleneomsorgPrematurtFødtBarn = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -613,9 +610,9 @@ export const FarMedmorAleneomsorgPrematurtFødtBarn: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const FarMedmorAleneomsorgAdopsjonFireBarn: Story = {
+export const FarMedmorAleneomsorgAdopsjonFireBarn = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -665,10 +662,10 @@ export const FarMedmorAleneomsorgAdopsjonFireBarn: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
 //DELT UTTAK
-export const MorDeltUttakEttBarnPrematurFødsel: Story = {
+export const MorDeltUttakEttBarnPrematurFødsel = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -733,9 +730,9 @@ export const MorDeltUttakEttBarnPrematurFødsel: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning: Story = {
+export const MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -799,9 +796,9 @@ export const MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const MorDeltUttakEttBarnTermin: Story = {
+export const MorDeltUttakEttBarnTermin = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -861,9 +858,9 @@ export const MorDeltUttakEttBarnTermin: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const MorDeltUttakTvillingerFødt: Story = {
+export const MorDeltUttakTvillingerFødt = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -928,9 +925,9 @@ export const MorDeltUttakTvillingerFødt: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const MorDeltUttakFarSøkteMorsKvoteOgFellesperiode: Story = {
+export const MorDeltUttakFarSøkteMorsKvoteOgFellesperiode = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => HttpResponse.json(uttaksplanFar)),
@@ -990,9 +987,9 @@ export const MorDeltUttakFarSøkteMorsKvoteOgFellesperiode: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const FarMedmorSøkerDeltUttakEttBarnFødtFør1Okt2021: Story = {
+export const FarMedmorSøkerDeltUttakEttBarnFødtFør1Okt2021 = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -1053,9 +1050,9 @@ export const FarMedmorSøkerDeltUttakEttBarnFødtFør1Okt2021: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const FarMedmorSøkerDeltUttakTrillingerFødtFørWLB: Story = {
+export const FarMedmorSøkerDeltUttakTrillingerFødtFørWLB = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -1120,9 +1117,9 @@ export const FarMedmorSøkerDeltUttakTrillingerFødtFørWLB: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB: Story = {
+export const FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -1182,9 +1179,9 @@ export const FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const FarMedmorSøkerDeltUttakEttBarnFødtPrematurt: Story = {
+export const FarMedmorSøkerDeltUttakEttBarnFødtPrematurt = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -1249,9 +1246,9 @@ export const FarMedmorSøkerDeltUttakEttBarnFødtPrematurt: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const FarSøkerDerMorHarTattUtFedrekvoteOgFellesperiode: Story = {
+export const FarSøkerDerMorHarTattUtFedrekvoteOgFellesperiode = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => HttpResponse.json(uttaksplanMor)),
@@ -1312,9 +1309,9 @@ export const FarSøkerDerMorHarTattUtFedrekvoteOgFellesperiode: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const FarSøkerAdopsjonToBarn: Story = {
+export const FarSøkerAdopsjonToBarn = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -1371,9 +1368,9 @@ export const FarSøkerAdopsjonToBarn: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const MorSøkerAdopsjonTreBarnFraUtlandetFør1Okt2021Dekningsgrad80: Story = {
+export const MorSøkerAdopsjonTreBarnFraUtlandetFør1Okt2021Dekningsgrad80 = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -1431,11 +1428,11 @@ export const MorSøkerAdopsjonTreBarnFraUtlandetFør1Okt2021Dekningsgrad80: Stor
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
 //DELT UTTAK EØS
 
-export const MorSøkerFarHarRettIEØSTerminDekningsgrad80: Story = {
+export const MorSøkerFarHarRettIEØSTerminDekningsgrad80 = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -1497,9 +1494,9 @@ export const MorSøkerFarHarRettIEØSTerminDekningsgrad80: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const FarMedmorSøkerMorHarRettIEØSAdopsjon: Story = {
+export const FarMedmorSøkerMorHarRettIEØSAdopsjon = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -1558,11 +1555,11 @@ export const FarMedmorSøkerMorHarRettIEØSAdopsjon: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
 //KUN EN HAR RETT
 
-export const BareMorHarRettTermin: Story = {
+export const BareMorHarRettTermin = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -1610,9 +1607,9 @@ export const BareMorHarRettTermin: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const BareMorHarRettAdopsjon: Story = {
+export const BareMorHarRettAdopsjon = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -1661,9 +1658,9 @@ export const BareMorHarRettAdopsjon: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const BareFarHarRettOgMorErUførTermin4Barn: Story = {
+export const BareFarHarRettOgMorErUførTermin4Barn = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -1716,9 +1713,9 @@ export const BareFarHarRettOgMorErUførTermin4Barn: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const BareFarHarRettOgMorErIkkeUførFødtBarn: Story = {
+export const BareFarHarRettOgMorErIkkeUførFødtBarn = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -1772,9 +1769,9 @@ export const BareFarHarRettOgMorErIkkeUførFødtBarn: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const BareFarHarRettTvillingerFødtFør1Okt2021: Story = {
+export const BareFarHarRettTvillingerFødtFør1Okt2021 = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -1824,9 +1821,9 @@ export const BareFarHarRettTvillingerFødtFør1Okt2021: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const BareFarHarRettAdopsjonMorErUfør: Story = {
+export const BareFarHarRettAdopsjonMorErUfør = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
@@ -1880,4 +1877,4 @@ export const BareFarHarRettAdopsjonMorErUfør: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});

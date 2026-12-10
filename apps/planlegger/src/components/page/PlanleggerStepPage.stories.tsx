@@ -1,10 +1,10 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { PlanleggerRoutes } from 'appData/routes';
 import { MemoryRouter } from 'react-router';
 
+import preview from '../../../.storybook/preview';
 import { PlanleggerStepPage } from './PlanleggerStepPage';
 
-const meta = {
+const meta = preview.meta({
     title: 'components/PlanleggerStepPage',
     component: PlanleggerStepPage,
     decorators: [
@@ -14,12 +14,9 @@ const meta = {
             </MemoryRouter>
         ),
     ],
-} satisfies Meta<typeof PlanleggerStepPage>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         steps: [
             { id: PlanleggerRoutes.FORDELING, isSelected: true, label: 'Fordeling' },
@@ -28,4 +25,4 @@ export const Default: Story = {
         goToStep: () => {},
         children: <div>Steginnhold</div>,
     },
-};
+});

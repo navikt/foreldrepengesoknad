@@ -1,15 +1,15 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { HttpResponse, http } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { dokumenter } from 'storybookData/dokumenter/dokumenter';
 
 import { withQueryClient } from '@navikt/fp-utils-test';
 
+import preview from '../../../.storybook/preview';
 import { API_URLS } from '../../api/queries.ts';
 import { OversiktRoutes } from './../../routes/routes';
 import { DokumenterPage } from './DokumenterPage';
 
-const meta = {
+const meta = preview.meta({
     title: 'DokumenterPage',
     component: DokumenterPage,
     decorators: [withQueryClient],
@@ -22,13 +22,10 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<typeof DokumenterPage>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     beforeEach({ msw }) {
         msw.use(http.get(API_URLS.dokumenter, () => HttpResponse.json(dokumenter)));
     },
-};
+});

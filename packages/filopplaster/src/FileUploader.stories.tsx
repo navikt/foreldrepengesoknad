@@ -1,10 +1,10 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { HttpResponse, delay, http } from 'msw';
 
 import { AttachmentType, Skjemanummer } from '@navikt/fp-constants';
 import { AttachmentError } from '@navikt/fp-types';
 import { SkjemaRotLayout } from '@navikt/fp-ui';
 
+import preview from '../.storybook/preview';
 import { FileUploader } from './FileUploader';
 
 const file1 = new File(['abc'.repeat(100000)], 'Filnavn1.jpg');
@@ -12,7 +12,7 @@ const file2 = new File(['abc'.repeat(500000)], 'Filnavn2.jpg');
 
 const MOCK_API_PATH = `${import.meta.env.BASE_URL}/mock`;
 
-const meta = {
+const meta = preview.meta({
     title: 'FileUploader',
     component: FileUploader,
 
@@ -35,12 +35,9 @@ const meta = {
             </SkjemaRotLayout>
         );
     },
-} satisfies Meta<typeof FileUploader>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         label: 'Last opp fil',
         attachmentType: AttachmentType.OMSORGSOVERTAKELSE,
@@ -49,11 +46,11 @@ export const Default: Story = {
         updateAttachments: () => undefined,
         existingAttachments: [],
     },
-};
+});
 
-export const VisEksisterendeVedleggGruppert: Story = {
+export const VisEksisterendeVedleggGruppert = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         existingAttachments: [
             {
                 id: '1',
@@ -83,11 +80,11 @@ export const VisEksisterendeVedleggGruppert: Story = {
             [Skjemanummer.DOK_AV_ALENEOMSORG]: 'Aleneomsorg',
         } as Record<Skjemanummer, string>,
     },
-};
+});
 
-export const OpplastningServerFeil: Story = {
+export const OpplastningServerFeil = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         existingAttachments: [],
     },
 
@@ -102,11 +99,11 @@ export const OpplastningServerFeil: Story = {
             ),
         );
     },
-};
+});
 
-export const OpplastningNettverksfeilForFørsteFil: Story = {
+export const OpplastningNettverksfeilForFørsteFil = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         existingAttachments: [],
     },
 
@@ -124,11 +121,11 @@ export const OpplastningNettverksfeilForFørsteFil: Story = {
             }),
         );
     },
-};
+});
 
-export const OpplastningTimeout: Story = {
+export const OpplastningTimeout = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         existingAttachments: [],
         timeout: 50,
     },
@@ -143,11 +140,11 @@ export const OpplastningTimeout: Story = {
             }),
         );
     },
-};
+});
 
-export const AlleMuligeOpplastningsFeil: Story = {
+export const AlleMuligeOpplastningsFeil = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         existingAttachments: (
             [
                 'NO_DATA',
@@ -179,4 +176,4 @@ export const AlleMuligeOpplastningsFeil: Story = {
             };
         }),
     },
-};
+});
