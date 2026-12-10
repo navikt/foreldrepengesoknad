@@ -193,10 +193,9 @@ const sentrerTekstForFanging = (klone: HTMLElement): void => {
 
     // Litt luft mellom vekedag-overskriftene og første veke, slik at fargane i
     // øvste rad ikkje ser ut til å ligge oppå vekedag-tekstane i fanginga.
-    const headerRad = klone.querySelector<HTMLElement>('.aksel-hgrid');
-    if (headerRad) {
-        headerRad.style.marginBottom = '4px';
-    }
+    klone.querySelectorAll<HTMLElement>('thead > tr > *').forEach((celle) => {
+        celle.style.paddingBottom = '4px';
+    });
 };
 
 // Vel ein skala som held det ferdige canvas-et innanfor nettlesaren si

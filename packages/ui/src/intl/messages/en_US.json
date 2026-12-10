@@ -71,6 +71,6 @@
     "DekningsgradUtbetalingEksempel.Fotnote": "With this salary, the difference is NOK 584. Holiday pay is also approximately the same for both options.",
     "DekningsgradUtbetalingEksempel.Link": "Calculate how much you can receive at nav.no",
     "Calendar.Helg": "weekend",
-    "Calendar.Helg.KanIkkeVelges": "weekend. Weekend days do not count and cannot be selected.",
+    "Calendar.Valgt": "selected",
     "Month.Uke": "Week {ukenummer}"
 }

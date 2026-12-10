@@ -212,6 +212,18 @@
     }
 }
 
+.cell {
+    padding: 0;
+
+    & > .days {
+        width: calc(100% - 6px);
+    }
+}
+
+.visuelt {
+    display: contents;
+}
+
 .icon {
     position: absolute;
     bottom: 2px;
