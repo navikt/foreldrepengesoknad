@@ -1098,7 +1098,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal lese opp at mors aktivitet mangler på dager med varselikon', async () => {
-        render(<MarkerPeriodeNårFarHarFellesperiodeOgMorsAktivitetMåFyllesUt />);
+        render(<MarkerPeriodeNårFarHarFellesperiodeOgMorsAktivitetMåFyllesUt.Component />);
 
         const juli = await screen.findByTestId('year:2024;month:6');
 
@@ -1108,7 +1108,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal lese opp at arbeidsgiver mangler, også på fødselsdatoen med varsel i hjørnet', async () => {
-        render(<MarkerFødselsdatoNårGraderingsaktivitetMangler />);
+        render(<MarkerFødselsdatoNårGraderingsaktivitetMangler.Component />);
 
         const januar = await screen.findByTestId('year:2027;month:0');
         const varseltekst = 'Du må velge hvor du skal jobbe samtidig som du har foreldrepenger i denne perioden';
@@ -1122,7 +1122,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal lese opp mor som eier av EØS-perioden når far søker', () => {
-        render(<FarSøkerOgMorHarEøsPeriode />);
+        render(<FarSøkerOgMorHarEøsPeriode.Component />);
 
         const april = screen.getByTestId('year:2024;month:3');
         const eøsDag = within(april).getByTestId('day:10', { exact: false });
@@ -1132,7 +1132,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal lese opp far som den som kan miste tapte dager når far søker', () => {
-        render(<FarSøkerMedTapteDagerOgFerie />);
+        render(<FarSøkerMedTapteDagerOgFerie.Component />);
 
         const juli = screen.getByTestId('year:2021;month:6');
 
