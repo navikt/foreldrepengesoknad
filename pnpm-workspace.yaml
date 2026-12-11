@@ -10,9 +10,9 @@ catalog:
   '@navikt/ds-react': 8.24.0
   '@navikt/ds-tailwind': 8.24.0
   '@navikt/nav-dekoratoren-moduler': 4.6.1
-  '@storybook/addon-a11y': 11.0.2
-  '@storybook/addon-links': 11.0.2
-  '@storybook/react-vite': 11.0.2
+  '@storybook/addon-a11y': 11.0.3
+  '@storybook/addon-links': 11.0.3
+  '@storybook/react-vite': 11.0.3
   '@tanstack/react-query': 5.108.6
   '@tanstack/react-query-devtools': 5.108.6
   '@testing-library/dom': 10.4.2
@@ -37,11 +37,11 @@ catalog:
   morgan: 1.12.1
   react: 19.3.1
   react-dom: 19.3.1
-  react-hook-form: 7.91.0
+  react-hook-form: 7.93.0
   react-intl: 12.2.3
   react-router: 8.5.3
-  storybook: 11.0.2
-  storybook-react-intl: 11.0.1
+  storybook: 11.0.3
+  storybook-react-intl: 11.1.0
   tailwindcss: 4.3.5
   typescript: 6.0.3
   vite: 8.4.1
