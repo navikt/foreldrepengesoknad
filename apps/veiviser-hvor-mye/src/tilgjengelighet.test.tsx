@@ -28,6 +28,11 @@ describe('tilgjengelegheit', () => {
             // før dei viser noko anna enn ein spinner.
             await screen.findAllByRole('heading', undefined, { timeout: 15_000 });
 
+            await Promise.allSettled(
+                (document.getAnimations?.() ?? [])
+                    .filter((animation) => Number.isFinite(animation.effect?.getComputedTiming().endTime))
+                    .map((animation) => animation.finished),
+            );
             await forventIngenUuFeil();
         },
         30_000,
