@@ -266,9 +266,9 @@ describe('<OmBarnetSteg>', () => {
         await userEvent.type(fødselsdato, dayjs().format(DDMMYYYY_DATE_FORMAT));
         fireEvent.blur(fødselsdato);
 
-        const termindatoIUke21 = dayjs().add(19, 'weeks');
+        const termindatoOm19Uker = dayjs().add(19, 'weeks');
         const termindato = utils.getByLabelText('Termindato');
-        await userEvent.type(termindato, termindatoIUke21.format(DDMMYYYY_DATE_FORMAT));
+        await userEvent.type(termindato, termindatoOm19Uker.format(DDMMYYYY_DATE_FORMAT));
         fireEvent.blur(termindato);
 
         await userEvent.click(screen.getByText('Ett barn'));
@@ -281,12 +281,40 @@ describe('<OmBarnetSteg>', () => {
                 type: 'fødsel',
                 antallBarn: 1,
                 fødselsdato: dayjs().format(ISO_DATE_FORMAT),
-                termindato: termindatoIUke21.format(ISO_DATE_FORMAT),
+                termindato: termindatoOm19Uker.format(ISO_DATE_FORMAT),
             },
             key: ContextDataType.OM_BARNET,
             type: 'update',
         });
         expect(mellomlagreOgNaviger).toHaveBeenCalledOnce();
+    });
+
+    it('skal blokkere termindato mer enn 6 måneder etter fødselsdato for født barn', async () => {
+        const gåTilNesteSide = vi.fn();
+
+        const utils = render(
+            <VisSideForFodsel.Component gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={vi.fn()} />,
+        );
+        expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
+
+        await velgSvar('Er barnet født?', 'Ja');
+
+        const fødselsdato = utils.getByLabelText('Fødselsdato');
+        await userEvent.type(fødselsdato, dayjs().format(DDMMYYYY_DATE_FORMAT));
+        fireEvent.blur(fødselsdato);
+
+        const termindato = utils.getByLabelText('Termindato');
+        await userEvent.type(termindato, dayjs().add(6, 'months').add(1, 'day').format(DDMMYYYY_DATE_FORMAT));
+        fireEvent.blur(termindato);
+
+        await userEvent.click(screen.getByText('Ett barn'));
+
+        await userEvent.click(screen.getByText('Neste steg'));
+
+        expect(
+            await screen.findAllByText('Termindatoen kan ikke være senere enn 6 måneder etter fødselsdatoen'),
+        ).toHaveLength(2);
+        expect(gåTilNesteSide).not.toHaveBeenCalled();
     });
 
     it('skal blokkere søknad for ufødt barn før 22. svangerskapsuke', async () => {
@@ -335,7 +363,7 @@ describe('<OmBarnetSteg>', () => {
         ).toBeInTheDocument();
 
         const termindato = utils.getByLabelText('Termindato');
-        await userEvent.type(termindato, dayjs().format(DDMMYYYY_DATE_FORMAT));
+        await userEvent.type(termindato, fødselsdatoForSjuMånederSiden.format(DDMMYYYY_DATE_FORMAT));
         fireEvent.blur(termindato);
 
         await userEvent.click(screen.getByText('Ett barn'));
@@ -347,7 +375,7 @@ describe('<OmBarnetSteg>', () => {
                 type: 'fødsel',
                 antallBarn: 1,
                 fødselsdato: fødselsdatoForSjuMånederSiden.format(ISO_DATE_FORMAT),
-                termindato: dayjs().format(ISO_DATE_FORMAT),
+                termindato: fødselsdatoForSjuMånederSiden.format(ISO_DATE_FORMAT),
             },
             key: ContextDataType.OM_BARNET,
             type: 'update',
