@@ -1,4 +1,4 @@
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { act, renderHook } from '@testing-library/react';
 
 import { AttachmentType, Skjemanummer } from '@navikt/fp-constants';
 
@@ -10,16 +10,31 @@ const attachmentApi = vi.hoisted(() => ({
 
 vi.mock('./attachmentApi.ts', () => attachmentApi);
 
+type Request = {
+    signal: AbortSignal;
+    resolve: (value: unknown) => void;
+};
+
+const lagFil = (navn: string) => ({
+    file: new File(['hello'], navn, { type: 'application/pdf' }),
+    error: false as const,
+});
+
+const ventPåAtOpplastingerErFerdige = () =>
+    act(async () => {
+        await new Promise((resolve) => setTimeout(resolve, 0));
+    });
+
 describe('useFileUploader', () => {
-    let requestSignal: AbortSignal | undefined;
+    let requests: Request[];
 
     beforeEach(() => {
-        requestSignal = undefined;
+        requests = [];
         attachmentApi.getSaveAttachmentFetch.mockImplementation(
-            ({ signal }: { signal?: AbortSignal }) =>
-                new Promise((_resolve, reject) => {
-                    requestSignal = signal;
-                    signal?.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), {
+            ({ signal }: { signal: AbortSignal }) =>
+                new Promise((resolve, reject) => {
+                    requests.push({ signal, resolve });
+                    signal.addEventListener('abort', () => reject(new DOMException('Aborted', 'AbortError')), {
                         once: true,
                     });
                 }),
@@ -28,7 +43,6 @@ describe('useFileUploader', () => {
 
     afterEach(() => {
         vi.restoreAllMocks();
-        vi.clearAllMocks();
     });
 
     const renderUploader = () =>
@@ -41,41 +55,54 @@ describe('useFileUploader', () => {
             }),
         );
 
-    const startUpload = (saveFiles: (files: Array<{ file: File; error: false }>) => void) => {
-        act(() => {
-            saveFiles([{ file: new File(['hello'], 'test.pdf', { type: 'application/pdf' }), error: false }]);
-        });
-    };
-
     it('skal avbryte pågående opplasting ved avmontering uten å rapportere feil', async () => {
         const consoleError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
         const { result, unmount } = renderUploader();
 
-        startUpload(result.current.saveFiles);
-        await waitFor(() => expect(attachmentApi.getSaveAttachmentFetch).toHaveBeenCalled());
-
+        act(() => {
+            result.current.saveFiles([lagFil('a.pdf')]);
+        });
         unmount();
+        await ventPåAtOpplastingerErFerdige();
 
-        expect(requestSignal?.aborted).toBe(true);
-        await waitFor(() => expect(consoleError).not.toHaveBeenCalled());
+        expect(requests).toHaveLength(1);
+        expect(requests[0]?.signal.aborted).toBe(true);
+        expect(consoleError).not.toHaveBeenCalled();
     });
 
     it('skal avbryte opplastingen når vedlegget slettes under opplasting', async () => {
         const { result } = renderUploader();
 
-        startUpload(result.current.saveFiles);
-        await waitFor(() => expect(attachmentApi.getSaveAttachmentFetch).toHaveBeenCalled());
-
-        const uploadingAttachment = result.current.acceptedAttachments[0];
-        if (uploadingAttachment === undefined) {
-            throw new Error('Expected an attachment to be uploading');
-        }
         act(() => {
-            result.current.deleteAttachment(uploadingAttachment.fileObject);
+            result.current.saveFiles([lagFil('a.pdf')]);
         });
+        const vedlegg = result.current.acceptedAttachments[0];
+        act(() => {
+            result.current.deleteAttachment(vedlegg!.fileObject);
+        });
+        await ventPåAtOpplastingerErFerdige();
 
-        expect(requestSignal?.aborted).toBe(true);
+        expect(requests[0]?.signal.aborted).toBe(true);
         expect(result.current.acceptedAttachments).toHaveLength(0);
         expect(result.current.failedAttachments).toHaveLength(0);
+    });
+
+    it('skal ikke laste opp et vedlegg i kø som er slettet', async () => {
+        const { result } = renderUploader();
+
+        act(() => {
+            result.current.saveFiles([lagFil('a.pdf'), lagFil('b.pdf')]);
+        });
+        const vedleggIKø = result.current.acceptedAttachments[1];
+        act(() => {
+            result.current.deleteAttachment(vedleggIKø!.fileObject);
+        });
+        act(() => {
+            requests[0]?.resolve({ success: true, data: 'uuid-a' });
+        });
+        await ventPåAtOpplastingerErFerdige();
+
+        expect(requests).toHaveLength(1);
+        expect(result.current.successfulAttachments.map((a) => a.filename)).toEqual(['a.pdf']);
     });
 });
