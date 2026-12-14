@@ -48,17 +48,23 @@ export const lagHvaVilDuGjøreRegler = (
         feilmelding: intl.formatMessage({ id: 'uttaksplan.valgPanel.utsettelse' }),
     },
     {
-        id: 'hvaVilDuGjøre.pauseKanIkkeLeggesIFørsteSeksUkerEtterFødsel',
+        id: 'hvaVilDuGjøre.pauseKanIkkeLeggesFørAktivitetskravetStarter',
         beskrivelse:
-            'Når brukeren velger «Legg til pause» kan ikke noen av periodene ligge i de første seks ukene etter ' +
-            'familiehendelsesdato — pause er ikke tillatt i mors forbeholdte periode rett etter fødsel.',
+            'Når brukeren velger «Legg til pause» kan ikke noen av periodene ligge før aktivitetskravet starter. ' +
+            'Ved fødsel/termin er det de første seks ukene etter familiehendelsesdato (mors forbeholdte periode). ' +
+            'Ved adopsjon starter aktivitetskravet på omsorgsovertakelsesdatoen, så pause er tillatt fra og med ' +
+            'denne datoen.',
         erBrutt: (input) =>
             input.nyHvaVilDuGjøre === 'LEGG_TIL_PAUSE' &&
-            UttaksperiodeValidatorer.erNoenPerioderFørSeksUkerEtterFamiliehendelsesdato(
+            UttaksperiodeValidatorer.erNoenPerioderFørAktivitetskravetStarter(
                 input.perioder,
                 input.familiehendelsedato,
+                input.familiesituasjon,
             ),
-        feilmelding: intl.formatMessage({ id: 'uttaksplan.valgPanel.pause' }),
+        feilmelding:
+            familiesituasjon === 'adopsjon'
+                ? intl.formatMessage({ id: 'uttaksplan.valgPanel.pause.adopsjon' })
+                : intl.formatMessage({ id: 'uttaksplan.valgPanel.pause' }),
     },
     {
         id: 'hvaVilDuGjøre.ferieEllerOppholdKanIkkeLeggesFørFamiliehendelsesdato',
@@ -93,22 +99,27 @@ export const lagHvaVilDuGjøreRegler = (
         feilmelding: intl.formatMessage({ id: 'uttaksplan.valgPanel.ferieMor' }),
     },
     {
-        id: 'hvaVilDuGjøre.ferieEllerOppholdMåLiggeFørSeksUkerEtterFødselForFarMedmorBareSøkerRett',
+        id: 'hvaVilDuGjøre.ferieEllerOppholdMåLiggeFørAktivitetskravetStarterForFarMedmorBareSøkerRett',
         beskrivelse:
-            'For far/medmor med bare-søker-rett må «Legg til ferie» eller «Legg til opphold» plasseres i de ' +
-            'første seks ukene etter familiehendelsesdato — utenfor denne perioden er ferie/opphold ikke ' +
-            'aktuelt for denne brukergruppen.',
+            'For far/medmor med bare-søker-rett må «Legg til ferie» eller «Legg til opphold» plasseres før ' +
+            'aktivitetskravet starter — i de første seks ukene etter fødsel/termin. Etter dette er pause det ' +
+            'riktige valget. Ved adopsjon starter aktivitetskravet på omsorgsovertakelsesdatoen, så der er ' +
+            'ferie/opphold aldri aktuelt for denne brukergruppen.',
         erBrutt: (input) =>
             (input.nyHvaVilDuGjøre === 'LEGG_TIL_FERIE' || input.nyHvaVilDuGjøre === 'LEGG_TIL_OPPHOLD') &&
             input.søker === 'FAR_MEDMOR' &&
             input.rettighetType === 'BARE_SØKER_RETT' &&
             !!input.fomValue &&
             !!input.tomValue &&
-            !UttaksperiodeValidatorer.erNoenPerioderFørSeksUkerEtterFamiliehendelsesdato(
+            !UttaksperiodeValidatorer.erNoenPerioderFørAktivitetskravetStarter(
                 valgtPeriode(input),
                 input.familiehendelsedato,
+                input.familiesituasjon,
             ),
-        feilmelding: intl.formatMessage({ id: 'uttaksplan.valgPanel.ferie' }),
+        feilmelding:
+            familiesituasjon === 'adopsjon'
+                ? intl.formatMessage({ id: 'uttaksplan.valgPanel.ferie.adopsjon' })
+                : intl.formatMessage({ id: 'uttaksplan.valgPanel.ferie' }),
     },
 ];
 
