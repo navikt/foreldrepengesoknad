@@ -53,6 +53,10 @@ const Skjema = () => {
 };
 
 describe('<ErrorSummaryHookForm>', () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
     it('skal vise en lenke per felt med href til feltet, også når flere felt deler samme feilmelding', async () => {
         const consoleError = vi.spyOn(console, 'error');
         render(<Skjema />);
@@ -69,7 +73,6 @@ describe('<ErrorSummaryHookForm>', () => {
         ]);
         expect(svarLenke).toHaveAttribute('href', `#${screen.getByRole('radio').closest('fieldset')?.id}`);
         expect(consoleError.mock.calls.flat().join(' ')).not.toContain('same key');
-        consoleError.mockRestore();
     });
 
     it('skal vise én lenke per felt i en liste når feltene har samme feilmelding', async () => {
