@@ -35,6 +35,7 @@ const {
     EndringssøknadMorHarLagtInnPerioderForFar,
     EndringssøknadMedUendredePerioderForFar,
     EndringssøknadMorHarSlettetSisteDelAvUttaket,
+    MorSøkerInnenforSøknadsfristen,
 } = stories;
 
 describe('<Oppsummering>', () => {
@@ -603,6 +604,23 @@ describe('<Oppsummering>', () => {
         expect(
             screen.queryByText('Den andre forelderen må selv sende oss en søknad for sine perioder.'),
         ).not.toBeInTheDocument();
+    });
+
+    it('Skal informere om søknadsfristen når søkeren har søkt om foreldrepenger mer enn tre måneder tilbake i tid', async () => {
+        await Default.run();
+
+        expect(
+            await screen.findByText(
+                'Søknadsfristen er tre måneder. Du har søkt om foreldrepenger som er lenger tilbake i tid enn søknadsfristen. Vi vil nå vurdere om du har rett på foreldrepenger for perioden som er mer enn tre måneder siden.',
+            ),
+        ).toBeInTheDocument();
+    });
+
+    it('Skal ikke informere om søknadsfristen når uttaket er innenfor fristen', async () => {
+        await MorSøkerInnenforSøknadsfristen.run();
+
+        expect(await screen.findByText('Dine perioder med foreldrepenger')).toBeInTheDocument();
+        expect(screen.queryByText('Søknadsfristen er tre måneder.', { exact: false })).not.toBeInTheDocument();
     });
 
     it('Skal forklare at søkeren ikke har foreldrepenger fra endringsdatoen når de siste periodene er slettet', async () => {

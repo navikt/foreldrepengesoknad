@@ -2,6 +2,7 @@ import dayjs from 'dayjs';
 import { IntlShape } from 'react-intl';
 import { getEndringstidspunktNy } from 'utils/dateUtils';
 
+import { ISO_DATE_FORMAT } from '@navikt/fp-constants';
 import { Aktivitet_fpoversikt, EksternArbeidsforholdDto_fpoversikt, UttakPeriodeDto } from '@navikt/fp-types';
 
 const getValgtArbeidsgiverNavn = (arbeidsforhold: EksternArbeidsforholdDto_fpoversikt[], orgnr?: string) => {
@@ -67,6 +68,29 @@ export const finnDatoUttaketOpphører = (
         ({ søker, tom }) => søker !== undefined && søker.resultat?.innvilget !== false && tom >= endringsdato,
     );
     return harEgnePerioderFraEndringsdato ? undefined : endringsdato;
+};
+
+// Ftrl. § 22-13 tredje ledd: foreldrepenger gis som hovedregel for inntil tre kalendermåneder før måneden søknaden
+// kommer inn. Perioder med resultat er allerede søkt om, og i en endringssøknad sendes bare uttak fra endringsdatoen.
+export const harSøktOmForeldrepengerForSøknadsfristen = (
+    opprinneligPlan: UttakPeriodeDto[],
+    nyPlan: UttakPeriodeDto[],
+    erEndringssøknad: boolean,
+    dagensDato: dayjs.Dayjs = dayjs(),
+): boolean => {
+    const endringsdato = erEndringssøknad ? getEndringstidspunktNy(opprinneligPlan, nyPlan) : undefined;
+    if (erEndringssøknad && endringsdato === undefined) {
+        return false;
+    }
+    const førsteDagInnenforFristen = dagensDato.subtract(3, 'month').startOf('month').format(ISO_DATE_FORMAT);
+
+    return nyPlan.some(({ fom, tom, søker }) => {
+        if (søker?.kontoType === undefined || søker.utsettelseÅrsak !== undefined || søker.resultat !== undefined) {
+            return false;
+        }
+        const førsteSøkteDag = endringsdato !== undefined && endringsdato > fom ? endringsdato : fom;
+        return førsteSøkteDag <= tom && førsteSøkteDag < førsteDagInnenforFristen;
+    });
 };
 
 export const harEndretAnnenPartsUttak = (opprinneligPlan: UttakPeriodeDto[], nyPlan: UttakPeriodeDto[]): boolean =>
