@@ -1416,3 +1416,15 @@ export const EndringssøknadMorHarSlettetSisteDelAvUttaket = EndringssøknadMedF
         ],
     },
 });
+
+export const MorSøkerInnenforSøknadsfristen = Default.extend({
+    args: {
+        uttaksplan: [
+            {
+                fom: dayjs().subtract(1, 'month').startOf('month').format(ISO_DATE_FORMAT),
+                tom: dayjs().add(2, 'months').format(ISO_DATE_FORMAT),
+                søker: { forelder: 'MOR', kontoType: 'FELLESPERIODE', flerbarnsdager: false },
+            },
+        ],
+    },
+});
