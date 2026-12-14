@@ -157,7 +157,7 @@ describe('<EttersendingPage>', () => {
         expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['DOKUMENTER', '1'] });
         expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['TIDSLINJEHENDELSER', '1'] });
         expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['MANGLENDE_VEDLEGG', '1'] });
-        expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['SAKER'] });
+        expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['SAKER'], refetchType: 'none' });
     });
 
     it('skal varsle med alert når innsending feiler', async () => {

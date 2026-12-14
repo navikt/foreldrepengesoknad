@@ -145,7 +145,7 @@ const EttersendingPageInner = ({ saker }: Props) => {
             void queryClient.invalidateQueries({ queryKey: hentDokumenterOptions(saksnummer).queryKey });
             void queryClient.invalidateQueries({ queryKey: hentTidslinjehendelserOptions(saksnummer).queryKey });
             void queryClient.invalidateQueries({ queryKey: hentManglendeVedleggOptions(saksnummer).queryKey });
-            void queryClient.invalidateQueries({ queryKey: hentSakerOptions().queryKey });
+            void queryClient.invalidateQueries({ queryKey: hentSakerOptions().queryKey, refetchType: 'none' });
         },
     });
 
