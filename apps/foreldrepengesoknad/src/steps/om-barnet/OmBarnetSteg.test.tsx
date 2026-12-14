@@ -464,6 +464,43 @@ describe('<OmBarnetSteg>', () => {
         expect(gåTilNesteSide).not.toHaveBeenCalledWith(expect.objectContaining({ key: ContextDataType.VEDLEGG }));
     });
 
+    it('skal beholde uttaksplanen når stebarnsadopsjon endres til annen adopsjon med samme datoer', async () => {
+        const gåTilNesteSide = vi.fn();
+        const adopsjonsdato = dayjs().subtract(5, 'days');
+        const fødselsdato = dayjs().subtract(1, 'year').format(ISO_DATE_FORMAT);
+
+        await ForAdopsjon.run({
+            args: {
+                ...ForAdopsjon.composed.args,
+                gåTilNesteSide,
+                barn: {
+                    type: BarnType.ADOPTERT_STEBARN,
+                    antallBarn: 1,
+                    adopsjonsdato: adopsjonsdato.format(ISO_DATE_FORMAT),
+                    fødselsdatoer: [fødselsdato],
+                },
+            },
+        });
+
+        expect(await screen.findByText('Gjelder søknaden din stebarnsadopsjon?')).toBeInTheDocument();
+        await userEvent.click(screen.getByText('Nei'));
+
+        const overtaOmsorgDatoInput = screen.getByLabelText('Når overtar du omsorgen?');
+        await userEvent.clear(overtaOmsorgDatoInput);
+        await userEvent.type(overtaOmsorgDatoInput, adopsjonsdato.format(DDMMYYYY_DATE_FORMAT));
+        await userEvent.tab();
+
+        await userEvent.click(screen.getByText('Neste steg'));
+
+        expect(gåTilNesteSide).toHaveBeenCalledWith(
+            expect.objectContaining({
+                data: expect.objectContaining({ type: BarnType.ADOPTERT_ANNET_BARN }),
+                key: ContextDataType.OM_BARNET,
+            }),
+        );
+        expect(gåTilNesteSide).not.toHaveBeenCalledWith(expect.objectContaining({ key: ContextDataType.UTTAKSPLAN }));
+    });
+
     it('skal søke stebarnsadopsjon for ett barn', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
