@@ -31,11 +31,11 @@ export const hasMaxValue =
     (number: number): FormValidationResult =>
         number <= length ? null : i18nText;
 
-export const formatValue = (value: string) => {
-    if (!value) {
+export const formatValue = (value: string | undefined) => {
+    const formattedValue = value?.replace(/,/g, '.').trim();
+    if (!formattedValue) {
         return undefined;
     }
-    const formattedValue = value.replace(/,/g, '.');
     const returnValue = Number(formattedValue);
     if (Number.isFinite(returnValue)) {
         return returnValue;
