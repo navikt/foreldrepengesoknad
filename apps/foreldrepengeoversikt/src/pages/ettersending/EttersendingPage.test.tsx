@@ -1,3 +1,4 @@
+import { QueryClient } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect } from 'vitest';
@@ -17,6 +18,7 @@ const lastOppOgSend = async () => {
 
 afterEach(() => {
     document.body.replaceChildren();
+    vi.restoreAllMocks();
 });
 
 vi.mock('react-router', async () => {
@@ -145,7 +147,20 @@ describe('<EttersendingPage>', () => {
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 
+    it('skal invalidere sakens dokumenter, tidslinje og manglende vedlegg etter vellykket innsending', async () => {
+        const invalidateQueries = vi.spyOn(QueryClient.prototype, 'invalidateQueries');
+        await SkalSendeEttersending.run();
+
+        await lastOppOgSend();
+
+        expect(await screen.findByText('Dokumentene er sendt')).toBeInTheDocument();
+        expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['DOKUMENTER', '1'] });
+        expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['TIDSLINJEHENDELSER', '1'] });
+        expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['MANGLENDE_VEDLEGG', '1'] });
+    });
+
     it('skal varsle med alert når innsending feiler', async () => {
+        const invalidateQueries = vi.spyOn(QueryClient.prototype, 'invalidateQueries');
         await SkalFeileInnsending.run();
 
         await lastOppOgSend();
@@ -154,5 +169,6 @@ describe('<EttersendingPage>', () => {
         expect(varsel).toHaveTextContent('Dokumentene ble ikke sendt');
         expect(varsel).toHaveTextContent('Vi klarte ikke å sende inn dokumentasjonen din.');
         expect(screen.getByRole('status')).toBeEmptyDOMElement();
+        expect(invalidateQueries).not.toHaveBeenCalled();
     });
 });

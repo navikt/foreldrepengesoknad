@@ -2,6 +2,7 @@ import { HttpResponse, http } from 'msw';
 import { saker } from 'storybookData/saker/saker';
 import { stønadskvoter1 } from 'storybookData/stønadskvoter/stønadskvoter1';
 import { stønadskvoter2 } from 'storybookData/stønadskvoter/stønadskvoter2';
+import { uttaksplan } from 'storybookData/uttaksplan/uttaksplan';
 
 import { FellesUttaksplanDto } from '@navikt/fp-types';
 import { withQueryClient } from '@navikt/fp-utils-test';
@@ -434,4 +435,15 @@ export const MorMedFarSomHarTattOverMødrekvote = meta.story({
             farMedmor: 'Espen',
         },
     },
+});
+
+export const FeilVedHentingAvKvoter = meta.story({
+    beforeEach({ msw }) {
+        msw.use(
+            http.post(API_URLS.konto, () => new HttpResponse(null, { status: 500 })),
+            http.post(API_URLS.uttaksplan, () => HttpResponse.json(uttaksplan)),
+        );
+    },
+
+    args: Default.input.args,
 });

@@ -1,5 +1,5 @@
 import { PlusIcon } from '@navikt/aksel-icons';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FormEvent, useState } from 'react';
 import { FormattedMessage, IntlShape, useIntl } from 'react-intl';
 import { Link, useParams, useSearchParams } from 'react-router';
@@ -24,7 +24,14 @@ import { Attachment, EttersendelseDto, Ytelse } from '@navikt/fp-types';
 import { useSidetittel } from '@navikt/fp-ui';
 import { notEmpty } from '@navikt/fp-validation';
 
-import { API_URLS, sendEttersending, søkerInfoOptions } from '../../api/queries.ts';
+import {
+    API_URLS,
+    hentDokumenterOptions,
+    hentManglendeVedleggOptions,
+    hentTidslinjehendelserOptions,
+    sendEttersending,
+    søkerInfoOptions,
+} from '../../api/queries.ts';
 import { EttersendingHeader } from '../../components/header/Header';
 import { ScrollToTop } from '../../components/scroll-to-top/ScrollToTop';
 import { PageRouteLayout } from '../../routes/ForeldrepengeoversiktRoutes';
@@ -106,6 +113,7 @@ type Props = {
 
 const EttersendingPageInner = ({ saker }: Props) => {
     const intl = useIntl();
+    const queryClient = useQueryClient();
     useSidetittel(intl.formatMessage({ id: 'lastOppDokumenter' }));
     const params = useParams();
     const søkerInfo = useQuery(søkerInfoOptions()).data;
@@ -132,6 +140,11 @@ const EttersendingPageInner = ({ saker }: Props) => {
 
     const { mutate, isPending, isError, isSuccess } = useMutation({
         mutationFn: (valuesToSend: EttersendelseDto) => sendEttersending(valuesToSend),
+        onSuccess: (_data, { saksnummer }) => {
+            void queryClient.invalidateQueries({ queryKey: hentDokumenterOptions(saksnummer).queryKey });
+            void queryClient.invalidateQueries({ queryKey: hentTidslinjehendelserOptions(saksnummer).queryKey });
+            void queryClient.invalidateQueries({ queryKey: hentManglendeVedleggOptions(saksnummer).queryKey });
+        },
     });
 
     const onSubmit = (e: FormEvent) => {

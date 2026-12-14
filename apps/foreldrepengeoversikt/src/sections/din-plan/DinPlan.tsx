@@ -11,6 +11,7 @@ import { getLenker, useBreakpoints } from '@navikt/fp-utils';
 import { KvoteOppsummering, UttaksplanDataProvider, UttaksplanKalender, UttaksplanListe } from '@navikt/fp-uttaksplan';
 
 import { hentUttakskvoteOptions } from '../../api/queries';
+import { HentFeiletVarsel } from '../../components/hent-feilet-varsel/HentFeiletVarsel';
 import { useUttaksplan } from '../../hooks/useUttaksplan';
 import { getBarnFraSak } from '../../utils/sakerUtils';
 
@@ -39,6 +40,16 @@ export const DinPlan = ({ navnPåForeldre, sak }: Props) => {
     const konto = sak.dekningsgrad === 'HUNDRE' ? kontoQuery.data?.['100'] : kontoQuery.data?.['80'];
 
     const uttaksplanQuery = useUttaksplan(sak);
+
+    if (kontoQuery.isError) {
+        return (
+            <HentFeiletVarsel
+                tittel={<FormattedMessage id="DinPlan.KvoteFeil" />}
+                onPrøvIgjen={() => void kontoQuery.refetch()}
+                prøverIgjen={kontoQuery.isFetching}
+            />
+        );
+    }
 
     if (!konto || !uttaksplanQuery.data) {
         return null;
