@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/EsDataContext';
@@ -10,14 +9,16 @@ import { UtenlandsoppholdPeriode } from '@navikt/fp-types';
 
 import * as stories from './SenereUtenlandsoppholdSteg.stories';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 describe('<SenereUtenlandsoppholdSteg>', () => {
     it('skal fylle ut to perioder og så gå videre', async () => {
         const nesteStegFn = vi.fn();
         const mellomlagreOgNaviger = vi.fn();
 
-        const utils = render(<Default gåTilNesteSide={nesteStegFn} mellomlagreOgNaviger={mellomlagreOgNaviger} />);
+        const utils = render(
+            <Default.Component gåTilNesteSide={nesteStegFn} mellomlagreOgNaviger={mellomlagreOgNaviger} />,
+        );
 
         expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
         expect(screen.getAllByText('Skal bo i utlandet')).toHaveLength(2);

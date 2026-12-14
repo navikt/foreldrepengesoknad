@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { Action, ContextDataType, SvpDataContext } from 'appData/SvpDataContext';
 import { SøknadRoute, TILRETTELEGGING_PARAM, addTilretteleggingIdToRoute } from 'appData/routes';
 import { ComponentProps } from 'react';
@@ -8,6 +7,7 @@ import { TilOgMedDatoType } from 'types/Tilrettelegging';
 
 import { EksternArbeidsforholdDto_fpoversikt } from '@navikt/fp-types';
 
+import preview from '../../../.storybook/preview';
 import { FerieSteg } from './FerieSteg';
 
 const arbeidsforhold = [
@@ -20,7 +20,7 @@ const arbeidsforhold = [
     },
 ] satisfies EksternArbeidsforholdDto_fpoversikt[];
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steps/FerieSteg',
     component: FerieSteg,
     render: ({ gåTilNesteSide = action('button-click'), ...rest }) => {
@@ -60,8 +60,7 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
 const promiseAction = () => (): Promise<void> => {
     action('button-click')();
@@ -72,13 +71,11 @@ type StoryArgs = {
     gåTilNesteSide?: (action: Action) => void;
 } & ComponentProps<typeof FerieSteg>;
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         arbeidsforhold,
         harRegistrertNæring: false,
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: () => action('button-click'),
     },
-};
+});

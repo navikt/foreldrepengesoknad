@@ -28,4 +28,9 @@ export default [
             'unicorn/no-top-level-side-effects': 'off',
         },
     },
+    {
+        rules: {
+            'compat/compat': 'off',
+        },
+    },
 ];

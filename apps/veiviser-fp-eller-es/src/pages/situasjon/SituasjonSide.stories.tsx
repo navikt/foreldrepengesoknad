@@ -1,12 +1,12 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { FpEllerEsRoutes } from 'appData/routes';
 import { MemoryRouter } from 'react-router';
 
 import { DEFAULT_SATSER } from '@navikt/fp-constants';
 
+import preview from '../../../.storybook/preview';
 import { SituasjonSide } from './SituasjonSide';
 
-const meta = {
+const meta = preview.meta({
     title: 'fpEllerEs/SituasjonSide',
     component: SituasjonSide,
     render: (props) => {
@@ -16,14 +16,11 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<typeof SituasjonSide>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         satser: DEFAULT_SATSER,
         setFpEllerEsSituasjon: () => {},
     },
-};
+});

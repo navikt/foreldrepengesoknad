@@ -14,7 +14,7 @@ import { andreAugust2022ReglerGjelder, førsteOktober2021ReglerGjelder } from 'u
 
 import { BodyShort, ExpansionCard, VStack } from '@navikt/ds-react';
 
-import { loggUmamiEvent } from '@navikt/fp-observability';
+import { Events, loggUmamiEvent } from '@navikt/fp-observability';
 import { erFødtFørUke33 } from '@navikt/fp-utils';
 import { notEmpty } from '@navikt/fp-validation';
 
@@ -101,7 +101,7 @@ export const FordelingPåvirkninger = ({
                     if (open) {
                         loggUmamiEvent({
                             origin: 'foreldrepengesoknad',
-                            eventName: 'accordion åpnet',
+                            eventName: Events.UTVIDBART_KORT_APNET,
                             eventData: { tittel: heading },
                         });
                     }

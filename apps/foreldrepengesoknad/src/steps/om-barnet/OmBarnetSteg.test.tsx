@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/FpDataContext';
@@ -25,14 +24,14 @@ const {
     RegistrertBarnTrillingerDerEnErDød,
     FarFødselMorHarVedtak,
     RegistrertBarnMedTermindatoFraTidligereSøknad,
-} = composeStories(stories);
+} = stories;
 
 describe('<OmBarnetSteg>', () => {
     it('skal ha født ett barn', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await MorFødsel.run({ args: { ...MorFødsel.args, gåTilNesteSide, mellomlagreSøknadOgNaviger } });
+        await MorFødsel.run({ args: { ...MorFødsel.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger } });
 
         expect(await screen.findByText('Er barnet født?')).toBeInTheDocument();
 
@@ -80,7 +79,7 @@ describe('<OmBarnetSteg>', () => {
 
         vi.setSystemTime(new Date('2024-01-01'));
 
-        await MorFødsel.run({ args: { ...MorFødsel.args, gåTilNesteSide, mellomlagreSøknadOgNaviger } });
+        await MorFødsel.run({ args: { ...MorFødsel.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger } });
 
         await userEvent.click(await screen.findByText('Ja'));
         await userEvent.click(screen.getByText('Ett barn'));
@@ -118,7 +117,7 @@ describe('<OmBarnetSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await MorFødsel.run({ args: { ...MorFødsel.args, gåTilNesteSide, mellomlagreSøknadOgNaviger } });
+        await MorFødsel.run({ args: { ...MorFødsel.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger } });
 
         expect(await screen.findByText('Er barnet født?')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Ja'));
@@ -162,7 +161,7 @@ describe('<OmBarnetSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await MorFødsel.run({ args: { ...MorFødsel.args, gåTilNesteSide, mellomlagreSøknadOgNaviger } });
+        await MorFødsel.run({ args: { ...MorFødsel.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger } });
 
         expect(await screen.findByText('Er barnet født?')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Ja'));
@@ -190,7 +189,7 @@ describe('<OmBarnetSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await ForAdopsjon.run({ args: { ...ForAdopsjon.args, gåTilNesteSide, mellomlagreSøknadOgNaviger } });
+        await ForAdopsjon.run({ args: { ...ForAdopsjon.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger } });
 
         expect(await screen.findByText('Gjelder søknaden din stebarnsadopsjon?')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Ja'));
@@ -214,7 +213,7 @@ describe('<OmBarnetSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await MorFødsel.run({ args: { ...MorFødsel.args, gåTilNesteSide, mellomlagreSøknadOgNaviger } });
+        await MorFødsel.run({ args: { ...MorFødsel.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger } });
 
         expect(await screen.findByText('Er barnet født?')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Forrige steg'));
@@ -232,7 +231,7 @@ describe('<OmBarnetSteg>', () => {
     it('skal ikke ha født barn ennå', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
-        await MorFødsel.run({ args: { ...MorFødsel.args, gåTilNesteSide, mellomlagreSøknadOgNaviger } });
+        await MorFødsel.run({ args: { ...MorFødsel.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger } });
 
         expect(await screen.findByText('Er barnet født?')).toBeInTheDocument();
 
@@ -274,7 +273,7 @@ describe('<OmBarnetSteg>', () => {
     it('skal godta dagens dato som terminbekreftelsesdato', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
-        await MorFødsel.run({ args: { ...MorFødsel.args, gåTilNesteSide, mellomlagreSøknadOgNaviger } });
+        await MorFødsel.run({ args: { ...MorFødsel.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger } });
 
         expect(await screen.findByText('Er barnet født?')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Nei'));
@@ -327,7 +326,7 @@ describe('<OmBarnetSteg>', () => {
     it('skal beholde uttaksplanen og fjerne forhåndsutfyllingen når adopsjonen fra planleggeren er uendret', async () => {
         const gåTilNesteSide = vi.fn();
 
-        await AdopsjonFraPlanleggeren.run({ args: { ...AdopsjonFraPlanleggeren.args, gåTilNesteSide } });
+        await AdopsjonFraPlanleggeren.run({ args: { ...AdopsjonFraPlanleggeren.composed.args, gåTilNesteSide } });
 
         expect(await screen.findByDisplayValue('05.05.2026')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Ja'));
@@ -349,15 +348,13 @@ describe('<OmBarnetSteg>', () => {
             key: ContextDataType.ADOPSJON_FRA_PLANLEGGER,
             type: 'update',
         });
-        expect(gåTilNesteSide).not.toHaveBeenCalledWith(
-            expect.objectContaining({ key: ContextDataType.UTTAKSPLAN }),
-        );
+        expect(gåTilNesteSide).not.toHaveBeenCalledWith(expect.objectContaining({ key: ContextDataType.UTTAKSPLAN }));
     });
 
     it('skal nullstille uttaksplanen når adopsjonsdatoen fra planleggeren endres', async () => {
         const gåTilNesteSide = vi.fn();
 
-        await AdopsjonFraPlanleggeren.run({ args: { ...AdopsjonFraPlanleggeren.args, gåTilNesteSide } });
+        await AdopsjonFraPlanleggeren.run({ args: { ...AdopsjonFraPlanleggeren.composed.args, gåTilNesteSide } });
 
         const adopsjonsdato = await screen.findByDisplayValue('05.05.2026');
         await userEvent.click(screen.getByText('Ja'));
@@ -383,7 +380,7 @@ describe('<OmBarnetSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await ForAdopsjon.run({ args: { ...ForAdopsjon.args, gåTilNesteSide, mellomlagreSøknadOgNaviger } });
+        await ForAdopsjon.run({ args: { ...ForAdopsjon.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger } });
 
         expect(await screen.findByText('Gjelder søknaden din stebarnsadopsjon?')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Ja'));
@@ -425,7 +422,7 @@ describe('<OmBarnetSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await ForAdopsjon.run({ args: { ...ForAdopsjon.args, gåTilNesteSide, mellomlagreSøknadOgNaviger } });
+        await ForAdopsjon.run({ args: { ...ForAdopsjon.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger } });
 
         expect(await screen.findByText('Gjelder søknaden din stebarnsadopsjon?')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Ja'));
@@ -648,7 +645,7 @@ describe('<OmBarnetSteg>', () => {
             const mellomlagreSøknadOgNaviger = vi.fn();
 
             await RegistrertBarnFødselFar.run({
-                args: { ...RegistrertBarnFødselFar.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
+                args: { ...RegistrertBarnFødselFar.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
             });
 
             expect(await screen.findByText('Barnet du søker foreldrepenger for:')).toBeInTheDocument();
@@ -695,7 +692,7 @@ describe('<OmBarnetSteg>', () => {
             const gåTilNesteSide = vi.fn();
             const mellomlagreSøknadOgNaviger = vi.fn();
             await RegistrertBarnFødselFar.run({
-                args: { ...RegistrertBarnFødselFar.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
+                args: { ...RegistrertBarnFødselFar.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
             });
 
             expect(await screen.findByText('Barnet du søker foreldrepenger for:')).toBeInTheDocument();
@@ -736,7 +733,7 @@ describe('<OmBarnetSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
         await RegistrertBarnFødselMor.run({
-            args: { ...RegistrertBarnFødselMor.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
+            args: { ...RegistrertBarnFødselMor.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
         });
 
         expect(await screen.findByText('Barna du søker foreldrepenger for:')).toBeInTheDocument();
@@ -779,7 +776,7 @@ describe('<OmBarnetSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
         await RegistrertBarnFødselMor.run({
-            args: { ...RegistrertBarnFødselMor.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
+            args: { ...RegistrertBarnFødselMor.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
         });
 
         expect(await screen.findByText('Barna du søker foreldrepenger for:')).toBeInTheDocument();
@@ -802,7 +799,7 @@ describe('<OmBarnetSteg>', () => {
     });
 
     it('skal ikke påstå at termindato er hentet fra tidligere søknad når den bare ligger på barnet', async () => {
-        const args = RegistrertBarnFødselMor.args;
+        const args = RegistrertBarnFødselMor.composed.args;
         await RegistrertBarnFødselMor.run({
             args: {
                 ...args,
@@ -833,7 +830,7 @@ describe('<OmBarnetSteg>', () => {
         const gåTilNesteSide = vi.fn();
         await FarFødselMorHarVedtak.run({
             args: {
-                ...FarFødselMorHarVedtak.args,
+                ...FarFødselMorHarVedtak.composed.args,
                 gåTilNesteSide,
             },
         });
@@ -861,8 +858,8 @@ describe('<OmBarnetSteg>', () => {
         const gåTilNesteSide = vi.fn();
         await FarFødselMorHarVedtak.run({
             args: {
-                ...FarFødselMorHarVedtak.args,
-                barn: { ...(FarFødselMorHarVedtak.args.barn as FødtBarn), termindato: '2022-08-10' },
+                ...FarFødselMorHarVedtak.composed.args,
+                barn: { ...(FarFødselMorHarVedtak.composed.args.barn as FødtBarn), termindato: '2022-08-10' },
                 gåTilNesteSide,
             },
         });

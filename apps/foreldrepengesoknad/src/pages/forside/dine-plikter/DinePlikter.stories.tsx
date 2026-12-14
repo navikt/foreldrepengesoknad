@@ -1,8 +1,9 @@
+import preview from '../../../../.storybook/preview';
 import { DinePlikter } from './DinePlikter';
 
-export default {
+const meta = preview.meta({
     title: 'components/DinePlikter',
     component: DinePlikter,
-};
+});
 
-export const Default = () => <DinePlikter />;
+export const Default = meta.story(() => <DinePlikter />);

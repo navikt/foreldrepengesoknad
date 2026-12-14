@@ -1,6 +1,6 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { useIntl } from 'react-intl';
 
+import preview from '../../.storybook/preview';
 import { Kolonne, MeldingSitat, RegelIdBadge, RegelkatalogSide } from './RegelkatalogSide';
 import { lagValideringsområder } from './validering/valider';
 
@@ -45,17 +45,13 @@ const Valideringsregler = () => {
     );
 };
 
-const meta = {
+const meta = preview.meta({
     title: 'Uttaksplan/Valideringsregler (dokumentasjon)',
     component: Valideringsregler,
     parameters: { layout: 'fullscreen' },
-} satisfies Meta<typeof Valideringsregler>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const AlleRegler: Story = {};
+export const AlleRegler = meta.story();
 
 /**
  * Katalog-projeksjon: storybook-siden bryr seg kun om id, beskrivelse og

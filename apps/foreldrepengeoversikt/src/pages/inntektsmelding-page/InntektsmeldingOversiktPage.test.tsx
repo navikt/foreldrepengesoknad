@@ -1,9 +1,8 @@
-import { composeStories } from '@storybook/react-vite';
 import { screen } from '@testing-library/react';
 
 import * as stories from './InntektsmeldingOversiktPage.stories';
 
-const { MedInntektsmeldinger, Laster, IngenAktiveInntektsmeldinger } = composeStories(stories);
+const { MedInntektsmeldinger, Laster, IngenAktiveInntektsmeldinger } = stories;
 
 describe('<InntektsmeldingOversiktPage>', () => {
     it('skal vise aktive inntektsmeldinger', async () => {

@@ -1,13 +1,12 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 
 import * as stories from './HøyInntektInfobox.stories';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 describe('<HøyInntektInfobox>', () => {
     it('skal vise infoboks', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Du får dekket opptil 700 000 kr av din inntekt')).toBeInTheDocument();
         expect(

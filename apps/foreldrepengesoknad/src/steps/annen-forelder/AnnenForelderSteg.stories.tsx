@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { API_URLS } from 'api/queries';
 import { Action, ContextDataType, FpDataContext } from 'appData/FpDataContext';
 import { SøknadRoutes } from 'appData/routes';
@@ -14,6 +13,7 @@ import { BarnType } from '@navikt/fp-constants';
 import { Barn, FpBarnDto_fpoversikt, FpPersonopplysningerDto_fpoversikt, SøkersituasjonFp } from '@navikt/fp-types';
 import { withQueryClient } from '@navikt/fp-utils-test';
 
+import preview from '../../../.storybook/preview';
 import { AnnenForelderSteg } from './AnnenForelderSteg';
 
 const promiseAction = () => () => {
@@ -70,7 +70,7 @@ type StoryArgs = {
     valgtEksisterendeSaksnr?: string;
 } & ComponentProps<typeof AnnenForelderSteg>;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steps/AnnenForelderSteg',
     component: AnnenForelderSteg,
     decorators: [withQueryClient],
@@ -109,12 +109,9 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const AnnenForelderFraOppgittBarn: Story = {
+export const AnnenForelderFraOppgittBarn = meta.story({
     args: {
         barn: {
             type: BarnType.FØDT,
@@ -126,11 +123,11 @@ export const AnnenForelderFraOppgittBarn: Story = {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: action('button-click'),
     },
-};
+});
 
-export const SkalOppgiPersonalia: Story = {
+export const SkalOppgiPersonalia = meta.story({
     args: {
-        ...AnnenForelderFraOppgittBarn.args,
+        ...AnnenForelderFraOppgittBarn.input.args,
         barn: {
             type: BarnType.FØDT,
             fødselsdatoer: ['2021-03-15'],
@@ -142,11 +139,11 @@ export const SkalOppgiPersonalia: Story = {
         },
         annenForelder: undefined,
     },
-};
+});
 
-export const SkalOppgiPersonaliaFnrPåAnnenForelderOgBarnErUlike: Story = {
+export const SkalOppgiPersonaliaFnrPåAnnenForelderOgBarnErUlike = meta.story({
     args: {
-        ...SkalOppgiPersonalia.args,
+        ...SkalOppgiPersonalia.input.args,
         søkerInfo: {
             ...defaultSøker,
             barn: [
@@ -175,11 +172,11 @@ export const SkalOppgiPersonaliaFnrPåAnnenForelderOgBarnErUlike: Story = {
             fnr: '123456789',
         },
     },
-};
+});
 
-export const ForFar: Story = {
+export const ForFar = meta.story({
     args: {
-        ...SkalOppgiPersonalia.args,
+        ...SkalOppgiPersonalia.input.args,
         barn: {
             type: BarnType.FØDT,
             fødselsdatoer: ['2021-03-15'],
@@ -219,11 +216,11 @@ export const ForFar: Story = {
         },
         annenForelder: undefined,
     },
-};
+});
 
-export const MorUfødtBarn: Story = {
+export const MorUfødtBarn = meta.story({
     args: {
-        ...SkalOppgiPersonalia.args,
+        ...SkalOppgiPersonalia.input.args,
         barn: {
             type: BarnType.UFØDT,
             antallBarn: 1,
@@ -235,11 +232,11 @@ export const MorUfødtBarn: Story = {
             barn: [],
         },
     },
-};
+});
 
-export const MedmorUfødtBarn: Story = {
+export const MedmorUfødtBarn = meta.story({
     args: {
-        ...MorUfødtBarn.args,
+        ...MorUfødtBarn.input.args,
         søkersituasjon: {
             situasjon: 'fødsel',
             rolle: 'medmor',
@@ -250,11 +247,11 @@ export const MedmorUfødtBarn: Story = {
             barn: [],
         },
     },
-};
+});
 
-export const FarUfødtBarn: Story = {
+export const FarUfødtBarn = meta.story({
     args: {
-        ...MorUfødtBarn.args,
+        ...MorUfødtBarn.input.args,
         søkersituasjon: {
             situasjon: 'fødsel',
             rolle: 'far',
@@ -269,11 +266,11 @@ export const FarUfødtBarn: Story = {
             barn: [],
         },
     },
-};
+});
 
-export const FarGiftUfødtBarn: Story = {
+export const FarGiftUfødtBarn = meta.story({
     args: {
-        ...FarUfødtBarn.args,
+        ...FarUfødtBarn.input.args,
         søkersituasjon: {
             situasjon: 'fødsel',
             rolle: 'far',
@@ -289,10 +286,10 @@ export const FarGiftUfødtBarn: Story = {
             barn: [],
         },
     },
-};
+});
 
 const farFødtBarnMorHarSøktArgs = {
-    ...ForFar.args,
+    ...ForFar.input.args,
     annenForelder: {
         ...defaultAnnenForelder,
         fornavn: 'TALENTFULL',
@@ -301,26 +298,26 @@ const farFødtBarnMorHarSøktArgs = {
     },
 };
 
-export const FarFødtBarnMorHarVedtak: Story = {
+export const FarFødtBarnMorHarVedtak = meta.story({
     args: farFødtBarnMorHarSøktArgs,
 
     beforeEach({ msw }) {
         msw.use(http.post(API_URLS.uttaksplan, () => HttpResponse.json(annenPartVedtak)));
     },
-};
+});
 
-export const FarFødtBarnMorHarAvslåttVedtak: Story = {
+export const FarFødtBarnMorHarAvslåttVedtak = meta.story({
     args: farFødtBarnMorHarSøktArgs,
 
     beforeEach({ msw }) {
         msw.use(http.post(API_URLS.uttaksplan, () => HttpResponse.json(avslåttAnnenPartVedtak)));
     },
-};
+});
 
-export const FarFødtBarnMorHarSøktUtenVedtak: Story = {
+export const FarFødtBarnMorHarSøktUtenVedtak = meta.story({
     args: farFødtBarnMorHarSøktArgs,
 
     beforeEach({ msw }) {
         msw.use(http.post(API_URLS.uttaksplan, () => HttpResponse.json(annenPartSøknad)));
     },
-};
+});

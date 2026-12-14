@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/PlanleggerDataContext';
@@ -14,7 +13,7 @@ const {
     FlereForsørgereKunFarHarRett,
     FlereForsørgereFarOgFarKunFar1HarRettAdopsjon,
     FlereForsørgereEttBarnBeggeHarRettAdopsjon,
-} = composeStories(stories);
+} = stories;
 
 vi.mock('react-router', async () => {
     const actual = await vi.importActual('react-router');
@@ -32,7 +31,7 @@ describe('<HvorLangPeriodePlanleggerSteg>', () => {
         useNavigateMock.mockReturnValue(navigateMock);
         const gåTilNesteSide = vi.fn();
 
-        render(<FlereForsørgereEttBarnKunMorHarRett gåTilNesteSide={gåTilNesteSide} />);
+        render(<FlereForsørgereEttBarnKunMorHarRett.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findAllByText('Hvor lenge')).toHaveLength(2);
 
@@ -67,10 +66,10 @@ describe('<HvorLangPeriodePlanleggerSteg>', () => {
         useNavigateMock.mockReturnValue(navigateMock);
         const gåTilNesteSide = vi.fn();
 
-        const originalArgs = FlereForsørgereEttBarnKunMorHarRett.args;
+        const originalArgs = FlereForsørgereEttBarnKunMorHarRett.composed.args;
 
         render(
-            <FlereForsørgereEttBarnKunMorHarRett
+            <FlereForsørgereEttBarnKunMorHarRett.Component
                 {...originalArgs}
                 omBarnet={{
                     ...originalArgs.omBarnet,
@@ -99,10 +98,10 @@ describe('<HvorLangPeriodePlanleggerSteg>', () => {
         useNavigateMock.mockReturnValue(navigateMock);
         const gåTilNesteSide = vi.fn();
 
-        const originalArgs = FarOgFarBeggeHarRett.args;
+        const originalArgs = FarOgFarBeggeHarRett.composed.args;
 
         render(
-            <FarOgFarBeggeHarRett
+            <FarOgFarBeggeHarRett.Component
                 {...originalArgs}
                 omBarnet={{
                     ...originalArgs.omBarnet,
@@ -128,7 +127,7 @@ describe('<HvorLangPeriodePlanleggerSteg>', () => {
 
         const gåTilNesteSide = vi.fn();
 
-        render(<FarOgFarBeggeHarRett gåTilNesteSide={gåTilNesteSide} />);
+        render(<FarOgFarBeggeHarRett.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findAllByText('Hvor lenge')).toHaveLength(2);
 
@@ -163,7 +162,7 @@ describe('<HvorLangPeriodePlanleggerSteg>', () => {
 
         const gåTilNesteSide = vi.fn();
 
-        render(<FlereForsørgereFarOgFarKunFar1HarRettAdopsjon gåTilNesteSide={gåTilNesteSide} />);
+        render(<FlereForsørgereFarOgFarKunFar1HarRettAdopsjon.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findAllByText('Hvor lenge')).toHaveLength(2);
         expect(screen.getByText('Når bare én av fedrene skal ha foreldrepenger')).toBeInTheDocument();
@@ -196,7 +195,7 @@ describe('<HvorLangPeriodePlanleggerSteg>', () => {
 
         const gåTilNesteSide = vi.fn();
 
-        render(<FlereForsørgereFarOgFarKunFar1HarRettFødsel gåTilNesteSide={gåTilNesteSide} />);
+        render(<FlereForsørgereFarOgFarKunFar1HarRettFødsel.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findAllByText('Hvor lenge')).toHaveLength(2);
         expect(screen.queryByText('Når bare én av fedrene skal ha foreldrepenger')).not.toBeInTheDocument();
@@ -224,21 +223,21 @@ describe('<HvorLangPeriodePlanleggerSteg>', () => {
     });
 
     it('skal vise infoboks når kun far skal ha foreldrepenger', async () => {
-        render(<FlereForsørgereKunFarHarRett />);
+        render(<FlereForsørgereKunFarHarRett.Component />);
         expect(await screen.findAllByText('Hvor lenge')).toHaveLength(2);
         expect(screen.getByText('Når bare far skal ha foreldrepenger')).toBeInTheDocument();
         expect(screen.queryByText('Når bare én av fedrene skal ha foreldrepenger')).not.toBeInTheDocument();
     });
 
     it('skal vise infoboks når kun en av fedrene skal ha foreldrepenger', async () => {
-        render(<FlereForsørgereFarOgFarKunFar1HarRettAdopsjon />);
+        render(<FlereForsørgereFarOgFarKunFar1HarRettAdopsjon.Component />);
         expect(await screen.findAllByText('Hvor lenge')).toHaveLength(2);
         expect(screen.getByText('Når bare én av fedrene skal ha foreldrepenger')).toBeInTheDocument();
         expect(screen.queryByText('Når bare far skal ha foreldrepenger')).not.toBeInTheDocument();
     });
 
     it('skal vise Forslag hvor lenge, omsorgsovertakelse tilbake i tid', async () => {
-        render(<FlereForsørgereEttBarnBeggeHarRettAdopsjon />);
+        render(<FlereForsørgereEttBarnBeggeHarRettAdopsjon.Component />);
 
         expect(screen.getByText('80 % eller 100 %?')).toBeInTheDocument();
         expect(screen.getByText('Hvor lang periode med foreldrepenger ønsker dere?')).toBeInTheDocument();

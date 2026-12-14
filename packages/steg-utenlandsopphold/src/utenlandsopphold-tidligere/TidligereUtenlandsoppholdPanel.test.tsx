@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import dayjs from 'dayjs';
@@ -7,11 +6,11 @@ import { DDMMYYYY_DATE_FORMAT, ISO_DATE_FORMAT } from '@navikt/fp-constants';
 
 import * as stories from './TidligereUtenlandsoppholdPanel.stories';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 describe('<TidligereUtenlandsoppholdPanel>', () => {
     it('skal vise feilmeldinger når en prøver å gå videre uten å oppgi obligatoriske felter', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findAllByText('Har bodd i utlandet')).toHaveLength(2);
         expect(screen.getByText('Steg 2 av 2')).toBeInTheDocument();
@@ -42,7 +41,7 @@ describe('<TidligereUtenlandsoppholdPanel>', () => {
     it('skal fylle ut to perioder og så gå videre', async () => {
         const saveOnNext = vi.fn();
 
-        const utils = render(<Default saveOnNext={saveOnNext} />);
+        const utils = render(<Default.Component saveOnNext={saveOnNext} />);
 
         expect(await screen.findAllByText('Har bodd i utlandet')).toHaveLength(2);
 
@@ -88,7 +87,7 @@ describe('<TidligereUtenlandsoppholdPanel>', () => {
     it('skal fylle ut to perioder og kryssvalidere', async () => {
         const saveOnNext = vi.fn();
 
-        const utils = render(<Default saveOnNext={saveOnNext} />);
+        const utils = render(<Default.Component saveOnNext={saveOnNext} />);
 
         expect(await screen.findAllByText('Har bodd i utlandet')).toHaveLength(2);
 
@@ -120,7 +119,7 @@ describe('<TidligereUtenlandsoppholdPanel>', () => {
     });
 
     it('skal legge til periode og så fjerne den', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findAllByText('Har bodd i utlandet')).toHaveLength(2);
 
@@ -136,7 +135,7 @@ describe('<TidligereUtenlandsoppholdPanel>', () => {
     it('skal gi slettknappene ulike navn med land og periode', async () => {
         const fom = dayjs().subtract(30, 'day').format(DDMMYYYY_DATE_FORMAT);
         const tom = dayjs().subtract(25, 'day').format(DDMMYYYY_DATE_FORMAT);
-        render(<Default />);
+        render(<Default.Component />);
 
         await userEvent.click(await screen.findByText('Legg til flere opphold i utlandet'));
         await userEvent.click(screen.getByText('Legg til flere opphold i utlandet'));
@@ -160,7 +159,7 @@ describe('<TidligereUtenlandsoppholdPanel>', () => {
         const saveOnPrevious = vi.fn();
         const goToPreviousStep = vi.fn();
 
-        render(<Default saveOnPrevious={saveOnPrevious} goToPreviousStep={goToPreviousStep} />);
+        render(<Default.Component saveOnPrevious={saveOnPrevious} goToPreviousStep={goToPreviousStep} />);
 
         expect(await screen.findAllByText('Har bodd i utlandet')).toHaveLength(2);
 
@@ -183,7 +182,7 @@ describe('<TidligereUtenlandsoppholdPanel>', () => {
     it('skal avslutte søknad', async () => {
         const onAvsluttOgSlett = vi.fn();
 
-        render(<Default onFortsettSenere={vi.fn()} onAvsluttOgSlett={onAvsluttOgSlett} />);
+        render(<Default.Component onFortsettSenere={vi.fn()} onAvsluttOgSlett={onAvsluttOgSlett} />);
 
         expect(await screen.findAllByText('Har bodd i utlandet')).toHaveLength(2);
 
@@ -196,7 +195,7 @@ describe('<TidligereUtenlandsoppholdPanel>', () => {
     it('skal gå til et tidligere steg', async () => {
         const onStepChange = vi.fn();
 
-        render(<Default onStepChange={onStepChange} />);
+        render(<Default.Component onStepChange={onStepChange} />);
 
         await userEvent.click(screen.getByText('Utenlandsopphold'));
 

@@ -1,6 +1,6 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { action } from 'storybook/actions';
 
+import preview from '../.storybook/preview';
 import { OppsummeringPanel } from './OppsummeringPanel';
 import {
     ArbeidsforholdOppsummering,
@@ -14,14 +14,11 @@ const promiseAction = () => () => {
     return Promise.resolve();
 };
 
-const meta = {
+const meta = preview.meta({
     component: OppsummeringPanel,
-} satisfies Meta<typeof OppsummeringPanel>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const HarBoddIUtlandetOgFødt: Story = {
+export const HarBoddIUtlandetOgFødt = meta.story({
     args: {
         appName: 'Engangsstønad',
         sendSøknad: promiseAction(),
@@ -49,11 +46,11 @@ export const HarBoddIUtlandetOgFødt: Story = {
             />
         ),
     },
-};
+});
 
-export const HarIkkeBoddIUtlandetOgIkkeFødt: Story = {
+export const HarIkkeBoddIUtlandetOgIkkeFødt = meta.story({
     args: {
-        ...HarBoddIUtlandetOgFødt.args,
+        ...HarBoddIUtlandetOgFødt.input.args,
         children: (
             <BoIUtlandetOppsummering
                 onVilEndreSvar={() => {}}
@@ -62,9 +59,9 @@ export const HarIkkeBoddIUtlandetOgIkkeFødt: Story = {
             />
         ),
     },
-};
+});
 
-export const ArbeidsforholdOgInntektOppsummering: Story = {
+export const ArbeidsforholdOgInntektOppsummering = meta.story({
     args: {
         appName: 'Foreldrepenger',
         sendSøknad: promiseAction(),
@@ -118,11 +115,11 @@ export const ArbeidsforholdOgInntektOppsummering: Story = {
             </>
         ),
     },
-};
+});
 
-export const ArbeidsforholdOgInntektSvpOppsummering: Story = {
+export const ArbeidsforholdOgInntektSvpOppsummering = meta.story({
     args: {
-        ...ArbeidsforholdOgInntektOppsummering.args,
+        ...ArbeidsforholdOgInntektOppsummering.input.args,
         appName: 'Svangerskapspenger',
         children: (
             <ArbeidsforholdOppsummering
@@ -137,4 +134,4 @@ export const ArbeidsforholdOgInntektSvpOppsummering: Story = {
             />
         ),
     },
-};
+});

@@ -1,13 +1,12 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 
 import * as stories from './DinePlikter.stories';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 describe('<DinePlikter>', () => {
     it('skal returnere spinner når data blir hentet', () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(
             screen.getByText(

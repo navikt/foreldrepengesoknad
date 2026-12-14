@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { screen } from '@testing-library/react';
 
 import { forventIngenUuFeil } from '@navikt/fp-utils-test/a11y';
@@ -19,14 +18,14 @@ import * as velkommenStories from './velkommen/Velkommen.stories';
 type KøyrbarStory = { run: () => Promise<void> };
 
 const SIDER: Array<[string, KøyrbarStory]> = [
-    ['Velkommen', composeStories(velkommenStories).Default],
-    ['Søkersituasjon', composeStories(søkersituasjonStories).Default],
-    ['Om barnet', composeStories(omBarnetStories).VisSideForFodsel],
-    ['Utenlandsopphold', composeStories(utenlandsoppholdStories).Default],
-    ['Tidligere utenlandsopphold', composeStories(tidligereUtenlandsoppholdStories).Default],
-    ['Senere utenlandsopphold', composeStories(senereUtenlandsoppholdStories).Default],
-    ['Dokumentasjon', composeStories(dokumentasjonStories).Terminbekreftelse],
-    ['Oppsummering', composeStories(oppsummeringStories).BarnetErFodt],
+    ['Velkommen', velkommenStories.Default],
+    ['Søkersituasjon', søkersituasjonStories.Default],
+    ['Om barnet', omBarnetStories.VisSideForFodsel],
+    ['Utenlandsopphold', utenlandsoppholdStories.Default],
+    ['Tidligere utenlandsopphold', tidligereUtenlandsoppholdStories.Default],
+    ['Senere utenlandsopphold', senereUtenlandsoppholdStories.Default],
+    ['Dokumentasjon', dokumentasjonStories.Terminbekreftelse],
+    ['Oppsummering', oppsummeringStories.BarnetErFodt],
 ];
 
 describe('tilgjengelegheit', () => {

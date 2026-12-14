@@ -1,15 +1,15 @@
 import { ExclamationmarkTriangleFillIcon, HeartFillIcon } from '@navikt/aksel-icons';
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 import { action } from 'storybook/actions';
 
+import preview from '../../.storybook/preview';
 import { Calendar } from './Calendar';
 import { CalendarPeriod } from './types/CalendarPeriod';
 import { CalendarPeriodColor } from './types/CalendarPeriodColor';
 
 const getSrTextForSelectedPeriod = () => '';
 
-const meta = {
+const meta = preview.meta({
     title: 'Calendar',
     component: Calendar,
     args: {
@@ -45,20 +45,17 @@ const meta = {
             },
         ],
     },
-} satisfies Meta<typeof Calendar>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
+export const Default = meta.story();
 
-export const Default: Story = {};
-
-export const IkkeVisUkenr: Story = {
+export const IkkeVisUkenr = meta.story({
     args: {
         showWeekNumbers: false,
     },
-};
+});
 
-export const VisKalenderMedValgAvEnkeltdager: Story = {
+export const VisKalenderMedValgAvEnkeltdager = meta.story({
     render: (args) => {
         const [perioder, setPerioder] = useState<CalendarPeriod[]>(args.periods);
         return (
@@ -72,9 +69,9 @@ export const VisKalenderMedValgAvEnkeltdager: Story = {
             />
         );
     },
-};
+});
 
-export const VisKalenderMedValgAvPerioder: Story = {
+export const VisKalenderMedValgAvPerioder = meta.story({
     render: (args) => {
         const [perioder, setPerioder] = useState<CalendarPeriod[]>(args.periods);
         return (
@@ -89,9 +86,9 @@ export const VisKalenderMedValgAvPerioder: Story = {
             />
         );
     },
-};
+});
 
-export const PeriodsWithGap: Story = {
+export const PeriodsWithGap = meta.story({
     args: {
         periods: [
             {
@@ -110,9 +107,9 @@ export const PeriodsWithGap: Story = {
         firstDateInCalendar: '2024-01-31',
         lastDateInCalendar: '2024-08-30',
     },
-};
+});
 
-export const PeriodsThatSpanOverAYear: Story = {
+export const PeriodsThatSpanOverAYear = meta.story({
     args: {
         periods: [
             {
@@ -131,27 +128,27 @@ export const PeriodsThatSpanOverAYear: Story = {
         firstDateInCalendar: '2024-02-01',
         lastDateInCalendar: '2025-07-30',
     },
-};
+});
 
-export const MedEnKolonne: Story = {
+export const MedEnKolonne = meta.story({
     args: {
         nrOfColumns: 1,
     },
-};
+});
 
-export const MedToKolonner: Story = {
+export const MedToKolonner = meta.story({
     args: {
         nrOfColumns: 2,
     },
-};
+});
 
-export const MedTreKolonner: Story = {
+export const MedTreKolonner = meta.story({
     args: {
         nrOfColumns: 3,
     },
-};
+});
 
-export const MarkertMedStjerne: Story = {
+export const MarkertMedStjerne = meta.story({
     args: {
         firstDateInCalendar: '2024-01-31',
         lastDateInCalendar: '2024-08-30',
@@ -188,7 +185,7 @@ export const MarkertMedStjerne: Story = {
             },
         ],
     },
-};
+});
 
 const allePeriodefarger: Array<[string, CalendarPeriodColor]> = [
     ['2024-01-01', 'NONE'],
@@ -212,7 +209,7 @@ const allePeriodefarger: Array<[string, CalendarPeriodColor]> = [
     ['2024-01-25', 'BEIGEOUTLINE'],
 ];
 
-export const AllePeriodefarger: Story = {
+export const AllePeriodefarger = meta.story({
     args: {
         firstDateInCalendar: '2024-01-01',
         lastDateInCalendar: '2024-01-31',
@@ -223,4 +220,4 @@ export const AllePeriodefarger: Story = {
             srText: color,
         })),
     },
-};
+});

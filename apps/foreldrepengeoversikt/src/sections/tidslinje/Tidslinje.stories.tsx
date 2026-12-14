@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { useQuery } from '@tanstack/react-query';
 import { HttpResponse, http } from 'msw';
 import { MemoryRouter, Route, Routes, useParams } from 'react-router';
@@ -39,6 +38,7 @@ import { uttaksplan, uttaksplanAvslått, uttaksplanForTidligSøknad } from 'stor
 import { FellesUttaksplanDto, OversiktBarnDto_fpoversikt, TidslinjeHendelseDto_fpoversikt } from '@navikt/fp-types';
 import { withMockDate, withQueryClient } from '@navikt/fp-utils-test';
 
+import preview from '../../../.storybook/preview';
 import { API_URLS, hentManglendeVedleggOptions, hentTidslinjehendelserOptions } from '../../api/queries.ts';
 import { useGetSelectedSak } from '../../hooks/useSelectedSak.ts';
 import { Tidslinje } from './Tidslinje.tsx';
@@ -86,7 +86,7 @@ type StoryArgs = {
     mockDate?: number;
 } & MockProps;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'Tidslinje',
     component: MockTidslinje,
     decorators: [withQueryClient, withMockDate(new Date('2025-11-27').getTime())],
@@ -105,13 +105,9 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const FP: Story = {
+export const FP = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
@@ -126,9 +122,9 @@ export const FP: Story = {
         saksnummer: '1',
         fellesUttaksplan: uttaksplan,
     },
-};
+});
 
-export const FPAdopsjon: Story = {
+export const FPAdopsjon = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
@@ -142,9 +138,9 @@ export const FPAdopsjon: Story = {
         søkersBarn,
         saksnummer: '818',
     },
-};
+});
 
-export const FPEttersendingUtenTittel: Story = {
+export const FPEttersendingUtenTittel = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
@@ -168,9 +164,9 @@ export const FPEttersendingUtenTittel: Story = {
         søkersBarn,
         saksnummer: '818',
     },
-};
+});
 
-export const FPTerminInnvilget: Story = {
+export const FPTerminInnvilget = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
@@ -184,9 +180,9 @@ export const FPTerminInnvilget: Story = {
         søkersBarn,
         saksnummer: '821',
     },
-};
+});
 
-export const FPMedTilbakekreving: Story = {
+export const FPMedTilbakekreving = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
@@ -201,9 +197,9 @@ export const FPMedTilbakekreving: Story = {
         saksnummer: '827',
         fellesUttaksplan: uttaksplanAvslått,
     },
-};
+});
 
-export const FPEtterlysIM: Story = {
+export const FPEtterlysIM = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
@@ -217,9 +213,9 @@ export const FPEtterlysIM: Story = {
         søkersBarn,
         saksnummer: '830',
     },
-};
+});
 
-export const FPForTidligSøknad: Story = {
+export const FPForTidligSøknad = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
@@ -234,9 +230,9 @@ export const FPForTidligSøknad: Story = {
         saksnummer: '837',
         fellesUttaksplan: uttaksplanForTidligSøknad,
     },
-};
+});
 
-export const FPManglerDokumentasjon: Story = {
+export const FPManglerDokumentasjon = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
@@ -250,9 +246,9 @@ export const FPManglerDokumentasjon: Story = {
         søkersBarn,
         saksnummer: '352028412',
     },
-};
+});
 
-export const FPNySøknad: Story = {
+export const FPNySøknad = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
@@ -266,9 +262,9 @@ export const FPNySøknad: Story = {
         søkersBarn,
         saksnummer: '352028412',
     },
-};
+});
 
-export const SVPInnvilget: Story = {
+export const SVPInnvilget = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
@@ -282,9 +278,9 @@ export const SVPInnvilget: Story = {
         søkersBarn,
         saksnummer: '843',
     },
-};
+});
 
-export const SVPUnderBehandling: Story = {
+export const SVPUnderBehandling = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
@@ -298,9 +294,9 @@ export const SVPUnderBehandling: Story = {
         søkersBarn,
         saksnummer: '848',
     },
-};
+});
 
-export const ESAdopsjonInnvilget: Story = {
+export const ESAdopsjonInnvilget = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
@@ -314,9 +310,9 @@ export const ESAdopsjonInnvilget: Story = {
         søkersBarn,
         saksnummer: '838',
     },
-};
+});
 
-export const ESAdopsjonAvslag: Story = {
+export const ESAdopsjonAvslag = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
@@ -330,9 +326,9 @@ export const ESAdopsjonAvslag: Story = {
         søkersBarn,
         saksnummer: '839',
     },
-};
+});
 
-export const ESUnderBehandling: Story = {
+export const ESUnderBehandling = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
@@ -346,4 +342,4 @@ export const ESUnderBehandling: Story = {
         søkersBarn,
         saksnummer: '842',
     },
-};
+});

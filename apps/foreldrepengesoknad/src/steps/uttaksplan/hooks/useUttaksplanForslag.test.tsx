@@ -63,87 +63,78 @@ describe('useUttaksplanForslag – far med delt uttak', () => {
         expect(result.current).toEqual([]);
     });
 
-    describe('når far starter på familiehendelsesdato (harFødselspermisjon)', () => {
-        it('genererer plan med samtidig uttak på familiehendelsesdato', () => {
-            const { result } = renderHook(() => useUttaksplanForslag(STØNADSKVOTE), {
-                wrapper: getWrapper({
-                    ...baseFarDeltUttakContext,
-                    [ContextDataType.FORDELING]: {
-                        oppstartAvForeldrepengerValg: OppstartValg.FAMILIEHENDELSESDATO,
+    describe('når far eller medmor starter på familiehendelsesdato (harFødselspermisjon)', () => {
+        it.each(['far', 'medmor'] as const)(
+            'foreslår bare mors to overlappende uker når %s tar samtidig uttak',
+            (rolle) => {
+                const { result } = renderHook(() => useUttaksplanForslag(STØNADSKVOTE), {
+                    wrapper: getWrapper({
+                        ...baseFarDeltUttakContext,
+                        [ContextDataType.SØKERSITUASJON]: { situasjon: 'fødsel', rolle },
+                        [ContextDataType.FORDELING]: {
+                            oppstartAvForeldrepengerValg: OppstartValg.FAMILIEHENDELSESDATO,
+                        },
+                    }),
+                });
+
+                const perioder = result.current;
+
+                expect(perioder[0]).toEqual({
+                    fom: FØDSELSDATO,
+                    tom: '2024-07-12',
+                    søker: {
+                        forelder: 'FAR_MEDMOR',
+                        kontoType: 'FEDREKVOTE',
+                        flerbarnsdager: false,
+                        samtidigUttak: 100,
                     },
-                }),
-            });
-
-            const perioder = result.current;
-
-            // MOR: FORELDREPENGER_FØR_FØDSEL 15 dager før fødsel
-            expect(perioder[0]).toEqual({
-                fom: '2024-06-10',
-                tom: '2024-06-28',
-                annenPart: {
-                    forelder: 'MOR',
-                    kontoType: 'FORELDREPENGER_FØR_FØDSEL',
-                    flerbarnsdager: false,
-                },
-            });
-
-            // MOR og FAR: samtidig uttak fra familiehendelsesdato (10 dager)
-            expect(perioder[1]).toMatchObject({
-                fom: FØDSELSDATO,
-                tom: '2024-07-12',
-                søker: {
-                    forelder: 'FAR_MEDMOR',
-                    kontoType: 'FEDREKVOTE',
-                    samtidigUttak: 100,
-                },
-                annenPart: {
-                    forelder: 'MOR',
-                    kontoType: 'MØDREKVOTE',
-                    samtidigUttak: 100,
-                },
-            });
-
-            // MOR: resterende MØDREKVOTE (75 - 10 = 65 dager)
-            expect(perioder[2]).toEqual({
-                fom: '2024-07-15',
-                tom: '2024-10-11',
-                annenPart: {
-                    forelder: 'MOR',
-                    kontoType: 'MØDREKVOTE',
-                    flerbarnsdager: false,
-                },
-            });
-
-            // MOR: FELLESPERIODE (80 dager)
-            expect(perioder[3]).toEqual({
-                fom: '2024-10-14',
-                tom: '2025-01-31',
-                annenPart: {
-                    forelder: 'MOR',
-                    kontoType: 'FELLESPERIODE',
-                    flerbarnsdager: false,
-                },
-            });
-
-            expect(perioder[4]).toMatchObject({
-                fom: '2025-02-03',
-                søker: { forelder: 'FAR_MEDMOR', kontoType: 'FEDREKVOTE' },
-            });
-            expect(perioder).toHaveLength(5);
-            expect(perioder.filter((p) => p.søker?.kontoType === 'FEDREKVOTE')).toHaveLength(2);
-            expect(
-                perioder
-                    .filter((p) => p.søker?.kontoType === 'FEDREKVOTE')
-                    .reduce(
-                        (antall, periode) =>
-                            antall + Uttaksdagen.denne(periode.fom).getUttaksdagerFremTilOgMedDato(periode.tom),
-                        0,
-                    ),
-            ).toBe(STØNADSKVOTE.kontoer.find((konto) => konto.konto === 'FEDREKVOTE')!.dager);
-        });
+                    annenPart: {
+                        forelder: 'MOR',
+                        kontoType: 'MØDREKVOTE',
+                        flerbarnsdager: false,
+                        samtidigUttak: 100,
+                    },
+                });
+                expect(perioder[1]).toMatchObject({
+                    fom: '2025-02-03',
+                    søker: { forelder: 'FAR_MEDMOR', kontoType: 'FEDREKVOTE' },
+                });
+                expect(perioder).toHaveLength(2);
+                expect(perioder.filter((p) => p.annenPart)).toEqual([perioder[0]]);
+                expect(
+                    perioder
+                        .filter((p) => p.søker?.kontoType === 'FEDREKVOTE')
+                        .reduce(
+                            (antall, periode) =>
+                                antall + Uttaksdagen.denne(periode.fom).getUttaksdagerFremTilOgMedDato(periode.tom),
+                            0,
+                        ),
+                ).toBe(STØNADSKVOTE.kontoer.find((konto) => konto.konto === 'FEDREKVOTE')!.dager);
+            },
+        );
     });
 
-    it('legger hele fedrekvoten etter mors siste dag når far svarer nei', () => {
+    it('tar bare med mors to overlappende uker når far velger fødselsdato som annen dato', () => {
+        const { result } = renderHook(() => useUttaksplanForslag(STØNADSKVOTE), {
+            wrapper: getWrapper({
+                ...baseFarDeltUttakContext,
+                [ContextDataType.FORDELING]: {
+                    oppstartAvForeldrepengerValg: OppstartValg.ANNEN_DATO,
+                    oppstartDato: FØDSELSDATO,
+                },
+            }),
+        });
+
+        expect(result.current).toHaveLength(2);
+        expect(result.current.find((periode) => periode.søker?.samtidigUttak === 100)?.annenPart).toMatchObject({
+            forelder: 'MOR',
+            kontoType: 'MØDREKVOTE',
+            samtidigUttak: 100,
+        });
+        expect(result.current.filter((periode) => periode.annenPart)).toHaveLength(1);
+    });
+
+    it('beholder beregnet startdato for fedrekvoten når far svarer nei', () => {
         const { result } = renderHook(() => useUttaksplanForslag(STØNADSKVOTE), {
             wrapper: getWrapper({
                 ...baseFarDeltUttakContext,
@@ -154,12 +145,10 @@ describe('useUttaksplanForslag – far med delt uttak', () => {
         });
 
         const perioder = result.current;
-        const morsSistePeriode = perioder.findLast((p) => p.annenPart?.forelder === 'MOR')!;
-        const farsPerioder = perioder.filter((p) => p.søker?.kontoType === 'FEDREKVOTE');
-
-        expect(farsPerioder).toHaveLength(1);
-        expect(farsPerioder[0]!.fom).toBe(Uttaksdagen.neste(morsSistePeriode.tom).getDato());
-        expect(Uttaksdagen.denne(farsPerioder[0]!.fom).getUttaksdagerFremTilOgMedDato(farsPerioder[0]!.tom)).toBe(
+        expect(perioder).toHaveLength(1);
+        expect(perioder[0]!.fom).toBe('2025-02-03');
+        expect(perioder[0]!.annenPart).toBeUndefined();
+        expect(Uttaksdagen.denne(perioder[0]!.fom).getUttaksdagerFremTilOgMedDato(perioder[0]!.tom)).toBe(
             STØNADSKVOTE.kontoer.find((konto) => konto.konto === 'FEDREKVOTE')!.dager,
         );
     });
@@ -182,7 +171,7 @@ describe('useUttaksplanForslag – far med delt uttak', () => {
         const perioder = result.current;
         const farsPerioder = perioder.filter((p) => p.søker?.kontoType === 'FEDREKVOTE');
         expect(farsPerioder[0]).toMatchObject({ fom: FØDSELSDATO, tom: '2024-07-12', søker: { samtidigUttak: 100 } });
-        expect(farsPerioder[1]!.fom).toBe(Uttaksdagen.neste(perioder.at(-2)!.tom).getDato());
+        expect(farsPerioder[1]!.fom).toBe('2025-02-03');
     });
 
     it('legger to uker fra fødselsdato når barnet ble født før termin', () => {
@@ -201,9 +190,8 @@ describe('useUttaksplanForslag – far med delt uttak', () => {
 
         const perioder = result.current;
         const farsPerioder = perioder.filter((p) => p.søker?.kontoType === 'FEDREKVOTE');
-        const morsSistePeriode = perioder.findLast((p) => p.annenPart?.forelder === 'MOR')!;
         expect(farsPerioder[0]).toMatchObject({ fom: FØDSELSDATO, tom: '2024-07-12' });
-        expect(farsPerioder[1]!.fom).toBe(Uttaksdagen.neste(morsSistePeriode.tom).getDato());
+        expect(farsPerioder[1]!.fom).toBe('2025-02-03');
     });
 
     it('legger resten av fedrekvoten etter mødrekvoten når fellesperioden fordeles senere', () => {
@@ -218,16 +206,17 @@ describe('useUttaksplanForslag – far med delt uttak', () => {
         });
 
         const perioder = result.current;
-        const sisteMødrekvote = perioder.find((p) => p.annenPart?.kontoType === 'MØDREKVOTE' && !p.søker)!;
+        expect(perioder).toHaveLength(2);
+        expect(perioder[0]!.annenPart?.kontoType).toBe('MØDREKVOTE');
         expect(perioder.some((p) => p.annenPart?.kontoType === 'FELLESPERIODE')).toBe(false);
         expect(perioder.at(-1)).toMatchObject({
-            fom: Uttaksdagen.neste(sisteMødrekvote.tom).getDato(),
+            fom: '2024-10-14',
             søker: { kontoType: 'FEDREKVOTE' },
         });
     });
 
     describe('når far velger en annen dato (ANNEN_DATO)', () => {
-        it('starter mors MØDREKVOTE på familiehendelsesdato, ikke på fars valgte dato', () => {
+        it('viser bare fars FEDREKVOTE fra valgt dato', () => {
             const farStartdato = '2024-10-01'; // tirsdag, lenge etter fødsel
 
             const { result } = renderHook(() => useUttaksplanForslag(STØNADSKVOTE), {
@@ -242,44 +231,8 @@ describe('useUttaksplanForslag – far med delt uttak', () => {
 
             const perioder = result.current;
 
-            expect(perioder).toHaveLength(4);
-
-            // MOR: FORELDREPENGER_FØR_FØDSEL skal fortsatt være ankret til familiehendelsesdato,
-            // ikke til fars valgte dato
-            expect(perioder[0]).toMatchObject({
-                fom: '2024-06-10',
-                tom: '2024-06-28',
-                annenPart: {
-                    forelder: 'MOR',
-                    kontoType: 'FORELDREPENGER_FØR_FØDSEL',
-                },
-            });
-
-            // MOR: MØDREKVOTE skal starte på familiehendelsesdato, ikke på fars dato (75 dager)
-            expect(perioder[1]).toMatchObject({
-                fom: FØDSELSDATO,
-                tom: '2024-10-11',
-                annenPart: {
-                    forelder: 'MOR',
-                    kontoType: 'MØDREKVOTE',
-                    flerbarnsdager: false,
-                },
-            });
-            expect(perioder[1]!.fom).not.toBe(farStartdato);
-
-            // MOR: FELLESPERIODE følger etter MØDREKVOTE (80 dager)
-            expect(perioder[2]).toMatchObject({
-                fom: '2024-10-14',
-                tom: '2025-01-31',
-                annenPart: {
-                    forelder: 'MOR',
-                    kontoType: 'FELLESPERIODE',
-                    flerbarnsdager: false,
-                },
-            });
-
-            // FAR: FEDREKVOTE skal starte på fars valgte dato (75 dager)
-            expect(perioder[3]).toMatchObject({
+            expect(perioder).toHaveLength(1);
+            expect(perioder[0]).toEqual({
                 fom: farStartdato,
                 tom: '2025-01-13',
                 søker: {
@@ -290,8 +243,7 @@ describe('useUttaksplanForslag – far med delt uttak', () => {
             });
         });
 
-        it('starter fars FEDREKVOTE på valgt dato selv om det er midt i mors periode', () => {
-            // FAR velger en dato som faller midt i mors mødrekvote
+        it('starter fars FEDREKVOTE på valgt dato uten å vise hypotetisk mødrekvote', () => {
             const farStartdato = '2024-08-01';
 
             const { result } = renderHook(() => useUttaksplanForslag(STØNADSKVOTE), {
@@ -306,38 +258,14 @@ describe('useUttaksplanForslag – far med delt uttak', () => {
 
             const perioder = result.current;
 
-            expect(perioder).toHaveLength(4);
-
-            expect(perioder[0]).toMatchObject({
-                fom: '2024-06-10',
-                tom: '2024-06-28',
-                annenPart: {
-                    forelder: 'MOR',
-                    kontoType: 'FORELDREPENGER_FØR_FØDSEL',
-                },
-            });
-            expect(perioder[1]).toMatchObject({
-                fom: FØDSELSDATO,
-                tom: '2024-10-11',
-                annenPart: {
-                    forelder: 'MOR',
-                    kontoType: 'MØDREKVOTE',
-                },
-            });
-            expect(perioder[2]).toMatchObject({
-                fom: '2024-10-14',
-                tom: '2025-01-31',
-                annenPart: {
-                    forelder: 'MOR',
-                    kontoType: 'FELLESPERIODE',
-                },
-            });
-            expect(perioder[3]).toMatchObject({
+            expect(perioder).toHaveLength(1);
+            expect(perioder[0]).toEqual({
                 fom: farStartdato,
                 tom: '2024-11-13',
                 søker: {
                     forelder: 'FAR_MEDMOR',
                     kontoType: 'FEDREKVOTE',
+                    flerbarnsdager: false,
                 },
             });
         });
@@ -495,6 +423,14 @@ describe('forslag i førstegangssøknad når fødselsdato avviker fra termin', (
             0,
         );
 
+    it('foreslår bare mors perioder når annen parts plan er ukjent', () => {
+        const perioder = lagForslag();
+
+        expect(perioder.some((periode) => periode.søker?.kontoType === 'MØDREKVOTE')).toBe(true);
+        expect(perioder.some((periode) => periode.søker?.kontoType === 'FELLESPERIODE')).toBe(true);
+        expect(perioder.every((periode) => periode.søker?.forelder === 'MOR' && !periode.annenPart)).toBe(true);
+    });
+
     it.each(['mor', 'far', 'medmor'] as const)(
         'foreslår ikke fellesperiode til noen av foreldrene når %s velger å fordele senere',
         (rolle) => {
@@ -508,9 +444,13 @@ describe('forslag i førstegangssøknad når fødselsdato avviker fra termin', (
                 perioder.some((periode) => (periode.søker ?? periode.annenPart)?.kontoType === 'FELLESPERIODE'),
             ).toBe(false);
             expect(perioder.some((periode) => periode.søker?.kontoType === 'FEDREKVOTE')).toBe(rolle !== 'mor');
-            expect(perioder.some((periode) => (periode.søker ?? periode.annenPart)?.kontoType === 'MØDREKVOTE')).toBe(
-                true,
-            );
+            expect(
+                perioder.some(
+                    (periode) =>
+                        periode.søker?.kontoType === 'MØDREKVOTE' || periode.annenPart?.kontoType === 'MØDREKVOTE',
+                ),
+            ).toBe(true);
+            expect(perioder.every((periode) => periode.annenPart === undefined)).toBe(rolle === 'mor');
         },
     );
 
@@ -544,8 +484,8 @@ describe('forslag i førstegangssøknad når fødselsdato avviker fra termin', (
                     søker: { forelder: 'MOR', kontoType: 'MØDREKVOTE', flerbarnsdager: false },
                 },
             ]);
-            expect(antallDager(perioder.filter((p) => (p.søker ?? p.annenPart)?.kontoType === 'FELLESPERIODE'))).toBe(
-                80,
+            expect(antallDager(perioder.filter((p) => p.søker?.kontoType === 'FELLESPERIODE'))).toBe(
+                fordelingValg === FellesperiodeFordelingValg.ALT ? 80 : 10,
             );
             expect(perioder.filter((p) => p.søker?.kontoType === 'FELLESPERIODE')).toHaveLength(
                 fordelingValg === FellesperiodeFordelingValg.ALT ? 2 : 1,
@@ -564,9 +504,10 @@ describe('forslag i førstegangssøknad når fødselsdato avviker fra termin', (
                 (periode) => (periode.søker ?? periode.annenPart)?.kontoType === 'FELLESPERIODE',
             );
 
-            expect(fellesperioder).toHaveLength(1);
-            expect(fellesperioder[0]).toMatchObject({ fom: '2024-06-17', tom: '2024-06-28' });
-            expect(antallDager(fellesperioder)).toBe(10);
+            expect(fellesperioder.map(({ fom, tom }) => ({ fom, tom }))).toEqual(
+                rolle === 'mor' ? [{ fom: '2024-06-17', tom: '2024-06-28' }] : [],
+            );
+            expect(antallDager(fellesperioder)).toBe(rolle === 'mor' ? 10 : 0);
         },
     );
 
@@ -604,7 +545,7 @@ describe('forslag i førstegangssøknad når fødselsdato avviker fra termin', (
             },
         });
         const fellesperioder = perioder.filter((p) => (p.søker ?? p.annenPart)?.kontoType === 'FELLESPERIODE');
-        expect(antallDager(fellesperioder)).toBe(80);
+        expect(antallDager(fellesperioder)).toBe(Math.min(Number(uker) * 5, 70) + 10);
         expect(antallDager(fellesperioder.filter((p) => p.søker && p.fom > FØDSELSDATO))).toBe(
             Math.min(Number(uker) * 5, 70),
         );
@@ -678,11 +619,12 @@ describe('forslag i førstegangssøknad når fødselsdato avviker fra termin', (
                     kontoer: STØNADSKVOTE.kontoer.map((k) => (k.konto === 'FELLESPERIODE' ? { ...k, dager: 10 } : k)),
                 },
             });
-            expect(perioder.filter((p) => (p.søker ?? p.annenPart)?.kontoType === 'FELLESPERIODE')).toHaveLength(1);
-            expect(
-                perioder.find((p) => p.søker?.kontoType === 'MØDREKVOTE' || p.annenPart?.kontoType === 'MØDREKVOTE')
-                    ?.fom,
-            ).toBe(FØDSELSDATO);
+            expect(perioder.filter((p) => p.søker?.kontoType === 'FELLESPERIODE')).toHaveLength(
+                rolle === 'mor' ? 1 : 0,
+            );
+            expect(perioder.find((p) => p.søker?.kontoType === 'MØDREKVOTE')?.fom).toBe(
+                rolle === 'mor' ? FØDSELSDATO : undefined,
+            );
         },
     );
 
@@ -698,34 +640,26 @@ describe('forslag i førstegangssøknad når fødselsdato avviker fra termin', (
         });
     });
 
-    it.each(['far', 'medmor'] as const)('tilpasser mors perioder uten å endre %ss uttak ved fødselen', (rolle) => {
-        const perioder = lagForslag({ rolle });
-        expect(perioder[0]).toMatchObject({
-            fom: '2024-05-27',
-            tom: '2024-06-14',
-            annenPart: { forelder: 'MOR', kontoType: 'FORELDREPENGER_FØR_FØDSEL' },
-        });
-        expect(perioder[1]).toMatchObject({
-            fom: '2024-06-17',
-            tom: '2024-06-28',
-            annenPart: { forelder: 'MOR', kontoType: 'FELLESPERIODE' },
-        });
-        expect(perioder[2]).toMatchObject({
-            fom: FØDSELSDATO,
-            tom: '2024-07-12',
-            søker: { forelder: 'FAR_MEDMOR', kontoType: 'FEDREKVOTE', samtidigUttak: 100 },
-            annenPart: { forelder: 'MOR', kontoType: 'MØDREKVOTE', samtidigUttak: 100 },
-        });
-        expect(antallDager(perioder.filter((p) => p.annenPart?.kontoType === 'FELLESPERIODE'))).toBe(80);
-    });
+    it.each(['far', 'medmor'] as const)(
+        'beholder bare mors overlappende periode når %s starter ved fødselen',
+        (rolle) => {
+            const perioder = lagForslag({ rolle });
+            expect(perioder[0]).toMatchObject({
+                fom: FØDSELSDATO,
+                tom: '2024-07-12',
+                søker: { forelder: 'FAR_MEDMOR', kontoType: 'FEDREKVOTE', samtidigUttak: 100 },
+                annenPart: { forelder: 'MOR', kontoType: 'MØDREKVOTE', samtidigUttak: 100 },
+            });
+            expect(perioder).toHaveLength(2);
+            expect(perioder.filter((p) => p.annenPart)).toEqual([perioder[0]]);
+        },
+    );
 
     it.each(['2024-07-15', '2024-07-22', '2024-07-29'])(
-        'reduserer også mors periode før fødsel i fars forslag når termin er %s',
+        'legger ikke til mors perioder før fødsel i fars forslag når termin er %s',
         (termindato) => {
             const perioder = lagForslag({ rolle: 'far', termindato });
-            expect(antallDager(perioder.filter((p) => p.annenPart?.kontoType === 'FORELDREPENGER_FØR_FØDSEL'))).toBe(
-                termindato === '2024-07-15' ? 5 : 0,
-            );
+            expect(perioder.filter((p) => p.annenPart)).toEqual([perioder[0]]);
             expect(perioder.find((p) => p.søker)?.fom).toBe(FØDSELSDATO);
         },
     );
@@ -761,6 +695,13 @@ describe('forslag i førstegangssøknad når fødselsdato avviker fra termin', (
             søker: { kontoType: 'FORELDREPENGER_FØR_FØDSEL' },
         });
         expect(perioder.some((p) => p.søker?.kontoType === 'FELLESPERIODE' && p.fom < FØDSELSDATO)).toBe(false);
+        expect(perioder.some((p) => p.annenPart?.kontoType === 'FEDREKVOTE')).toBe(true);
+    });
+
+    it('beholder annen parts perioder i endringssøknad for far', () => {
+        const perioder = lagForslag({ rolle: 'far', erEndringssøknad: true });
+        expect(perioder.some((p) => p.annenPart?.kontoType === 'MØDREKVOTE')).toBe(true);
+        expect(perioder.some((p) => p.søker?.kontoType === 'FEDREKVOTE')).toBe(true);
     });
 
     it('beholder 15 dager før fødsel i endringssøknad selv om barnet ble født tidlig', () => {

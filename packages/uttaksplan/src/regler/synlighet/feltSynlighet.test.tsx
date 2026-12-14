@@ -10,6 +10,7 @@ import {
     VIS_INFO_FEDREKVOTE_RUNDT_FØDSEL,
     VIS_KOMBINERE_ARBEID_OG_UTTAK_FAR_MEDMOR,
     VIS_KOMBINERE_ARBEID_OG_UTTAK_MOR,
+    VIS_MORS_AKTIVITETSKRAV_VED_SAMTIDIG_UTTAK,
     useFeltSynlighet,
 } from './feltSynlighet';
 
@@ -25,6 +26,7 @@ const lagKontekst = (overstyringer: Partial<Kontekst> = {}): Kontekst => ({
     antallBarn: 2,
     samtidigUttaksprosentMor: undefined,
     stillingsprosentMor: undefined,
+    skalDuKombinereArbeidOgUttakMor: undefined,
     familiesituasjon: 'fødsel',
     valgtePerioder: [{ fom: '2024-06-17', tom: '2024-06-18' }],
     familiehendelsedato: '2024-06-17',
@@ -104,6 +106,7 @@ describe.each([
                     ønskerFlerbarnsdager: false,
                     samtidigUttaksprosentMor: undefined,
                     stillingsprosentMor: undefined,
+                    skalDuKombinereArbeidOgUttakMor: undefined,
                 }),
             { wrapper },
         );
@@ -225,5 +228,57 @@ describe('spørsmålet om å kombinere arbeid og uttak ved overføring', () => {
                 lagKontekst({ forelder: 'FAR_MEDMOR', kontoTypeFarMedmor: 'FEDREKVOTE' }),
             ),
         ).toBe(true);
+    });
+});
+
+describe('spørsmålet om mors aktivitet ved samtidig uttak', () => {
+    const samtidigUttakFellesperiode = {
+        forelder: 'BEGGE',
+        kontoTypeMor: 'MØDREKVOTE',
+        kontoTypeFarMedmor: 'FELLESPERIODE',
+    } as const;
+
+    it.each([
+        { navn: 'ingenting er fylt ut', overstyringer: {}, forventet: false },
+        { navn: 'bare uttaksprosent er fylt ut', overstyringer: { samtidigUttaksprosentMor: '50' }, forventet: false },
+        {
+            navn: 'mor ikke skal jobbe og uttak er under 100 %',
+            overstyringer: { samtidigUttaksprosentMor: '50', skalDuKombinereArbeidOgUttakMor: false },
+            forventet: true,
+        },
+        {
+            navn: 'mor ikke skal jobbe og uttak er 100 %',
+            overstyringer: { samtidigUttaksprosentMor: '100', skalDuKombinereArbeidOgUttakMor: false },
+            forventet: false,
+        },
+        {
+            navn: 'mor skal jobbe, men stillingsprosent mangler',
+            overstyringer: { samtidigUttaksprosentMor: '50', skalDuKombinereArbeidOgUttakMor: true },
+            forventet: false,
+        },
+        {
+            navn: 'mor skal jobbe og samlet er under 100 %',
+            overstyringer: {
+                samtidigUttaksprosentMor: '50',
+                skalDuKombinereArbeidOgUttakMor: true,
+                stillingsprosentMor: '30',
+            },
+            forventet: true,
+        },
+        {
+            navn: 'mor skal jobbe og samlet er 100 %',
+            overstyringer: {
+                samtidigUttaksprosentMor: '50',
+                skalDuKombinereArbeidOgUttakMor: true,
+                stillingsprosentMor: '50',
+            },
+            forventet: false,
+        },
+    ] as const)('vises=$forventet når $navn', ({ overstyringer, forventet }) => {
+        expect(
+            VIS_MORS_AKTIVITETSKRAV_VED_SAMTIDIG_UTTAK.skalVises(
+                lagKontekst({ ...samtidigUttakFellesperiode, ...overstyringer }),
+            ),
+        ).toBe(forventet);
     });
 });

@@ -439,6 +439,7 @@ describe('useGyldigeKvotetyper - flerbarnsdager', () => {
                             ønskerFlerbarnsdager: true,
                             samtidigUttaksprosentMor: '100',
                             stillingsprosentMor: undefined,
+                            skalDuKombinereArbeidOgUttakMor: undefined,
                         }),
                     }),
                     { wrapper: getWrapper({ barn }) },

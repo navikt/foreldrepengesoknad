@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -6,7 +5,7 @@ import { EksternArbeidsforholdDto_fpoversikt } from '@navikt/fp-types';
 
 import * as stories from './FrilansOppdrag.stories';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 const lagOppdrag = ({
     arbeidsgiverId = '123456789',

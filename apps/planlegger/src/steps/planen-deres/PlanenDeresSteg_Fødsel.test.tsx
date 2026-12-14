@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { PlanleggerRoutes } from 'appData/routes';
@@ -32,7 +31,7 @@ const {
     FarOgFarKunFarHarRett,
     FarOgFarKunMedfarHarRett,
     BarnetErFødtPlanleggerDagenEtterTermindato,
-} = composeStories(stories);
+} = stories;
 
 const hentDataFraUrl = (): unknown => {
     const data = new URLSearchParams(location.search).get('data');
@@ -41,7 +40,7 @@ const hentDataFraUrl = (): unknown => {
 
 describe('<PlanenDeresSteg - fødsel>', () => {
     it('skal vise korrekt data for fødsel - mor og far - begge har rett', async () => {
-        render(<MorOgFarBeggeHarRett />);
+        render(<MorOgFarBeggeHarRett.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -79,7 +78,7 @@ describe('<PlanenDeresSteg - fødsel>', () => {
     });
 
     it('skal vise korrekt data for fødsel - mor og far - kun mor har rett', async () => {
-        render(<MorOgFarKunMorHarRett />);
+        render(<MorOgFarKunMorHarRett.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -107,7 +106,7 @@ describe('<PlanenDeresSteg - fødsel>', () => {
     });
 
     it('skal vise korrekt data for fødsel - mor og far - kun far har rett fordi mor er ufør', async () => {
-        render(<MorOgFarKunFarHarRettMorUfør />);
+        render(<MorOgFarKunFarHarRettMorUfør.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -144,7 +143,7 @@ describe('<PlanenDeresSteg - fødsel>', () => {
     });
 
     it('skal vise korrekt data for fødsel - mor og far - kun far har rett', async () => {
-        render(<MorOgFarKunFarHarRettMorIngenAvDisse />);
+        render(<MorOgFarKunFarHarRettMorIngenAvDisse.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -181,7 +180,7 @@ describe('<PlanenDeresSteg - fødsel>', () => {
     });
 
     it('skal vise korrekt data for fødsel - mor og medmor - begge har rett', async () => {
-        render(<MorOgMedmorBeggeHarRett />);
+        render(<MorOgMedmorBeggeHarRett.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -219,7 +218,7 @@ describe('<PlanenDeresSteg - fødsel>', () => {
     });
 
     it('skal vise korrekt data for fødsel - mor og medmor - kun mor har rett', async () => {
-        render(<MorOgMedmorKunMorHarRett />);
+        render(<MorOgMedmorKunMorHarRett.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -249,7 +248,7 @@ describe('<PlanenDeresSteg - fødsel>', () => {
     });
 
     it('skal vise korrekt data for fødsel - mor og medmor - kun medmor har rett fordi mor er ufør', async () => {
-        render(<MorOgMedmorKunMedmorHarRettMorUfør />);
+        render(<MorOgMedmorKunMedmorHarRettMorUfør.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -287,7 +286,7 @@ describe('<PlanenDeresSteg - fødsel>', () => {
     });
 
     it('skal vise korrekt data for fødsel - mor og medmor - kun medmor har rett', async () => {
-        render(<MorOgMedmorKunMedmorHarRettMorIngenAvDisse />);
+        render(<MorOgMedmorKunMedmorHarRettMorIngenAvDisse.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -324,7 +323,7 @@ describe('<PlanenDeresSteg - fødsel>', () => {
     });
 
     it('skal vise korrekt data for fødsel - mor søker og har rett', async () => {
-        render(<BareMorSøkerOgHarRett />);
+        render(<BareMorSøkerOgHarRett.Component />);
 
         expect(await screen.findByText('Planen din')).toBeInTheDocument();
 
@@ -354,7 +353,7 @@ describe('<PlanenDeresSteg - fødsel>', () => {
     });
 
     it('skal vise korrekt data for fødsel - far søker og har rett', async () => {
-        render(<BareFarSøkerAleneOmOmsorg />);
+        render(<BareFarSøkerAleneOmOmsorg.Component />);
 
         expect(await screen.findByText('Planen din')).toBeInTheDocument();
 
@@ -378,7 +377,7 @@ describe('<PlanenDeresSteg - fødsel>', () => {
     });
 
     it('skal vise korrekt data for fødsel - far og far søker - begge har rett', async () => {
-        render(<FarOgFarBeggeHarRett />);
+        render(<FarOgFarBeggeHarRett.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
         expect(screen.getByText('Dere har oppgitt at dere begge har rett til foreldrepenger')).toBeInTheDocument();
@@ -401,7 +400,7 @@ describe('<PlanenDeresSteg - fødsel>', () => {
     });
 
     it('skal vise korrekt data for fødsel - far og far søker - kun biologisk far har rett', async () => {
-        render(<FarOgFarKunFarHarRett />);
+        render(<FarOgFarKunFarHarRett.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
         expect(screen.getByText('Dere har oppgitt at kun én av dere har rett til foreldrepenger')).toBeInTheDocument();
@@ -424,7 +423,7 @@ describe('<PlanenDeresSteg - fødsel>', () => {
     });
 
     it('skal vise korrekt data for fødsel - far og far søker - kun medfar har rett', async () => {
-        render(<FarOgFarKunMedfarHarRett />);
+        render(<FarOgFarKunMedfarHarRett.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
         expect(screen.getByText('Dere har oppgitt at kun én av dere har rett til foreldrepenger')).toBeInTheDocument();
@@ -448,7 +447,7 @@ describe('<PlanenDeresSteg - fødsel>', () => {
     });
 
     it('skal vise korrekt data for fødsel - barnet er født dagen etter termindato', async () => {
-        render(<BarnetErFødtPlanleggerDagenEtterTermindato />);
+        render(<BarnetErFødtPlanleggerDagenEtterTermindato.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -489,7 +488,7 @@ describe('<PlanenDeresSteg - fødsel>', () => {
     });
 
     it('skal endre dekningsgrad til 80%', async () => {
-        render(<MorOgFarBeggeHarRett />);
+        render(<MorOgFarBeggeHarRett.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -524,7 +523,7 @@ describe('<PlanenDeresSteg - fødsel>', () => {
     });
 
     it('skal endre fordeling av fellesperiode sånn at de får 8 uker hver', async () => {
-        const utils = render(<MorOgFarBeggeHarRett />);
+        const utils = render(<MorOgFarBeggeHarRett.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -562,7 +561,7 @@ describe('<PlanenDeresSteg - fødsel>', () => {
 
     it('skal oppdatere data i url-en med ny dekningsgrad og fordeling', async () => {
         history.replaceState(null, '', '/');
-        const utils = render(<MorOgFarBeggeHarRett />);
+        const utils = render(<MorOgFarBeggeHarRett.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -583,7 +582,7 @@ describe('<PlanenDeresSteg - fødsel>', () => {
 
     it('Skal ikke vise ekstra dag info når det ikke er restdager', async () => {
         // Med 1 barn og 100 % dekningsgrad er det 16 uker = 80 dager, ingen restdager
-        render(<MorOgFarBeggeHarRett />);
+        render(<MorOgFarBeggeHarRett.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -594,9 +593,9 @@ describe('<PlanenDeresSteg - fødsel>', () => {
 
     it('Skal vise melding om én ekstra dag når det er 1 restdag', async () => {
         // 80% med 1 barn har 101 dager fellesperiode = 20 uker + 1 dag
-        const originalArgs = MorOgFarBeggeHarRett.args;
+        const originalArgs = MorOgFarBeggeHarRett.composed.args;
         render(
-            <MorOgFarBeggeHarRett
+            <MorOgFarBeggeHarRett.Component
                 {...originalArgs}
                 hvorLangPeriode={{
                     dekningsgrad: '80',
@@ -616,9 +615,9 @@ describe('<PlanenDeresSteg - fødsel>', () => {
 
     it('Skal vise melding om flere ekstra dager når det er 2+ restdager', async () => {
         // 80% med 2 barn har 207 dager fellesperiode = 41 uker + 2 dager
-        const originalArgs = MorOgFarBeggeHarRett.args;
+        const originalArgs = MorOgFarBeggeHarRett.composed.args;
         render(
-            <MorOgFarBeggeHarRett
+            <MorOgFarBeggeHarRett.Component
                 {...originalArgs}
                 omBarnet={{
                     erFødsel: true,
@@ -653,7 +652,7 @@ describe('<PlanenDeresSteg - fødsel>', () => {
     });
 
     it('Skal vise datoer for fordeling i slider-komponent', async () => {
-        const utils = render(<MorOgFarBeggeHarRett />);
+        const utils = render(<MorOgFarBeggeHarRett.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -674,7 +673,7 @@ describe('<PlanenDeresSteg - fødsel>', () => {
     });
 
     it('Skal vise kort datoformat (dd.mm.yy) innenfor mobil-container (aksel-responsive__below--sm)', async () => {
-        render(<MorOgFarBeggeHarRett />);
+        render(<MorOgFarBeggeHarRett.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -688,7 +687,7 @@ describe('<PlanenDeresSteg - fødsel>', () => {
     });
 
     it('Skal vise langt datoformat (d. MMM yyyy) innenfor desktop-container (aksel-responsive__above--sm)', async () => {
-        render(<MorOgFarBeggeHarRett />);
+        render(<MorOgFarBeggeHarRett.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
@@ -711,7 +710,7 @@ describe('<PlanenDeresSteg - fødsel>', () => {
         vi.mocked(useNavigate).mockReturnValue(navigateMock);
 
         const gåTilNesteSide = vi.fn();
-        render(<MorOgFarBeggeHarRett gåTilNesteSide={gåTilNesteSide} />);
+        render(<MorOgFarBeggeHarRett.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 

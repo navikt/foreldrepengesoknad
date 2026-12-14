@@ -1,10 +1,10 @@
-import { loggUmamiEvent } from '@navikt/fp-observability';
+import { Events, loggUmamiEvent } from '@navikt/fp-observability';
 
 export const loggExpansionCardOpen = (tittel: string) => (open: boolean) => {
     if (open) {
         loggUmamiEvent({
             origin: 'planlegger',
-            eventName: 'accordion åpnet',
+            eventName: Events.UTVIDBART_KORT_APNET,
             eventData: { tittel },
         });
     }
@@ -13,7 +13,7 @@ export const loggExpansionCardOpen = (tittel: string) => (open: boolean) => {
 export const loggExpansionCardToggle = (tittel: string) => (open: boolean) => {
     loggUmamiEvent({
         origin: 'planlegger',
-        eventName: open ? 'accordion åpnet' : 'accordion lukket',
+        eventName: open ? Events.UTVIDBART_KORT_APNET : Events.UTVIDBART_KORT_LUKKET,
         eventData: { tittel },
     });
 };

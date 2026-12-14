@@ -1,12 +1,11 @@
-import { composeStories } from '@storybook/react-vite';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import * as stories from './DinPlan.stories';
 
-const { Default, FarSøker, MorMedFarSomHarTattOverMødrekvote } = composeStories(stories);
+const { Default, FarSøker, MorMedFarSomHarTattOverMødrekvote } = stories;
 
-describe('<Default>', () => {
+describe('<Default.Component>', () => {
     it('Skal vise liste med fire perioder', async () => {
         await Default.run();
 
@@ -102,7 +101,7 @@ describe('<Default>', () => {
     });
 });
 
-describe('<MorMedFarSomHarTattOverMødrekvote>', () => {
+describe('<MorMedFarSomHarTattOverMødrekvote.Component>', () => {
     it('Skal vise at far har tatt over mødrekvoten – ikke tapte dager – i mors plan', async () => {
         await MorMedFarSomHarTattOverMødrekvote.run();
 

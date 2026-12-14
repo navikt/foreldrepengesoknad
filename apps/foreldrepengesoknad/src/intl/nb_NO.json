@@ -1,5 +1,5 @@
 {
-    "Mellomlagring.FeiletVedFortsettSenere": "Vi klarte ikke å lagre søknaden din nå, så du er fortsatt inne i søknaden. Prøv «Fortsett senere» på nytt om litt. Hvis du lukker siden nå, kan du miste det du har fylt ut.",
+    "Mellomlagring.FeiletVedFortsettSenere": "Prøv «Fortsett senere» igjen. Hvis du lukker siden nå, kan du miste det du har fylt ut.",
     "Mellomlagring.FeiletVedFortsettSenere.Tittel": "Søknaden ble ikke lagret",
     "søknad.pagetitle": "Søknad om foreldrepenger",
     "søknad.pageheading": "Søknad om foreldrepenger",
@@ -547,6 +547,8 @@
     "uttaksplan.utsettelsesårsak.NAV_TILTAK": "Utsettelse på grunn av Nav tiltak som utgjør 100 % arbeid",
     "uttaksplan.AnnenPartPerioderInfomelding": "I denne søknaden søker du bare for deg selv. Den andre forelderen må bekrefte sin del av planen i sin egen søknad.",
     "oppsummering.AnnenPartPerioderInfomelding": "Den andre forelderen må selv sende oss en søknad for sine perioder.",
+    "oppsummering.uttak.ingenPerioderEtterEndringsdato": "Du har ikke lagt inn foreldrepenger fra og med {dato}. Når du skal ta ut mer foreldrepenger, må du sende en ny søknad.",
+    "oppsummering.uttak.søktLengerTilbakeEnnSøknadsfristen": "Søknadsfristen er tre måneder. Du har søkt om foreldrepenger som er lenger tilbake i tid enn søknadsfristen. Vi vil nå vurdere om du har rett på foreldrepenger for perioden som er mer enn tre måneder siden.",
     "uttaksplan.overføringsårsaktype.ALENEOMSORG": "Jeg har blitt alene om omsorgen",
     "uttaksplan.overføringsårsaktype.IKKE_RETT_ANNEN_FORELDER": "{navnAnnenForelder} har ikke rett til foreldrepenger",
     "uttaksplan.overføringsårsaktype.INSTITUSJONSOPPHOLD_ANNEN_FORELDER": "{navnAnnenForelder} er innlagt på helseinstitusjon",

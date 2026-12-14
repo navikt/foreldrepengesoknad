@@ -1,17 +1,16 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/PlanleggerDataContext';
 
 import * as stories from './HvemPlanleggerSteg.stories';
 
-const { Default, MedEksisterendeData } = composeStories(stories);
+const { Default, MedEksisterendeData } = stories;
 
 describe('<HvemPlanleggerSteg>', () => {
     it('skal planlegge for mor og far', async () => {
         const gåTilNesteSide = vi.fn();
 
-        const utils = render(<Default gåTilNesteSide={gåTilNesteSide} />);
+        const utils = render(<Default.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findAllByText('Hvem planlegger?')).toHaveLength(2);
 
@@ -39,7 +38,7 @@ describe('<HvemPlanleggerSteg>', () => {
     it('skal planlegge for mor og medmor', async () => {
         const gåTilNesteSide = vi.fn();
 
-        const utils = render(<Default gåTilNesteSide={gåTilNesteSide} />);
+        const utils = render(<Default.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findAllByText('Hvem planlegger?')).toHaveLength(2);
 
@@ -67,7 +66,7 @@ describe('<HvemPlanleggerSteg>', () => {
     it('skal planlegge for far og far', async () => {
         const gåTilNesteSide = vi.fn();
 
-        const utils = render(<Default gåTilNesteSide={gåTilNesteSide} />);
+        const utils = render(<Default.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findAllByText('Hvem planlegger?')).toHaveLength(2);
 
@@ -95,7 +94,7 @@ describe('<HvemPlanleggerSteg>', () => {
     it('skal planlegge for mor, aleneomsorg', async () => {
         const gåTilNesteSide = vi.fn();
 
-        render(<Default gåTilNesteSide={gåTilNesteSide} />);
+        render(<Default.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findAllByText('Hvem planlegger?')).toHaveLength(2);
 
@@ -115,7 +114,7 @@ describe('<HvemPlanleggerSteg>', () => {
     it('skal planlegge for far, aleneomsorg', async () => {
         const gåTilNesteSide = vi.fn();
 
-        render(<Default gåTilNesteSide={gåTilNesteSide} />);
+        render(<Default.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findAllByText('Hvem planlegger?')).toHaveLength(2);
 
@@ -132,7 +131,7 @@ describe('<HvemPlanleggerSteg>', () => {
         });
     });
     it('skal vise infoboks for mor med aleneomsorg', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Bare mor med aleneomsorg')).toBeInTheDocument();
 
@@ -145,7 +144,7 @@ describe('<HvemPlanleggerSteg>', () => {
     it('skal slette all kontekstdata når hvem-type endres', async () => {
         const gåTilNesteSide = vi.fn();
 
-        render(<MedEksisterendeData gåTilNesteSide={gåTilNesteSide} />);
+        render(<MedEksisterendeData.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findAllByText('Hvem planlegger?')).toHaveLength(2);
 

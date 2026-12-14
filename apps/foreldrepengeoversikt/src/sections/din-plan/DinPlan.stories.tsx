@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { HttpResponse, http } from 'msw';
 import { saker } from 'storybookData/saker/saker';
 import { stønadskvoter1 } from 'storybookData/stønadskvoter/stønadskvoter1';
@@ -7,17 +6,15 @@ import { stønadskvoter2 } from 'storybookData/stønadskvoter/stønadskvoter2';
 import { FellesUttaksplanDto } from '@navikt/fp-types';
 import { withQueryClient } from '@navikt/fp-utils-test';
 
+import preview from '../../../.storybook/preview';
 import { API_URLS } from '../../api/queries.ts';
 import { DinPlan } from './DinPlan';
 
-const meta = {
+const meta = preview.meta({
     title: 'DinPlan',
     component: DinPlan,
     decorators: [withQueryClient],
-} satisfies Meta<typeof DinPlan>;
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 const innvilget = {
     innvilget: true,
@@ -26,7 +23,7 @@ const innvilget = {
     årsak: 'ANNET',
 } as const;
 
-export const Default: Story = {
+export const Default = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.konto, () => HttpResponse.json(stønadskvoter1)),
@@ -97,9 +94,9 @@ export const Default: Story = {
             farMedmor: 'Espen',
         },
     },
-};
+});
 
-export const FarSøker: Story = {
+export const FarSøker = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(API_URLS.konto, () => HttpResponse.json(stønadskvoter2)),
@@ -227,9 +224,9 @@ export const FarSøker: Story = {
             farMedmor: 'Espen',
         },
     },
-};
+});
 
-export const MorOgFarOgFarGraderer: Story = {
+export const MorOgFarOgFarGraderer = meta.story({
     name: 'Mor og far søker - far graderer',
 
     beforeEach({ msw }) {
@@ -367,9 +364,9 @@ export const MorOgFarOgFarGraderer: Story = {
             farMedmor: 'Espen',
         },
     },
-};
+});
 
-export const MorMedFarSomHarTattOverMødrekvote: Story = {
+export const MorMedFarSomHarTattOverMødrekvote = meta.story({
     name: 'Mor - far har tatt over mødrekvote de første seks ukene',
 
     beforeEach({ msw }) {
@@ -437,4 +434,4 @@ export const MorMedFarSomHarTattOverMødrekvote: Story = {
             farMedmor: 'Espen',
         },
     },
-};
+});

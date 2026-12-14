@@ -35,4 +35,9 @@ export default [
             'vitest/expect-expect': 'off',
         },
     },
+    {
+        rules: {
+            'compat/compat': 'off',
+        },
+    },
 ];

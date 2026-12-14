@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { Action, ContextDataType, PlanleggerDataContext } from 'appData/PlanleggerDataContext';
 import { PlanleggerRoutes } from 'appData/routes';
 import { ComponentProps } from 'react';
@@ -8,6 +7,7 @@ import { HvemPlanlegger, HvemPlanleggerType } from 'types/HvemPlanlegger';
 
 import { OmBarnetPlanlegger } from '@navikt/fp-types';
 
+import preview from '../../../.storybook/preview';
 import { BarnehageplassSteg } from './BarnehageplassSteg';
 
 type StoryArgs = {
@@ -16,7 +16,7 @@ type StoryArgs = {
     gåTilNesteSide?: (action: Action) => void;
 } & ComponentProps<typeof BarnehageplassSteg>;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steg/BarnehageplassSteg',
     component: BarnehageplassSteg,
     render: ({ hvemPlanlegger, omBarnet, uttaksdata, gåTilNesteSide = action('button-click') }: StoryArgs) => {
@@ -34,12 +34,9 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const FlereForsørgereBarnTerminDesemberStartAugustOmToÅr: Story = {
+export const FlereForsørgereBarnTerminDesemberStartAugustOmToÅr = meta.story({
     args: {
         hvemPlanlegger: {
             navnPåMor: 'Klara Utvikler',
@@ -53,9 +50,9 @@ export const FlereForsørgereBarnTerminDesemberStartAugustOmToÅr: Story = {
             antallBarn: '1',
         },
     },
-};
+});
 
-export const FlereForsørgereBarnFødtSeptemberStartSeptember: Story = {
+export const FlereForsørgereBarnFødtSeptemberStartSeptember = meta.story({
     args: {
         hvemPlanlegger: {
             navnPåFar: 'Espen Utvikler',
@@ -70,9 +67,9 @@ export const FlereForsørgereBarnFødtSeptemberStartSeptember: Story = {
             antallBarn: '1',
         },
     },
-};
+});
 
-export const AleneforsørgerToBarnFødtJanuarStartAugust: Story = {
+export const AleneforsørgerToBarnFødtJanuarStartAugust = meta.story({
     args: {
         hvemPlanlegger: {
             type: HvemPlanleggerType.MOR,
@@ -85,9 +82,9 @@ export const AleneforsørgerToBarnFødtJanuarStartAugust: Story = {
             antallBarn: '2',
         },
     },
-};
+});
 
-export const FlereForsørgereAdoptertBarnFødtJanuarStartJuni2027: Story = {
+export const FlereForsørgereAdoptertBarnFødtJanuarStartJuni2027 = meta.story({
     args: {
         hvemPlanlegger: {
             navnPåMor: 'Klara Utvikler',
@@ -109,4 +106,4 @@ export const FlereForsørgereAdoptertBarnFødtJanuarStartJuni2027: Story = {
             sluttdatoPeriode2: '2027-06-01',
         },
     },
-};
+});

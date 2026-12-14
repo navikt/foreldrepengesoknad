@@ -1,4 +1,3 @@
-import { setProjectAnnotations } from '@storybook/react-vite';
 import '@testing-library/jest-dom/vitest';
 
 type TestOptions = {
@@ -6,12 +5,7 @@ type TestOptions = {
     streams?: boolean;
 };
 
-export const setupStorybookTests = (
-    preview: Parameters<typeof setProjectAnnotations>[0],
-    { scrollTo = false, streams = false }: TestOptions = {},
-) => {
-    setProjectAnnotations(preview);
-
+export const setupStorybookTests = ({ scrollTo = false, streams = false }: TestOptions = {}) => {
     if (import.meta.env['TEST_MODE'] !== 'jsdom-mode') {
         return;
     }

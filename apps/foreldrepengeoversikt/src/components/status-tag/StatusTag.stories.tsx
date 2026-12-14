@@ -1,17 +1,14 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { saker } from 'storybookData/saker/saker';
 
+import preview from '../../../.storybook/preview';
 import { StatusTag } from './StatusTag';
 
-const meta = {
+const meta = preview.meta({
     title: 'StatusTag',
     component: StatusTag,
-} satisfies Meta<typeof StatusTag>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const AktivSak: Story = {
+export const AktivSak = meta.story({
     args: {
         sak: {
             ...saker.foreldrepenger[0]!,
@@ -19,9 +16,9 @@ export const AktivSak: Story = {
         },
         harMinstEttArbeidsforhold: true,
     },
-};
+});
 
-export const AvsluttetSak: Story = {
+export const AvsluttetSak = meta.story({
     args: {
         sak: {
             ...saker.foreldrepenger[0]!,
@@ -30,9 +27,9 @@ export const AvsluttetSak: Story = {
         },
         harMinstEttArbeidsforhold: true,
     },
-};
+});
 
-export const UnderBehandling: Story = {
+export const UnderBehandling = meta.story({
     args: {
         sak: {
             ...saker.foreldrepenger[0]!,
@@ -44,9 +41,9 @@ export const UnderBehandling: Story = {
         },
         harMinstEttArbeidsforhold: true,
     },
-};
+});
 
-export const VenterPåInntektsmelding: Story = {
+export const VenterPåInntektsmelding = meta.story({
     args: {
         sak: {
             ...saker.foreldrepenger[0]!,
@@ -58,9 +55,9 @@ export const VenterPåInntektsmelding: Story = {
         },
         harMinstEttArbeidsforhold: true,
     },
-};
+});
 
-export const VenterPåBehandling: Story = {
+export const VenterPåBehandling = meta.story({
     args: {
         sak: {
             ...saker.foreldrepenger[0]!,
@@ -72,9 +69,9 @@ export const VenterPåBehandling: Story = {
         },
         harMinstEttArbeidsforhold: false,
     },
-};
+});
 
-export const TidligSøknad: Story = {
+export const TidligSøknad = meta.story({
     args: {
         sak: {
             ...saker.foreldrepenger[0]!,
@@ -86,9 +83,9 @@ export const TidligSøknad: Story = {
         },
         harMinstEttArbeidsforhold: true,
     },
-};
+});
 
-export const VenterPåMeldekort: Story = {
+export const VenterPåMeldekort = meta.story({
     args: {
         sak: {
             ...saker.foreldrepenger[0]!,
@@ -100,4 +97,4 @@ export const VenterPåMeldekort: Story = {
         },
         harMinstEttArbeidsforhold: true,
     },
-};
+});

@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -7,7 +6,7 @@ import { EttersendelseDto } from '@navikt/fp-types';
 
 import * as stories from './MinidialogSkjema.stories';
 
-const { SkalIkkeFeileOpplasting, SkalViseFeilVedInnsending } = composeStories(stories);
+const { SkalIkkeFeileOpplasting, SkalViseFeilVedInnsending } = stories;
 
 describe('<MinidialogSkjema>', () => {
     it('skal varsle med alert når innsending feiler', async () => {
@@ -21,7 +20,7 @@ describe('<MinidialogSkjema>', () => {
     it('skal vise og sende samme uttalelse etter at brukeren velger ja, nei og ja igjen', async () => {
         const send = vi.fn();
         const uttalelse = 'Dette er uttalelsen jeg ønsker å sende til Nav.';
-        await SkalIkkeFeileOpplasting.run({ args: { ...SkalIkkeFeileOpplasting.args, onSubmit: send } });
+        await SkalIkkeFeileOpplasting.run({ args: { ...SkalIkkeFeileOpplasting.composed.args, onSubmit: send } });
 
         await userEvent.click(screen.getByRole('radio', { name: 'Ja' }));
         await userEvent.type(screen.getByRole('textbox', { name: 'Svar på tilbakebetalingen:' }), uttalelse);
@@ -44,7 +43,7 @@ describe('<MinidialogSkjema>', () => {
 
     it('skal ikke sende den gamle uttalelsen når brukeren tømmer feltet etter å ha valgt ja igjen', async () => {
         const send = vi.fn();
-        await SkalIkkeFeileOpplasting.run({ args: { ...SkalIkkeFeileOpplasting.args, onSubmit: send } });
+        await SkalIkkeFeileOpplasting.run({ args: { ...SkalIkkeFeileOpplasting.composed.args, onSubmit: send } });
 
         await userEvent.click(screen.getByRole('radio', { name: 'Ja' }));
         await userEvent.type(
@@ -69,7 +68,7 @@ describe('<MinidialogSkjema>', () => {
 
     it('skal velge at en ikke ønsker å uttale seg og så sende inn', async () => {
         const send = vi.fn();
-        await SkalIkkeFeileOpplasting.run({ args: { ...SkalIkkeFeileOpplasting.args, onSubmit: send } });
+        await SkalIkkeFeileOpplasting.run({ args: { ...SkalIkkeFeileOpplasting.composed.args, onSubmit: send } });
 
         expect(
             await screen.findByText(
@@ -104,7 +103,7 @@ describe('<MinidialogSkjema>', () => {
 
     it('skal velge at en ønsker å uttale seg og så sende inn', async () => {
         const send = vi.fn();
-        await SkalIkkeFeileOpplasting.run({ args: { ...SkalIkkeFeileOpplasting.args, onSubmit: send } });
+        await SkalIkkeFeileOpplasting.run({ args: { ...SkalIkkeFeileOpplasting.composed.args, onSubmit: send } });
 
         expect(
             await screen.findByText(

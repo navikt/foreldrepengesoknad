@@ -1,4 +1,4 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
+import { useQuery } from '@tanstack/react-query';
 import { HttpResponse, delay, http } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { saker } from 'storybookData/saker/saker';
@@ -7,11 +7,17 @@ import { søkerinfo } from 'storybookData/sokerinfo/sokerinfo.ts';
 import { TilbakekrevingUttalelseOppgave_fpoversikt } from '@navikt/fp-types';
 import { withQueryClient } from '@navikt/fp-utils-test';
 
-import { API_URLS } from '../../api/queries.ts';
+import preview from '../../../.storybook/preview';
+import { API_URLS, hentSakerOptions } from '../../api/queries.ts';
 import { OversiktRoutes } from './../../routes/routes';
 import { MinidialogPage } from './MinidialogPage';
 
-const meta = {
+const MinidialogPageMedSaker = () => {
+    const { data } = useQuery(hentSakerOptions());
+    return data ? <MinidialogPage /> : null;
+};
+
+const meta = preview.meta({
     title: 'MinidialogPage',
     component: MinidialogPage,
     decorators: [withQueryClient],
@@ -20,28 +26,19 @@ const meta = {
             <MemoryRouter initialEntries={[`/${OversiktRoutes.DIN_PLAN}/1/${OversiktRoutes.OPPGAVER}`]}>
                 <Routes>
                     <Route
-                        element={<MinidialogPage />}
+                        element={<MinidialogPageMedSaker />}
                         path={`/${OversiktRoutes.DIN_PLAN}/:saksnummer/${OversiktRoutes.OPPGAVER}`}
                     />
                 </Routes>
             </MemoryRouter>
         );
     },
-} satisfies Meta<typeof MinidialogPage>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            // I produksjon er saker-spørringa alt henta (og dermed alltid ferdig) før
-            // MinidialogPage nokon gong blir rendra, sidan Foreldrepengeoversikt.tsx
-            // ventar på henne på app-rot-nivå. Her testar vi derimot sida i isolasjon,
-            // så vi legg på ei lita, deterministisk forsinking på minidialog-kallet for
-            // å spegle den garantien og unngå eit race mellom dei to spørringane.
-            http.get(API_URLS.minidialog, async () => {
-                await delay(20);
+            http.get(API_URLS.minidialog, () => {
                 return HttpResponse.json([
                     {
                         saksnummer: '1',
@@ -54,9 +51,9 @@ export const Default: Story = {
             http.post(API_URLS.ettersend, () => new HttpResponse(null, { status: 200 })),
         );
     },
-};
+});
 
-export const FeilVedHentingAvMinidialog: Story = {
+export const FeilVedHentingAvMinidialog = meta.story({
     beforeEach({ msw }) {
         let antallKall = 0;
         msw.use(
@@ -76,18 +73,17 @@ export const FeilVedHentingAvMinidialog: Story = {
             http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
         );
     },
-};
+});
 
-export const FeilVedBakgrunnshentingAvMinidialog: Story = {
+export const FeilVedBakgrunnshentingAvMinidialog = meta.story({
     beforeEach({ msw }) {
         let antallKall = 0;
         msw.use(
-            http.get(API_URLS.minidialog, async () => {
+            http.get(API_URLS.minidialog, () => {
                 antallKall++;
                 if (antallKall > 1) {
                     return new HttpResponse(null, { status: 400 });
                 }
-                await delay(20);
                 return HttpResponse.json([
                     {
                         saksnummer: '1',
@@ -95,8 +91,11 @@ export const FeilVedBakgrunnshentingAvMinidialog: Story = {
                     },
                 ] satisfies TilbakekrevingUttalelseOppgave_fpoversikt[]);
             }),
-            http.get(API_URLS.saker, () => HttpResponse.json(saker)),
+            http.get(API_URLS.saker, async () => {
+                await delay(100);
+                return HttpResponse.json(saker);
+            }),
             http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
         );
     },
-};
+});

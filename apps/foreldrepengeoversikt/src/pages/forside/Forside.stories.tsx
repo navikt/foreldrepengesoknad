@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { HttpResponse, http } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { manglendeVedlegg } from 'storybookData/manglendeVedlegg/manglendeVedlegg';
@@ -9,6 +8,7 @@ import { tidslinjeHendelserFP } from 'storybookData/tidslinjeHendelser/tidslinje
 import { OversiktPersonopplysningerDto_fpoversikt } from '@navikt/fp-types';
 import { withQueryClient } from '@navikt/fp-utils-test';
 
+import preview from '../../../.storybook/preview';
 import { API_URLS } from '../../api/queries.ts';
 import { SakOppslag } from '../../types/SakOppslag';
 import { mapSakerDTOToSaker } from '../../utils/sakerUtils';
@@ -19,7 +19,7 @@ type StoryArgs = {
     søkerinfo: OversiktPersonopplysningerDto_fpoversikt;
 };
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'Forside',
     decorators: [withQueryClient],
     render: (props) => {
@@ -31,12 +31,9 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.get(API_URLS.saker, () => HttpResponse.json(saker)),
@@ -49,4 +46,4 @@ export const Default: Story = {
         saker: mapSakerDTOToSaker(saker),
         søkerinfo: søkerinfo,
     },
-};
+});

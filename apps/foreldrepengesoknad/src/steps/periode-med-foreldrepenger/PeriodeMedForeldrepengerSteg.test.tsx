@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/FpDataContext';
@@ -22,7 +21,7 @@ const {
     MorFødselBeggeHarRettFødselFør1Juli2024,
     FarEllerMedmorFødselBeggeHarRettTerminFør1Juli2024,
     MorBeggeHarRettAdopsjonEtter1Juli2024,
-} = composeStories(stories);
+} = stories;
 
 describe('<PeriodeMedForeldrepengerSteg>', () => {
     it('skal søke som far eller medmor og ha aleneomsorg', async () => {
@@ -30,7 +29,7 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
         const mellomlagreSøknadOgNaviger = vi.fn();
         await FarEllerMedmorAleneomsorgFødsel.run({
             args: {
-                ...FarEllerMedmorAleneomsorgFødsel.args,
+                ...FarEllerMedmorAleneomsorgFødsel.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -69,7 +68,7 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
         const mellomlagreSøknadOgNaviger = vi.fn();
         await FarEllerMedmorFødselBeggeHarRett.run({
             args: {
-                ...FarEllerMedmorFødselBeggeHarRett.args,
+                ...FarEllerMedmorFødselBeggeHarRett.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -107,7 +106,7 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
         const mellomlagreSøknadOgNaviger = vi.fn();
         await MorSøkerAdopsjonMedAleneomsorg.run({
             args: {
-                ...MorSøkerAdopsjonMedAleneomsorg.args,
+                ...MorSøkerAdopsjonMedAleneomsorg.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -151,7 +150,7 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
         const mellomlagreSøknadOgNaviger = vi.fn();
         await MorSøkerAdopsjonMedDeltUttak.run({
             args: {
-                ...MorSøkerAdopsjonMedDeltUttak.args,
+                ...MorSøkerAdopsjonMedDeltUttak.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -195,7 +194,7 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
         const mellomlagreSøknadOgNaviger = vi.fn();
         await MorFødselDeltUttakPrematurFødsel.run({
             args: {
-                ...MorFødselDeltUttakPrematurFødsel.args,
+                ...MorFødselDeltUttakPrematurFødsel.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -237,7 +236,7 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
         const mellomlagreSøknadOgNaviger = vi.fn();
         await MorFødselMedTvillingFlerbarnsuker.run({
             args: {
-                ...MorFødselMedTvillingFlerbarnsuker.args,
+                ...MorFødselMedTvillingFlerbarnsuker.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -279,7 +278,7 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
         const mellomlagreSøknadOgNaviger = vi.fn();
         await MorFødselAleneomsorgMedTrillingFlerbarnsuker.run({
             args: {
-                ...MorFødselAleneomsorgMedTrillingFlerbarnsuker.args,
+                ...MorFødselAleneomsorgMedTrillingFlerbarnsuker.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -321,7 +320,7 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
         const mellomlagreSøknadOgNaviger = vi.fn();
         await FarEllerMedmorSøkerOgMorHarLagetUttaksplan.run({
             args: {
-                ...FarEllerMedmorSøkerOgMorHarLagetUttaksplan.args,
+                ...FarEllerMedmorSøkerOgMorHarLagetUttaksplan.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -357,7 +356,7 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
         const gåTilNesteSide = vi.fn();
         await FarEllerMedmorSøkerOgMorHarSøktUtenVedtak.run({
             args: {
-                ...FarEllerMedmorSøkerOgMorHarSøktUtenVedtak.args,
+                ...FarEllerMedmorSøkerOgMorHarSøktUtenVedtak.composed.args,
                 gåTilNesteSide,
             },
         });
@@ -384,7 +383,7 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
         const gåTilNesteSide = vi.fn();
         await FarEllerMedmorSøkerOgMorHarSøktUtenVedtak.run({
             args: {
-                ...FarEllerMedmorSøkerOgMorHarSøktUtenVedtak.args,
+                ...FarEllerMedmorSøkerOgMorHarSøktUtenVedtak.composed.args,
                 gåTilNesteSide,
             },
         });
@@ -408,13 +407,13 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
     });
 
     it('skal ikke advare om mors dekningsgrad når far søker aleneomsorg', async () => {
-        const annenForelder = FarEllerMedmorSøkerOgMorHarSøktUtenVedtak.args?.annenForelder;
+        const annenForelder = FarEllerMedmorSøkerOgMorHarSøktUtenVedtak.composed.args?.annenForelder;
         if (!annenForelder || annenForelder.kanIkkeOppgis) {
             throw new Error('Testen trenger en oppgitt annen forelder');
         }
         await FarEllerMedmorSøkerOgMorHarSøktUtenVedtak.run({
             args: {
-                ...FarEllerMedmorSøkerOgMorHarSøktUtenVedtak.args,
+                ...FarEllerMedmorSøkerOgMorHarSøktUtenVedtak.composed.args,
                 annenForelder: {
                     ...annenForelder,
                     erAleneOmOmsorg: true,
@@ -461,16 +460,17 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
             const mellomlagreSøknadOgNaviger = vi.fn();
             await FarMedMorMedTermin1Juli2024.run({
                 args: {
-                    ...FarMedMorMedTermin1Juli2024.args,
+                    ...FarMedMorMedTermin1Juli2024.composed.args,
                     gåTilNesteSide,
                     mellomlagreSøknadOgNaviger,
                 },
             });
 
             expect(
-                await screen.findByText(
-                    'Hvis barnet deres blir født etter 1. juli, vil dere få en lengre periode hvis dere velger 80 prosent foreldrepenger',
-                ),
+                await screen.findByRole('heading', {
+                    level: 3,
+                    name: 'Hvis barnet deres blir født etter 1. juli, vil dere få en lengre periode hvis dere velger 80 prosent foreldrepenger',
+                }),
             ).toBeInTheDocument();
             vi.useRealTimers();
         },
@@ -481,7 +481,7 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
         const mellomlagreSøknadOgNaviger = vi.fn();
         await FarMedMorMedTermin1Juli2024.run({
             args: {
-                ...FarMedMorMedTermin1Juli2024.args,
+                ...FarMedMorMedTermin1Juli2024.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -503,16 +503,17 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
             const mellomlagreSøknadOgNaviger = vi.fn();
             await MorMedTermin1Juli2024OgFarsSøknad.run({
                 args: {
-                    ...MorMedTermin1Juli2024OgFarsSøknad.args,
+                    ...MorMedTermin1Juli2024OgFarsSøknad.composed.args,
                     gåTilNesteSide,
                     mellomlagreSøknadOgNaviger,
                 },
             });
 
             expect(
-                await screen.findByText(
-                    'Hvis barnet deres blir født etter 1. juli, vil dere få en lengre periode hvis dere velger 80 prosent foreldrepenger',
-                ),
+                await screen.findByRole('heading', {
+                    level: 4,
+                    name: 'Hvis barnet deres blir født etter 1. juli, vil dere få en lengre periode hvis dere velger 80 prosent foreldrepenger',
+                }),
             ).toBeInTheDocument();
             vi.useRealTimers();
         },
@@ -526,7 +527,7 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
             const mellomlagreSøknadOgNaviger = vi.fn();
             await MorMedTermin1Juli2024OgFarsSøknad.run({
                 args: {
-                    ...MorMedTermin1Juli2024OgFarsSøknad.args,
+                    ...MorMedTermin1Juli2024OgFarsSøknad.composed.args,
                     gåTilNesteSide,
                     mellomlagreSøknadOgNaviger,
                 },
@@ -547,7 +548,7 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
         vi.setSystemTime(new Date('2024-06-30'));
         await MorFødselBeggeHarRettFødselFør1Juli2024.run({
             args: {
-                ...MorFødselBeggeHarRettFødselFør1Juli2024.args,
+                ...MorFødselBeggeHarRettFødselFør1Juli2024.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -570,7 +571,7 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
         vi.setSystemTime(new Date('2024-07-01'));
         await MorFødselBeggeHarRettFødselFør1Juli2024.run({
             args: {
-                ...MorFødselBeggeHarRettFødselFør1Juli2024.args,
+                ...MorFødselBeggeHarRettFødselFør1Juli2024.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -596,7 +597,7 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
             vi.setSystemTime(new Date('2024-07-01'));
             await FarEllerMedmorFødselBeggeHarRettTerminFør1Juli2024.run({
                 args: {
-                    ...FarEllerMedmorFødselBeggeHarRettTerminFør1Juli2024.args,
+                    ...FarEllerMedmorFødselBeggeHarRettTerminFør1Juli2024.composed.args,
                     gåTilNesteSide,
                     mellomlagreSøknadOgNaviger,
                 },
@@ -620,7 +621,7 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
         vi.setSystemTime(new Date('2024-06-30'));
         await MorBeggeHarRettAdopsjonEtter1Juli2024.run({
             args: {
-                ...MorBeggeHarRettAdopsjonEtter1Juli2024.args,
+                ...MorBeggeHarRettAdopsjonEtter1Juli2024.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -646,7 +647,7 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
             vi.setSystemTime(new Date('2024-07-01'));
             await MorBeggeHarRettAdopsjonEtter1Juli2024.run({
                 args: {
-                    ...MorBeggeHarRettAdopsjonEtter1Juli2024.args,
+                    ...MorBeggeHarRettAdopsjonEtter1Juli2024.composed.args,
                     gåTilNesteSide,
                     mellomlagreSøknadOgNaviger,
                 },

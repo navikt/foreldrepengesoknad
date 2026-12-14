@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/SvpDataContext';
@@ -10,14 +9,19 @@ import { UtenlandsoppholdPeriode } from '@navikt/fp-types';
 
 import * as stories from './SenereUtenlandsoppholdSteg.stories';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 describe('<SenereUtenlandsoppholdSteg>', () => {
     it('skal fylle ut fremtidig utenlandsopphold og gå videre til inntektsinformasjon', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        render(<Default gåTilNesteSide={gåTilNesteSide} mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger} />);
+        render(
+            <Default.Component
+                gåTilNesteSide={gåTilNesteSide}
+                mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger}
+            />,
+        );
 
         expect(await screen.findAllByText('Skal bo i utlandet')).toHaveLength(2);
 
@@ -58,7 +62,12 @@ describe('<SenereUtenlandsoppholdSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        render(<Default gåTilNesteSide={gåTilNesteSide} mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger} />);
+        render(
+            <Default.Component
+                gåTilNesteSide={gåTilNesteSide}
+                mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger}
+            />,
+        );
 
         expect(await screen.findAllByText('Skal bo i utlandet')).toHaveLength(2);
         await userEvent.click(screen.getByText('Forrige steg'));
@@ -78,7 +87,7 @@ describe('<SenereUtenlandsoppholdSteg>', () => {
         const mellomlagreSøknadOgNaviger = vi.fn();
 
         render(
-            <Default
+            <Default.Component
                 gåTilNesteSide={gåTilNesteSide}
                 mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger}
                 utenlandsforhold={{

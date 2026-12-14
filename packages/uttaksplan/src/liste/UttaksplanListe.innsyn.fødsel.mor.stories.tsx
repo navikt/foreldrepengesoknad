@@ -1,8 +1,8 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { ComponentProps } from 'react';
 
 import { BarnType } from '@navikt/fp-constants';
 
+import preview from '../../.storybook/preview';
 import { UttaksplanDataProvider } from '../context/UttaksplanDataContext';
 import { UttaksplanListe } from './UttaksplanListe';
 
@@ -11,26 +11,25 @@ const MINSTERETTER = {
     toTette: 0,
 };
 
-const meta = {
-    title: 'UttaksplanListe - Innsyn',
-    component: UttaksplanListe,
-    args: {
-        children: null,
-        isReadOnly: true,
-    },
-    render: (args) => {
-        return (
-            <UttaksplanDataProvider {...args} perioder={args.perioder ?? []}>
-                <UttaksplanListe isReadOnly={args.isReadOnly} />
-            </UttaksplanDataProvider>
-        );
-    },
-} satisfies Meta<ComponentProps<typeof UttaksplanListe> & ComponentProps<typeof UttaksplanDataProvider>>;
-export default meta;
+const meta = preview
+    .type<{ args: ComponentProps<typeof UttaksplanListe> & ComponentProps<typeof UttaksplanDataProvider> }>()
+    .meta({
+        title: 'UttaksplanListe - Innsyn',
+        component: UttaksplanListe,
+        args: {
+            children: null,
+            isReadOnly: true,
+        },
+        render: (args) => {
+            return (
+                <UttaksplanDataProvider {...args} perioder={args.perioder ?? []}>
+                    <UttaksplanListe isReadOnly={args.isReadOnly} />
+                </UttaksplanDataProvider>
+            );
+        },
+    });
 
-type Story = StoryObj<typeof meta>;
-
-export const MorAleneOmOmsorg: Story = {
+export const MorAleneOmOmsorg = meta.story({
     name: 'Mor er alene om omsorg',
     args: {
         foreldreInfo: {
@@ -106,9 +105,9 @@ export const MorAleneOmOmsorg: Story = {
         erPeriodeneTilAnnenPartLåst: false,
         erEndringssøknad: true,
     },
-};
+});
 
-export const PrematurUker: Story = {
+export const PrematurUker = meta.story({
     name: 'Mor har prematuruker',
     args: {
         foreldreInfo: {
@@ -172,9 +171,9 @@ export const PrematurUker: Story = {
         erEndringssøknad: true,
         erPeriodeneTilAnnenPartLåst: false,
     },
-};
+});
 
-export const AvslåttePerioder: Story = {
+export const AvslåttePerioder = meta.story({
     name: 'Mor har avslåtte perioder',
     args: {
         foreldreInfo: {
@@ -252,4 +251,4 @@ export const AvslåttePerioder: Story = {
         erEndringssøknad: true,
         erPeriodeneTilAnnenPartLåst: false,
     },
-};
+});

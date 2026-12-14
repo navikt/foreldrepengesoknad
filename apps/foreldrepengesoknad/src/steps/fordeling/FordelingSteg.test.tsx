@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -48,7 +47,7 @@ const {
     BareFarHarRettOgMorErIkkeUførFødtBarn,
     BareFarHarRettTvillingerFødtFør1Okt2021,
     BareFarHarRettAdopsjonMorErUfør,
-} = composeStories(stories);
+} = stories;
 
 it.each([
     ['2024-07-01', '2024-06-17', '5 uker før fødsel fra 27. mai 2024'],
@@ -63,7 +62,7 @@ it.each([
 ])('viser faktisk varighet før fødsel %s når termin er %s', async (fødselsdato, termindato, tekst) => {
     await MorDeltUttakEttBarnTermin.run({
         args: {
-            ...MorDeltUttakEttBarnTermin.args,
+            ...MorDeltUttakEttBarnTermin.composed.args,
             barnet: {
                 type: BarnType.FØDT,
                 fødselsdatoer: [fødselsdato],
@@ -109,7 +108,7 @@ it.each([true, false])(
                                     path={SøknadRoutes.FORDELING}
                                     element={
                                         <FordelingSteg
-                                            person={MorDeltUttakEttBarnTermin.args.person!}
+                                            person={MorDeltUttakEttBarnTermin.composed.args.person}
                                             arbeidsforhold={[]}
                                             mellomlagreSøknadOgNaviger={vi.fn()}
                                             avbrytSøknad={vi.fn()}
@@ -133,9 +132,9 @@ const renderFordelingNårMorHarSøktUtenVedtak = (
     rolle: 'far' | 'medmor' = 'far',
 ) => {
     const onDispatch = vi.fn();
-    const barn = FarSøkerDerMorHarTattUtFedrekvoteOgFellesperiode.args.barnet!;
-    const annenForelder = FarSøkerDerMorHarTattUtFedrekvoteOgFellesperiode.args.annenForelder!;
-    const søkersituasjon = { ...FarSøkerDerMorHarTattUtFedrekvoteOgFellesperiode.args.søkersituasjon!, rolle };
+    const barn = FarSøkerDerMorHarTattUtFedrekvoteOgFellesperiode.composed.args.barnet;
+    const annenForelder = FarSøkerDerMorHarTattUtFedrekvoteOgFellesperiode.composed.args.annenForelder;
+    const søkersituasjon = { ...FarSøkerDerMorHarTattUtFedrekvoteOgFellesperiode.composed.args.søkersituasjon, rolle };
     const uttaksplanUtenVedtak: FellesUttaksplanDto = {
         annenPartRedigerbar: false,
         antallBarn: 1,
@@ -196,7 +195,7 @@ const renderFordelingNårMorHarSøktUtenVedtak = (
                 >
                     <MemoryRouter initialEntries={[SøknadRoutes.FORDELING]}>
                         <FordelingSteg
-                            person={FarSøkerDerMorHarTattUtFedrekvoteOgFellesperiode.args.person!}
+                            person={FarSøkerDerMorHarTattUtFedrekvoteOgFellesperiode.composed.args.person}
                             arbeidsforhold={[]}
                             mellomlagreSøknadOgNaviger={vi.fn()}
                             avbrytSøknad={vi.fn()}
@@ -214,7 +213,12 @@ it('skal spørre far om fødselspermisjon også når mor kun har søkt (før ved
     const { container } = renderFordelingNårMorHarSøktUtenVedtak('100');
 
     const steg = within(container);
-    expect(await steg.findByText('Hannes siste dag med foreldrepenger er mandag 12. august 2024.')).toBeInTheDocument();
+    expect(
+        await steg.findByRole('heading', {
+            level: 3,
+            name: 'Hannes siste dag med foreldrepenger er mandag 12. august 2024.',
+        }),
+    ).toBeInTheDocument();
     expect(steg.getByText('Vil du bruke to uker av fedrekvoten i forbindelse med fødselen?')).toBeInTheDocument();
     vi.useRealTimers();
 });
@@ -283,7 +287,7 @@ describe('Fordeling - MorAleneomsorgDekning80EttBarnFør1Okt2021', () => {
     it('skal vise riktig informasjon til mor med aleneomsorg der barnet er født før 1 oktober 2021', async () => {
         await MorAleneomsorgDekning80EttBarnFør1Okt2021.run({
             args: {
-                ...MorAleneomsorgDekning80EttBarnFør1Okt2021.args,
+                ...MorAleneomsorgDekning80EttBarnFør1Okt2021.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -335,7 +339,7 @@ describe('Fordeling - MorAleneomsorgDekning80EttBarnFør1Okt2021', () => {
     it('skal vise riktig informasjon når mor starter på fødselsdato og mister all periode før fødsel', async () => {
         await MorAleneomsorgDekning80EttBarnFør1Okt2021.run({
             args: {
-                ...MorAleneomsorgDekning80EttBarnFør1Okt2021.args,
+                ...MorAleneomsorgDekning80EttBarnFør1Okt2021.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -353,7 +357,7 @@ describe('Fordeling - MorAleneomsorgDekning80EttBarnFør1Okt2021', () => {
     it('skal vise riktig informasjon om mor skal trekkes noen uker og dager av fellesperioden', async () => {
         await MorAleneomsorgDekning80EttBarnFør1Okt2021.run({
             args: {
-                ...MorAleneomsorgDekning80EttBarnFør1Okt2021.args,
+                ...MorAleneomsorgDekning80EttBarnFør1Okt2021.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -389,7 +393,7 @@ describe('Fordeling - MorAleneomsorgDekning80EttBarnFør1Okt2021', () => {
         async ({ fom, forventetPeriode, forventetKonsekvens }) => {
             await MorAleneomsorgDekning80EttBarnFør1Okt2021.run({
                 args: {
-                    ...MorAleneomsorgDekning80EttBarnFør1Okt2021.args,
+                    ...MorAleneomsorgDekning80EttBarnFør1Okt2021.composed.args,
                     gåTilNesteSide,
                     mellomlagreSøknadOgNaviger,
                 },
@@ -407,7 +411,7 @@ describe('Fordeling - MorAleneomsorgDekning80EttBarnFør1Okt2021', () => {
     it('kan ikke angi feil format for oppstartdato', async () => {
         await MorAleneomsorgDekning80EttBarnFør1Okt2021.run({
             args: {
-                ...MorAleneomsorgDekning80EttBarnFør1Okt2021.args,
+                ...MorAleneomsorgDekning80EttBarnFør1Okt2021.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -445,7 +449,7 @@ describe('Fordeling - MorAleneomsorgDekning80EttBarnFør1Okt2021', () => {
     ])('kan ikke angi $beskrivelse', async ({ fom, forventetFeilmelding }) => {
         await MorAleneomsorgDekning80EttBarnFør1Okt2021.run({
             args: {
-                ...MorAleneomsorgDekning80EttBarnFør1Okt2021.args,
+                ...MorAleneomsorgDekning80EttBarnFør1Okt2021.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -469,7 +473,7 @@ describe('Fordeling - MorAleneomsorgEttBarnPrematurFødsel', () => {
     it('skal vise riktig informasjon til mor med aleneomsorg der barnet er født prematurt etter 1 okt 2021', async () => {
         await MorAleneomsorgEttBarnPrematurFødsel.run({
             args: {
-                ...MorAleneomsorgEttBarnPrematurFødsel.args,
+                ...MorAleneomsorgEttBarnPrematurFødsel.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -513,7 +517,7 @@ describe('Fordeling - MorAleneomsorgEttBarnPrematurFødsel', () => {
     it('kan ikke angi for sen oppstartsdato', async () => {
         await MorAleneomsorgEttBarnPrematurFødsel.run({
             args: {
-                ...MorAleneomsorgEttBarnPrematurFødsel.args,
+                ...MorAleneomsorgEttBarnPrematurFødsel.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -531,7 +535,7 @@ describe('Fordeling - MorAleneomsorgEttBarnPrematurFødsel', () => {
     it('kan ikke angi for tidlig oppstartsdato', async () => {
         await MorAleneomsorgEttBarnPrematurFødsel.run({
             args: {
-                ...MorAleneomsorgEttBarnPrematurFødsel.args,
+                ...MorAleneomsorgEttBarnPrematurFødsel.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -554,7 +558,7 @@ describe('Fordeling - MorAleneomsorgAdopsjonTrillinger', () => {
     it('skal vise riktig informasjon til mor med aleneomsorg der tre barn er adoptert', async () => {
         await MorAleneomsorgAdopsjonTrillinger.run({
             args: {
-                ...MorAleneomsorgAdopsjonTrillinger.args,
+                ...MorAleneomsorgAdopsjonTrillinger.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -586,7 +590,7 @@ describe('Fordeling - MorAleneomsorgAdopsjonTrillinger', () => {
     it('skal ikke kunne starte før adopsjonsdatoen', async () => {
         await MorAleneomsorgAdopsjonTrillinger.run({
             args: {
-                ...MorAleneomsorgAdopsjonTrillinger.args,
+                ...MorAleneomsorgAdopsjonTrillinger.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -610,7 +614,7 @@ describe('Fordeling - FarMedmorAleneomsorgFødtTvillinger', () => {
     it('skal vise riktig informasjon til far med aleneomsorg med fødte tvillinger', async () => {
         await FarMedmorAleneomsorgFødtTvillinger.run({
             args: {
-                ...FarMedmorAleneomsorgFødtTvillinger.args,
+                ...FarMedmorAleneomsorgFødtTvillinger.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -638,7 +642,7 @@ describe('Fordeling - FarMedmorAleneomsorgFødtTvillinger', () => {
     it('skal ikke kunne starte før datoen for alenomsorg', async () => {
         await FarMedmorAleneomsorgFødtTvillinger.run({
             args: {
-                ...FarMedmorAleneomsorgFødtTvillinger.args,
+                ...FarMedmorAleneomsorgFødtTvillinger.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -662,7 +666,7 @@ describe('Fordeling - FarMedmorAleneomsorgFødtFireBarnFør1Okt2021', () => {
     it('skal vise riktig informasjon til far med aleneomsorg med fire barn født før 1 okt 2021', async () => {
         await FarMedmorAleneomsorgFødtFireBarnFør1Okt2021.run({
             args: {
-                ...FarMedmorAleneomsorgFødtFireBarnFør1Okt2021.args,
+                ...FarMedmorAleneomsorgFødtFireBarnFør1Okt2021.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -700,7 +704,7 @@ describe('Fordeling - FarMedmorAleneomsorgFødtTreBarnFørWLB', () => {
     it('skal vise riktig informasjon til far med aleneomsorg med tre barn født før 2 august 2022', async () => {
         await FarMedmorAleneomsorgFødtTreBarnFørWLB.run({
             args: {
-                ...FarMedmorAleneomsorgFødtTreBarnFørWLB.args,
+                ...FarMedmorAleneomsorgFødtTreBarnFørWLB.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -727,7 +731,7 @@ describe('Fordeling - FarMedmorAleneomsorgEttBarnTerminEtterWLB', () => {
 
         await FarMedmorAleneomsorgEttBarnTerminEtterWLB.run({
             args: {
-                ...FarMedmorAleneomsorgEttBarnTerminEtterWLB.args,
+                ...FarMedmorAleneomsorgEttBarnTerminEtterWLB.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -758,7 +762,7 @@ describe('Fordeling - FarMedmorAleneomsorgPrematurtFødtBarn', () => {
     it('skal vise riktig informasjon til far med aleneomsorg der barnet er født prematurt', async () => {
         await FarMedmorAleneomsorgPrematurtFødtBarn.run({
             args: {
-                ...FarMedmorAleneomsorgPrematurtFødtBarn.args,
+                ...FarMedmorAleneomsorgPrematurtFødtBarn.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -791,7 +795,7 @@ describe('Fordeling - FarMedmorAleneomsorgAdopsjonFireBarn', () => {
     it('skal vise riktig informasjon til far med aleneomsorg der barna er adopterte', async () => {
         await FarMedmorAleneomsorgAdopsjonFireBarn.run({
             args: {
-                ...FarMedmorAleneomsorgAdopsjonFireBarn.args,
+                ...FarMedmorAleneomsorgAdopsjonFireBarn.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -810,7 +814,7 @@ describe('Fordeling - FarMedmorAleneomsorgAdopsjonFireBarn', () => {
     it('skal ikke kunne starte foreldrepengene før adopsjonsdatoen', async () => {
         await FarMedmorAleneomsorgAdopsjonFireBarn.run({
             args: {
-                ...FarMedmorAleneomsorgAdopsjonFireBarn.args,
+                ...FarMedmorAleneomsorgAdopsjonFireBarn.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -834,7 +838,7 @@ describe('Fordeling - MorDeltUttakEttBarnPrematurFødsel', () => {
     it('skal vise riktig informasjon til mor med delt uttak der barnet er født prematurt', async () => {
         await MorDeltUttakEttBarnPrematurFødsel.run({
             args: {
-                ...MorDeltUttakEttBarnPrematurFødsel.args,
+                ...MorDeltUttakEttBarnPrematurFødsel.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -893,7 +897,7 @@ describe('Fordeling - MorDeltUttakEttBarnPrematurFødsel', () => {
     it('skal ikke kunne gå videre med ikke utfylt informasjon', async () => {
         await MorDeltUttakEttBarnPrematurFødsel.run({
             args: {
-                ...MorDeltUttakEttBarnPrematurFødsel.args,
+                ...MorDeltUttakEttBarnPrematurFødsel.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -911,7 +915,7 @@ describe('Fordeling - MorDeltUttakEttBarnPrematurFødsel', () => {
     it('skal ikke kunne skrive inn for mange uker for antall uker hun ønsker av fellesperioden', async () => {
         await MorDeltUttakEttBarnPrematurFødsel.run({
             args: {
-                ...MorDeltUttakEttBarnPrematurFødsel.args,
+                ...MorDeltUttakEttBarnPrematurFødsel.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -933,7 +937,7 @@ describe('Fordeling - MorDeltUttakEttBarnPrematurFødsel', () => {
     ])('skal ikke kunne $beskrivelse for antall uker hun ønsker av fellesperioden', async ({ ukerVerdi }) => {
         await MorDeltUttakEttBarnPrematurFødsel.run({
             args: {
-                ...MorDeltUttakEttBarnPrematurFødsel.args,
+                ...MorDeltUttakEttBarnPrematurFødsel.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -953,7 +957,7 @@ describe('Fordeling - MorDeltUttakEttBarnPrematurFødsel', () => {
     it('skal få figur over fordeling når hun velger gyldig antall uker hun ønsker av fellesperioden', async () => {
         await MorDeltUttakEttBarnPrematurFødsel.run({
             args: {
-                ...MorDeltUttakEttBarnPrematurFødsel.args,
+                ...MorDeltUttakEttBarnPrematurFødsel.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -961,7 +965,9 @@ describe('Fordeling - MorDeltUttakEttBarnPrematurFødsel', () => {
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('Jeg vil velge hvor mye av fellesperioden jeg skal ha')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Jeg vil velge hvor mye av fellesperioden jeg skal ha'));
-        expect(screen.getByText('Hvor mye av fellesperioden skal du ha?')).toBeInTheDocument();
+        expect(
+            screen.getByRole('heading', { level: 3, name: 'Hvor mye av fellesperioden skal du ha?' }),
+        ).toBeInTheDocument();
         const ukerInput = screen.getByLabelText('Uker');
         await userEvent.type(ukerInput, '3');
         fireEvent.blur(ukerInput);
@@ -972,7 +978,7 @@ describe('Fordeling - MorDeltUttakEttBarnPrematurFødsel', () => {
     it('skal få informasjon når hun ønsker å hoppe over fordeling av fellesperioden', async () => {
         await MorDeltUttakEttBarnPrematurFødsel.run({
             args: {
-                ...MorDeltUttakEttBarnPrematurFødsel.args,
+                ...MorDeltUttakEttBarnPrematurFødsel.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -996,7 +1002,7 @@ describe('Fordeling - MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning', () 
     it('skal vise input for dager med fellesperiode når bruker svarer at de vil velge fordeling av fellesperioden', async () => {
         await MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.run({
             args: {
-                ...MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.args,
+                ...MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1011,7 +1017,7 @@ describe('Fordeling - MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning', () 
     it('skal ikke kunne gå videre uten å oppgi antall uker eller dager av fellesperioden', async () => {
         await MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.run({
             args: {
-                ...MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.args,
+                ...MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1029,7 +1035,7 @@ describe('Fordeling - MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning', () 
     it('skal kunne gå videre uten å oppgi antall uker hvis man oppgir dager i fordelingen av fellesperioden', async () => {
         await MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.run({
             args: {
-                ...MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.args,
+                ...MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1046,7 +1052,7 @@ describe('Fordeling - MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning', () 
     it('skal kunne gå videre uten å oppgi antall dager hvis man oppgir uker i fordelingen av fellesperioden', async () => {
         await MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.run({
             args: {
-                ...MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.args,
+                ...MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1067,7 +1073,7 @@ describe('Fordeling - MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning', () 
     ])('skal ikke kunne oppgi $beskrivelse som antall dager', async ({ dagerVerdi }) => {
         await MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.run({
             args: {
-                ...MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.args,
+                ...MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1087,7 +1093,7 @@ describe('Fordeling - MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning', () 
     it('skal ikke kunne overskride antall dager  tilgjengelig', async () => {
         await MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.run({
             args: {
-                ...MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.args,
+                ...MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1105,7 +1111,7 @@ describe('Fordeling - MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning', () 
     it('skal ikke kunne overskride antall uker og dager tilgjengelig', async () => {
         await MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.run({
             args: {
-                ...MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.args,
+                ...MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1131,7 +1137,7 @@ describe('Fordeling - MorDeltUttakEttBarnTermin', () => {
     it('skal vise riktig informasjon til mor med delt uttak som søker på termin', async () => {
         await MorDeltUttakEttBarnTermin.run({
             args: {
-                ...MorDeltUttakEttBarnTermin.args,
+                ...MorDeltUttakEttBarnTermin.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1190,7 +1196,7 @@ describe('Fordeling - MorDeltUttakEttBarnTermin', () => {
     it('skal vise riktig informasjon til mor ønsker å starte dagen før termin', async () => {
         await MorDeltUttakEttBarnTermin.run({
             args: {
-                ...MorDeltUttakEttBarnTermin.args,
+                ...MorDeltUttakEttBarnTermin.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1208,7 +1214,7 @@ describe('Fordeling - MorDeltUttakEttBarnTermin', () => {
     it('skal vise riktig informasjon til mor skal bruke 1 dag av fellesperioden', async () => {
         await MorDeltUttakEttBarnTermin.run({
             args: {
-                ...MorDeltUttakEttBarnTermin.args,
+                ...MorDeltUttakEttBarnTermin.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1228,7 +1234,7 @@ describe('Fordeling - MorDeltUttakEttBarnTermin', () => {
     it('kan ikke angi for sen oppstartsdato', async () => {
         await MorDeltUttakEttBarnTermin.run({
             args: {
-                ...MorDeltUttakEttBarnTermin.args,
+                ...MorDeltUttakEttBarnTermin.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1246,7 +1252,7 @@ describe('Fordeling - MorDeltUttakEttBarnTermin', () => {
     it('kan ikke angi for tidlig oppstartsdato', async () => {
         await MorDeltUttakEttBarnTermin.run({
             args: {
-                ...MorDeltUttakEttBarnTermin.args,
+                ...MorDeltUttakEttBarnTermin.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1270,7 +1276,7 @@ describe('Fordeling - MorDeltUttakTvillingerFødt', () => {
     it('skal vise riktig informasjon til mor med delt uttak som søker på fødsel av tvillinger', async () => {
         await MorDeltUttakTvillingerFødt.run({
             args: {
-                ...MorDeltUttakTvillingerFødt.args,
+                ...MorDeltUttakTvillingerFødt.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1308,7 +1314,7 @@ describe('Fordeling - MorDeltUttakFarSøkteMorsKvoteOgFellesperiode', () => {
     it('skal vise riktig informasjon til mor med delt uttak som søker på termin etter far', async () => {
         await MorDeltUttakFarSøkteMorsKvoteOgFellesperiode.run({
             args: {
-                ...MorDeltUttakFarSøkteMorsKvoteOgFellesperiode.args,
+                ...MorDeltUttakFarSøkteMorsKvoteOgFellesperiode.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1347,7 +1353,7 @@ describe('Fordeling - FarMedmorSøkerDeltUttakEttBarnFødtFør1Okt2021', () => {
     it('skal vise riktig informasjon til far med delt uttak som søker på et barn født før 1 okt 2021', async () => {
         await FarMedmorSøkerDeltUttakEttBarnFødtFør1Okt2021.run({
             args: {
-                ...FarMedmorSøkerDeltUttakEttBarnFødtFør1Okt2021.args,
+                ...FarMedmorSøkerDeltUttakEttBarnFødtFør1Okt2021.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1367,7 +1373,9 @@ describe('Fordeling - FarMedmorSøkerDeltUttakEttBarnFødtFør1Okt2021', () => {
             }),
         ).toBeInTheDocument();
 
-        expect(screen.getByText('Vi vet ikke når mor har sin siste dag med foreldrepenger')).toBeInTheDocument();
+        expect(
+            screen.getByRole('heading', { level: 3, name: 'Vi vet ikke når mor har sin siste dag med foreldrepenger' }),
+        ).toBeInTheDocument();
         expect(screen.queryByText('På fødselsdato')).not.toBeInTheDocument();
 
         await userEvent.click(screen.getByText('Situasjoner som kan påvirke perioden med foreldrepenger'));
@@ -1387,7 +1395,7 @@ describe('Fordeling - FarMedmorSøkerDeltUttakEttBarnFødtFør1Okt2021', () => {
     it('skal gå videre uten å oppgi startdato når fristen er passert', async () => {
         await FarMedmorSøkerDeltUttakEttBarnFødtFør1Okt2021.run({
             args: {
-                ...FarMedmorSøkerDeltUttakEttBarnFødtFør1Okt2021.args,
+                ...FarMedmorSøkerDeltUttakEttBarnFødtFør1Okt2021.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1408,7 +1416,7 @@ describe('Fordeling - FarMedmorSøkerDeltUttakTrillingerFødtFørWLB', () => {
     it('skal vise riktig informasjon til far med delt uttak som søker på trillinger født før 2 aug. 2022', async () => {
         await FarMedmorSøkerDeltUttakTrillingerFødtFørWLB.run({
             args: {
-                ...FarMedmorSøkerDeltUttakTrillingerFødtFørWLB.args,
+                ...FarMedmorSøkerDeltUttakTrillingerFødtFørWLB.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1438,7 +1446,7 @@ describe('Fordeling - FarMedmorSøkerDeltUttakTrillingerFødtFørWLB', () => {
     it('skal gå videre uten å oppgi startdato når fristen er passert', async () => {
         await FarMedmorSøkerDeltUttakTrillingerFødtFørWLB.run({
             args: {
-                ...FarMedmorSøkerDeltUttakTrillingerFødtFørWLB.args,
+                ...FarMedmorSøkerDeltUttakTrillingerFødtFørWLB.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1464,7 +1472,7 @@ describe('Fordeling - FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB', () => {
         vi.setSystemTime(new Date(iDag));
         await FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.run({
             args: {
-                ...FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.args,
+                ...FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.composed.args,
                 barnet: {
                     type: BarnType.FØDT,
                     antallBarn: 4,
@@ -1484,7 +1492,7 @@ describe('Fordeling - FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB', () => {
         vi.setSystemTime(new Date('2024-04-16'));
         await FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.run({
             args: {
-                ...FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.args,
+                ...FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.composed.args,
                 søkersituasjon: { situasjon: 'fødsel', rolle },
                 barnet: {
                     type: BarnType.FØDT,
@@ -1504,7 +1512,7 @@ describe('Fordeling - FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB', () => {
     it('skal vise riktig informasjon til far med delt uttak som søker på trillinger født før 2 aug. 2022', async () => {
         await FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.run({
             args: {
-                ...FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.args,
+                ...FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1533,7 +1541,7 @@ describe('Fordeling - FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB', () => {
     it('skal bruke medmors kvote i spørsmål og valideringsfeil når søker er medmor', async () => {
         await FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.run({
             args: {
-                ...FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.args,
+                ...FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.composed.args,
                 søkersituasjon: { situasjon: 'fødsel', rolle: 'medmor' },
             },
         });
@@ -1555,7 +1563,7 @@ describe('Fordeling - FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB', () => {
     it('skal kreve svar og ikke vise datofelt ved valg av ja eller nei før termin', async () => {
         await FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.run({
             args: {
-                ...FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.args,
+                ...FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1584,7 +1592,7 @@ describe('Fordeling - FarMedmorSøkerDeltUttakEttBarnFødtPrematurt', () => {
         vi.setSystemTime(new Date('2024-02-25'));
         await FarMedmorSøkerDeltUttakEttBarnFødtPrematurt.run({
             args: {
-                ...FarMedmorSøkerDeltUttakEttBarnFødtPrematurt.args,
+                ...FarMedmorSøkerDeltUttakEttBarnFødtPrematurt.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1621,7 +1629,7 @@ describe('Fordeling - FarMedmorSøkerDeltUttakEttBarnFødtPrematurt', () => {
         vi.setSystemTime(new Date('2024-02-25'));
         await FarMedmorSøkerDeltUttakEttBarnFødtPrematurt.run({
             args: {
-                ...FarMedmorSøkerDeltUttakEttBarnFødtPrematurt.args,
+                ...FarMedmorSøkerDeltUttakEttBarnFødtPrematurt.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1651,7 +1659,7 @@ describe('Fordeling - FarSøkerDerMorHarTattUtFedrekvoteOgFellesperiode', () => 
         vi.setSystemTime(new Date('2024-02-25'));
         await FarSøkerDerMorHarTattUtFedrekvoteOgFellesperiode.run({
             args: {
-                ...FarSøkerDerMorHarTattUtFedrekvoteOgFellesperiode.args,
+                ...FarSøkerDerMorHarTattUtFedrekvoteOgFellesperiode.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1691,7 +1699,7 @@ describe('Fordeling - MorSøkerAdopsjonTreBarnFraUtlandetFør1Okt2021Dekningsgra
     it('skal vise riktige oppstartsvalg til mor som søker adopsjon for tre barn adoptert fra utlandet før 1 okt 2021', async () => {
         await MorSøkerAdopsjonTreBarnFraUtlandetFør1Okt2021Dekningsgrad80.run({
             args: {
-                ...MorSøkerAdopsjonTreBarnFraUtlandetFør1Okt2021Dekningsgrad80.args,
+                ...MorSøkerAdopsjonTreBarnFraUtlandetFør1Okt2021Dekningsgrad80.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1711,7 +1719,7 @@ describe('Fordeling - MorSøkerFarHarRettIEØSTerminDekningsgrad80', () => {
     it('skal vise riktig EØS informasjon til mor som søker med far som har rett i EØS, dekningsgrad 80', async () => {
         await MorSøkerFarHarRettIEØSTerminDekningsgrad80.run({
             args: {
-                ...MorSøkerFarHarRettIEØSTerminDekningsgrad80.args,
+                ...MorSøkerFarHarRettIEØSTerminDekningsgrad80.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1739,7 +1747,7 @@ describe('Fordeling - FarMedmorSøkerMorHarRettIEØSAdopsjon', () => {
     it('skal vise riktig EØS informasjon til far som søker på adopsjon og med mor som har rett i EØS', async () => {
         await FarMedmorSøkerMorHarRettIEØSAdopsjon.run({
             args: {
-                ...FarMedmorSøkerMorHarRettIEØSAdopsjon.args,
+                ...FarMedmorSøkerMorHarRettIEØSAdopsjon.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1769,7 +1777,7 @@ describe('Fordeling - BareMorHarRettTermin', () => {
     it('skal vise riktig informasjon til mor søker på termin, kun mor har rett', async () => {
         await BareMorHarRettTermin.run({
             args: {
-                ...BareMorHarRettTermin.args,
+                ...BareMorHarRettTermin.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1792,7 +1800,7 @@ describe('Fordeling - BareMorHarRettAdopsjon', () => {
     it('skal vise riktig informasjon til mor søker på adopsjon, kun mor har rett', async () => {
         await BareMorHarRettAdopsjon.run({
             args: {
-                ...BareMorHarRettAdopsjon.args,
+                ...BareMorHarRettAdopsjon.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1824,7 +1832,7 @@ describe('Fordeling - BareFarHarRettOgMorErUførTermin4Barn', () => {
     it('skal vise riktig informasjon til far søker på termin, kun far har rett, mor er ufør, fire barn', async () => {
         await BareFarHarRettOgMorErUførTermin4Barn.run({
             args: {
-                ...BareFarHarRettOgMorErUførTermin4Barn.args,
+                ...BareFarHarRettOgMorErUførTermin4Barn.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1875,7 +1883,7 @@ describe('Fordeling - BareFarHarRettOgMorErIkkeUførFødtBarn', () => {
         vi.setSystemTime(new Date('2024-02-21'));
         await BareFarHarRettOgMorErIkkeUførFødtBarn.run({
             args: {
-                ...BareFarHarRettOgMorErIkkeUførFødtBarn.args,
+                ...BareFarHarRettOgMorErIkkeUførFødtBarn.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1912,7 +1920,7 @@ describe('Fordeling - BareFarHarRettOgMorErIkkeUførFødtBarn', () => {
         vi.setSystemTime(new Date('2024-02-21'));
         await BareFarHarRettOgMorErIkkeUførFødtBarn.run({
             args: {
-                ...BareFarHarRettOgMorErIkkeUførFødtBarn.args,
+                ...BareFarHarRettOgMorErIkkeUførFødtBarn.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1940,7 +1948,7 @@ describe('Fordeling - BareFarHarRettTvillingerFødtFør1Okt2021', () => {
     it('skal vise riktig informasjon til far, kun far har rett, tvillinger født før 1 okt 2021', async () => {
         await BareFarHarRettTvillingerFødtFør1Okt2021.run({
             args: {
-                ...BareFarHarRettTvillingerFødtFør1Okt2021.args,
+                ...BareFarHarRettTvillingerFødtFør1Okt2021.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1962,7 +1970,7 @@ describe('Fordeling - BareFarHarRettTvillingerFødtFør1Okt2021', () => {
         vi.setSystemTime(new Date('2024-02-20'));
         await BareFarHarRettOgMorErIkkeUførFødtBarn.run({
             args: {
-                ...BareFarHarRettOgMorErIkkeUførFødtBarn.args,
+                ...BareFarHarRettOgMorErIkkeUførFødtBarn.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1984,7 +1992,7 @@ describe('Fordeling - BareFarHarRettAdopsjonMorErUfør', () => {
     it('skal vise riktig informasjon til far, kun far har rett, tvillinger født før 1 okt 2021', async () => {
         await BareFarHarRettAdopsjonMorErUfør.run({
             args: {
-                ...BareFarHarRettAdopsjonMorErUfør.args,
+                ...BareFarHarRettAdopsjonMorErUfør.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -1999,7 +2007,7 @@ describe('Fordeling - BareFarHarRettAdopsjonMorErUfør', () => {
     it('kan ikke starte tidligere enn adopsjonsdatoen', async () => {
         await BareFarHarRettAdopsjonMorErUfør.run({
             args: {
-                ...BareFarHarRettAdopsjonMorErUfør.args,
+                ...BareFarHarRettAdopsjonMorErUfør.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },

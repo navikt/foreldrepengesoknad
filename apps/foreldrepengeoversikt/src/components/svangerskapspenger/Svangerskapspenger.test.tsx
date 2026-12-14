@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import { SAK_1, SAK_2, SAK_3, SAK_4 } from 'storybookData/saker/svpsaker';
 
@@ -8,7 +7,7 @@ import { SvangerskapspengeSak } from '../../types/Sak';
 import { lagKronologiskeSvpPerioder } from './Svangerskapspenger';
 import * as stories from './Svangerskapspenger.stories';
 
-const { SøknadUtenVedtak, Case1 } = composeStories(stories);
+const { SøknadUtenVedtak, Case1 } = stories;
 
 const AKTIVITET = {
     type: 'ORDINÆRT_ARBEID',
@@ -113,11 +112,11 @@ describe('lagKronologiskeSvpPerioder', () => {
 
 describe('<Svangerskapspenger>', () => {
     it('Skal vise i tittel at det er fra søknaden', () => {
-        render(<SøknadUtenVedtak />);
+        render(<SøknadUtenVedtak.Component />);
         expect(screen.getByText('Dette har du søkt om')).toBeInTheDocument();
     });
     it('Skal vise i tittel at det er fra vedtak', () => {
-        render(<Case1 />);
+        render(<Case1.Component />);
         expect(screen.getByText('Dette har du fått vedtatt')).toBeInTheDocument();
     });
 });

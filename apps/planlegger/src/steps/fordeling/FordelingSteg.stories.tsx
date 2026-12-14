@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { Action, ContextDataType, PlanleggerDataContext } from 'appData/PlanleggerDataContext';
 import { PlanleggerRoutes } from 'appData/routes';
 import { ComponentProps } from 'react';
@@ -16,6 +15,7 @@ import {
     MINSTERETTER,
 } from '@navikt/fp-utils-test';
 
+import preview from '../../../.storybook/preview';
 import { FordelingSteg } from './FordelingSteg';
 
 const DEFAULT_STØNADSKONTO = {
@@ -36,7 +36,7 @@ type StoryArgs = {
     gåTilNesteSide?: (action: Action) => void;
 } & ComponentProps<typeof FordelingSteg>;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steg/FordelingSteg',
     component: FordelingSteg,
     render: ({
@@ -65,10 +65,9 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-export const FlereForsørgereEttBarn: Story = {
+export const FlereForsørgereEttBarn = meta.story({
     args: {
         hvemPlanlegger: {
             navnPåFar: 'Espen Utvikler',
@@ -83,11 +82,9 @@ export const FlereForsørgereEttBarn: Story = {
         },
         stønadskvoter: DEFAULT_STØNADSKONTO,
     },
-};
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const FlereForsørgereEttBarn80ProsentDekningsgrad: Story = {
+export const FlereForsørgereEttBarn80ProsentDekningsgrad = meta.story({
     args: {
         hvemPlanlegger: {
             navnPåFar: 'Espen Utvikler',
@@ -103,9 +100,9 @@ export const FlereForsørgereEttBarn80ProsentDekningsgrad: Story = {
         dekningsgrad: '80',
         stønadskvoter: DEFAULT_STØNADSKONTO,
     },
-};
+});
 
-export const FlereForsørgereToBarn: Story = {
+export const FlereForsørgereToBarn = meta.story({
     args: {
         hvemPlanlegger: {
             navnPåMedmor: 'Esther Utvikler',
@@ -130,9 +127,9 @@ export const FlereForsørgereToBarn: Story = {
             },
         },
     },
-};
+});
 
-export const FlereForsørgereToBarn80ProsentDekningsgrad: Story = {
+export const FlereForsørgereToBarn80ProsentDekningsgrad = meta.story({
     args: {
         hvemPlanlegger: {
             navnPåMedmor: 'Esther Utvikler',
@@ -157,9 +154,9 @@ export const FlereForsørgereToBarn80ProsentDekningsgrad: Story = {
             },
         },
     },
-};
+});
 
-export const FarOgFar: Story = {
+export const FarOgFar = meta.story({
     args: {
         hvemPlanlegger: {
             navnPåFar: 'Petter Pjokk',
@@ -175,4 +172,4 @@ export const FarOgFar: Story = {
         dekningsgrad: '100',
         stønadskvoter: DEFAULT_STØNADSKONTO,
     },
-};
+});

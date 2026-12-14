@@ -1,10 +1,10 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { Action, ContextDataType, PlanleggerDataContext } from 'appData/PlanleggerDataContext';
 import { PlanleggerRoutes } from 'appData/routes';
 import { MemoryRouter } from 'react-router';
 import { action } from 'storybook/actions';
 import { HvemPlanlegger, HvemPlanleggerType } from 'types/HvemPlanlegger';
 
+import preview from '../../../.storybook/preview';
 import { OmBarnetPlanleggerSteg } from './OmBarnetSteg';
 
 type StoryArgs = {
@@ -12,7 +12,7 @@ type StoryArgs = {
     gåTilNesteSide?: (action: Action) => void;
 };
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steg/OmBarnetPlanleggerSteg',
     component: OmBarnetPlanleggerSteg,
     render: ({ hvemPlanlegger, gåTilNesteSide = action('button-click') }: StoryArgs) => {
@@ -29,12 +29,9 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const FlereForsørgere: Story = {
+export const FlereForsørgere = meta.story({
     args: {
         hvemPlanlegger: {
             navnPåFar: 'Espen Utvikler',
@@ -42,24 +39,24 @@ export const FlereForsørgere: Story = {
             type: HvemPlanleggerType.MOR_OG_FAR,
         },
     },
-};
+});
 
-export const AleneforsørgerMor: Story = {
+export const AleneforsørgerMor = meta.story({
     args: {
         hvemPlanlegger: {
             type: HvemPlanleggerType.MOR,
         },
     },
-};
+});
 
-export const AleneforsørgerFar: Story = {
+export const AleneforsørgerFar = meta.story({
     args: {
         hvemPlanlegger: {
             type: HvemPlanleggerType.FAR,
         },
     },
-};
-export const FlereForsørgereFarOgFar: Story = {
+});
+export const FlereForsørgereFarOgFar = meta.story({
     args: {
         hvemPlanlegger: {
             navnPåFar: 'Espen Utvikler',
@@ -67,9 +64,9 @@ export const FlereForsørgereFarOgFar: Story = {
             type: HvemPlanleggerType.FAR_OG_FAR,
         },
     },
-};
+});
 
-export const FlereForsørgereMorOgMor: Story = {
+export const FlereForsørgereMorOgMor = meta.story({
     args: {
         hvemPlanlegger: {
             navnPåMor: 'Klara Utvikler',
@@ -77,4 +74,4 @@ export const FlereForsørgereMorOgMor: Story = {
             type: HvemPlanleggerType.MOR_OG_MEDMOR,
         },
     },
-};
+});

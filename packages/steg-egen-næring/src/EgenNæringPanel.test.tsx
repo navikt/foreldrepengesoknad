@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import dayjs from 'dayjs';
@@ -12,7 +11,7 @@ import { EgenNæringForm } from './EgenNæringPanel';
 import * as stories from './EgenNæringPanel.stories';
 import nbMessages from './intl/messages/nb_NO.json';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 describe('<Arbeid som selvstendig næringsdrivende>', () => {
     it('skal vise og låse navn, organisasjonsnummer og type fra registeret', () => {
@@ -197,7 +196,7 @@ describe('<Arbeid som selvstendig næringsdrivende>', () => {
     });
 
     it('skal vise feilmelding når ingenting er fylt eller huket av', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Hvilken type næring har du hatt?')).toBeInTheDocument();
 
@@ -216,7 +215,7 @@ describe('<Arbeid som selvstendig næringsdrivende>', () => {
     it('skal ikke vise feilmelding, alt er utfylt', async () => {
         const saveOnNext = vi.fn();
 
-        render(<Default saveOnNext={saveOnNext} />);
+        render(<Default.Component saveOnNext={saveOnNext} />);
 
         expect(await screen.findByText('Hvilken type næring har du hatt?')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Gårdsdrift'));
@@ -233,11 +232,11 @@ describe('<Arbeid som selvstendig næringsdrivende>', () => {
         await userEvent.type(startdatoInput, dayjs('2023-04-30').format('DD.MM.YYYY'));
         await userEvent.tab();
 
-        expect(screen.getByText('Jobber du der fortsatt?')).toBeInTheDocument();
+        expect(screen.getByText('Jobber du fortsatt som selvstendig næringsdrivende?')).toBeInTheDocument();
         await userEvent.click(screen.getAllByText('Ja')[0]!);
 
         const næringsresultatInput = screen.getByLabelText(
-            'Hva var næringsresultatet ditt før skatt de siste 12 månedene?',
+            'Hva var personinntekt fra næring før skatt de siste 12 månedene?',
         );
         await userEvent.type(næringsresultatInput, '1000');
 
@@ -268,14 +267,14 @@ describe('<Arbeid som selvstendig næringsdrivende>', () => {
     ])(
         'skal velge riktige inntektsspørsmål når virksomheten startet for $månederSidenOppstart måneder siden',
         async ({ månederSidenOppstart, spørOmNæringsresultat }) => {
-            render(<Default />);
+            render(<Default.Component />);
 
             const startdatoInput = screen.getByLabelText('Når startet du virksomheten?');
             await userEvent.type(startdatoInput, dayjs().subtract(månederSidenOppstart, 'month').format('DD.MM.YYYY'));
             await userEvent.tab();
 
             expect(
-                screen.queryByLabelText('Hva var næringsresultatet ditt før skatt de siste 12 månedene?') !== null,
+                screen.queryByLabelText('Hva var personinntekt fra næring før skatt de siste 12 månedene?') !== null,
             ).toBe(spørOmNæringsresultat);
             expect(
                 screen.queryByText(
@@ -286,21 +285,21 @@ describe('<Arbeid som selvstendig næringsdrivende>', () => {
     );
 
     it('skal ikke vise fiske som valg for selvstendig næring', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Hvilken type næring har du hatt?')).toBeInTheDocument();
         expect(screen.queryByRole('radio', { name: 'Fiske' })).not.toBeInTheDocument();
     });
 
     it('validering av dato på feil format', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Når startet du virksomheten?')).toBeInTheDocument();
         const startdatoInput = screen.getByLabelText('Når startet du virksomheten?');
         await userEvent.type(startdatoInput, 'ikemfke');
         await userEvent.tab();
 
-        expect(screen.getByText('Jobber du der fortsatt?')).toBeInTheDocument();
+        expect(screen.getByText('Jobber du fortsatt som selvstendig næringsdrivende?')).toBeInTheDocument();
         await userEvent.click(screen.getAllByText('Nei')[0]!);
 
         expect(screen.getByText('Når avsluttet du virksomheten?')).toBeInTheDocument();
@@ -327,7 +326,7 @@ describe('<Arbeid som selvstendig næringsdrivende>', () => {
     });
 
     it('skal skjule spørsmål om registreringsland i ordinært næringssteg', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Hvilken type næring har du hatt?')).toBeInTheDocument();
         expect(screen.queryByText('Er virksomheten registrert i Norge?')).not.toBeInTheDocument();
@@ -335,7 +334,7 @@ describe('<Arbeid som selvstendig næringsdrivende>', () => {
     });
 
     it('skal vise feilmelding ved desimaltall i næringsinntekt etter varig endring', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Hvilken type næring har du hatt?')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Gårdsdrift'));
@@ -372,7 +371,7 @@ describe('<Arbeid som selvstendig næringsdrivende>', () => {
     it('skal avslutte søknad', async () => {
         const onAvsluttOgSlett = vi.fn();
 
-        render(<Default onFortsettSenere={vi.fn()} onAvsluttOgSlett={onAvsluttOgSlett} />);
+        render(<Default.Component onFortsettSenere={vi.fn()} onAvsluttOgSlett={onAvsluttOgSlett} />);
 
         expect(await screen.findByText('Hvilken type næring har du hatt?')).toBeInTheDocument();
 
@@ -385,11 +384,58 @@ describe('<Arbeid som selvstendig næringsdrivende>', () => {
     it('skal gå til et tidligere steg', async () => {
         const onStepChange = vi.fn();
 
-        render(<Default onStepChange={onStepChange} />);
+        render(<Default.Component onStepChange={onStepChange} />);
 
         await userEvent.click(screen.getByText('Barnet'));
 
         expect(onStepChange).toHaveBeenCalledTimes(1);
         expect(onStepChange).toHaveBeenNthCalledWith(1, 'BARNET_PATH');
     });
+
+    const fyllUtAvsluttetNæring = async (sluttdato: dayjs.Dayjs) => {
+        const startdatoInput = await screen.findByLabelText('Når startet du virksomheten?');
+        await userEvent.type(startdatoInput, '01.01.2019');
+        await userEvent.tab();
+
+        await userEvent.click(screen.getAllByText('Nei')[0]!);
+
+        const sluttdatoInput = screen.getByLabelText('Når avsluttet du virksomheten?');
+        await userEvent.type(sluttdatoInput, sluttdato.format('DD.MM.YYYY'));
+        await userEvent.tab();
+
+        await userEvent.click(screen.getByText('Neste steg'));
+    };
+
+    const sluttdatoForLengeSidenFeil = (antallMåneder: number) =>
+        `Datoen er før ${antallMåneder} måneder siden. ` +
+        `Hvis du avsluttet virksomheten for mer enn ${antallMåneder} måneder siden, trenger du ikke å oppgi virksomheten til Nav.`;
+
+    it.each([
+        { appOrigin: 'foreldrepengesoknad', månederSiden: 14, maksMåneder: 13 },
+        { appOrigin: 'svangerskapspengesoknad', månederSiden: 6, maksMåneder: 5 },
+    ] as const)(
+        'skal gi feilmelding når sluttdato er $månederSiden måneder tilbake i tid i $appOrigin',
+        async ({ appOrigin, månederSiden, maksMåneder }) => {
+            render(<Default.Component appOrigin={appOrigin} />);
+
+            await fyllUtAvsluttetNæring(dayjs().subtract(månederSiden, 'month'));
+
+            expect(screen.getAllByText(sluttdatoForLengeSidenFeil(maksMåneder))[0]).toBeInTheDocument();
+        },
+    );
+
+    it.each([
+        { appOrigin: 'foreldrepengesoknad', månederSiden: 12, maksMåneder: 13 },
+        { appOrigin: 'svangerskapspengesoknad', månederSiden: 4, maksMåneder: 5 },
+    ] as const)(
+        'skal tillate sluttdato $månederSiden måneder tilbake i tid i $appOrigin',
+        async ({ appOrigin, månederSiden, maksMåneder }) => {
+            render(<Default.Component appOrigin={appOrigin} />);
+
+            await fyllUtAvsluttetNæring(dayjs().subtract(månederSiden, 'month'));
+
+            expect(screen.getAllByText('Du må oppgi type virksomhet du har.')[0]).toBeInTheDocument();
+            expect(screen.queryByText(sluttdatoForLengeSidenFeil(maksMåneder))).not.toBeInTheDocument();
+        },
+    );
 });

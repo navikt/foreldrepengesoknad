@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 
 import * as stories from './OppsummeringSide.stories';
@@ -8,16 +7,18 @@ const {
     ArbeidstakerMed100000Imåneden,
     ArbeidstakerMed1000Imåneden,
     ArbeidstakerMed10000IMåneden,
-} = composeStories(stories);
+} = stories;
 
 describe('<OppsummeringSide>', () => {
     it('skal vise oppsummering for arbeidstaker med 20000 i måneden', async () => {
-        render(<ArbeidstakerMed20000Imåneden />);
+        render(<ArbeidstakerMed20000Imåneden.Component />);
 
         expect(await screen.findByText('Oppsummering')).toBeInTheDocument();
 
         expect(screen.getByText('Gjennomsnittlig utbetaling med 100 % foreldrepenger i 49 uker')).toBeInTheDocument();
-        expect(screen.getByText('Gjennomsnittlig utbetaling med 80 % foreldrepenger i 61 uker og 1 dag')).toBeInTheDocument();
+        expect(
+            screen.getByText('Gjennomsnittlig utbetaling med 80 % foreldrepenger i 61 uker og 1 dag'),
+        ).toBeInTheDocument();
         expect(screen.getAllByText('Månedlig før skatt')).toHaveLength(2);
         expect(screen.getAllByText('20 000 kr')).toHaveLength(4);
         expect(screen.getByText('16 000 kr')).toBeInTheDocument();
@@ -38,14 +39,16 @@ describe('<OppsummeringSide>', () => {
     });
 
     it('skal vise oppsummering for arbeidstaker med 100000 i måneden', async () => {
-        render(<ArbeidstakerMed100000Imåneden />);
+        render(<ArbeidstakerMed100000Imåneden.Component />);
 
         expect(await screen.findByText('Oppsummering')).toBeInTheDocument();
 
         expect(screen.getByText('Du får dekket opptil 819 294 kr av din inntekt')).toBeInTheDocument();
 
         expect(screen.getByText('Gjennomsnittlig utbetaling med 100 % foreldrepenger i 49 uker')).toBeInTheDocument();
-        expect(screen.getByText('Gjennomsnittlig utbetaling med 80 % foreldrepenger i 61 uker og 1 dag')).toBeInTheDocument();
+        expect(
+            screen.getByText('Gjennomsnittlig utbetaling med 80 % foreldrepenger i 61 uker og 1 dag'),
+        ).toBeInTheDocument();
         expect(screen.getAllByText('Månedlig før skatt')).toHaveLength(2);
         expect(screen.getByText('68 275 kr')).toBeInTheDocument();
         expect(screen.getByText('54 620 kr')).toBeInTheDocument();
@@ -68,7 +71,7 @@ describe('<OppsummeringSide>', () => {
     });
 
     it('skal vise oppsummering for arbeidstaker med 1000 i måneden', async () => {
-        render(<ArbeidstakerMed1000Imåneden />);
+        render(<ArbeidstakerMed1000Imåneden.Component />);
 
         expect(await screen.findByText('Oppsummering')).toBeInTheDocument();
 
@@ -79,14 +82,16 @@ describe('<OppsummeringSide>', () => {
     });
 
     it('skal vise oppsummering for arbeidstaker med 10000 i måneden', async () => {
-        render(<ArbeidstakerMed10000IMåneden />);
+        render(<ArbeidstakerMed10000IMåneden.Component />);
 
         expect(await screen.findByText('Oppsummering')).toBeInTheDocument();
 
         expect(screen.queryByText('Du får dekket opptil 780 960 kr av din inntekt')).not.toBeInTheDocument();
 
         expect(screen.getByText('Gjennomsnittlig utbetaling med 100 % foreldrepenger i 49 uker')).toBeInTheDocument();
-        expect(screen.getByText('Gjennomsnittlig utbetaling med 80 % foreldrepenger i 61 uker og 1 dag')).toBeInTheDocument();
+        expect(
+            screen.getByText('Gjennomsnittlig utbetaling med 80 % foreldrepenger i 61 uker og 1 dag'),
+        ).toBeInTheDocument();
         expect(screen.getAllByText('Månedlig før skatt')).toHaveLength(2);
         expect(screen.getAllByText('10 000 kr')).toHaveLength(4);
         expect(screen.getByText('8 000 kr')).toBeInTheDocument();

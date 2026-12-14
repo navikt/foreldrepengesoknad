@@ -1,16 +1,13 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { action } from 'storybook/actions';
 
+import preview from '../.storybook/preview';
 import { EgenNæringPanel } from './EgenNæringPanel';
 
-const meta = {
+const meta = preview.meta({
     component: EgenNæringPanel,
-} satisfies Meta<typeof EgenNæringPanel>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         saveOnNext: action('button-click'),
         onAvsluttOgSlett: action('button-click'),
@@ -30,4 +27,4 @@ export const Default: Story = {
         ],
         appOrigin: 'svangerskapspengesoknad',
     },
-};
+});

@@ -81,7 +81,6 @@ export const EksisterendeValgtePerioder = ({ perioder }: Props) => {
                             søker={søker}
                             erMedmorDelAvSøknaden={erMedmorDelAvSøknaden}
                             erFarOgFar={erFarOgFar}
-                            navnPåForeldre={navnPåForeldre}
                         />
 
                         <VStack gap="space-0">
@@ -308,21 +307,18 @@ const PeriodeIkon = ({
     erMedmorDelAvSøknaden,
     søker,
     erFarOgFar,
-    navnPåForeldre,
 }: {
     periode: UttakPeriodeMedAntallDager;
     erMedmorDelAvSøknaden: boolean;
     søker: BrukerRolleSak_fpoversikt;
     erFarOgFar?: boolean;
-    navnPåForeldre: NavnPåForeldre;
 }) => {
-    const intl = useIntl();
     const uttak = periode.søker ?? periode.annenPart;
 
     if (erSamtidigUttakMedSøker(periode)) {
         return (
             <PersonGroupIcon
-                title={intl.formatMessage({ id: 'RedigeringPanel.Mor' })}
+                aria-hidden
                 fontSize="1.5rem"
                 height="35px"
                 width="35px"
@@ -334,7 +330,7 @@ const PeriodeIkon = ({
     if (uttak?.utsettelseÅrsak === 'FERIE') {
         return (
             <ParasolBeachIcon
-                title={intl.formatMessage({ id: 'RedigeringPanel.Ferie' })}
+                aria-hidden
                 fontSize="1.5rem"
                 height="35px"
                 width="35px"
@@ -346,7 +342,7 @@ const PeriodeIkon = ({
     if (uttak?.utsettelseÅrsak) {
         return (
             <ArrowRightIcon
-                title={intl.formatMessage({ id: 'RedigeringPanel.Utsettelse' })}
+                aria-hidden
                 fontSize="1.5rem"
                 height="35px"
                 width="35px"
@@ -359,7 +355,7 @@ const PeriodeIkon = ({
         if (erFarOgFar) {
             return (
                 <PersonSuitFillIcon
-                    title={getForelderVisningsnavnForFarOgFar(søker === 'MOR' ? 'FAR_MEDMOR' : 'MOR', navnPåForeldre)}
+                    aria-hidden
                     fontSize="1.5rem"
                     height="35px"
                     width="35px"
@@ -371,7 +367,7 @@ const PeriodeIkon = ({
             if (erMedmorDelAvSøknaden) {
                 return (
                     <PersonCircleFillIcon
-                        title={intl.formatMessage({ id: 'RedigeringPanel.Medmor' })}
+                        aria-hidden
                         fontSize="1.5rem"
                         height="35px"
                         width="35px"
@@ -381,7 +377,7 @@ const PeriodeIkon = ({
             }
             return (
                 <PersonSuitFillIcon
-                    title={intl.formatMessage({ id: 'RedigeringPanel.Far' })}
+                    aria-hidden
                     fontSize="1.5rem"
                     height="35px"
                     width="35px"
@@ -391,7 +387,7 @@ const PeriodeIkon = ({
         }
         return (
             <PersonPregnantFillIcon
-                title={intl.formatMessage({ id: 'RedigeringPanel.Mor' })}
+                aria-hidden
                 fontSize="1.5rem"
                 height="35px"
                 width="35px"
@@ -403,7 +399,7 @@ const PeriodeIkon = ({
     if (erFarOgFar && (uttak?.forelder === 'MOR' || uttak?.forelder === 'FAR_MEDMOR')) {
         return (
             <PersonSuitFillIcon
-                title={getForelderVisningsnavnForFarOgFar(uttak.forelder, navnPåForeldre)}
+                aria-hidden
                 fontSize="1.5rem"
                 height="35px"
                 width="35px"
@@ -415,7 +411,7 @@ const PeriodeIkon = ({
     if (uttak?.forelder === 'MOR' || (uttak?.forelder === 'FAR_MEDMOR' && erMedmorDelAvSøknaden)) {
         return (
             <PersonPregnantFillIcon
-                title={intl.formatMessage({ id: 'RedigeringPanel.Mor' })}
+                aria-hidden
                 fontSize="1.5rem"
                 height="35px"
                 width="35px"
@@ -427,7 +423,7 @@ const PeriodeIkon = ({
     if (uttak?.forelder === 'FAR_MEDMOR' && !erMedmorDelAvSøknaden) {
         return (
             <PersonSuitFillIcon
-                title={intl.formatMessage({ id: 'RedigeringPanel.Far' })}
+                aria-hidden
                 fontSize="1.5rem"
                 height="35px"
                 width="35px"

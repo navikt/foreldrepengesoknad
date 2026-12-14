@@ -258,7 +258,7 @@ const LabelButtonMedEllerUtenToolip = ({
         );
     }
     return (
-        <Tooltip content={label}>
+        <Tooltip content={label} describesChild>
             <div>
                 <LabelButton
                     info={info}

@@ -2,6 +2,7 @@ import { fetchDecoratorHtml, injectDecoratorServerSide } from '@navikt/nav-dekor
 import { addViteModeHtmlToResponse } from '@navikt/vite-mode';
 import { Router } from 'express';
 import { createHash } from 'node:crypto';
+import { existsSync } from 'node:fs';
 import path from 'node:path';
 
 import config from './config.js';
@@ -31,9 +32,16 @@ export const setupAndServeHtml = async (router: Router) => {
     const appVersionEtag = config.app.version
         ? `W/"${createHash('sha256').update(config.app.version).digest('hex')}"`
         : undefined;
+    const llmsTxtLink = existsSync(path.resolve('./public', 'llms.txt'))
+        ? `<${config.app.publicPath}/llms.txt>; rel="describedby"; type="text/markdown"`
+        : undefined;
 
     router.get('*splat', (request, response) => {
         response.set('Cache-Control', 'private, max-age=0, must-revalidate');
+
+        if (llmsTxtLink) {
+            response.append('Link', llmsTxtLink);
+        }
 
         if (appVersionEtag) {
             response.set('ETag', appVersionEtag);

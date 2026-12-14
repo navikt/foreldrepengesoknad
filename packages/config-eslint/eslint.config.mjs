@@ -1,7 +1,9 @@
 import eslintReact from '@eslint-react/eslint-plugin';
 import pluginJs from '@eslint/js';
+import browsers from '@navikt/browserslist-config-public';
 import vitest from '@vitest/eslint-plugin';
 import eslintConfigPrettier from 'eslint-config-prettier';
+import compat from 'eslint-plugin-compat';
 import * as importPlugin from 'eslint-plugin-import-x';
 import reactYouMightNotNeedAnEffect from 'eslint-plugin-react-you-might-not-need-an-effect';
 import storybook from 'eslint-plugin-storybook';
@@ -45,6 +47,15 @@ export default [
             vitest,
         },
         languageOptions: { globals: globals.browser },
+    },
+    {
+        ...compat.configs['flat/recommended'],
+        files: ['src/**/*.{js,mjs,cjs,ts,jsx,tsx}'],
+        ignores: ['**/*.{test,spec}.{js,mjs,cjs,ts,jsx,tsx}'],
+        settings: {
+            browsers,
+            polyfills: ['Array.toSorted', 'Array.toReversed'],
+        },
     },
     pluginJs.configs.recommended,
     ...tseslint.configs.recommendedTypeChecked,

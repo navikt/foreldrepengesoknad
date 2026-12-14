@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/FpDataContext';
@@ -7,14 +6,19 @@ import dayjs from 'dayjs';
 
 import * as stories from './EgenNæringSteg.stories';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 describe('<EgenNæringSteg>', () => {
     it('skal gå til neste steg når informasjon er korrekt', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        render(<Default gåTilNesteSide={gåTilNesteSide} mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger} />);
+        render(
+            <Default.Component
+                gåTilNesteSide={gåTilNesteSide}
+                mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger}
+            />,
+        );
 
         expect(await screen.findByText('Opplysninger fra Brønnøysundregistrene')).toBeInTheDocument();
         expect(screen.getByText('Kari Konsulent')).toBeInTheDocument();
@@ -28,11 +32,11 @@ describe('<EgenNæringSteg>', () => {
         await userEvent.type(startdatoInput, dayjs('2023-04-30').format('DD.MM.YYYY'));
         await userEvent.tab();
 
-        expect(screen.getByText('Jobber du der fortsatt?')).toBeInTheDocument();
+        expect(screen.getByText('Jobber du fortsatt som selvstendig næringsdrivende?')).toBeInTheDocument();
         await userEvent.click(screen.getAllByText('Ja')[0]!);
 
         const næringsresultatInput = screen.getByLabelText(
-            'Hva var næringsresultatet ditt før skatt de siste 12 månedene?',
+            'Hva var personinntekt fra næring før skatt de siste 12 månedene?',
         );
         await userEvent.type(næringsresultatInput, '1000');
 

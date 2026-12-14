@@ -1,7 +1,6 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
-
 import { EksternArbeidsforholdDto_fpoversikt } from '@navikt/fp-types';
 
+import preview from '../../../.storybook/preview';
 import { FrilansOppdrag } from './FrilansOppdrag';
 
 const DEFAULT_FRILANSOPPDRAG = [
@@ -15,16 +14,13 @@ const DEFAULT_FRILANSOPPDRAG = [
     },
 ] satisfies EksternArbeidsforholdDto_fpoversikt[];
 
-const meta = {
+const meta = preview.meta({
     title: 'components/FrilansOppdrag',
     component: FrilansOppdrag,
-} satisfies Meta<typeof FrilansOppdrag>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         frilansoppdrag: DEFAULT_FRILANSOPPDRAG,
     },
-};
+});

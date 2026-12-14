@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { Action, ContextDataType, PlanleggerDataContext } from 'appData/PlanleggerDataContext';
 import { PlanleggerRoutes } from 'appData/routes';
 import { ComponentProps } from 'react';
@@ -10,6 +9,7 @@ import { HvorMye } from 'types/HvorMye';
 
 import { DEFAULT_SATSER } from '@navikt/fp-constants';
 
+import preview from '../../../.storybook/preview';
 import { HvorMyeSteg } from './HvorMyeSteg';
 
 type StoryArgs = {
@@ -19,7 +19,7 @@ type StoryArgs = {
     gåTilNesteSide?: (action: Action) => void;
 } & ComponentProps<typeof HvorMyeSteg>;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steg/HvorMyeSteg',
     component: HvorMyeSteg,
     render: ({
@@ -44,12 +44,9 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const FlereForsørgere: Story = {
+export const FlereForsørgere = meta.story({
     args: {
         hvemPlanlegger: {
             navnPåFar: 'Espen Utvikler',
@@ -66,9 +63,9 @@ export const FlereForsørgere: Story = {
             lønnSøker2: undefined,
         },
     },
-};
+});
 
-export const FarOgFarKunFar2HarRett: Story = {
+export const FarOgFarKunFar2HarRett = meta.story({
     args: {
         hvemPlanlegger: {
             navnPåFar: 'Espen Utvikler',
@@ -85,9 +82,9 @@ export const FarOgFarKunFar2HarRett: Story = {
             lønnSøker2: undefined,
         },
     },
-};
+});
 
-export const AleneforsørgerMor: Story = {
+export const AleneforsørgerMor = meta.story({
     args: {
         hvemPlanlegger: {
             type: HvemPlanleggerType.MOR,
@@ -100,4 +97,4 @@ export const AleneforsørgerMor: Story = {
             lønnSøker1: undefined,
         },
     },
-};
+});

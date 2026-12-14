@@ -1,94 +1,90 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '../../../.storybook/preview';
 import { CalendarLabel } from './CalendarLabel';
 
-const meta = {
+const meta = preview.meta({
     title: 'CalendarLabel',
     component: CalendarLabel,
-} satisfies Meta<typeof CalendarLabel>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const GreenLabel: Story = {
+export const GreenLabel = meta.story({
     args: {
         color: 'GREEN',
         children: 'green',
     },
-};
+});
 
-export const BlueLabel: Story = {
+export const BlueLabel = meta.story({
     args: {
         color: 'BLUE',
         children: 'blue',
     },
-};
+});
 
-export const BlueOutlineLabel: Story = {
+export const BlueOutlineLabel = meta.story({
     args: {
         color: 'BLUEOUTLINE',
         children: 'blue outline',
     },
-};
+});
 
-export const BlueStripedLabel: Story = {
+export const BlueStripedLabel = meta.story({
     args: {
         color: 'BLUESTRIPED',
         children: 'blue striped',
     },
-};
+});
 
-export const GreenOutlineLabel: Story = {
+export const GreenOutlineLabel = meta.story({
     args: {
         color: 'GREENOUTLINE',
         children: 'green outline',
     },
-};
+});
 
-export const GreenStripedLabel: Story = {
+export const GreenStripedLabel = meta.story({
     args: {
         color: 'GREENSTRIPED',
         children: 'green striped',
     },
-};
+});
 
-export const LightBlueLabel: Story = {
+export const LightBlueLabel = meta.story({
     args: {
         color: 'LIGHTBLUE',
         children: 'light blue',
     },
-};
+});
 
-export const LightGreenLabel: Story = {
+export const LightGreenLabel = meta.story({
     args: {
         color: 'LIGHTGREEN',
         children: 'light green',
     },
-};
+});
 
-export const LightGreenBlueLabel: Story = {
+export const LightGreenBlueLabel = meta.story({
     args: {
         color: 'LIGHTGREENBLUE',
         children: 'light green blue',
     },
-};
+});
 
-export const LightBlueGreenLabel: Story = {
+export const LightBlueGreenLabel = meta.story({
     args: {
         color: 'LIGHTBLUEGREEN',
         children: 'light blue green',
     },
-};
+});
 
-export const BlackLabel: Story = {
+export const BlackLabel = meta.story({
     args: {
         color: 'BLACK',
         children: 'black',
     },
-};
-export const DarkBlueLabelVisesIkke: Story = {
+});
+export const DarkBlueLabelVisesIkke = meta.story({
     args: {
         color: 'DARKBLUE',
         children: 'mørkeblå',
     },
-};
+});

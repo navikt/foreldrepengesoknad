@@ -1,10 +1,10 @@
 import { ExclamationmarkTriangleFillIcon, PlusIcon, XMarkOctagonFillIcon } from '@navikt/aksel-icons';
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { ReactNode } from 'react';
 import { action } from 'storybook/actions';
 
 import { Button, Heading, VStack } from '@navikt/ds-react';
 
+import preview from '../../.storybook/preview';
 import { PersonEnkelIkon, PersonGruppeIkon, PersonIkon, SolIkon } from '../icons/PeriodeIkoner';
 import { Card } from './Card';
 import { CardActions } from './CardActions';
@@ -17,13 +17,10 @@ import { CardIconCircle } from './CardIconCircle';
 import { CardLabel } from './CardLabel';
 import { CardTone } from './types';
 
-const meta = {
+const meta = preview.meta({
     title: 'Card',
     component: Card,
-} satisfies Meta<typeof Card>;
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 /**
  * Demo-container for `small`/`medium`/`xl`-kort. Kortet sjølv er responsivt (fyller
@@ -158,7 +155,7 @@ const MatrixCelle = ({ children, breidde }: { children: ReactNode; breidde: numb
     <div style={{ width: breidde, flexShrink: 0 }}>{children}</div>
 );
 
-export const TyperOgStorleikar: Story = {
+export const TyperOgStorleikar = meta.story({
     name: 'Størrelser (type × storleik)',
     args: { size: 'medium' },
     render: () => (
@@ -210,7 +207,7 @@ export const TyperOgStorleikar: Story = {
             ))}
         </VStack>
     ),
-};
+});
 
 // ---------------------------------------------------------------------------
 // Responsivitet – same kort ved fleire faste kontainer-breidder, side om side, for å
@@ -220,7 +217,7 @@ export const TyperOgStorleikar: Story = {
 
 const BREIDDER = [140, 220, 340] as const;
 
-export const Responsivitet: Story = {
+export const Responsivitet = meta.story({
     args: { size: 'medium' },
     render: () => (
         <VStack gap="space-32">
@@ -295,14 +292,14 @@ export const Responsivitet: Story = {
             </VStack>
         </VStack>
     ),
-};
+});
 
 // ---------------------------------------------------------------------------
 // Dei tre visuelle kanalane samla – jf. «Tre visuelle kanaler» i card-anatomi.html:
 // tone (bakgrunn), state (border + badge) og selected (invertering). Kanalane er
 // uavhengige av kvarandre og kan derfor kombinerast fritt utan å kollidere.
 
-export const TreVisuelleKanaler: Story = {
+export const TreVisuelleKanaler = meta.story({
     args: { size: 'medium' },
     render: () => (
         <VStack gap="space-8">
@@ -379,7 +376,7 @@ export const TreVisuelleKanaler: Story = {
             </div>
         </VStack>
     ),
-};
+});
 
 // ---------------------------------------------------------------------------
 // State-kanalen (border + badge, uavhengig av tone) – dei fire variantane frå
@@ -388,7 +385,7 @@ export const TreVisuelleKanaler: Story = {
 // To av dei fire (Ingen plan, Mangler dekning) har ingen type enno, så dei brukar nøytral/
 // skravert bakgrunn i staden for ein type-farge.
 
-export const States: Story = {
+export const States = meta.story({
     args: { size: 'medium' },
     render: () => (
         <VStack gap="space-8">
@@ -434,12 +431,12 @@ export const States: Story = {
             </div>
         </VStack>
     ),
-};
+});
 
 // ---------------------------------------------------------------------------
 // Klikkbart kort (button) vs. reint visningskort (div)
 
-export const KlikkbartVsStatisk: Story = {
+export const KlikkbartVsStatisk = meta.story({
     args: { size: 'medium' },
     render: () => (
         <VStack gap="space-8">
@@ -460,7 +457,7 @@ export const KlikkbartVsStatisk: Story = {
             </div>
         </VStack>
     ),
-};
+});
 
 // ---------------------------------------------------------------------------
 // XL – dei fire eksakte eksempla frå card-anatomi.html (dagsvisning/detalj-kolonne).

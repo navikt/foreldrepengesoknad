@@ -104,6 +104,22 @@ describe('RhfDatepicker', () => {
         expect(formMethods.getValues('tom')).toBe('2025-03-14');
     });
 
+    it('skal godta seks siffer og tosifret år, og vise firesifret år etter blur', async () => {
+        const formMethods = renderSkjema();
+        const felt = screen.getByLabelText('Til og med');
+
+        await userEvent.type(felt, '020626');
+        expect(formMethods.getValues('tom')).toBe('2026-06-02');
+        expect(felt).toHaveValue('020626');
+
+        await userEvent.tab();
+        expect(felt).toHaveValue('02.06.2026');
+
+        await userEvent.clear(felt);
+        await userEvent.type(felt, '3.4.25');
+        expect(formMethods.getValues('tom')).toBe('2025-04-03');
+    });
+
     it('skal la kalenderen følge manuelt skrevet dato', async () => {
         renderSkjema();
         await userEvent.type(screen.getByLabelText('Til og med'), '14.03.2025');

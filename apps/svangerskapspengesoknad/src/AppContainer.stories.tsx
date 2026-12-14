@@ -1,10 +1,10 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { API_URLS } from 'appData/queries';
 import { HttpResponse, http } from 'msw';
 import { MemoryRouter } from 'react-router';
 
 import { SvpPersonopplysningerDto_fpoversikt } from '@navikt/fp-types';
 
+import preview from '../.storybook/preview';
 import { AppContainer } from './AppContainer';
 
 const defaultSøkerinfo = {
@@ -81,7 +81,7 @@ const HANDLERS = [
     http.delete(API_URLS.mellomlagring, () => new HttpResponse(null, { status: 200 })),
 ];
 
-const meta = {
+const meta = preview.meta({
     component: AppContainer,
     render: () => {
         return (
@@ -90,21 +90,28 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const VisAppKvinneMedArbeid: Story = {
+export const VisAppKvinneMedArbeid = meta.story({
     beforeEach({ msw }) {
         msw.use(
             ...HANDLERS,
             http.get(API_URLS.søkerInfo, () => HttpResponse.json(defaultSøkerinfo)),
         );
     },
-};
+});
 
-export const VisAppKvinneUtenArbeid: Story = {
+export const MellomlagringFeiler = meta.story({
+    beforeEach({ msw }) {
+        msw.use(
+            http.post(API_URLS.mellomlagring, () => new HttpResponse(null, { status: 500 })),
+            ...HANDLERS,
+            http.get(API_URLS.søkerInfo, () => HttpResponse.json(defaultSøkerinfo)),
+        );
+    },
+});
+
+export const VisAppKvinneUtenArbeid = meta.story({
     beforeEach({ msw }) {
         msw.use(
             ...HANDLERS,
@@ -116,9 +123,9 @@ export const VisAppKvinneUtenArbeid: Story = {
             ),
         );
     },
-};
+});
 
-export const VisAppMann: Story = {
+export const VisAppMann = meta.story({
     beforeEach({ msw }) {
         msw.use(
             ...HANDLERS,
@@ -130,9 +137,9 @@ export const VisAppMann: Story = {
             ),
         );
     },
-};
+});
 
-export const VisAppUmyndig: Story = {
+export const VisAppUmyndig = meta.story({
     beforeEach({ msw }) {
         msw.use(
             ...HANDLERS,
@@ -145,4 +152,4 @@ export const VisAppUmyndig: Story = {
             ),
         );
     },
-};
+});

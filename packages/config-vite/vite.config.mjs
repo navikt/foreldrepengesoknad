@@ -1,4 +1,5 @@
 /// <reference types="vitest" />
+import NavBrowserTargets from '@navikt/browserslist-config-public/vite';
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import { playwright } from '@vitest/browser-playwright';
@@ -81,6 +82,7 @@ const createConfig = (setupFileDirName) => {
 
     return defineConfig({
         plugins: [
+            NavBrowserTargets(),
             tailwindcss(),
             react({
                 include: '**/*.{jsx,tsx}',

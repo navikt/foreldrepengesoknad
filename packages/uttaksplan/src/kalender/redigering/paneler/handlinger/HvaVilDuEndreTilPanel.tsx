@@ -48,6 +48,8 @@ export const HvaVilDuEndreTilPanel = ({ åpneRedigeringsmodus, labels }: Props) 
     const { visUtsettelsePanel: visPausePanel, setVisUtsettelsePanel: setVisPausePanel } =
         useVisUtsettelsePanel(sammenslåtteValgtePerioder);
 
+    const intl = useIntl();
+
     const { isAtLeast768px } = useBreakpoints();
 
     const [erMinimert, setErMinimert] = useState(!isAtLeast768px);
@@ -112,6 +114,8 @@ export const HvaVilDuEndreTilPanel = ({ åpneRedigeringsmodus, labels }: Props) 
 
     return (
         <VStack
+            as="section"
+            aria-label={intl.formatMessage({ id: 'RedigeringPanel.EndreTil' })}
             gap="space-16"
             className={erMinimert ? undefined : 'max-h-[calc(100vh-100px)] overflow-y-auto md:max-h-full'}
         >
@@ -220,23 +224,19 @@ export const HvaVilDuEndreTilPanel = ({ åpneRedigeringsmodus, labels }: Props) 
     );
 };
 
-const HeaderForDesktop = () => {
-    const intl = useIntl();
-
-    return (
-        <Box background="accent-soft" padding="space-8">
-            <VStack gap="space-8">
-                <HStack gap="space-8" align="center" wrap={false}>
-                    <PencilIcon title={intl.formatMessage({ id: 'RedigeringPanel.EndreTil' })} fontSize="1.5rem" />
-                    <Heading size="small">
-                        <FormattedMessage id="RedigeringPanel.EndreTil" />
-                    </Heading>
-                </HStack>
-                <ValgteDagerChip />
-            </VStack>
-        </Box>
-    );
-};
+const HeaderForDesktop = () => (
+    <Box background="accent-soft" padding="space-8">
+        <VStack gap="space-8">
+            <HStack gap="space-8" align="center" wrap={false}>
+                <PencilIcon aria-hidden fontSize="1.5rem" />
+                <Heading size="small" level="3">
+                    <FormattedMessage id="RedigeringPanel.EndreTil" />
+                </Heading>
+            </HStack>
+            <ValgteDagerChip />
+        </VStack>
+    </Box>
+);
 
 const HeaderForMobil = ({
     erMinimert,
@@ -246,29 +246,25 @@ const HeaderForMobil = ({
     erMinimert: boolean;
     setErMinimert: (value: boolean) => void;
     innholdId: string;
-}) => {
-    const intl = useIntl();
+}) => (
+    <Box padding="space-12" className="bg-ax-bg-accent-soft">
+        <VStack gap="space-4" align="center">
+            <MinimerPanelKnapp erMinimert={erMinimert} setErMinimert={setErMinimert} kontrollerer={innholdId} />
 
-    return (
-        <Box padding="space-12" className="bg-ax-bg-accent-soft">
-            <VStack gap="space-4" align="center">
-                <MinimerPanelKnapp erMinimert={erMinimert} setErMinimert={setErMinimert} kontrollerer={innholdId} />
-
-                <HStack gap="space-8" align="center" wrap={false}>
-                    <PencilIcon title={intl.formatMessage({ id: 'RedigeringPanel.EndreTil' })} fontSize="1.5rem" />
-                    <HStack gap="space-32" wrap={false}>
-                        <Heading size="small">
-                            <FormattedMessage id="RedigeringPanel.EndreTil" />
-                        </Heading>
-                        {erMinimert && <ValgteDagerChip />}
-                    </HStack>
+            <HStack gap="space-8" align="center" wrap={false}>
+                <PencilIcon aria-hidden fontSize="1.5rem" />
+                <HStack gap="space-32" wrap={false}>
+                    <Heading size="small" level="3">
+                        <FormattedMessage id="RedigeringPanel.EndreTil" />
+                    </Heading>
+                    {erMinimert && <ValgteDagerChip />}
                 </HStack>
+            </HStack>
 
-                {!erMinimert && <ValgteDagerChip />}
-            </VStack>
-        </Box>
-    );
-};
+            {!erMinimert && <ValgteDagerChip />}
+        </VStack>
+    </Box>
+);
 
 const LeggTilOgEndreKnapp = ({
     åpneRedigeringsmodus,

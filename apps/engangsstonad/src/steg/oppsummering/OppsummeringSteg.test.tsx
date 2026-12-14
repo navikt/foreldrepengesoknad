@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import dayjs from 'dayjs';
@@ -7,14 +6,13 @@ import { DDMMYYYY_DATE_FORMAT } from '@navikt/fp-constants';
 
 import * as stories from './OppsummeringSteg.stories';
 
-const { BarnetErFodt, AdopsjonAvEktefellesBarn, BarnetErIkkeFodt, HarTidligereOgFremtidigeUtenlandsopphold } =
-    composeStories(stories);
+const { BarnetErFodt, AdopsjonAvEktefellesBarn, BarnetErIkkeFodt, HarTidligereOgFremtidigeUtenlandsopphold } = stories;
 
 describe('<OppsummeringSteg>', () => {
     it('skal vise opplysninger og så sende søknad', async () => {
         const sendSøknad = vi.fn();
 
-        render(<BarnetErFodt sendSøknad={sendSøknad} />);
+        render(<BarnetErFodt.Component sendSøknad={sendSøknad} />);
 
         expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
 
@@ -53,7 +51,7 @@ describe('<OppsummeringSteg>', () => {
     it('skal vise opplysninger om adopsjon og så sende søknad', async () => {
         const sendSøknad = vi.fn();
 
-        render(<AdopsjonAvEktefellesBarn sendSøknad={sendSøknad} />);
+        render(<AdopsjonAvEktefellesBarn.Component sendSøknad={sendSøknad} />);
 
         expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
 
@@ -80,7 +78,7 @@ describe('<OppsummeringSteg>', () => {
     it('skal vise opplysninger om når barnet ikke er født og så sende søknad', async () => {
         const sendSøknad = vi.fn();
 
-        render(<BarnetErIkkeFodt sendSøknad={sendSøknad} />);
+        render(<BarnetErIkkeFodt.Component sendSøknad={sendSøknad} />);
 
         expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
 
@@ -108,7 +106,7 @@ describe('<OppsummeringSteg>', () => {
     it('skal vise opplysninger om historiske og fremtidige utenlandsforhold så sende søknad', async () => {
         const sendSøknad = vi.fn();
 
-        render(<HarTidligereOgFremtidigeUtenlandsopphold sendSøknad={sendSøknad} />);
+        render(<HarTidligereOgFremtidigeUtenlandsopphold.Component sendSøknad={sendSøknad} />);
 
         expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
 

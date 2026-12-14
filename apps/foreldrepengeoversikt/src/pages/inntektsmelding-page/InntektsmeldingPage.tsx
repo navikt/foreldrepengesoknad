@@ -58,7 +58,7 @@ export const InntektsmeldingPage = () => {
 
     if (inntektsmeldingerQuery.isPending) {
         return (
-            <PageRouteLayout header="">
+            <PageRouteLayout header={<InntektsmeldingHeader inntektsmelding={undefined} />}>
                 <div className="flex flex-col items-center justify-center gap-4">
                     <Loader size="2xlarge" />
                     <BodyShort>
@@ -70,7 +70,7 @@ export const InntektsmeldingPage = () => {
     }
     if (inntektsmeldingerQuery.isError) {
         return (
-            <PageRouteLayout header="">
+            <PageRouteLayout header={<InntektsmeldingHeader inntektsmelding={undefined} />}>
                 <Alert variant="error">
                     <FormattedMessage id={'felles.feil.prøvSenere'} />
                 </Alert>

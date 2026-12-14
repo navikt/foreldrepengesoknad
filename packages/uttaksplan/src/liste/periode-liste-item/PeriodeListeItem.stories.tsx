@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { ComponentProps } from 'react';
 
 import { Accordion } from '@navikt/ds-react';
@@ -6,6 +5,7 @@ import { Accordion } from '@navikt/ds-react';
 import { BarnType } from '@navikt/fp-constants';
 import { Barn, KontoBeregningDto } from '@navikt/fp-types';
 
+import preview from '../../../.storybook/preview';
 import { UttaksplanDataProvider } from '../../context/UttaksplanDataContext';
 import { PeriodeListeItem } from './PeriodeListeItem';
 
@@ -81,19 +81,16 @@ const customRenderer = ({
     );
 };
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'components/PeriodeListeItem',
     component: PeriodeListeItem,
     render: customRenderer,
     args: {
         isReadOnly: false,
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const UttaksperiodeMor: Story = {
+export const UttaksperiodeMor = meta.story({
     args: {
         barn: {
             antallBarn: 1,
@@ -113,9 +110,9 @@ export const UttaksperiodeMor: Story = {
         ],
         erEndringssøknad: false,
     },
-};
+});
 
-export const UttaksperiodeMorFlerePerioder: Story = {
+export const UttaksperiodeMorFlerePerioder = meta.story({
     args: {
         barn: {
             antallBarn: 1,
@@ -140,9 +137,9 @@ export const UttaksperiodeMorFlerePerioder: Story = {
         ],
         erEndringssøknad: false,
     },
-};
+});
 
-export const UttaksperiodeMorFlerePerioderInkludererGradering: Story = {
+export const UttaksperiodeMorFlerePerioderInkludererGradering = meta.story({
     args: {
         barn: {
             antallBarn: 1,
@@ -186,9 +183,9 @@ export const UttaksperiodeMorFlerePerioderInkludererGradering: Story = {
         ],
         erEndringssøknad: false,
     },
-};
+});
 
-export const UttaksperiodeFar: Story = {
+export const UttaksperiodeFar = meta.story({
     args: {
         barn: {
             antallBarn: 1,
@@ -208,9 +205,9 @@ export const UttaksperiodeFar: Story = {
         ],
         erEndringssøknad: false,
     },
-};
+});
 
-export const PeriodeUtenUttak: Story = {
+export const PeriodeUtenUttak = meta.story({
     args: {
         barn: {
             antallBarn: 1,
@@ -230,9 +227,9 @@ export const PeriodeUtenUttak: Story = {
         ],
         erEndringssøknad: false,
     },
-};
+});
 
-export const AvslåttPeriode: Story = {
+export const AvslåttPeriode = meta.story({
     args: {
         barn: {
             antallBarn: 1,
@@ -262,4 +259,4 @@ export const AvslåttPeriode: Story = {
         ],
         erEndringssøknad: true,
     },
-};
+});

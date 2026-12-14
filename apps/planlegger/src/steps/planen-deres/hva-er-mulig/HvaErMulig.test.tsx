@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 
 import * as stories from './HvaErMulig.stories';
@@ -15,17 +14,17 @@ const {
     FødselMorOgMedmorKunMorHarRett,
     AdopsjonMorOgFarBeggeHarRett,
     FødselMorOgFarBeggeHarRettTvilling,
-} = composeStories(stories);
+} = stories;
 
 describe('<HvaErMulig>', () => {
     it('skal gi kortet et tilgjengelig navn fra den synlige tittelen', async () => {
-        render(<FødselMorOgFarBeggeHarRett />);
+        render(<FødselMorOgFarBeggeHarRett.Component />);
         expect(await screen.findByRole('region', { name: 'Hva er mulig å endre i søknaden' })).toBeInTheDocument();
     });
     //Fødsel
     //MorOgFar
     it('skal vise info for mor og far fødsel hvor begge har rett', async () => {
-        render(<FødselMorOgFarBeggeHarRett />);
+        render(<FødselMorOgFarBeggeHarRett.Component />);
         expect(await screen.findByText('Hva er mulig å endre i søknaden')).toBeInTheDocument();
 
         expect(screen.getByText('Det er mye du kan endre på i planen')).toBeInTheDocument();
@@ -42,7 +41,7 @@ describe('<HvaErMulig>', () => {
         expect(screen.getByText('Opptil 150 %:')).toBeInTheDocument();
     });
     it('skal vise info for mor og far fødsel hvor kun mor har rett', async () => {
-        render(<FødselMorOgFarKunMorHarRett />);
+        render(<FødselMorOgFarKunMorHarRett.Component />);
         expect(await screen.findByText('Hva er mulig å endre i søknaden')).toBeInTheDocument();
 
         expect(screen.getByText('Det er mye du kan endre på i planen')).toBeInTheDocument();
@@ -59,7 +58,7 @@ describe('<HvaErMulig>', () => {
         expect(screen.queryByText('Når far tar fellesperiode')).not.toBeInTheDocument();
     });
     it('skal vise info for mor og far fødsel hvor kun far har rett', async () => {
-        render(<FødselMorOgFarKunFarHarRett />);
+        render(<FødselMorOgFarKunFarHarRett.Component />);
         expect(await screen.findByText('Hva er mulig å endre i søknaden')).toBeInTheDocument();
 
         expect(screen.getByText('Det er mye du kan endre på i planen')).toBeInTheDocument();
@@ -86,7 +85,7 @@ describe('<HvaErMulig>', () => {
         expect(screen.queryByText('Når far tar fellesperiode')).not.toBeInTheDocument();
     });
     it('skal vise info for mor og far fødsel hvor begge har rett - tvilling og trilling', async () => {
-        render(<FødselMorOgFarBeggeHarRettTvilling />);
+        render(<FødselMorOgFarBeggeHarRettTvilling.Component />);
         expect(await screen.findByText('Hva er mulig å endre i søknaden')).toBeInTheDocument();
 
         expect(screen.getByText('Det er mye du kan endre på i planen')).toBeInTheDocument();
@@ -105,7 +104,7 @@ describe('<HvaErMulig>', () => {
     });
     //MorOgMedmor
     it('skal vise info for mor og medmor fødsel hvor begge har rett', async () => {
-        render(<FødselMorOgMedmorBeggeHarRett />);
+        render(<FødselMorOgMedmorBeggeHarRett.Component />);
         expect(await screen.findByText('Hva er mulig å endre i søknaden')).toBeInTheDocument();
 
         expect(screen.getByText('Det er mye du kan endre på i planen')).toBeInTheDocument();
@@ -122,7 +121,7 @@ describe('<HvaErMulig>', () => {
         expect(screen.getByText('Opptil 150 %:')).toBeInTheDocument();
     });
     it('skal vise info for mor og medmor fødsel hvor kun mor har rett', async () => {
-        render(<FødselMorOgMedmorKunMorHarRett />);
+        render(<FødselMorOgMedmorKunMorHarRett.Component />);
         expect(await screen.findByText('Hva er mulig å endre i søknaden')).toBeInTheDocument();
 
         expect(screen.getByText('Det er mye du kan endre på i planen')).toBeInTheDocument();
@@ -139,7 +138,7 @@ describe('<HvaErMulig>', () => {
         expect(screen.queryByText('Når medmor tar fellesperiode')).not.toBeInTheDocument();
     });
     it('skal vise info for mor og medmor fødsel hvor kun medmor har rett', async () => {
-        render(<FødselMorOgMedmorKunMedmorHarRett />);
+        render(<FødselMorOgMedmorKunMedmorHarRett.Component />);
         expect(await screen.findByText('Hva er mulig å endre i søknaden')).toBeInTheDocument();
 
         expect(screen.getByText('Det er mye du kan endre på i planen')).toBeInTheDocument();
@@ -166,7 +165,7 @@ describe('<HvaErMulig>', () => {
     });
     //FarOgFar
     it('skal vise info for far og far fødsel hvor begge har rett', async () => {
-        render(<FødselFarOgFarBeggeHarRett />);
+        render(<FødselFarOgFarBeggeHarRett.Component />);
         expect(await screen.findByText('Hva er mulig å endre i søknaden')).toBeInTheDocument();
 
         expect(screen.getByText('Det er mye du kan endre på i planen')).toBeInTheDocument();
@@ -189,7 +188,7 @@ describe('<HvaErMulig>', () => {
         expect(screen.queryByText('Når medmor tar fellesperiode')).not.toBeInTheDocument();
     });
     it('skal vise info for far og far fødsel hvor kun far1 har rett', async () => {
-        render(<FødselFarOgFarKunFar1HarRett />);
+        render(<FødselFarOgFarKunFar1HarRett.Component />);
 
         expect(await screen.findByText('Hva er mulig å endre i søknaden')).toBeInTheDocument();
 
@@ -211,7 +210,7 @@ describe('<HvaErMulig>', () => {
     });
     //Aleneforsørger mor
     it('skal vise info for aleneforsørger mor fødsel', async () => {
-        render(<FødselAleneforsørgerMor />);
+        render(<FødselAleneforsørgerMor.Component />);
 
         expect(await screen.findByText('Hva er mulig å endre i søknaden')).toBeInTheDocument();
 
@@ -234,7 +233,7 @@ describe('<HvaErMulig>', () => {
     //Adopsjon
     //Mor og far
     it('skal vise info for mor og far adopsjon hvor begge har rett', async () => {
-        render(<AdopsjonMorOgFarBeggeHarRett />);
+        render(<AdopsjonMorOgFarBeggeHarRett.Component />);
         expect(await screen.findByText('Hva er mulig å endre i søknaden')).toBeInTheDocument();
 
         expect(screen.getByText('Det er mye du kan endre på i planen')).toBeInTheDocument();
