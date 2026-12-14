@@ -1,4 +1,5 @@
 import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 
 import { getLenker } from '@navikt/fp-utils';
@@ -17,6 +18,7 @@ const {
     ForeldrepengerUtenUttaksplan,
     ForeldrepengerFeilVedHentingAvUttaksplan,
     ForeldrepengerFeilVedHentingAvTidslinje,
+    ForeldrepengerTidslinjeFeilerFørsteGang,
     ForeldrepengerFeilVedHentingAvManglendeVedlegg,
     UkjentSak,
     EngangsstønadTestAvSkyraNyligInnsending,
@@ -64,6 +66,9 @@ describe('<Saksoversikt>', () => {
         await waitFor(() => expect(dinPlanSeksjon.querySelector('.aksel-skeleton')).not.toBeInTheDocument());
         expect(within(dinPlanSeksjon).queryByText('Kalender')).not.toBeInTheDocument();
         expect(within(dinPlanSeksjon).queryByText('Noe gikk galt. Prøv igjen senere')).not.toBeInTheDocument();
+        expect(
+            within(dinPlanSeksjon).queryByText('Vi har problemer med å vise planen din akkurat nå.'),
+        ).not.toBeInTheDocument();
     });
 
     it('skal vise feilmelding når henting av uttaksplan feiler', async () => {
@@ -82,6 +87,18 @@ describe('<Saksoversikt>', () => {
         expect(within(tidslinjeSeksjon).getByRole('button', { name: 'Prøv igjen' })).toBeInTheDocument();
         expect(
             within(tidslinjeSeksjon).queryByText('Vi har problemer med å sjekke om vi mangler dokumentasjon fra deg.'),
+        ).not.toBeInTheDocument();
+    });
+
+    it('skal hente tidslinjehendelser på nytt og vise tidslinjen når bruker trykker prøv igjen', async () => {
+        await ForeldrepengerTidslinjeFeilerFørsteGang.run();
+
+        const tidslinjeSeksjon = await finnTidslinjeSeksjon();
+        await userEvent.click(await within(tidslinjeSeksjon).findByRole('button', { name: 'Prøv igjen' }));
+
+        expect(await within(tidslinjeSeksjon).findByText('Du har fått et svar på søknaden din')).toBeInTheDocument();
+        expect(
+            within(tidslinjeSeksjon).queryByText('Vi har problemer med å hente hendelsene i saken din.'),
         ).not.toBeInTheDocument();
     });
 

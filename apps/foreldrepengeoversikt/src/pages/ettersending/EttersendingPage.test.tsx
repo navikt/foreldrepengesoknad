@@ -147,7 +147,7 @@ describe('<EttersendingPage>', () => {
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 
-    it('skal invalidere sakens dokumenter, tidslinje og manglende vedlegg etter vellykket innsending', async () => {
+    it('skal invalidere saker og sakens dokumenter, tidslinje og manglende vedlegg etter vellykket innsending', async () => {
         const invalidateQueries = vi.spyOn(QueryClient.prototype, 'invalidateQueries');
         await SkalSendeEttersending.run();
 
@@ -157,6 +157,7 @@ describe('<EttersendingPage>', () => {
         expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['DOKUMENTER', '1'] });
         expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['TIDSLINJEHENDELSER', '1'] });
         expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['MANGLENDE_VEDLEGG', '1'] });
+        expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['SAKER'] });
     });
 
     it('skal varsle med alert når innsending feiler', async () => {

@@ -72,7 +72,7 @@ export const ForeldrepengerUtenUttaksplan = meta.story({
             http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjeHendelserFP)),
             http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json(manglendeVedlegg)),
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
-            http.post(API_URLS.konto, () => HttpResponse.json(stønadskvoter1)),
+            http.post(API_URLS.konto, () => new HttpResponse(null, { status: 500 })),
         );
     },
 
@@ -106,6 +106,26 @@ export const ForeldrepengerFeilVedHentingAvTidslinje = meta.story({
             http.get(API_URLS.dokumenter, () => HttpResponse.json(dokumenter)),
             http.get(API_URLS.saker, () => HttpResponse.json(saker)),
             http.get(API_URLS.tidslinje, () => new HttpResponse(null, { status: 500 })),
+            http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json(manglendeVedlegg)),
+            http.post(API_URLS.uttaksplan, () => HttpResponse.json(uttaksplan)),
+            http.post(API_URLS.konto, () => HttpResponse.json(stønadskvoter1)),
+        );
+    },
+
+    args: {
+        søkerinfo: søkerinfo,
+        saksnummer: '1',
+    },
+});
+
+export const ForeldrepengerTidslinjeFeilerFørsteGang = meta.story({
+    beforeEach({ msw }) {
+        msw.use(
+            http.get(API_URLS.dokumenter, () => HttpResponse.json(dokumenter)),
+            http.get(API_URLS.saker, () => HttpResponse.json(saker)),
+            // ky prøver 5xx-feil på nytt selv, så 400 sikrer at bare første kall feiler
+            http.get(API_URLS.tidslinje, () => new HttpResponse(null, { status: 400 }), { once: true }),
+            http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjeHendelserFP)),
             http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json(manglendeVedlegg)),
             http.post(API_URLS.uttaksplan, () => HttpResponse.json(uttaksplan)),
             http.post(API_URLS.konto, () => HttpResponse.json(stønadskvoter1)),
