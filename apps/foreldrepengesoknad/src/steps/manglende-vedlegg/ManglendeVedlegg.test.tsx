@@ -454,4 +454,49 @@ describe('<ManglendeVedlegg>', () => {
         // et opplastet vedlegg, selv om uttaksplanen ikke lenger krever dokumentasjon.
         expect(await screen.findByText('Neste steg')).toBeInTheDocument();
     });
+
+    it('skal fjerne terminbekreftelse og omsorgsovertakelse som ikke lenger vises når barnet er født', async () => {
+        const gåTilNesteSide = vi.fn();
+        const lagVedlegg = (skjemanummer: Skjemanummer, type: AttachmentType): Attachment => ({
+            id: skjemanummer,
+            file: new File(['abc'], `${skjemanummer}.pdf`),
+            filename: `${skjemanummer}.pdf`,
+            filesize: 5,
+            innsendingsType: 'LASTET_OPP',
+            pending: false,
+            skjemanummer,
+            type,
+            uploaded: true,
+            uuid: `uuid-${skjemanummer}`,
+        });
+
+        await Aleneomsorgdokumentasjon.run({
+            args: {
+                ...Aleneomsorgdokumentasjon.composed.args,
+                gåTilNesteSide,
+                vedlegg: {
+                    [Skjemanummer.TERMINBEKREFTELSE]: [
+                        lagVedlegg(Skjemanummer.TERMINBEKREFTELSE, AttachmentType.TERMINBEKREFTELSE),
+                    ],
+                    [Skjemanummer.OMSORGSOVERTAKELSE]: [
+                        lagVedlegg(Skjemanummer.OMSORGSOVERTAKELSE, AttachmentType.OMSORGSOVERTAKELSE),
+                    ],
+                },
+            },
+        });
+
+        expect(await screen.findByText('Dokumentasjon av aleneomsorg')).toBeInTheDocument();
+        expect(screen.queryByText('Dokumentasjon av termindato')).not.toBeInTheDocument();
+
+        await userEvent.click(screen.getByText('Neste steg'));
+
+        expect(gåTilNesteSide).toHaveBeenCalledWith({
+            data: expect.objectContaining({
+                [Skjemanummer.TERMINBEKREFTELSE]: [],
+                [Skjemanummer.OMSORGSOVERTAKELSE]: [],
+            }),
+            key: ContextDataType.VEDLEGG,
+            type: 'update',
+        });
+    });
 });

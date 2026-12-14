@@ -173,7 +173,8 @@ const OmBarnetStegInner = ({
 
         const erBarnetEndret =
             omBarnet !== undefined &&
-            (getFamiliehendelsedato(omBarnet) !== getFamiliehendelsedato(oppdatertBarn) ||
+            (omBarnet.type !== oppdatertBarn.type ||
+                getFamiliehendelsedato(omBarnet) !== getFamiliehendelsedato(oppdatertBarn) ||
                 omBarnet.antallBarn !== oppdatertBarn.antallBarn ||
                 (getTermindato(omBarnet) !== undefined && getTermindato(omBarnet) !== getTermindato(oppdatertBarn)));
         const erAdopsjonFraPlanleggerEndret =
@@ -183,7 +184,7 @@ const OmBarnetStegInner = ({
                 adopsjonFraPlanlegger.antallBarn !== oppdatertBarn.antallBarn);
 
         if (erBarnetEndret || erAdopsjonFraPlanleggerEndret) {
-            resetUttaksplanData();
+            resetUttaksplanData({ nullstillBarnevedlegg: erBarnetEndret });
         }
 
         oppdaterOmBarnet(oppdatertBarn);

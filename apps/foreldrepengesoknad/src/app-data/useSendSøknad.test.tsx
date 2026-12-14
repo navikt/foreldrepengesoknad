@@ -140,7 +140,7 @@ const ANDRE_INNTEKTSKILDER = [
 ];
 
 const VEDLEGG = {
-    [Skjemanummer.TERMINBEKREFTELSE]: [
+    [Skjemanummer.DOK_AV_ALENEOMSORG]: [
         {
             id: '1',
             file: {} as File,
@@ -148,8 +148,8 @@ const VEDLEGG = {
             filesize: 5,
             innsendingsType: 'LASTET_OPP',
             pending: false,
-            skjemanummer: Skjemanummer.TERMINBEKREFTELSE,
-            type: AttachmentType.TERMINBEKREFTELSE,
+            skjemanummer: Skjemanummer.DOK_AV_ALENEOMSORG,
+            type: AttachmentType.ALENEOMSORG,
             uploaded: true,
             uuid: 'uuid-test',
         },
@@ -399,7 +399,7 @@ describe('useFpSendSøknad', () => {
                         ønskerJustertUttakVedFødsel: UTTAKSPLAN_METADATA.ønskerJustertUttakVedFødsel,
                         perioder: [UTTAKSPLAN_PERIODE],
                     },
-                    vedlegg: VEDLEGG[Skjemanummer.TERMINBEKREFTELSE],
+                    vedlegg: VEDLEGG[Skjemanummer.DOK_AV_ALENEOMSORG],
                 } satisfies ForeldrepengesøknadDto,
             }),
         );
@@ -452,7 +452,7 @@ describe('useFpSendSøknad', () => {
                         ønskerJustertUttakVedFødsel: UTTAKSPLAN_METADATA.ønskerJustertUttakVedFødsel,
                         perioder: [UTTAKSPLAN_PERIODE],
                     },
-                    vedlegg: VEDLEGG[Skjemanummer.TERMINBEKREFTELSE],
+                    vedlegg: VEDLEGG[Skjemanummer.DOK_AV_ALENEOMSORG],
                 } satisfies EndringssøknadForeldrepengerDto,
             }),
         );

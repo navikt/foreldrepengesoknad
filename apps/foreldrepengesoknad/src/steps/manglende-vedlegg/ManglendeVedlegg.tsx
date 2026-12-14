@@ -18,6 +18,7 @@ import { getFamiliehendelsedato } from '@navikt/fp-utils';
 import { notEmpty } from '@navikt/fp-validation';
 
 import { ManglendeVedleggFormData, OppdaterVedlegg } from './ManglendeVedleggFormData';
+import { fjernBarnevedleggSomIkkeSkalVises } from './barnevedleggUtils';
 import { AleneomsorgDokumentasjon } from './dokumentasjon/AleneomsorgDokumentasjon';
 import { BarnInnlagtDokumentasjon } from './dokumentasjon/BarnInnlagtDokumentasjon';
 import { EtterlønnEllerSluttvederlagDokumentasjon } from './dokumentasjon/EtterlønnEllerSluttvederlagDokumentasjon';
@@ -173,7 +174,14 @@ export const ManglendeVedlegg = ({
             [Skjemanummer.ETTERLØNN_ELLER_SLUTTVEDERLAG]: formValues[Skjemanummer.ETTERLØNN_ELLER_SLUTTVEDERLAG] || [],
         };
 
-        saveVedlegg(alleVedlegg);
+        saveVedlegg(
+            fjernBarnevedleggSomIkkeSkalVises(alleVedlegg, {
+                barn,
+                søkersituasjon,
+                annenForelder,
+                arbeidsforhold: søkerInfo.arbeidsforhold,
+            }),
+        );
 
         return navigator.goToNextStep();
     };

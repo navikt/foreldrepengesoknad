@@ -1,9 +1,11 @@
 import { ContextDataMap, ContextDataType } from 'appData/FpDataContext';
 import { AnnenForelder } from 'types/AnnenForelder';
+import { GyldigeSkjemanummer } from 'types/GyldigeSkjemanummer';
+import { VedleggDataType } from 'types/VedleggDataType';
 import { getEndringstidspunktNy } from 'utils/dateUtils';
 
-import { BarnType } from '@navikt/fp-constants';
-import { Barn, FpPersonopplysningerDto_fpoversikt, FødtBarn, UttakPeriodeDto } from '@navikt/fp-types';
+import { AttachmentType, BarnType, Skjemanummer } from '@navikt/fp-constants';
+import { Attachment, Barn, FpPersonopplysningerDto_fpoversikt, FødtBarn, UttakPeriodeDto } from '@navikt/fp-types';
 
 import { mapTilEndringssøknadDto, mapTilSøknadDto } from './apiUtils';
 
@@ -199,6 +201,49 @@ describe('mapTilSøknadDto', () => {
     it('skal inkludere dekningsgrad og ønskerJustertUttakVedFødsel', () => {
         expect(søknad.dekningsgrad).toBe('100');
         expect(søknad.uttaksplan.ønskerJustertUttakVedFødsel).toBe(false);
+    });
+
+    describe('barnevedlegg', () => {
+        const lagVedlegg = (skjemanummer: GyldigeSkjemanummer, type: AttachmentType): Attachment => ({
+            id: skjemanummer,
+            file: new File(['abc'], `${skjemanummer}.pdf`),
+            filename: `${skjemanummer}.pdf`,
+            filesize: 5,
+            innsendingsType: 'LASTET_OPP',
+            pending: false,
+            skjemanummer,
+            type,
+            uploaded: true,
+        });
+        const terminbekreftelse = lagVedlegg(Skjemanummer.TERMINBEKREFTELSE, AttachmentType.TERMINBEKREFTELSE);
+        const omsorgsovertakelse = lagVedlegg(Skjemanummer.OMSORGSOVERTAKELSE, AttachmentType.OMSORGSOVERTAKELSE);
+        const aleneomsorg = lagVedlegg(Skjemanummer.DOK_AV_ALENEOMSORG, AttachmentType.ALENEOMSORG);
+        const vedlegg = {
+            [Skjemanummer.TERMINBEKREFTELSE]: [terminbekreftelse],
+            [Skjemanummer.OMSORGSOVERTAKELSE]: [omsorgsovertakelse],
+            [Skjemanummer.DOK_AV_ALENEOMSORG]: [aleneomsorg],
+        } satisfies VedleggDataType;
+
+        const medVedlegg =
+            (hentData: ReturnType<typeof getStateMock>) =>
+            <TYPE extends ContextDataType>(type: TYPE): ContextDataMap[TYPE] =>
+                (type === ContextDataType.VEDLEGG ? vedlegg : hentData(type)) as ContextDataMap[TYPE];
+
+        it('skal ikke sende terminbekreftelse eller omsorgsovertakelse når barnet er født', () => {
+            const data = medVedlegg(getStateMock(annenForelderMock, barnMock, []));
+
+            expect(mapTilSøknadDto(data, DEFAULT_SØKER_INFO).vedlegg).toEqual([aleneomsorg]);
+        });
+
+        it('skal sende terminbekreftelse når den kreves for ufødt barn', () => {
+            const ufødtBarn = { type: BarnType.UFØDT, termindato: '2022-02-01', antallBarn: 1 } satisfies Barn;
+            const data = medVedlegg(getStateMock(annenForelderMock, ufødtBarn, []));
+
+            expect(mapTilSøknadDto(data, { ...DEFAULT_SØKER_INFO, arbeidsforhold: [] }).vedlegg).toEqual([
+                terminbekreftelse,
+                aleneomsorg,
+            ]);
+        });
     });
 });
 
@@ -467,8 +512,14 @@ describe('mapTilEndringssøknadDto', () => {
                     samtidigUttak: 100,
                 },
             },
-            { ...mor('2024-01-15', '2024-03-29', 'MØDREKVOTE'), søker: { ...mor('2024-01-15', '2024-03-29', 'MØDREKVOTE').søker!, resultat: innvilget } },
-            { ...mor('2024-04-01', '2024-04-30', 'FELLESPERIODE'), søker: { ...mor('2024-04-01', '2024-04-30', 'FELLESPERIODE').søker!, resultat: innvilget } },
+            {
+                ...mor('2024-01-15', '2024-03-29', 'MØDREKVOTE'),
+                søker: { ...mor('2024-01-15', '2024-03-29', 'MØDREKVOTE').søker!, resultat: innvilget },
+            },
+            {
+                ...mor('2024-04-01', '2024-04-30', 'FELLESPERIODE'),
+                søker: { ...mor('2024-04-01', '2024-04-30', 'FELLESPERIODE').søker!, resultat: innvilget },
+            },
         ];
 
         it('skal utlede endringstidspunkt fra brukerens faktiske endring også når skjemaredigering fjerner resultat', () => {

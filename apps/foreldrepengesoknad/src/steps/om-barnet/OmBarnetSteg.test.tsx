@@ -4,14 +4,27 @@ import { ContextDataType } from 'appData/FpDataContext';
 import { SøknadRoutes } from 'appData/routes';
 import dayjs from 'dayjs';
 
-import { DDMMYYYY_DATE_FORMAT, ISO_DATE_FORMAT } from '@navikt/fp-constants';
-import { FødtBarn } from '@navikt/fp-types';
+import { AttachmentType, BarnType, DDMMYYYY_DATE_FORMAT, ISO_DATE_FORMAT, Skjemanummer } from '@navikt/fp-constants';
+import { Attachment, FødtBarn } from '@navikt/fp-types';
 
 import * as stories from './OmBarnetSteg.stories';
 
 vi.mock('utils/hooks/useSaveLoadedRoute', () => {
     return { default: vi.fn() };
 });
+
+const TERMINBEKREFTELSE_VEDLEGG = {
+    id: '1',
+    file: new File(['abc'], 'termin.pdf'),
+    filename: 'termin.pdf',
+    filesize: 5,
+    innsendingsType: 'LASTET_OPP',
+    pending: false,
+    skjemanummer: Skjemanummer.TERMINBEKREFTELSE,
+    type: AttachmentType.TERMINBEKREFTELSE,
+    uploaded: true,
+    uuid: 'uuid-termin',
+} satisfies Attachment;
 
 const {
     MorFødsel,
@@ -374,6 +387,81 @@ describe('<OmBarnetSteg>', () => {
                 key: ContextDataType.OM_BARNET,
             }),
         );
+    });
+
+    it('skal nullstille uttaksplanen og barnevedlegg når ufødt barn endres til født på termindato', async () => {
+        const gåTilNesteSide = vi.fn();
+        const termindato = dayjs().subtract(5, 'days');
+
+        await MorFødsel.run({
+            args: {
+                ...MorFødsel.composed.args,
+                gåTilNesteSide,
+                barn: { type: BarnType.UFØDT, antallBarn: 1, termindato: termindato.format(ISO_DATE_FORMAT) },
+                vedlegg: { [Skjemanummer.TERMINBEKREFTELSE]: [TERMINBEKREFTELSE_VEDLEGG] },
+            },
+        });
+
+        expect(await screen.findByText('Er barnet født?')).toBeInTheDocument();
+        await userEvent.click(screen.getByText('Ja'));
+        await userEvent.click(screen.getByText('Ett barn'));
+
+        await userEvent.type(screen.getByLabelText('Når ble barnet født?'), termindato.format(DDMMYYYY_DATE_FORMAT));
+        await userEvent.tab();
+        const termindatoInput = screen.getByLabelText('Hva var termindatoen?');
+        await userEvent.clear(termindatoInput);
+        await userEvent.type(termindatoInput, termindato.format(DDMMYYYY_DATE_FORMAT));
+        await userEvent.tab();
+
+        await userEvent.click(screen.getByText('Neste steg'));
+
+        expect(gåTilNesteSide).toHaveBeenCalledWith({
+            data: undefined,
+            key: ContextDataType.UTTAKSPLAN,
+            type: 'update',
+        });
+        expect(gåTilNesteSide).toHaveBeenCalledWith({
+            data: expect.objectContaining({
+                [Skjemanummer.TERMINBEKREFTELSE]: [],
+                [Skjemanummer.OMSORGSOVERTAKELSE]: [],
+            }),
+            key: ContextDataType.VEDLEGG,
+            type: 'update',
+        });
+        expect(gåTilNesteSide).toHaveBeenCalledWith(
+            expect.objectContaining({
+                data: expect.objectContaining({ type: 'født' }),
+                key: ContextDataType.OM_BARNET,
+            }),
+        );
+    });
+
+    it('skal beholde uttaksplanen og vedleggene når barnet er uendret', async () => {
+        const gåTilNesteSide = vi.fn();
+        const termindato = dayjs().add(20, 'days').format(ISO_DATE_FORMAT);
+
+        await MorFødsel.run({
+            args: {
+                ...MorFødsel.composed.args,
+                gåTilNesteSide,
+                barn: {
+                    type: BarnType.UFØDT,
+                    antallBarn: 1,
+                    termindato,
+                    terminbekreftelsedato: dayjs().subtract(10, 'days').format(ISO_DATE_FORMAT),
+                },
+                vedlegg: { [Skjemanummer.TERMINBEKREFTELSE]: [TERMINBEKREFTELSE_VEDLEGG] },
+            },
+        });
+
+        expect(await screen.findByText('Er barnet født?')).toBeInTheDocument();
+        await userEvent.click(screen.getByText('Neste steg'));
+
+        expect(gåTilNesteSide).toHaveBeenCalledWith(
+            expect.objectContaining({ data: expect.objectContaining({ termindato }), key: ContextDataType.OM_BARNET }),
+        );
+        expect(gåTilNesteSide).not.toHaveBeenCalledWith(expect.objectContaining({ key: ContextDataType.UTTAKSPLAN }));
+        expect(gåTilNesteSide).not.toHaveBeenCalledWith(expect.objectContaining({ key: ContextDataType.VEDLEGG }));
     });
 
     it('skal søke stebarnsadopsjon for ett barn', async () => {
