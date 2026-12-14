@@ -39,6 +39,21 @@ describe('harSøktOmForeldrepengerForSøknadsfristen', () => {
         expect(harSøktOmForeldrepengerForSøknadsfristen([], [utsettelse], false, DAGENS_DATO)).toBe(false);
     });
 
+    it('teller overføringer, fordi søkeren da søker om dager med foreldrepenger', () => {
+        const overføring: UttakPeriodeDto = {
+            fom: '2026-08-03',
+            tom: '2026-08-28',
+            søker: {
+                forelder: 'FAR_MEDMOR',
+                kontoType: 'MØDREKVOTE',
+                overføringÅrsak: 'SYKDOM_ANNEN_FORELDER',
+                flerbarnsdager: false,
+            },
+        };
+
+        expect(harSøktOmForeldrepengerForSøknadsfristen([], [overføring], false, DAGENS_DATO)).toBe(true);
+    });
+
     describe('endringssøknad', () => {
         const opprinneligPlan = [vedtatt(mor('2026-06-01', '2026-06-30')), vedtatt(mor('2026-07-01', '2026-12-31'))];
 
