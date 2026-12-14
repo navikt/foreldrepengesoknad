@@ -1,4 +1,4 @@
-import { type Dispatch, type SetStateAction, useCallback, useMemo, useState } from 'react';
+import { type Dispatch, type SetStateAction, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { FileObject } from '@navikt/ds-react';
 
@@ -47,24 +47,55 @@ const uploadPendingAttachments = async ({
     uploadPath,
     timeout,
     setAttachments,
+    controllers,
+    isUnmounted,
 }: {
     pendingAttachments: FileUploaderAttachment[];
     uploadPath: string;
     timeout?: number;
     setAttachments: Dispatch<SetStateAction<FileUploaderAttachment[]>>;
+    controllers: Map<FileObject, AbortController>;
+    isUnmounted: () => boolean;
 }): Promise<void> => {
     for (const pendingAttachment of pendingAttachments) {
+        if (isUnmounted()) {
+            return;
+        }
         if (pendingAttachment.fileObject.error) {
             continue;
         }
 
-        const attachmentData = await uploadAttachment(pendingAttachment.attachmentData, uploadPath, timeout); // NOSONAR
-        setAttachments((current) => replaceAttachment(current, { ...pendingAttachment, attachmentData }));
+        const controller = new AbortController();
+        controllers.set(pendingAttachment.fileObject, controller);
+
+        const attachmentData = await uploadAttachment(
+            pendingAttachment.attachmentData,
+            uploadPath,
+            timeout,
+            controller.signal,
+        ); // NOSONAR
+        controllers.delete(pendingAttachment.fileObject);
+
+        if (!controller.signal.aborted) {
+            setAttachments((current) => replaceAttachment(current, { ...pendingAttachment, attachmentData }));
+        }
     }
 };
 
 export const useFileUploader = ({ existingAttachments, attachmentType, skjemanummer, uploadPath, timeout }: Args) => {
     const [attachments, setAttachments] = useState(() => convertToInternalFormat(existingAttachments));
+    const controllersRef = useRef(new Map<FileObject, AbortController>());
+    const isUnmountedRef = useRef(false);
+
+    useEffect(() => {
+        const controllers = controllersRef.current;
+        isUnmountedRef.current = false;
+        return () => {
+            isUnmountedRef.current = true;
+            controllers.forEach((controller) => controller.abort());
+            controllers.clear();
+        };
+    }, []);
 
     const saveFiles = useCallback(
         (files: FileObject[]) => {
@@ -74,12 +105,20 @@ export const useFileUploader = ({ existingAttachments, attachmentType, skjemanum
 
             setAttachments((current) => addOrReplaceAttachments(current, pendingAttachments));
 
-            void uploadPendingAttachments({ pendingAttachments, uploadPath, timeout, setAttachments });
+            void uploadPendingAttachments({
+                pendingAttachments,
+                uploadPath,
+                timeout,
+                setAttachments,
+                controllers: controllersRef.current,
+                isUnmounted: () => isUnmountedRef.current,
+            });
         },
         [attachmentType, skjemanummer, uploadPath, timeout],
     );
 
     const deleteAttachment = useCallback((fileToRemove: FileObject) => {
+        controllersRef.current.get(fileToRemove)?.abort();
         setAttachments((current) => current.filter((a) => a.fileObject !== fileToRemove));
     }, []);
 
