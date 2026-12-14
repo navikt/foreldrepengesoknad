@@ -126,4 +126,21 @@ describe('useFileUploader', () => {
         expect(result.current.successfulAttachments).toHaveLength(1);
         expect(result.current.failedAttachments).toHaveLength(0);
     });
+    it('skal kunne avbryte ny opplasting når samme filobjekt velges på nytt', async () => {
+        const { result, unmount } = renderUploader();
+        const fil = lagFil('a.pdf');
+
+        act(() => {
+            result.current.saveFiles([fil]);
+        });
+        act(() => {
+            result.current.saveFiles([fil]);
+        });
+        await ventPåAtOpplastingerErFerdige();
+        unmount();
+
+        expect(requests).toHaveLength(2);
+        expect(requests[0]?.signal.aborted).toBe(true);
+        expect(requests[1]?.signal.aborted).toBe(true);
+    });
 });

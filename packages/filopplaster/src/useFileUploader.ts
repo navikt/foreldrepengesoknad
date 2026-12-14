@@ -65,13 +65,10 @@ const uploadPendingAttachments = async ({
             continue;
         }
 
-        const attachmentData = await uploadAttachment(
-            pendingAttachment.attachmentData,
-            uploadPath,
-            timeout,
-            controller.signal,
-        ); // NOSONAR
-        uploadsInProgress.delete(pendingAttachment.fileObject);
+        const attachmentData = await uploadAttachment(pendingAttachment.attachmentData, uploadPath, timeout, controller.signal); // NOSONAR
+        if (uploadsInProgress.get(pendingAttachment.fileObject)?.controller === controller) {
+            uploadsInProgress.delete(pendingAttachment.fileObject);
+        }
 
         if (!controller.signal.aborted) {
             setAttachments((current) => replaceAttachment(current, { ...pendingAttachment, attachmentData }));
