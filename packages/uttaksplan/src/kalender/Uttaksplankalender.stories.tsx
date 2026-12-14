@@ -247,6 +247,10 @@ export const FarSøkerAdopsjonBareSøkerRett = meta.story({
             adopsjonsdato: '2024-05-21',
             antallBarn: 1,
         },
+        valgtStønadskvote: {
+            kontoer: [{ konto: 'FORELDREPENGER', dager: 200 }],
+            minsteretter: MINSTERETTER,
+        },
         foreldreInfo: {
             rettighetType: 'BARE_SØKER_RETT',
             søker: 'FAR_MEDMOR',
