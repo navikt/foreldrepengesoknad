@@ -251,6 +251,66 @@ describe('<OmBarnetSteg>', () => {
         expect(mellomlagreOgNaviger).toHaveBeenCalledOnce();
     });
 
+    it('skal ikke kreve 22. svangerskapsuke ut fra termindato når barnet er levendefødt før uke 22', async () => {
+        const gåTilNesteSide = vi.fn();
+        const mellomlagreOgNaviger = vi.fn();
+
+        const utils = render(
+            <VisSideForFodsel.Component gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={mellomlagreOgNaviger} />,
+        );
+        expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
+
+        await velgSvar('Er barnet født?', 'Ja');
+
+        const fødselsdato = utils.getByLabelText('Fødselsdato');
+        await userEvent.type(fødselsdato, dayjs().format(DDMMYYYY_DATE_FORMAT));
+        fireEvent.blur(fødselsdato);
+
+        const termindatoIUke21 = dayjs().add(19, 'weeks');
+        const termindato = utils.getByLabelText('Termindato');
+        await userEvent.type(termindato, termindatoIUke21.format(DDMMYYYY_DATE_FORMAT));
+        fireEvent.blur(termindato);
+
+        await userEvent.click(screen.getByText('Ett barn'));
+
+        await userEvent.click(screen.getByText('Neste steg'));
+
+        expect(screen.queryByText('Du kan tidligst søke når du er i 22. svangerskapsuke')).not.toBeInTheDocument();
+        expect(gåTilNesteSide).toHaveBeenNthCalledWith(1, {
+            data: {
+                type: 'fødsel',
+                antallBarn: 1,
+                fødselsdato: dayjs().format(ISO_DATE_FORMAT),
+                termindato: termindatoIUke21.format(ISO_DATE_FORMAT),
+            },
+            key: ContextDataType.OM_BARNET,
+            type: 'update',
+        });
+        expect(mellomlagreOgNaviger).toHaveBeenCalledOnce();
+    });
+
+    it('skal blokkere søknad for ufødt barn før 22. svangerskapsuke', async () => {
+        const gåTilNesteSide = vi.fn();
+
+        const utils = render(
+            <VisSideForFodsel.Component gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={vi.fn()} />,
+        );
+        expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
+
+        await velgSvar('Er barnet født?', 'Nei');
+
+        const termindato = utils.getByLabelText('Termindato');
+        await userEvent.type(termindato, dayjs().add(19, 'weeks').format(DDMMYYYY_DATE_FORMAT));
+        fireEvent.blur(termindato);
+
+        await userEvent.click(screen.getByText('Ett barn'));
+
+        await userEvent.click(screen.getByText('Neste steg'));
+
+        expect(await screen.findAllByText('Du kan tidligst søke når du er i 22. svangerskapsuke')).toHaveLength(2);
+        expect(gåTilNesteSide).not.toHaveBeenCalled();
+    });
+
     it('skal vise advarsel, men ikke blokkere søknaden, når fødselsdato er mer enn 6 måneder tilbake', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreOgNaviger = vi.fn();

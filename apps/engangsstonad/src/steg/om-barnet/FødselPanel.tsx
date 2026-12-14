@@ -23,6 +23,13 @@ export type FormValues = {
 // Sanity-sjekk mot openbert feilskrivne fødselsår (t.d. "1901" i staden for "2001").
 const TIDLIGSTE_GYLDIGE_FØDSELSDATO = '2020-01-01';
 
+const finnMaksTermindato = (erBarnetFødt: boolean | undefined, fødselsdato: string | undefined) => {
+    if (!erBarnetFødt) {
+        return dayjs().add(18, 'weeks').add(3, 'days');
+    }
+    return fødselsdato ? dayjs(fødselsdato).add(6, 'months') : undefined;
+};
+
 export const FødselPanel = () => {
     const intl = useIntl();
 
@@ -53,7 +60,7 @@ export const FødselPanel = () => {
                 label={<FormattedMessage id="FødselPanel.Termindato" />}
                 description={intl.formatMessage({ id: 'FødselPanel.TermindatoFodselsdato.beskrivelse' })}
                 minDate={dayjs(fødselsdato).subtract(3, 'week')}
-                maxDate={dayjs().add(18, 'weeks').add(3, 'days')}
+                maxDate={finnMaksTermindato(erBarnetFødt, fødselsdato)}
                 validate={[
                     isRequired(intl.formatMessage({ id: 'FødselPanel.Termindato.DuMåOppgi' })),
                     isValidDate(intl.formatMessage({ id: 'FødselPanel.Termindato.Gyldig' })),
@@ -61,9 +68,13 @@ export const FødselPanel = () => {
                         intl.formatMessage({ id: 'FødselPanel.Termindato.TermindatoKanIkkeVære3UkerFørFødsel' }),
                         fødselsdato,
                     ),
-                    erI22SvangerskapsukeEllerSenere(
-                        intl.formatMessage({ id: 'FødselPanel.Termindato.DuMåVæreIUke22' }),
-                    ),
+                    ...(erBarnetFødt
+                        ? []
+                        : [
+                              erI22SvangerskapsukeEllerSenere(
+                                  intl.formatMessage({ id: 'FødselPanel.Termindato.DuMåVæreIUke22' }),
+                              ),
+                          ]),
                 ]}
             />
             {erBarnetFødt && (
