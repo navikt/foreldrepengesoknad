@@ -42,7 +42,7 @@ describe('<FerieSteg>', () => {
         expect(screen.getByText('Legg til flere ferier')).toBeInTheDocument();
 
         await user.click(screen.getByText('Neste steg'));
-        expect(screen.getAllByText('Du må oppgi en ferieperiode')).toHaveLength(3);
+        expect(screen.getAllByText('Du må oppgi en ferieperiode')).toHaveLength(4);
 
         const fradatoInput = screen.getByLabelText('Første feriedag');
         await user.type(fradatoInput, dayjs('2010-10-30').format('DD.MM.YYYY'));
@@ -62,7 +62,7 @@ describe('<FerieSteg>', () => {
         await user.tab();
         await user.type(tildatoInput, 'asd');
         await user.tab();
-        expect(screen.getAllByText('Du må oppgi en dato')).toHaveLength(3);
+        expect(screen.getAllByText('Du må oppgi en dato')).toHaveLength(4);
 
         await user.clear(fradatoInput);
         await user.clear(tildatoInput);

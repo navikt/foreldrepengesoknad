@@ -32,8 +32,8 @@ describe('<SenereUtenlandsoppholdPanel>', () => {
 
         await userEvent.click(screen.getByText('Neste steg'));
 
-        expect(screen.getAllByText('Du må oppgi et land du skal oppholde deg i')).toHaveLength(3);
-        expect(screen.getAllByText('Du må oppgi en fra og med dato')).toHaveLength(3);
+        expect(screen.getAllByText('Du må oppgi et land du skal oppholde deg i')).toHaveLength(4);
+        expect(screen.getAllByText('Du må oppgi en fra og med dato')).toHaveLength(4);
     });
 
     it('skal fylle ut to perioder og så gå videre', async () => {
@@ -114,7 +114,7 @@ describe('<SenereUtenlandsoppholdPanel>', () => {
         await userEvent.click(screen.getByText('Neste steg'));
 
         expect(screen.getByText('Du må rette opp i følgende feil:')).toBeInTheDocument();
-        expect(screen.getAllByText('Det kan ikke være flere utenlandsopphold i samme periode')).toHaveLength(5);
+        expect(screen.getAllByText('Det kan ikke være flere utenlandsopphold i samme periode')).toHaveLength(8);
     });
 
     it('skal skjule og nullstille til og med når en krysser av at en ikke vet når en kommer tilbake', async () => {
