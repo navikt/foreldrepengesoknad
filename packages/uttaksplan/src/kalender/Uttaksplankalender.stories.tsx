@@ -232,6 +232,32 @@ export const FarSøkerMedTapteDagerOgFerie = meta.story({
     },
 });
 
+export const FarSøkerAdopsjonBareSøkerRett = meta.story({
+    args: {
+        perioder: [
+            {
+                fom: '2024-05-21',
+                tom: '2024-06-03',
+                søker: { forelder: 'FAR_MEDMOR', kontoType: 'FORELDREPENGER', flerbarnsdager: false },
+            },
+        ] satisfies UttakPeriodeDto[],
+        barn: {
+            type: BarnType.ADOPTERT_ANNET_BARN,
+            fødselsdatoer: ['2020-05-21'],
+            adopsjonsdato: '2024-05-21',
+            antallBarn: 1,
+        },
+        foreldreInfo: {
+            rettighetType: 'BARE_SØKER_RETT',
+            søker: 'FAR_MEDMOR',
+            navnPåForeldre: { mor: 'Hanne', farMedmor: 'Hans' },
+            erMedmorDelAvSøknaden: false,
+        },
+        harAktivitetskravIPeriodeUtenUttak: false,
+        erEndringssøknad: false,
+    },
+});
+
 export const MorSøkerMedFlereUtsettelser = meta.story({
     args: {
         perioder: [
