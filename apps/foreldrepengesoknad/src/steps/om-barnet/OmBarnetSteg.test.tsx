@@ -418,6 +418,32 @@ describe('<OmBarnetSteg>', () => {
         });
     });
 
+    it.each([
+        [dayjs().subtract(15, 'year').add(1, 'day'), false],
+        [dayjs().subtract(15, 'year'), true],
+        [dayjs().subtract(15, 'year').subtract(1, 'day'), true],
+    ])('skal bare godta adopsjon av barn under 15 år på adopsjonsdatoen (%#)', async (fødselsdato, skalAvvises) => {
+        const gåTilNesteSide = vi.fn();
+
+        await ForAdopsjon.run({ args: { ...ForAdopsjon.composed.args, gåTilNesteSide } });
+
+        await userEvent.click(await screen.findByText('Ja'));
+        await userEvent.type(
+            screen.getByLabelText('Oppgi datoen for stebarnsadopsjon'),
+            dayjs().format(DDMMYYYY_DATE_FORMAT),
+        );
+        await userEvent.tab();
+        await userEvent.click(screen.getByText('Ett barn'));
+        await userEvent.type(screen.getByLabelText('Når ble barnet født?'), fødselsdato.format(DDMMYYYY_DATE_FORMAT));
+        await userEvent.tab();
+
+        await userEvent.click(screen.getByText('Neste steg'));
+
+        const feilmelding = 'Du kan ikke søke om foreldrepenger for barn som er 15 år eller eldre';
+        expect(screen.queryAllByText(feilmelding).length > 0).toBe(skalAvvises);
+        expect(gåTilNesteSide).toHaveBeenCalledTimes(skalAvvises ? 0 : 2);
+    });
+
     it('skal søke stebarnsadopsjon for flere barn', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();

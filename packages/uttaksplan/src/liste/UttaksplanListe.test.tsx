@@ -484,9 +484,9 @@ describe('UttaksplanListe', () => {
     });
 
     it.each([
-        ['Uker', '100000000', 'Perioden kan ikke slutte etter 09.05.2028.'],
-        ['Dager', '100000000', 'Perioden kan ikke slutte etter 09.05.2028.'],
-        ['Uker', '9'.repeat(400), 'Perioden kan ikke slutte etter 09.05.2028.'],
+        ['Uker', '100000000', 'Perioden kan ikke slutte etter 08.05.2028.'],
+        ['Dager', '100000000', 'Perioden kan ikke slutte etter 08.05.2028.'],
+        ['Uker', '9'.repeat(400), 'Perioden kan ikke slutte etter 08.05.2028.'],
         ['Uker', '-1', 'Skriv et heltall som er minst 0.'],
         ['Uker', '1.5', 'Skriv et heltall som er minst 0.'],
         ['Uker', 'abc', 'Skriv et heltall som er minst 0.'],
@@ -513,15 +513,34 @@ describe('UttaksplanListe', () => {
     it('skal stoppe ved siste tillatte dato', async () => {
         const { tilOgMedDato } = await åpneTidsperiode();
         await userEvent.clear(tilOgMedDato);
-        await userEvent.type(tilOgMedDato, '09.05.2028');
+        await userEvent.type(tilOgMedDato, '08.05.2028');
         await userEvent.tab();
         expect(screen.getByRole('button', { name: 'Legg til en dag' })).toBeDisabled();
         expect(screen.getByRole('button', { name: 'Legg til en uke' })).toBeDisabled();
 
         await userEvent.click(screen.getByRole('button', { name: 'Fjern en dag' }));
-        expect(tilOgMedDato).toHaveValue('08.05.2028');
+        expect(tilOgMedDato).toHaveValue('05.05.2028');
         await userEvent.click(screen.getByRole('button', { name: 'Legg til en dag' }));
-        expect(tilOgMedDato).toHaveValue('09.05.2028');
+        expect(tilOgMedDato).toHaveValue('08.05.2028');
+    });
+
+    const skrivTilOgMedDatoOgSendInn = async (dato: string) => {
+        const { tilOgMedDato } = await åpneTidsperiode();
+        await userEvent.clear(tilOgMedDato);
+        await userEvent.type(tilOgMedDato, dato);
+        await userEvent.tab();
+        await userEvent.click(screen.getByText('Ferdig, legg til i plan'));
+    };
+
+    it('skal godta til og med-dato dagen før barnet fyller tre år', async () => {
+        await skrivTilOgMedDatoOgSendInn('08.05.2028');
+        expect(await screen.findByText('Hva vil du gjøre?')).toBeInTheDocument();
+        expect(screen.queryByText('Du kan ikke ta ut foreldrepenger etter 08.05.2028.')).not.toBeInTheDocument();
+    });
+
+    it.each(['09.05.2028', '10.05.2028'])('skal avvise til og med-dato %s når barnet har fylt tre år', async (dato) => {
+        await skrivTilOgMedDatoOgSendInn(dato);
+        expect(await screen.findAllByText('Du kan ikke ta ut foreldrepenger etter 08.05.2028.')).not.toHaveLength(0);
     });
 
     it('skal beholde minst én dag og la dagsknappene passere ukegrensen begge veier', async () => {

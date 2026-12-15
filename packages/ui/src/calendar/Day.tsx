@@ -1,6 +1,6 @@
 import dayjs, { Dayjs } from 'dayjs';
 import React, { ReactElement } from 'react';
-import { useIntl } from 'react-intl';
+import { IntlShape, useIntl } from 'react-intl';
 
 import { ISO_DATE_FORMAT } from '@navikt/fp-constants';
 import { formaterDatoUtenDag } from '@navikt/fp-utils';
@@ -24,6 +24,7 @@ type Props = {
     iconFull?: boolean;
     CornerIcon?: ReactElement;
     shape: DayShape;
+    erEtterSisteValgbareDag?: boolean;
     dateClickCallback?: (date: string) => void;
     onDateHover?: (date: string | undefined) => void;
     onDayFocus: (date: Dayjs) => void;
@@ -45,6 +46,7 @@ export const Day = React.memo(
         iconFull,
         CornerIcon,
         shape,
+        erEtterSisteValgbareDag,
         dateClickCallback,
         onDateHover,
         onDayFocus,
@@ -64,46 +66,31 @@ export const Day = React.memo(
         }, [shouldMoveFocus]);
 
         const isEditable = !!dateClickCallback;
-        const isClickable = isEditable && !erHelg;
-        const visValgt = isEditable && isSelected && !erHelg;
+        const erSperret = isEditable && (erHelg || !!erEtterSisteValgbareDag);
+        const isClickable = isEditable && !erSperret;
+        const erSperretUtenomHelg = erSperret && !erHelg;
 
-        const srLabel = [
-            `${date.format('dddd')} ${formaterDatoUtenDag(date)}`,
+        const srLabel = lagSrLabel(intl, date, {
             srText,
             weekLabel,
-            erHelg ? intl.formatMessage({ id: 'Calendar.Helg' }) : undefined,
-            visValgt ? intl.formatMessage({ id: 'Calendar.Valgt' }) : undefined,
-        ]
-            .filter(Boolean)
-            .join(', ');
+            erHelg,
+            visValgt: isEditable && isSelected && !erHelg,
+            kanIkkeVelges: erSperretUtenomHelg,
+        });
 
         const dagProps = {
-            'data-testid': `day:${day};dayColor:${periodeColor}${Icon ? ';with-icon' : ''}${CornerIcon ? ';with-corner-icon' : ''}`,
+            'data-testid': lagTestId(day, periodeColor, !!Icon, !!CornerIcon),
             className: styles.days,
             'data-shape': shape,
             'data-clickable': isClickable,
+            'data-sperret': erSperretUtenomHelg,
             'data-fade-in': isUpdated,
             'data-periode-color': periodeColor,
-            'data-hover-preview': isHoverPreview && !erHelg && periodeColor !== 'DARKBLUE',
+            'data-hover-preview': isHoverPreview && isClickable && periodeColor !== 'DARKBLUE',
         };
 
         const visuelt = (
-            <>
-                {(!Icon || (!iconFull && periodeColor === 'GRAY')) && <span>{day}</span>}
-
-                {Icon && iconFull && (
-                    <>
-                        {Icon}
-                        {CornerIcon && <div className={styles.cornerIcon}>{CornerIcon}</div>}
-                    </>
-                )}
-                {Icon && !iconFull && periodeColor !== 'GRAY' && (
-                    <>
-                        <span>{day}</span>
-                        <div className={styles.icon}>{Icon}</div>
-                    </>
-                )}
-            </>
+            <DagInnhold day={day} periodeColor={periodeColor} Icon={Icon} iconFull={iconFull} CornerIcon={CornerIcon} />
         );
 
         if (!isEditable) {
@@ -124,19 +111,26 @@ export const Day = React.memo(
         // Valgt-status står både som aria-selected på cellen og som tekst i knappen, fordi skjermlesere
         // ikke alltid leser opp aria-selected på cellen når fokus står på knappen inni.
         return (
-            <td role="gridcell" className={styles.cell} aria-selected={erHelg ? undefined : isSelected}>
+            <td role="gridcell" className={styles.cell} aria-selected={erSperret ? undefined : isSelected}>
                 <button
                     ref={dayRef}
                     type="button"
                     {...dagProps}
                     tabIndex={isActive ? 0 : -1}
-                    aria-disabled={erHelg ? true : undefined}
+                    aria-disabled={erSperret ? true : undefined}
                     aria-label={srLabel}
                     onFocus={() => onDayFocus(date)}
                     onMouseEnter={onDateHover && isClickable ? () => onDateHover(isoDate) : undefined}
                     onClick={isClickable ? () => dateClickCallback(isoDate) : undefined}
                     onKeyDown={(e) =>
-                        handleKeyNavigationAndSelection(e, date, dateClickCallback, onKeyboardNavigation, onDateHover)
+                        handleKeyNavigationAndSelection(
+                            e,
+                            date,
+                            isClickable,
+                            dateClickCallback,
+                            onKeyboardNavigation,
+                            onDateHover,
+                        )
                     }
                 >
                     {visuelt}
@@ -145,6 +139,53 @@ export const Day = React.memo(
         );
     },
 );
+
+const lagSrLabel = (
+    intl: IntlShape,
+    date: Dayjs,
+    status: { srText?: string; weekLabel?: string; erHelg: boolean; visValgt: boolean; kanIkkeVelges: boolean },
+) =>
+    [
+        `${date.format('dddd')} ${formaterDatoUtenDag(date)}`,
+        status.srText,
+        status.weekLabel,
+        status.erHelg && intl.formatMessage({ id: 'Calendar.Helg' }),
+        status.visValgt && intl.formatMessage({ id: 'Calendar.Valgt' }),
+        status.kanIkkeVelges && intl.formatMessage({ id: 'Calendar.KanIkkeVelges' }),
+    ]
+        .filter(Boolean)
+        .join(', ');
+
+const lagTestId = (day: number, periodeColor: CalendarPeriodColor, harIkon: boolean, harHjørneikon: boolean) =>
+    [`day:${day}`, `dayColor:${periodeColor}`, harIkon && 'with-icon', harHjørneikon && 'with-corner-icon']
+        .filter(Boolean)
+        .join(';');
+
+const DagInnhold = ({
+    day,
+    periodeColor,
+    Icon,
+    iconFull,
+    CornerIcon,
+}: Pick<Props, 'periodeColor' | 'Icon' | 'iconFull' | 'CornerIcon'> & { day: number }) => {
+    if (Icon && iconFull) {
+        return (
+            <>
+                {Icon}
+                {CornerIcon && <div className={styles.cornerIcon}>{CornerIcon}</div>}
+            </>
+        );
+    }
+    if (Icon && periodeColor !== 'GRAY') {
+        return (
+            <>
+                <span>{day}</span>
+                <div className={styles.icon}>{Icon}</div>
+            </>
+        );
+    }
+    return <span>{day}</span>;
+};
 
 export const isWeekend = (date: Dayjs) => date.isoWeekday() === 6 || date.isoWeekday() === 7;
 
@@ -159,6 +200,7 @@ export const logOnLocalhost = (message: string) => {
 const handleKeyNavigationAndSelection = (
     e: React.KeyboardEvent,
     date: Dayjs,
+    isClickable: boolean,
     dateClickCallback: (date: string) => void,
     onKeyboardNavigation: (date: Dayjs) => void,
     onDateHover?: (date: string | undefined) => void,
@@ -173,7 +215,6 @@ const handleKeyNavigationAndSelection = (
     }
 
     e.preventDefault();
-    const isClickable = !!dateClickCallback && !isWeekend(date);
 
     const navigateTo = (newDate: Dayjs) => {
         onKeyboardNavigation(newDate);

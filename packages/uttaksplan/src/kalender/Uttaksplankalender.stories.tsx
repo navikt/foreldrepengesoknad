@@ -529,6 +529,36 @@ export const KortPeriodeMedHelgFødsel = meta.story({
     },
 });
 
+export const PeriodeNærTreårsgrensen = meta.story({
+    args: {
+        perioder: [
+            {
+                fom: '2025-05-09',
+                tom: '2025-08-21',
+                søker: { forelder: 'MOR', kontoType: 'MØDREKVOTE', flerbarnsdager: false },
+            },
+            {
+                fom: '2028-04-24',
+                tom: '2028-05-05',
+                søker: { forelder: 'MOR', kontoType: 'FELLESPERIODE', flerbarnsdager: false },
+            },
+        ] satisfies UttakPeriodeDto[],
+        barn: {
+            type: BarnType.FØDT,
+            fødselsdatoer: ['2025-05-09'],
+            antallBarn: 1,
+        },
+        foreldreInfo: {
+            rettighetType: 'BEGGE_RETT',
+            søker: 'MOR',
+            navnPåForeldre: { mor: 'Hanne', farMedmor: 'Hans' },
+            erMedmorDelAvSøknaden: false,
+        },
+        harAktivitetskravIPeriodeUtenUttak: false,
+        erEndringssøknad: false,
+    },
+});
+
 export const KortPeriodeUtenHelg = meta.story({
     args: {
         perioder: [

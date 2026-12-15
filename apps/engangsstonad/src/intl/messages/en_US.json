@@ -62,6 +62,8 @@
     "AdopsjonFodselFieldArray.Fødselsdato.Gyldig": "Date of birth must be a valid date in the format dd.mm.yyyy",
     "AdopsjonFodselFieldArray.Fodselsdato.DuMåOppgi": "You must enter date of birth",
     "AdopsjonFodselFieldArray.fodselsdato.MåVæreIdagEllerTidligere": "The birth date must be today’s date or earlier",
+    "AdopsjonFodselFieldArray.Fodselsdato.IkkeEtterOmsorgsovertakelse": "The birth date cannot be after the date you take over care",
+    "AdopsjonFodselFieldArray.Fodselsdato.Under15År": "You cannot apply for the lump-sum grant for a child who is 15 years or older when you take over care",
     "FødselPanel.Spørsmål.ErBarnetFødt": "Is the baby born?",
     "FødselPanel.Spørsmål.ErBarnetFødt.Required": "You must enter if the baby is born or not",
     "FødselPanel.Radiobutton.Ja": "Yes",

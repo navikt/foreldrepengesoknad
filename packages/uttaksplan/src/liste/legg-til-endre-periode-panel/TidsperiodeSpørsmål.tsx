@@ -12,7 +12,7 @@ import { Uttaksdagen } from '@navikt/fp-utils';
 import { isBeforeOrSame, isRequired, isValidDate, isValidInteger, isWeekday } from '@navikt/fp-validation';
 
 import { useUttaksplanData } from '../../context/UttaksplanDataContext';
-import { countWeekdaysBetween } from '../../utils/dateUtils';
+import { countWeekdaysBetween, finnSisteMuligeUttaksdag } from '../../utils/dateUtils';
 import { FormValues } from './LeggTilEllerEndrePeriodeListPanel';
 
 export const TidsperiodeSpørsmål = () => {
@@ -24,7 +24,11 @@ export const TidsperiodeSpørsmål = () => {
 
     const { tom, fom } = watch();
 
-    const maxDate = dayjs(familiehendelsedato).add(3, 'years').format(ISO_DATE_FORMAT);
+    const maxDate = finnSisteMuligeUttaksdag(familiehendelsedato);
+    const etterSisteUttaksdagFeilmelding = intl.formatMessage(
+        { id: 'endreTidsPeriodeModal.etterSisteUttaksdag' },
+        { dato: intl.formatDate(maxDate, { day: '2-digit', month: '2-digit', year: 'numeric' }) },
+    );
 
     const antallDager = finnAntallDager(fom, tom);
     const uker = Math.floor(antallDager / 5);
@@ -85,6 +89,7 @@ export const TidsperiodeSpørsmål = () => {
                         isValidDate(intl.formatMessage({ id: 'endreTidsPeriodeModal.fom.gyldigDato' })),
                         isBeforeOrSame(intl.formatMessage({ id: 'endreTidsPeriodeModal.fom.førTilDato' }), tom),
                         isWeekday(intl.formatMessage({ id: 'endreTidsPeriodeModal.fom.måVæreUkedag' })),
+                        isBeforeOrSame(etterSisteUttaksdagFeilmelding, maxDate),
                     ]}
                 />
                 <RhfDatepicker
@@ -96,6 +101,7 @@ export const TidsperiodeSpørsmål = () => {
                         isRequired(intl.formatMessage({ id: 'endreTidsPeriodeModal.tom.påkrevd' })),
                         isValidDate(intl.formatMessage({ id: 'endreTidsPeriodeModal.tom.gyldigDato' })),
                         isWeekday(intl.formatMessage({ id: 'endreTidsPeriodeModal.tom.måVæreUkedag' })),
+                        isBeforeOrSame(etterSisteUttaksdagFeilmelding, maxDate),
                     ]}
                     label={intl.formatMessage({ id: 'TidsperiodeSpørsmål.tom' })}
                     disableWeekends={true}

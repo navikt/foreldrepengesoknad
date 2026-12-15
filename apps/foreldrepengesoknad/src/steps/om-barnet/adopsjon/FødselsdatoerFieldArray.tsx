@@ -6,20 +6,13 @@ import { VStack } from '@navikt/ds-react';
 
 import { RhfDatepicker } from '@navikt/fp-form-hooks';
 import {
+    erUnder15ÅrPåDato,
     isBeforeOrSame,
     isDateBeforeToday as isBeforeToday,
     isBeforeTodayOrToday,
     isRequired,
     isValidDate,
 } from '@navikt/fp-validation';
-
-const erBarnetUnder15årPåAdopsjonsdato = (i18nText: string, adopsjonsdato?: string) => (fødselsdato: string) => {
-    if (!adopsjonsdato) {
-        return null;
-    }
-    const datoBarnetFyllerFemten = dayjs(fødselsdato).startOf('day').add(15, 'year');
-    return dayjs(adopsjonsdato).isBetween(fødselsdato, datoBarnetFyllerFemten, null, '[]') ? null : i18nText;
-};
 
 const finnAntallBarnTekst = (antall: number) => {
     switch (antall) {
@@ -78,7 +71,7 @@ export const FødselsdatoerFieldArray = ({ adopsjonsdato, fields }: Props) => {
                     key={field.id}
                     control={control}
                     name={`fødselsdatoer.${index}.dato`}
-                    minDate={dayjs(adopsjonsdato).subtract(15, 'years')}
+                    minDate={dayjs(adopsjonsdato).subtract(15, 'years').add(1, 'day')}
                     maxDate={adopsjonsdato && isBeforeToday(adopsjonsdato) ? dayjs(adopsjonsdato) : dayjs()}
                     defaultMonth={adopsjonsdato && isBeforeToday(adopsjonsdato) ? adopsjonsdato : dayjs()}
                     label={
@@ -98,7 +91,7 @@ export const FødselsdatoerFieldArray = ({ adopsjonsdato, fields }: Props) => {
                             intl.formatMessage({ id: 'valideringsfeil.omBarnet.fødselsdato.måVæreFørAdopsjonsdato' }),
                             adopsjonsdato,
                         ),
-                        erBarnetUnder15årPåAdopsjonsdato(
+                        erUnder15ÅrPåDato(
                             intl.formatMessage({
                                 id: 'valideringsfeil.omBarnet.fødselsdato.ikkeMerEnn15År3MndTilbake',
                             }),

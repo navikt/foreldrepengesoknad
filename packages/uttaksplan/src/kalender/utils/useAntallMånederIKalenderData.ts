@@ -2,6 +2,7 @@ import dayjs from 'dayjs';
 
 import { useUttaksplanData } from '../../context/UttaksplanDataContext';
 import { UttaksplanperiodeMedKunTapteDager } from '../../types/UttaksplanPeriode';
+import { finnSisteMuligeUttaksdag } from '../../utils/dateUtils';
 import { useAlleUttakPerioderInklTapteDager } from '../../utils/lagHullPerioder';
 
 export const useAntallMånederIKalenderData = (
@@ -17,7 +18,7 @@ export const useAntallMånederIKalenderData = (
             ? familiehendelsedato
             : dayjs(familiehendelsedato).subtract(12, 'weeks').toISOString();
 
-    const sisteMuligeDato = dayjs(familiehendelsedato).add(3, 'year').toISOString();
+    const sisteMuligeDato = finnSisteMuligeUttaksdag(familiehendelsedato);
 
     const sisteDatoIKalenderFørManueltLagtTil = getSisteDatoIKalender(
         familiehendelsedato,
@@ -49,6 +50,7 @@ export const useAntallMånederIKalenderData = (
             familiesituasjon !== 'adopsjon' &&
             monthDiff(dayjs(førsteMuligeDato), dayjs(førsteDatoIKalenderFørManueltLagtTil)) !== 0,
         kanLeggeTilFlereMånederPåSlutten: antallMånederLagtTilKalender < maksAntallEkstraMånederPåSlutten,
+        sisteValgbareDato: sisteMuligeDato,
     };
 };
 

@@ -60,6 +60,10 @@
         }
     }
 
+    &[data-sperret='true'] {
+        opacity: 0.5;
+    }
+
     &[data-clickable='false'] {
         cursor: default;
 

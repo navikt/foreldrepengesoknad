@@ -90,6 +90,7 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
         sisteDatoIKalender,
         kanLeggeTilFlereMånederPåStarten,
         kanLeggeTilFlereMånederPåSlutten,
+        sisteValgbareDato,
     } = useAntallMånederIKalenderData(
         antallMånederLagtTilPåSluttenAvKalender,
         skalViseFørsteMuligeDatoIKalender,
@@ -234,6 +235,7 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
                             isRangeSelection={isRangeSelection}
                             firstDateInCalendar={førsteDatoIKalender}
                             lastDateInCalendar={sisteDatoIKalender}
+                            lastSelectableDate={sisteValgbareDato}
                         />
                     </section>
                     {!readOnly && !erRedigeringInaktiv && uttaksplanRedigering && scrollToKvoteOppsummering && (
