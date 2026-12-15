@@ -114,6 +114,11 @@ test('strips cookie header on fpgrunndata proxy', async () => {
     expect(lastRequest.headers.cookie).toBeUndefined();
 });
 
+test('strips authorization header on fpgrunndata proxy', async () => {
+    await supertest(app).get('/fpgrunndata/api/konto').set('Authorization', 'Bearer x').expect(200);
+    expect(lastRequest.headers.authorization).toBeUndefined();
+});
+
 test('allows same-origin API calls (Sec-Fetch-Site=same-origin)', async () => {
     await supertest(app)
         .get('/fpsoknad/api/storage/FORELDREPENGER')

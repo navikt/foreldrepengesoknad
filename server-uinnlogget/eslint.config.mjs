@@ -29,6 +29,12 @@ export default [
         },
     },
     {
+        files: ['src/reverseProxy.test.ts'],
+        rules: {
+            'unicorn/no-top-level-assignment-in-function': 'off',
+        },
+    },
+    {
         rules: {
             'compat/compat': 'off',
         },
