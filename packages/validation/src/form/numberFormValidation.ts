@@ -32,7 +32,7 @@ export const hasMaxValue =
         number <= length ? null : i18nText;
 
 export const formatValue = (value: string | undefined) => {
-    const formattedValue = value?.replace(/,/g, '.').trim();
+    const formattedValue = value?.replaceAll(',', '.').trim();
     if (!formattedValue) {
         return undefined;
     }
