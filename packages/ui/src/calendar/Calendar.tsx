@@ -20,7 +20,7 @@ interface Props {
     lastDateInCalendar?: string;
     lastSelectableDate?: string;
     setSelectedPeriods?: (value: React.SetStateAction<CalendarPeriod[]>) => void;
-    getSrTextForSelectedPeriod?: (period: { fom: string; tom: string }) => string;
+    gridAriaDescribedby?: string;
 }
 
 export const Calendar = ({
@@ -32,7 +32,7 @@ export const Calendar = ({
     lastDateInCalendar,
     lastSelectableDate,
     setSelectedPeriods,
-    getSrTextForSelectedPeriod,
+    gridAriaDescribedby,
 }: Props) => {
     const [activeDay, setActiveDay] = useState<{ date: dayjs.Dayjs; moveFocus: boolean } | undefined>();
     const [hoverDate, setHoverDate] = useState<string | undefined>();
@@ -71,9 +71,8 @@ export const Calendar = ({
     );
 
     const dateClickCallback = useCallback(
-        (selectedDate: string) =>
-            getDateClickCallback(isRangeSelection, getSrTextForSelectedPeriod, setSelectedPeriods)(selectedDate),
-        [isRangeSelection, getSrTextForSelectedPeriod, setSelectedPeriods],
+        (selectedDate: string) => getDateClickCallback(isRangeSelection, setSelectedPeriods)(selectedDate),
+        [isRangeSelection, setSelectedPeriods],
     );
 
     return (
@@ -94,6 +93,7 @@ export const Calendar = ({
                                 : undefined
                         }
                         showWeekNumbers={showWeekNumbers}
+                        describedById={gridAriaDescribedby}
                         lastSelectableDate={lastSelectableDate}
                         dateClickCallback={setSelectedPeriods ? dateClickCallback : undefined}
                         pendingFom={setSelectedPeriods ? pendingFom : undefined}
@@ -181,13 +181,9 @@ const findTomDate = (selectedDate: string, period: CalendarPeriod) => {
 const sortPeriods = (a: CalendarPeriod, b: CalendarPeriod) => dayjs(a.fom).diff(dayjs(b.fom));
 
 const getDateClickCallback =
-    (
-        isRangeSelection: boolean,
-        getSrTextForSelectedPeriod?: (period: { fom: string; tom: string }) => string,
-        setSelectedPeriods?: (value: React.SetStateAction<CalendarPeriod[]>) => void,
-    ) =>
+    (isRangeSelection: boolean, setSelectedPeriods?: (value: React.SetStateAction<CalendarPeriod[]>) => void) =>
     (selectedDate: string) => {
-        if (!setSelectedPeriods || !getSrTextForSelectedPeriod) {
+        if (!setSelectedPeriods) {
             return;
         }
 
@@ -203,7 +199,6 @@ const getDateClickCallback =
                               fom,
                               tom,
                               isSelected: true,
-                              srText: getSrTextForSelectedPeriod({ fom, tom }),
                           },
                       ];
             });
@@ -218,7 +213,6 @@ const getDateClickCallback =
                               fom: selectedDate,
                               tom: selectedDate,
                               isSelected: true,
-                              srText: getSrTextForSelectedPeriod({ fom: selectedDate, tom: selectedDate }),
                           } satisfies CalendarPeriod,
                       ].sort(sortPeriods),
             );

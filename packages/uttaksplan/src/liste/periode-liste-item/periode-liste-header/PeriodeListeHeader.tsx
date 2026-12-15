@@ -139,9 +139,9 @@ export const PeriodeListeHeader = ({ uttaksplanperioder, isOpen }: Props) => {
             <div className="ax-md:px-4 ax-md:py-2 flex items-center justify-center p-3">
                 <div className="bg-ax-bg-accent-moderate flex h-6 w-6 items-center justify-center rounded-2xl">
                     {isOpen ? (
-                        <ChevronUpIcon color="var(--ax-bg-accent-strong)" />
+                        <ChevronUpIcon color="var(--ax-bg-accent-strong)" aria-hidden />
                     ) : (
-                        <ChevronDownIcon color="var(--ax-bg-accent-strong)" />
+                        <ChevronDownIcon color="var(--ax-bg-accent-strong)" aria-hidden />
                     )}
                 </div>
             </div>

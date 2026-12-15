@@ -18,8 +18,9 @@ const proxy = {
     FPGRUNNDATA_API_URL: serverConfig.påkrevMiljøVariabel('FPGRUNNDATA_API_URL'),
 } as const;
 
-const fjernSesjonsHeadere = (proxyRequest: { removeHeader: (name: string) => void }) => {
+const fjernBrukerHeadere = (proxyRequest: { removeHeader: (name: string) => void }) => {
     proxyRequest.removeHeader('cookie');
+    proxyRequest.removeHeader('authorization');
 };
 
 export function configureReverseProxyApi(router: Router) {
@@ -43,10 +44,9 @@ export function configureReverseProxyApi(router: Router) {
             logger: logger.logger,
             on: {
                 proxyReq: (proxyRequest) => {
-                    // Strip sesjons-cookien slik at IDporten-sidecar-cookien ikkje lek
-                    // ut til fpgrunndata. Tenesta krev ikkje autentisering og skal
-                    // ikkje sjå brukar-sesjonen vår.
-                    fjernSesjonsHeadere(proxyRequest);
+                    // fpgrunndata krev ikkje autentisering og skal ikkje sjå
+                    // sesjons-cookien eller ID-porten-tokenet frå Wonderwall.
+                    fjernBrukerHeadere(proxyRequest);
                 },
             },
         }),

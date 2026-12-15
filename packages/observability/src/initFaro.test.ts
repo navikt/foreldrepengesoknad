@@ -280,6 +280,45 @@ describe('initFaro', () => {
             expect(resultat).toBe(exceptionItem);
         });
     });
+
+    describe('beforeSend – adresser i feilmeldingen', () => {
+        it.each([
+            {
+                beskrivelse: 'full adresse',
+                value: 'Failed to fetch https://www.nav.no/planlegger/oppsummering?data=HEMMELIG#frag',
+                forventet: 'Failed to fetch https://www.nav.no/planlegger/oppsummering',
+            },
+            {
+                beskrivelse: 'relativ adresse i anførselstegn',
+                value: 'No routes matched location "/planlegger/hvor-mye?data=HEMMELIG"',
+                forventet: 'No routes matched location "/planlegger/hvor-mye"',
+            },
+            {
+                beskrivelse: 'flere adresser',
+                value: 'http://a.no/x?data=HEMMELIG og https://b.no/y#HEMMELIG',
+                forventet: 'http://a.no/x og https://b.no/y',
+            },
+        ])('fjerner søkestreng og fragment fra $beskrivelse', ({ value, forventet }) => {
+            vi.stubGlobal('location', { href: 'https://www.nav.no/planlegger' });
+            initFaro();
+
+            const resultat = hentBeforeSend()(lagExceptionItem({ type: 'Error', value })) as ExceptionItem;
+
+            expect(resultat.payload.value).toBe(forventet);
+        });
+
+        it('rensker lange feilmeldinger med mange skråstreker på lineær tid', () => {
+            vi.stubGlobal('location', { href: 'https://www.nav.no/planlegger' });
+            initFaro();
+            const value = '/'.repeat(50_000);
+
+            const start = performance.now();
+            const resultat = hentBeforeSend()(lagExceptionItem({ type: 'Error', value })) as ExceptionItem;
+
+            expect(performance.now() - start).toBeLessThan(500);
+            expect(resultat.payload.value).toBe(value);
+        });
+    });
 });
 
 function hentBeforeSend() {

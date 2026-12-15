@@ -1,7 +1,7 @@
 .weeknr {
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    padding: 0;
+    text-align: center;
+    vertical-align: middle;
     color: var(--ax-text-neutral-subtle);
     font-size: 14px;
     font-style: normal;
@@ -10,10 +10,17 @@
 }
 
 .weekday {
-    display: flex;
-    justify-content: center;
-    align-items: center;
+    padding: 0;
+    text-align: center;
+    vertical-align: middle;
     font-size: 14px;
     font-weight: 600;
     cursor: default;
+}
+
+.table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    border-spacing: 0;
 }

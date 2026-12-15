@@ -318,6 +318,7 @@ export const LeggTilEllerEndrePeriodeFellesForm = ({ valgtePerioder, resetFormVa
         skalDuKombinereArbeidOgUttakFarMedmor,
         ønskerFlerbarnsdager,
         morsAktivitet,
+        overføringsårsak,
     } = formMethods.watch();
 
     const feltSynlighet = useFeltSynlighet(valgtePerioder, {
@@ -328,6 +329,7 @@ export const LeggTilEllerEndrePeriodeFellesForm = ({ valgtePerioder, resetFormVa
         samtidigUttaksprosentMor,
         stillingsprosentMor,
         skalDuKombinereArbeidOgUttakMor,
+        overføringsårsak,
     });
 
     const forelderValgSynlighet = useForelderValgSynlighet(valgtePerioder, {
@@ -391,23 +393,31 @@ export const LeggTilEllerEndrePeriodeFellesForm = ({ valgtePerioder, resetFormVa
         }
     };
 
+    const nullstillGraderingFelterForMor = () => {
+        formMethods.resetField('skalDuKombinereArbeidOgUttakMor', { defaultValue: undefined });
+        formMethods.resetField('stillingsprosentMor', { defaultValue: undefined });
+        if (søker === 'MOR') {
+            formMethods.resetField('hvorSkalDuJobbe', { defaultValue: undefined });
+        }
+    };
+
+    const nullstillGraderingFelterForFarMedmor = () => {
+        formMethods.resetField('skalDuKombinereArbeidOgUttakFarMedmor', { defaultValue: undefined });
+        formMethods.resetField('stillingsprosentFarMedmor', { defaultValue: undefined });
+        if (søker === 'FAR_MEDMOR') {
+            formMethods.resetField('hvorSkalDuJobbe', { defaultValue: undefined });
+        }
+    };
+
     const resetGraderingFelterForMor = (nyKontoType: KontoTypeUttak | undefined) => {
         if (nyKontoType === 'FEDREKVOTE') {
-            formMethods.resetField('skalDuKombinereArbeidOgUttakMor', { defaultValue: undefined });
-            formMethods.resetField('stillingsprosentMor', { defaultValue: undefined });
-            if (søker === 'MOR') {
-                formMethods.resetField('hvorSkalDuJobbe', { defaultValue: undefined });
-            }
+            nullstillGraderingFelterForMor();
         }
     };
 
     const resetGraderingFelterForFarMedmor = (nyKontoType: KontoTypeUttak | undefined) => {
         if (nyKontoType === 'MØDREKVOTE') {
-            formMethods.resetField('skalDuKombinereArbeidOgUttakFarMedmor', { defaultValue: undefined });
-            formMethods.resetField('stillingsprosentFarMedmor', { defaultValue: undefined });
-            if (søker === 'FAR_MEDMOR') {
-                formMethods.resetField('hvorSkalDuJobbe', { defaultValue: undefined });
-            }
+            nullstillGraderingFelterForFarMedmor();
         }
 
         // Nullstill aktivitetskravsvaret (morsAktivitet) når kontotypen endres. Uten dette
@@ -967,15 +977,9 @@ const mapMorsUttakFraFormValues = (
         forelder: 'MOR',
         kontoType: values.kontoTypeMor === 'AKTIVITETSFRI_KVOTE' ? 'FORELDREPENGER' : values.kontoTypeMor,
         morsAktivitet: values.morsAktivitet || undefined,
-        gradering:
-            !erOverføringMor && values.skalDuKombinereArbeidOgUttakMor
-                ? getGradering(
-                      søker === 'MOR',
-                      values.stillingsprosentMor,
-                      values.hvorSkalDuJobbe,
-                      kanVelgeArbeidsgiver,
-                  )
-                : undefined,
+        gradering: values.skalDuKombinereArbeidOgUttakMor
+            ? getGradering(søker === 'MOR', values.stillingsprosentMor, values.hvorSkalDuJobbe, kanVelgeArbeidsgiver)
+            : undefined,
         samtidigUttak: values.forelder === 'BEGGE' ? getFloatFromString(values.samtidigUttaksprosentMor) : undefined,
         overføringÅrsak: erOverføringMor ? values.overføringsårsak : undefined,
         flerbarnsdager: values.ønskerFlerbarnsdager ?? false,
@@ -993,15 +997,14 @@ const mapFarMedmorsUttakFraFormValues = (
         kontoType: values.kontoTypeFarMedmor === 'AKTIVITETSFRI_KVOTE' ? 'FORELDREPENGER' : values.kontoTypeFarMedmor,
         morsAktivitet:
             values.kontoTypeFarMedmor === 'AKTIVITETSFRI_KVOTE' ? 'IKKE_OPPGITT' : values.morsAktivitet || undefined,
-        gradering:
-            !erOverføringFarMedmor && values.skalDuKombinereArbeidOgUttakFarMedmor
-                ? getGradering(
-                      søker === 'FAR_MEDMOR',
-                      values.stillingsprosentFarMedmor,
-                      values.hvorSkalDuJobbe,
-                      kanVelgeArbeidsgiver,
-                  )
-                : undefined,
+        gradering: values.skalDuKombinereArbeidOgUttakFarMedmor
+            ? getGradering(
+                  søker === 'FAR_MEDMOR',
+                  values.stillingsprosentFarMedmor,
+                  values.hvorSkalDuJobbe,
+                  kanVelgeArbeidsgiver,
+              )
+            : undefined,
         samtidigUttak:
             values.forelder === 'BEGGE' ? getFloatFromString(values.samtidigUttaksprosentFarMedmor) : undefined,
         overføringÅrsak: erOverføringFarMedmor ? values.overføringsårsak : undefined,

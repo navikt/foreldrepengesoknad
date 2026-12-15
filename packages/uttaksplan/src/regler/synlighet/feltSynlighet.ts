@@ -3,6 +3,7 @@ import type {
     Familiesituasjon,
     KontoTypeUttak,
     RettighetType_fpoversikt,
+    UttakOverføringÅrsak_fpoversikt,
 } from '@navikt/fp-types';
 import { getFloatFromString } from '@navikt/fp-utils';
 
@@ -50,6 +51,7 @@ type FeltSynlighetKontekst = {
     familiehendelsedato: string;
     termindato?: string;
     erFarOgFar?: boolean;
+    overføringsårsak?: UttakOverføringÅrsak_fpoversikt;
 };
 
 const morSøkerOmOverføring = (k: FeltSynlighetKontekst) => k.kontoTypeMor === 'FEDREKVOTE' && k.forelder === 'MOR';
@@ -168,16 +170,16 @@ export const VIS_KOMBINERE_ARBEID_OG_UTTAK_MOR: Synlighetsregel<FeltSynlighetKon
     id: 'feltSynlighet.visKombinereArbeidOgUttakMor',
     beskrivelse:
         'Spørsmålet om mor skal kombinere arbeid og uttak vises når mor er valgt forelder (Mor eller Begge), ' +
-        'kvotetype er valgt, og mor ikke søker om overføring av fedrekvote.',
-    skalVises: (k) => k.kontoTypeMor !== undefined && k.forelder !== 'FAR_MEDMOR' && !morSøkerOmOverføring(k),
+        'kvotetype er valgt. Gjelder også ved overføring av fedrekvote (gradert overføring).',
+    skalVises: (k) => k.kontoTypeMor !== undefined && k.forelder !== 'FAR_MEDMOR',
 };
 
 export const VIS_KOMBINERE_ARBEID_OG_UTTAK_FAR_MEDMOR: Synlighetsregel<FeltSynlighetKontekst> = {
     id: 'feltSynlighet.visKombinereArbeidOgUttakFarMedmor',
     beskrivelse:
         'Spørsmålet om far/medmor skal kombinere arbeid og uttak vises når far/medmor er valgt forelder ' +
-        '(Far/medmor eller Begge), og far/medmor ikke søker om overføring av mødrekvote.',
-    skalVises: (k) => k.forelder !== 'MOR' && !farMedmorSøkerOmOverføring(k),
+        '(Far/medmor eller Begge). Gjelder også ved overføring av mødrekvote (gradert overføring).',
+    skalVises: (k) => k.forelder !== 'MOR',
 };
 
 const erValgtPeriodeInnenforToUkerFørFødselTilSeksUkerEtterFødsel = (k: FeltSynlighetKontekst) =>
@@ -229,4 +231,5 @@ type FormVerdier = {
     samtidigUttaksprosentMor: string | undefined;
     stillingsprosentMor: string | undefined;
     skalDuKombinereArbeidOgUttakMor: boolean | undefined;
+    overføringsårsak?: UttakOverføringÅrsak_fpoversikt;
 };

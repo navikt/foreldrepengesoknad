@@ -1,8 +1,7 @@
 import { PlanleggerRoutes } from 'appData/routes';
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router';
-
-import { compressToUrl } from '@navikt/fp-utils';
+import { lagPlanleggerdataTilUrl } from 'utils/planleggerdataUtils';
 
 import { useContextComplete } from './PlanleggerDataContext';
 import { useStepData } from './useStepData';
@@ -16,7 +15,7 @@ export const usePlanleggerNavigator = () => {
 
     useEffect(() => {
         if (path) {
-            void navigate(`${path}?data=${compressToUrl(JSON.stringify(context))}`);
+            void navigate(`${path}?data=${lagPlanleggerdataTilUrl(context)}`);
         }
     }, [path]);
 
