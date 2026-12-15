@@ -49,14 +49,4 @@ const lagRegler = (intl: IntlShape): ReadonlyArray<Valideringsregel<ArbeidOgUtta
             periodeOverlapperFørsteSeksUker(k),
         feilmelding: intl.formatMessage({ id: 'endreTidsPeriodeModal.kanIkkeKombinere' }),
     },
-    {
-        id: 'arbeidOgUttakDeFørsteSeksUkene.farMedmorKanIkkeKombinereArbeidOgOverførtMødrekvoteFørsteSeksUker',
-        beskrivelse:
-            'Far/medmor kan ikke kombinere arbeid med overført mødrekvote i de første seks ukene etter fødsel.',
-        erBrutt: (k) =>
-            k.formValues.skalDuKombinereArbeidOgUttakFarMedmor === true &&
-            k.formValues.kontoTypeFarMedmor === 'MØDREKVOTE' &&
-            periodeOverlapperFørsteSeksUker(k),
-        feilmelding: intl.formatMessage({ id: 'endreTidsPeriodeModal.kanIkkeKombinere' }),
-    },
 ];

@@ -283,7 +283,13 @@ const UttaksplanListe = ({
                                                 id="oppsummering.overtakelse.pga"
                                                 values={{ kvote: getStønadskvoteNavnFraKvote(uttak.kontoType) }}
                                             />
-                                            <Overføringsperiodedetaljer uttak={uttak} navnPåForeldre={navnPåForeldre} />
+                                            <Overføringsperiodedetaljer
+                                                uttak={uttak}
+                                                navnPåForeldre={navnPåForeldre}
+                                                registrerteArbeidsforhold={registrerteArbeidsforhold}
+                                                annenForelder={annenForelder}
+                                                erSøker={erSøker}
+                                            />
                                         </FormSummary.Value>
                                     </FormSummary.Answer>
                                 );
