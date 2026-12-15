@@ -72,5 +72,6 @@
     "DekningsgradUtbetalingEksempel.Link": "Calculate how much you can receive at nav.no",
     "Calendar.Helg": "weekend",
     "Calendar.Helg.KanIkkeVelges": "weekend. Weekend days do not count and cannot be selected.",
+    "Calendar.KanIkkeVelges": "cannot be selected",
     "Month.Uke": "Week {ukenummer}"
 }

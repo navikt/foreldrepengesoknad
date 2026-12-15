@@ -139,6 +139,34 @@ describe('<Calendar>', () => {
         expect(screen.getByRole('button', { name: 'mandag 8. januar 2024, Uke 2' })).toHaveFocus();
     });
 
+    it('skal ikke la dager etter siste valgbare dag velges', async () => {
+        const setSelectedPeriods = vi.fn();
+        renderMedIntl(
+            <Calendar
+                periods={[]}
+                firstDateInCalendar="2028-05-01"
+                lastDateInCalendar="2028-05-31"
+                lastSelectableDate="2028-05-08"
+                getSrTextForSelectedPeriod={() => ''}
+                setSelectedPeriods={setSelectedPeriods}
+            />,
+        );
+
+        expect(screen.getByRole('button', { name: 'fredag 5. mai 2028, Uke 18' })).not.toHaveAttribute('aria-disabled');
+
+        const sisteDag = screen.getByRole('button', { name: 'mandag 8. mai 2028, Uke 19' });
+        expect(sisteDag).not.toHaveAttribute('aria-disabled');
+        await userEvent.click(sisteDag);
+        expect(setSelectedPeriods).toHaveBeenCalledTimes(1);
+
+        const dagenEtter = screen.getByRole('button', { name: 'tirsdag 9. mai 2028, Uke 19, kan ikke velges' });
+        expect(dagenEtter).toHaveAttribute('aria-disabled', 'true');
+        await userEvent.click(dagenEtter);
+        dagenEtter.focus();
+        await userEvent.keyboard('{Enter}');
+        expect(setSelectedPeriods).toHaveBeenCalledTimes(1);
+    });
+
     it('skal kalle helgedager bare helg i lesemodus', () => {
         renderMedIntl(<Calendar periods={[]} firstDateInCalendar="2024-01-01" />);
 

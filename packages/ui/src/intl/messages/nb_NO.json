@@ -72,5 +72,6 @@
     "DekningsgradUtbetalingEksempel.Link": "Beregn hvor mye du kan få på nav.no",
     "Calendar.Helg": "helg",
     "Calendar.Helg.KanIkkeVelges": "helg. Helgedager teller ikke med og kan ikke velges.",
+    "Calendar.KanIkkeVelges": "kan ikke velges",
     "Month.Uke": "Uke {ukenummer}"
 }

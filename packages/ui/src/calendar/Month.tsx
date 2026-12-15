@@ -24,6 +24,7 @@ interface Props {
     moveFocusToActiveDate: boolean;
     pendingFom: string | undefined;
     hoverDate: string | undefined;
+    lastSelectableDate?: string;
     dateClickCallback?: (date: string) => void;
     onDateHover?: (date: string | undefined) => void;
     onDayFocus: (date: Dayjs) => void;
@@ -40,6 +41,7 @@ export const Month = React.memo(
         moveFocusToActiveDate,
         pendingFom,
         hoverDate,
+        lastSelectableDate,
         dateClickCallback,
         onDateHover,
         onDayFocus,
@@ -161,6 +163,9 @@ export const Month = React.memo(
                                                 iconFull={period?.iconFull}
                                                 CornerIcon={period?.cornerIcon}
                                                 shape={getDayShape(date, periodMap, hoverPreviewSet)}
+                                                erEtterSisteValgbareDag={
+                                                    !!lastSelectableDate && date.isAfter(lastSelectableDate, 'day')
+                                                }
                                                 dateClickCallback={dateClickCallback}
                                                 onDateHover={onDateHover}
                                                 isActive={isActive}

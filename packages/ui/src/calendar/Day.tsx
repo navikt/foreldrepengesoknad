@@ -23,6 +23,7 @@ type Props = {
     iconFull?: boolean;
     CornerIcon?: ReactElement;
     shape: DayShape;
+    erEtterSisteValgbareDag?: boolean;
     dateClickCallback?: (date: string) => void;
     onDateHover?: (date: string | undefined) => void;
     onDayFocus: (date: Dayjs) => void;
@@ -43,6 +44,7 @@ export const Day = React.memo(
         iconFull,
         CornerIcon,
         shape,
+        erEtterSisteValgbareDag,
         dateClickCallback,
         onDateHover,
         onDayFocus,
@@ -61,7 +63,8 @@ export const Day = React.memo(
             }
         }, [shouldMoveFocus]);
 
-        const isClickable = !!dateClickCallback && !erHelg;
+        const erSperret = !!dateClickCallback && (erHelg || !!erEtterSisteValgbareDag);
+        const isClickable = !!dateClickCallback && !erSperret;
 
         const helgSrText = dateClickCallback
             ? intl.formatMessage({ id: 'Calendar.Helg.KanIkkeVelges' })
@@ -72,6 +75,7 @@ export const Day = React.memo(
             srText,
             weekLabel,
             erHelg ? helgSrText : undefined,
+            erSperret && !erHelg ? intl.formatMessage({ id: 'Calendar.KanIkkeVelges' }) : undefined,
         ]
             .filter(Boolean)
             .join(', ');
@@ -83,9 +87,10 @@ export const Day = React.memo(
                 data-testid={`day:${day};dayColor:${periodeColor}${Icon ? ';with-icon' : ''}${CornerIcon ? ';with-corner-icon' : ''}`}
                 data-shape={shape}
                 data-clickable={isClickable}
+                data-sperret={erSperret && !erHelg}
                 data-fade-in={isUpdated}
                 data-periode-color={periodeColor}
-                data-hover-preview={isHoverPreview && !erHelg && periodeColor !== 'DARKBLUE'}
+                data-hover-preview={isHoverPreview && isClickable && periodeColor !== 'DARKBLUE'}
                 tabIndex={isActive ? 0 : -1}
                 className={styles.days}
                 onFocus={() => onDayFocus(date)}
@@ -97,13 +102,14 @@ export const Day = React.memo(
                               handleKeyNavigationAndSelection(
                                   e,
                                   date,
+                                  isClickable,
                                   dateClickCallback,
                                   onKeyboardNavigation,
                                   onDateHover,
                               )
                         : undefined
                 }
-                aria-disabled={dateClickCallback && erHelg ? true : undefined}
+                aria-disabled={erSperret ? true : undefined}
                 aria-label={ariaLabel}
             >
                 {(!Icon || (!iconFull && periodeColor === 'GRAY')) && <span>{day}</span>}
@@ -138,6 +144,7 @@ export const logOnLocalhost = (message: string) => {
 const handleKeyNavigationAndSelection = (
     e: React.KeyboardEvent,
     date: Dayjs,
+    isClickable: boolean,
     dateClickCallback: (date: string) => void,
     onKeyboardNavigation: (date: Dayjs) => void,
     onDateHover?: (date: string | undefined) => void,
@@ -152,7 +159,6 @@ const handleKeyNavigationAndSelection = (
     }
 
     e.preventDefault();
-    const isClickable = !!dateClickCallback && !isWeekend(date);
 
     const navigateTo = (newDate: Dayjs) => {
         onKeyboardNavigation(newDate);
