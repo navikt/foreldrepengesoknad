@@ -306,6 +306,18 @@ describe('initFaro', () => {
 
             expect(resultat.payload.value).toBe(forventet);
         });
+
+        it('rensker lange feilmeldinger med mange skråstreker på lineær tid', () => {
+            vi.stubGlobal('location', { href: 'https://www.nav.no/planlegger' });
+            initFaro();
+            const value = '/'.repeat(50_000);
+
+            const start = performance.now();
+            const resultat = hentBeforeSend()(lagExceptionItem({ type: 'Error', value })) as ExceptionItem;
+
+            expect(performance.now() - start).toBeLessThan(500);
+            expect(resultat.payload.value).toBe(value);
+        });
     });
 });
 

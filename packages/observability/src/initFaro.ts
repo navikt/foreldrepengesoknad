@@ -63,11 +63,22 @@ const fjernSøkOgFragmentFraHendelser = (item: TransportItem): TransportItem => 
 };
 
 // Feilmeldinger fra f.eks. fetch og React Router kan inneholde hele adresser, også relative
-const ADRESSE_MED_SØK_ELLER_FRAGMENT = /((?:https?:\/\/|\/)[^\s?#"'`<>]*)[?#][^\s"'`<>]*/gi;
+const ORD_I_FEILMELDING = /[^\s"'`<>]+/g;
+const ADRESSESTART = /https?:\/\/|\//i;
+
+const utenSøkOgFragmentIOrd = (ord: string) => {
+    const start = ord.search(ADRESSESTART);
+    if (start === -1) {
+        return ord;
+    }
+
+    const slutt = ord.slice(start).search(/[?#]/);
+    return slutt === -1 ? ord : ord.slice(0, start + slutt);
+};
 
 const fjernSøkOgFragmentFraFeilmelding = <T extends ExceptionItem>(item: T): T => {
     const { value } = item.payload;
-    const renset = value?.replace(ADRESSE_MED_SØK_ELLER_FRAGMENT, '$1');
+    const renset = value?.replace(ORD_I_FEILMELDING, utenSøkOgFragmentIOrd);
     if (renset === value) {
         return item;
     }
