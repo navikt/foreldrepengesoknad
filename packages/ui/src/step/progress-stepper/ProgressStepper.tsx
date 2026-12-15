@@ -21,12 +21,14 @@ interface ProgressStepperProps<TYPE> {
     steps: Array<ProgressStep<TYPE>>;
     onStepChange?: (id: TYPE) => void;
     hideHeader?: boolean;
+    navigerVedModifikatorklikk?: boolean;
 }
 
 export const ProgressStepper = <TYPE extends string>({
     steps,
     onStepChange,
     hideHeader = false,
+    navigerVedModifikatorklikk = false,
 }: ProgressStepperProps<TYPE>) => {
     const intl = useIntl();
 
@@ -70,8 +72,7 @@ export const ProgressStepper = <TYPE extends string>({
                             href={step.href}
                             type={step.href ? undefined : 'button'}
                             onClick={(event: MouseEvent) => {
-                                // Ctrl/Cmd/Shift-klikk skal opne steget i ny fane/nytt vindauge og ikkje navigere i appen
-                                if (step.href && !erVanligKlikk(event)) {
+                                if (step.href && !navigerVedModifikatorklikk && !erVanligKlikk(event)) {
                                     return;
                                 }
                                 event.preventDefault();

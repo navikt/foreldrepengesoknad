@@ -49,4 +49,17 @@ describe('<ProgressStepper>', () => {
             expect(onStepChange).not.toHaveBeenCalled();
         },
     );
+
+    it('skal navigere i appen ved Ctrl-klikk når navigerVedModifikatorklikk er satt', () => {
+        const onStepChange = vi.fn();
+        render(<WithInteractiveSteps.Component onStepChange={onStepChange} navigerVedModifikatorklikk />);
+
+        const lenke = screen.getByRole('link', { name: /Steg 1/, hidden: true });
+        expect(lenke).toHaveAttribute('href', '/steg-1');
+
+        const ikkeHindret = fireEvent.click(lenke, { ctrlKey: true });
+
+        expect(ikkeHindret).toBe(false);
+        expect(onStepChange).toHaveBeenCalledWith('0');
+    });
 });
