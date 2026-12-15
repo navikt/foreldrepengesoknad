@@ -98,6 +98,7 @@ const harManuelleVedlegg = (vedlegg: VedleggDataType | undefined): boolean =>
 
 const showManglendeDokumentasjonSteg = (
     path: SøknadRoutes,
+    currentPath: SøknadRoutes,
     getData: <TYPE extends ContextDataType>(key: TYPE) => ContextDataMap[TYPE],
     arbeidsforhold: EksternArbeidsforholdDto_fpoversikt[],
     eksisterendeSak: FpSak_fpoversikt | undefined,
@@ -109,7 +110,9 @@ const showManglendeDokumentasjonSteg = (
         // DOKUMENTASJON så lenge slike vedlegg finst, og utan dette kunne ein endra
         // uttaksplan gjere steget usynleg medan vedlegga framleis låg lagra. «Endre svar»
         // navigerte då til eit steg utanfor steglista → Step-krasj «Ingen valgte steg funnet».
-        if (harManuelleVedlegg(getData(ContextDataType.VEDLEGG))) {
+        // Steget må òg finnast medan brukaren står på det, sidan lagring der kan fjerne dei
+        // siste vedlegga før navigeringa er ferdig.
+        if (harManuelleVedlegg(getData(ContextDataType.VEDLEGG)) || currentPath === SøknadRoutes.DOKUMENTASJON) {
             return true;
         }
 
@@ -216,7 +219,14 @@ export const useStepConfig = ({
                 (requiredSteps.includes(path) &&
                     skalViseFordelingSteg(path, getStateData, erNySøknadPåEksisterendeSak)) ||
                 showUtenlandsoppholdStep(path, currentPath, getStateData) ||
-                showManglendeDokumentasjonSteg(path, getStateData, arbeidsforhold, eksisterendeSak, erEndringssøknad) ||
+                showManglendeDokumentasjonSteg(
+                    path,
+                    currentPath,
+                    getStateData,
+                    arbeidsforhold,
+                    eksisterendeSak,
+                    erEndringssøknad,
+                ) ||
                 showFrilansOgEgenNæring(path, currentPath, getStateData, harRegistrertNæring)
                     ? path
                     : [],

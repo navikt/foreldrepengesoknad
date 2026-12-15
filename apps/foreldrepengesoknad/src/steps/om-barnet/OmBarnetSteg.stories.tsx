@@ -7,6 +7,7 @@ import { MemoryRouter } from 'react-router';
 import { action } from 'storybook/actions';
 import { annenPartVedtak } from 'storybookData/annenPartVedtak';
 import { AnnenForelder } from 'types/AnnenForelder';
+import { VedleggDataType } from 'types/VedleggDataType';
 
 import { BarnType } from '@navikt/fp-constants';
 import { Barn, FpPersonopplysningerDto_fpoversikt, SøkersituasjonFp } from '@navikt/fp-types';
@@ -84,6 +85,7 @@ type StoryArgs = {
     gåTilNesteSide?: (action: Action) => void;
     annenForelder?: AnnenForelder;
     adopsjonFraPlanlegger?: AdopsjonFraPlanlegger;
+    vedlegg?: VedleggDataType;
 } & ComponentProps<typeof OmBarnetSteg>;
 
 const meta = preview.type<{ args: StoryArgs }>().meta({
@@ -102,6 +104,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
         gåTilNesteSide = action('button-click'),
         annenForelder = { kanIkkeOppgis: true },
         adopsjonFraPlanlegger,
+        vedlegg,
         ...rest
     }) => {
         return (
@@ -113,6 +116,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
                         [ContextDataType.OM_BARNET]: barn,
                         [ContextDataType.ANNEN_FORELDER]: annenForelder,
                         [ContextDataType.ADOPSJON_FRA_PLANLEGGER]: adopsjonFraPlanlegger,
+                        [ContextDataType.VEDLEGG]: vedlegg,
                     }}
                 >
                     <OmBarnetSteg {...rest} />
