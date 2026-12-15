@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import dayjs from 'dayjs';
@@ -7,7 +6,7 @@ import { capitalizeFirstLetter } from '@navikt/fp-utils';
 
 import * as stories from './AppContainer.stories';
 
-const { HvorMyeVeiviserMockaStønadskvoterOgSatser } = composeStories(stories);
+const { HvorMyeVeiviserMockaStønadskvoterOgSatser } = stories;
 
 describe('<AppContainer>', () => {
     it('Hvor Mye veiviser: skal gå gjennom app og så tilbake', async () => {

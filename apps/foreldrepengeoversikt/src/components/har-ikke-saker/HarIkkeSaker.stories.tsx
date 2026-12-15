@@ -1,9 +1,9 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { MemoryRouter } from 'react-router';
 
+import preview from '../../../.storybook/preview';
 import { HarIkkeSaker } from './HarIkkeSaker';
 
-const meta = {
+const meta = preview.meta({
     title: 'HarIkkeSaker',
     component: HarIkkeSaker,
     render: (props) => {
@@ -13,19 +13,16 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<typeof HarIkkeSaker>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         harOppdatertSak: false,
     },
-};
+});
 
-export const HarOppdatertSak: Story = {
+export const HarOppdatertSak = meta.story({
     args: {
         harOppdatertSak: true,
     },
-};
+});

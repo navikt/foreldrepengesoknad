@@ -1,16 +1,16 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { PlanleggerDataContext } from 'appData/PlanleggerDataContext';
 import { API_URLS } from 'appData/queries';
 import { PlanleggerRoutes } from 'appData/routes';
 import { HttpResponse, http } from 'msw';
 import { ComponentProps, StrictMode } from 'react';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, useLocation } from 'react-router';
 
 import { KontoBeregningResultatDto } from '@navikt/fp-types';
 import { ErrorBoundary } from '@navikt/fp-ui';
 import { compressToUrl } from '@navikt/fp-utils';
 import { withQueryClient } from '@navikt/fp-utils-test';
 
+import preview from '../.storybook/preview';
 import { PlanleggerDataFetcher, PlanleggerDataInit } from './Planlegger';
 
 const STØNADSKVOTER = {
@@ -64,7 +64,7 @@ const STØNADSKVOTER = {
     },
 } satisfies KontoBeregningResultatDto;
 
-const meta = {
+const meta = preview.type<{ args: ComponentProps<typeof PlanleggerDataFetcher> }>().meta({
     title: 'PlanleggerDataFetcher',
     component: PlanleggerDataFetcher,
     decorators: [withQueryClient],
@@ -101,25 +101,22 @@ const meta = {
             </StrictMode>
         );
     },
-} satisfies Meta<ComponentProps<typeof PlanleggerDataFetcher>>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {},
-};
+});
 
-export const DefaultMockaStønadskvoterOgSatser: Story = {
-    ...Default,
+export const DefaultMockaStønadskvoterOgSatser = meta.story({
+    ...Default.input,
 
     beforeEach({ msw }) {
         msw.use(http.post(API_URLS.konto, () => HttpResponse.json(STØNADSKVOTER)));
     },
-};
+});
 
-export const MedValidertKontoKall: Story = {
-    ...Default,
+export const MedValidertKontoKall = meta.story({
+    ...Default.input,
 
     beforeEach({ msw }) {
         msw.use(
@@ -136,10 +133,10 @@ export const MedValidertKontoKall: Story = {
             }),
         );
     },
-};
+});
 
-export const MedUgyldigLenke: Story = {
-    ...DefaultMockaStønadskvoterOgSatser,
+export const MedUgyldigLenke = meta.story({
+    ...DefaultMockaStønadskvoterOgSatser.input,
     render: () => (
         <MemoryRouter
             initialEntries={[
@@ -149,10 +146,37 @@ export const MedUgyldigLenke: Story = {
             <PlanleggerDataInit />
         </MemoryRouter>
     ),
-};
+});
 
-export const FarFarMockaStønadskvoterOgSatser: Story = {
-    ...Default,
+export const MedLenkeUtenData = meta.story({
+    ...DefaultMockaStønadskvoterOgSatser.input,
+    render: () => (
+        <MemoryRouter initialEntries={[PlanleggerRoutes.PLANEN_DERES]}>
+            <PlanleggerDataInit />
+        </MemoryRouter>
+    ),
+});
+
+const GjeldendeLenke = () => <code data-testid="gjeldende-lenke">{useLocation().search}</code>;
+
+export const MedGammelLenkeMedNavn = meta.story({
+    ...DefaultMockaStønadskvoterOgSatser.input,
+    render: () => (
+        <MemoryRouter
+            initialEntries={[
+                `${PlanleggerRoutes.HVEM_PLANLEGGER}?data=${compressToUrl(
+                    JSON.stringify({ HVEM_PLANLEGGER: { type: 'morOgFar', navnPåMor: 'Helga', navnPåFar: 'Espen' } }),
+                )}`,
+            ]}
+        >
+            <PlanleggerDataInit />
+            <GjeldendeLenke />
+        </MemoryRouter>
+    ),
+});
+
+export const FarFarMockaStønadskvoterOgSatser = meta.story({
+    ...Default.input,
 
     beforeEach({ msw }) {
         msw.use(
@@ -186,4 +210,4 @@ export const FarFarMockaStønadskvoterOgSatser: Story = {
             ),
         );
     },
-};
+});

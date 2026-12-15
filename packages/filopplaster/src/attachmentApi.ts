@@ -6,10 +6,12 @@ export const getSaveAttachmentFetch = async ({
     uploadPath,
     timeout = 1000 * 60 * 3,
     attachment,
+    signal,
 }: {
     uploadPath: string;
     timeout?: number;
     attachment: Attachment;
+    signal?: AbortSignal;
 }) => {
     const formData = new FormData();
     formData.append('id', attachment.id);
@@ -19,6 +21,7 @@ export const getSaveAttachmentFetch = async ({
         const response = await ky.post<string>(uploadPath, {
             body: formData,
             timeout, // Store vedlegg 10MB over dårlig nett kan ta så lang tid som 3 minutter
+            signal,
         });
         return {
             success: true,

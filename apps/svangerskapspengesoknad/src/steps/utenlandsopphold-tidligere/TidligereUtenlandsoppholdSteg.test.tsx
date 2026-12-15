@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/SvpDataContext';
@@ -10,14 +9,19 @@ import { UtenlandsoppholdPeriode } from '@navikt/fp-types';
 
 import * as stories from './TidligereUtenlandsoppholdSteg.stories';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 describe('<TidligereUtenlandsoppholdSteg>', () => {
     it('skal fylle ut tidligere utenlandsopphold og gå videre til inntektsinformasjon når en ikke har fremtidige utenlandsopphold', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        render(<Default gåTilNesteSide={gåTilNesteSide} mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger} />);
+        render(
+            <Default.Component
+                gåTilNesteSide={gåTilNesteSide}
+                mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger}
+            />,
+        );
 
         expect(await screen.findAllByText('Har bodd i utlandet')).toHaveLength(2);
 
@@ -59,7 +63,7 @@ describe('<TidligereUtenlandsoppholdSteg>', () => {
         const mellomlagreSøknadOgNaviger = vi.fn();
 
         render(
-            <Default
+            <Default.Component
                 gåTilNesteSide={gåTilNesteSide}
                 mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger}
                 utenlandsopphold={{ skalBoUtenforNorgeNeste12Mnd: true, harBoddUtenforNorgeSiste12Mnd: true }}
@@ -105,7 +109,12 @@ describe('<TidligereUtenlandsoppholdSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        render(<Default gåTilNesteSide={gåTilNesteSide} mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger} />);
+        render(
+            <Default.Component
+                gåTilNesteSide={gåTilNesteSide}
+                mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger}
+            />,
+        );
 
         expect(await screen.findAllByText('Har bodd i utlandet')).toHaveLength(2);
         await userEvent.click(screen.getByText('Forrige steg'));

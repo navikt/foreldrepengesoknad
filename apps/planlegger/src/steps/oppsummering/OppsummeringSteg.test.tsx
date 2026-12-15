@@ -1,4 +1,3 @@
-import { composeStories, composeStory } from '@storybook/react-vite';
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
@@ -18,11 +17,11 @@ const {
     OppsummeringFarOgFarKunFar2HarRett,
     MorOgFarKunFarHarRett,
     AleneforsørgerÅttiProsentFødselToBarn,
-} = composeStories(stories);
+} = stories;
 
 describe('<OppsummeringSteg>', () => {
     it('skal vise info der det er flere forsørgere og ingen har rett til foreldrepenger', async () => {
-        render(<HarIkkeRett />);
+        render(<HarIkkeRett.Component />);
 
         expect(await screen.findAllByText('Oppsummering')).toHaveLength(1);
         expect(screen.getByText('Ingen av dere har rett til foreldrepenger')).toBeInTheDocument();
@@ -33,7 +32,7 @@ describe('<OppsummeringSteg>', () => {
     });
 
     it('skal vise info der det er flere forsørgere og begge har rett til foreldrepenger - fødsel', async () => {
-        render(<FlereForsørgereHundreProsentTermin />);
+        render(<FlereForsørgereHundreProsentTermin.Component />);
 
         expect(await screen.findAllByText('Oppsummering')).toHaveLength(1);
         expect(screen.getByText('Dette svarte dere')).toBeInTheDocument();
@@ -60,14 +59,16 @@ describe('<OppsummeringSteg>', () => {
     });
 
     it('skal vise info der det er flere forsørgere og begge har rett til foreldrepenger - adopsjon', async () => {
-        render(<FlereForsørgereHundreProsentAdopsjon />);
+        render(<FlereForsørgereHundreProsentAdopsjon.Component />);
 
         expect(await screen.findAllByText('Oppsummering')).toHaveLength(1);
         expect(screen.getByText('Dette svarte dere')).toBeInTheDocument();
 
         expect(screen.getByText('Barnet')).toBeInTheDocument();
         expect(
-            screen.getByText('Barnet skal adopteres med omsorgsovertakelse 10. okt. 2024 og ble født 10. juli 2024.'),
+            screen.getByText(
+                'Barnet skal adopteres med omsorgsovertakelse 10. oktober 2024 og ble født 10. juli 2024.',
+            ),
         ).toBeInTheDocument();
 
         expect(screen.getByText('Arbeidssituasjon')).toBeInTheDocument();
@@ -86,7 +87,7 @@ describe('<OppsummeringSteg>', () => {
     });
 
     it('skal vise en periode ved fødsel far og far', async () => {
-        render(<FarOgFarFødsel />);
+        render(<FarOgFarFødsel.Component />);
 
         expect(await screen.findAllByText('Oppsummering')).toHaveLength(1);
         expect(screen.getByText('Dere valgte 100 % i 40 uker.')).toBeInTheDocument();
@@ -95,7 +96,7 @@ describe('<OppsummeringSteg>', () => {
     });
 
     it('skal vise perioder for begge fedrene ved adopsjon far og far', async () => {
-        render(<FarOgFarAdopsjonKunFar1HarRett />);
+        render(<FarOgFarAdopsjonKunFar1HarRett.Component />);
 
         expect(await screen.findAllByText('Oppsummering')).toHaveLength(1);
 
@@ -105,7 +106,7 @@ describe('<OppsummeringSteg>', () => {
     });
 
     it('skal vise info der det er flere forsørgere og kun mor har rett til foreldrepenger', async () => {
-        render(<KunMorHarRett />);
+        render(<KunMorHarRett.Component />);
 
         expect(await screen.findAllByText('Oppsummering')).toHaveLength(1);
         expect(screen.getByText('Dette svarte dere')).toBeInTheDocument();
@@ -129,20 +130,20 @@ describe('<OppsummeringSteg>', () => {
     });
 
     it('skal vise at mor som er ufør aleneforsørger ikke har rett på foreldrepenger', async () => {
-        render(<AleneforsørgerMorErUfør />);
+        render(<AleneforsørgerMorErUfør.Component />);
         expect(await screen.findAllByText('Oppsummering')).toHaveLength(1);
         expect(screen.getByText('Du har ikke rett til foreldrepenger')).toBeInTheDocument();
     });
 
     it('skal vise info for far og far, kun far 2 har rett', async () => {
-        render(<OppsummeringFarOgFarKunFar2HarRett />);
+        render(<OppsummeringFarOgFarKunFar2HarRett.Component />);
 
         expect(await screen.findAllByText('Oppsummering')).toHaveLength(1);
 
         expect(screen.getByText('Dette svarte dere')).toBeInTheDocument();
 
         expect(screen.getByText('Barnet')).toBeInTheDocument();
-        expect(screen.getByText('Barnet har termin 24. okt. 2024.')).toBeInTheDocument();
+        expect(screen.getByText('Barnet har termin 24. oktober 2024.')).toBeInTheDocument();
 
         expect(screen.getByText('Arbeidssituasjon')).toBeInTheDocument();
         expect(
@@ -163,7 +164,7 @@ describe('<OppsummeringSteg>', () => {
         expect(screen.getByText('24. okt. 2024 – 10. sep. 2025')).toBeInTheDocument();
     });
     it('skal vise info om hvor mye-steget der det er flere forsørgere og begge har rett til foreldrepenger - fødsel', async () => {
-        render(<FlereForsørgereHundreProsentTermin />);
+        render(<FlereForsørgereHundreProsentTermin.Component />);
 
         expect(await screen.findAllByText('Oppsummering')).toHaveLength(1);
 
@@ -182,7 +183,7 @@ describe('<OppsummeringSteg>', () => {
     });
 
     it('skal ikke vise info om hvor mye-steget lønn ikke er oppgitt for noen av foreldrene', async () => {
-        render(<FlereForsørgereHundreProsentTermin hvorMye={{}} />);
+        render(<FlereForsørgereHundreProsentTermin.Component hvorMye={{}} />);
 
         expect(await screen.findAllByText('Oppsummering')).toHaveLength(1);
 
@@ -192,7 +193,11 @@ describe('<OppsummeringSteg>', () => {
     });
 
     it('skal vise info om barnehage - fødsel', async () => {
-        render(<FlereForsørgereHundreProsentTermin />);
+        render(
+            <FlereForsørgereHundreProsentTermin.Component
+                omBarnet={{ erFødsel: true, erBarnetFødt: false, antallBarn: '1', termindato: '2026-12-01' }}
+            />,
+        );
 
         expect(await screen.findAllByText('Oppsummering')).toHaveLength(1);
 
@@ -200,9 +205,11 @@ describe('<OppsummeringSteg>', () => {
         expect(screen.getAllByText('Hvor mye?')).toHaveLength(2);
         expect(screen.getAllByText('Barnehageplass')).toHaveLength(2);
         expect(screen.getByText('Dette svarte dere')).toBeInTheDocument();
+        expect(screen.getByText('Barnet har termin 1. desember 2026.')).toBeInTheDocument();
+        expect(screen.getByText(/Basert på at barnet blir født på termindato 1\. desember 2026/)).toBeInTheDocument();
     });
     it('skal ikke vise info om barnehage –\u{A0}adopsjon', async () => {
-        render(<FarOgFarAdopsjonKunFar1HarRett />);
+        render(<FarOgFarAdopsjonKunFar1HarRett.Component />);
 
         expect(await screen.findAllByText('Oppsummering')).toHaveLength(1);
 
@@ -213,7 +220,7 @@ describe('<OppsummeringSteg>', () => {
         expect(screen.queryByText('Barnehageplass')).not.toBeInTheDocument();
     });
     it('skal kun vise fars uttak i hvor mye-steget, der det er mor og far, men kun far rett til foreldrepenger', async () => {
-        render(<MorOgFarKunFarHarRett />);
+        render(<MorOgFarKunFarHarRett.Component />);
         expect(await screen.findAllByText('Oppsummering')).toHaveLength(1);
         const hvorMyeHeading = screen.getAllByText('Hvor mye?')[0]!;
         const expansionCard = hvorMyeHeading.closest('.navds-expansioncard');
@@ -232,7 +239,7 @@ describe('<OppsummeringSteg>', () => {
     });
 
     it('Skal vise "du" og ikke fornavn når søker er aleneforsørger', async () => {
-        render(<AleneforsørgerÅttiProsentFødselToBarn />);
+        render(<AleneforsørgerÅttiProsentFødselToBarn.Component />);
         expect(await screen.findAllByText('Oppsummering')).toHaveLength(1);
         const hvorMyeHeading = screen.getAllByText('Dette svarte du')[0]!;
         const expansionCard = hvorMyeHeading.closest('.navds-expansioncard');
@@ -266,12 +273,9 @@ describe('<OppsummeringSteg>', () => {
             }
         };
 
-        const renderOppsummering = async (locale: 'nb' | 'nn' | 'en' = 'nb') => {
-            const Story = composeStory({ ...stories.FlereForsørgereHundreProsentTermin }, stories.default, {
-                initialGlobals: { locale },
-            });
-            const result = render(<Story />);
-            expect(await screen.findAllByText(locale === 'en' ? 'Summary' : 'Oppsummering')).toHaveLength(1);
+        const renderOppsummering = async () => {
+            const result = render(<stories.FlereForsørgereHundreProsentTermin.Component />);
+            expect(await screen.findAllByText('Oppsummering')).toHaveLength(1);
             return result;
         };
 
@@ -398,7 +402,8 @@ describe('<OppsummeringSteg>', () => {
         it('skal vise Skyra-undersøkelse for nynorsk', async () => {
             lastSkyraScript();
             settSamtykke(true);
-            await renderOppsummering('nn');
+            await stories.FlereForsørgereHundreProsentTermin.extend({ globals: { locale: 'nn' } }).run();
+            expect(await screen.findAllByText('Oppsummering')).toHaveLength(1);
 
             expect(screen.getByText('Frivillig spørjeundersøking')).toBeInTheDocument();
         });
@@ -406,7 +411,8 @@ describe('<OppsummeringSteg>', () => {
         it('skal ikke vise Skyra-undersøkelse for engelsk', async () => {
             lastSkyraScript();
             settSamtykke(true);
-            await renderOppsummering('en');
+            await stories.FlereForsørgereHundreProsentTermin.extend({ globals: { locale: 'en' } }).run();
+            expect(await screen.findAllByText('Summary')).toHaveLength(1);
 
             expect(screen.queryByText('Frivillig spørreundersøkelse')).not.toBeInTheDocument();
             expect(screen.queryByText('Frivillig spørjeundersøking')).not.toBeInTheDocument();

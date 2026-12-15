@@ -1,8 +1,8 @@
 import { linkTo } from '@storybook/addon-links';
-import { Meta, StoryObj } from '@storybook/react-vite';
 
 import { Tag } from '@navikt/ds-react';
 
+import preview from '../../.storybook/preview';
 import { Kolonne, RegelIdBadge, RegelkatalogSide } from './RegelkatalogSide';
 import { FAR_MEDMOR_KVOTE_REGLER, MOR_KVOTE_REGLER } from './kvotetype/kvoteRegler';
 import { Kvoteområde } from './kvotetype/types';
@@ -25,17 +25,13 @@ const Kvotetyperegler = () => (
     />
 );
 
-const meta = {
+const meta = preview.meta({
     title: 'Uttaksplan/Kvotetyperegler (dokumentasjon)',
     component: Kvotetyperegler,
     parameters: { layout: 'fullscreen' },
-} satisfies Meta<typeof Kvotetyperegler>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const AlleKvotetyperegler: Story = {};
+export const AlleKvotetyperegler = meta.story();
 
 const MOR_KVOTE_OMRÅDE: Kvoteområde = {
     id: 'morKvoter',

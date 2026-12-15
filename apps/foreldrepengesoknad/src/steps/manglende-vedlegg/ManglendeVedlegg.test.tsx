@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/FpDataContext';
@@ -19,7 +18,7 @@ const {
     MorsArbeidMedTregOpplasting,
     BareFarHarRettSøkerMorJobberMerEnn75ProsentMåIkkeDokumentereArbeid,
     KreverIngenDokumentasjonMenHarOpplastetVedlegg,
-} = composeStories(stories);
+} = stories;
 
 describe('<ManglendeVedlegg>', () => {
     it('skal lage "send inn senere" vedlegg for terminbekreftelse', async () => {
@@ -28,7 +27,7 @@ describe('<ManglendeVedlegg>', () => {
 
         await Termindatodokumentasjon.run({
             args: {
-                ...Termindatodokumentasjon.args,
+                ...Termindatodokumentasjon.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -75,7 +74,7 @@ describe('<ManglendeVedlegg>', () => {
 
         await Termindatodokumentasjon.run({
             args: {
-                ...Termindatodokumentasjon.args,
+                ...Termindatodokumentasjon.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -124,7 +123,7 @@ describe('<ManglendeVedlegg>', () => {
 
         await Omsorgsovertakelsedokumentasjon.run({
             args: {
-                ...Omsorgsovertakelsedokumentasjon.args,
+                ...Omsorgsovertakelsedokumentasjon.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -171,7 +170,7 @@ describe('<ManglendeVedlegg>', () => {
 
         await Omsorgsovertakelsedokumentasjon.run({
             args: {
-                ...Omsorgsovertakelsedokumentasjon.args,
+                ...Omsorgsovertakelsedokumentasjon.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -220,7 +219,7 @@ describe('<ManglendeVedlegg>', () => {
 
         await Aleneomsorgdokumentasjon.run({
             args: {
-                ...Aleneomsorgdokumentasjon.args,
+                ...Aleneomsorgdokumentasjon.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -267,7 +266,7 @@ describe('<ManglendeVedlegg>', () => {
 
         await Aleneomsorgdokumentasjon.run({
             args: {
-                ...Aleneomsorgdokumentasjon.args,
+                ...Aleneomsorgdokumentasjon.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -316,7 +315,7 @@ describe('<ManglendeVedlegg>', () => {
 
         await FarSøkerMorJobberMerEnn75ProsentMåIkkeDokumentereArbeid.run({
             args: {
-                ...FarSøkerMorJobberMerEnn75ProsentMåIkkeDokumentereArbeid.args,
+                ...FarSøkerMorJobberMerEnn75ProsentMåIkkeDokumentereArbeid.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -347,7 +346,7 @@ describe('<ManglendeVedlegg>', () => {
 
         await FarSøkerMorJobberMindreEnn75ProsentMåDokumentereArbeid.run({
             args: {
-                ...FarSøkerMorJobberMindreEnn75ProsentMåDokumentereArbeid.args,
+                ...FarSøkerMorJobberMindreEnn75ProsentMåDokumentereArbeid.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -376,7 +375,7 @@ describe('<ManglendeVedlegg>', () => {
 
         await MorsArbeidMedTregOpplasting.run({
             args: {
-                ...MorsArbeidMedTregOpplasting.args,
+                ...MorsArbeidMedTregOpplasting.composed.args,
                 gåTilNesteSide,
             },
         });
@@ -414,7 +413,7 @@ describe('<ManglendeVedlegg>', () => {
 
         await BareFarHarRettSøkerMorJobberMerEnn75ProsentMåIkkeDokumentereArbeid.run({
             args: {
-                ...BareFarHarRettSøkerMorJobberMerEnn75ProsentMåIkkeDokumentereArbeid.args,
+                ...BareFarHarRettSøkerMorJobberMerEnn75ProsentMåIkkeDokumentereArbeid.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },
@@ -445,7 +444,7 @@ describe('<ManglendeVedlegg>', () => {
 
         await KreverIngenDokumentasjonMenHarOpplastetVedlegg.run({
             args: {
-                ...KreverIngenDokumentasjonMenHarOpplastetVedlegg.args,
+                ...KreverIngenDokumentasjonMenHarOpplastetVedlegg.composed.args,
                 gåTilNesteSide,
                 mellomlagreSøknadOgNaviger,
             },

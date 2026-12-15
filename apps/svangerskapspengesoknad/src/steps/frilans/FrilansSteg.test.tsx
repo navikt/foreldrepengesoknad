@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/SvpDataContext';
@@ -9,12 +8,12 @@ import { FRILANS_ID } from '@navikt/fp-types';
 
 import * as stories from './FrilansSteg.stories';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 describe('<FrilansSteg>', () => {
     it('skal forhåndsutfylle startdato fra registeroppdrag', async () => {
         render(
-            <Default
+            <Default.Component
                 frilansoppdrag={[
                     {
                         arbeidsgiverId: '998877665',
@@ -34,7 +33,12 @@ describe('<FrilansSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        render(<Default gåTilNesteSide={gåTilNesteSide} mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger} />);
+        render(
+            <Default.Component
+                gåTilNesteSide={gåTilNesteSide}
+                mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger}
+            />,
+        );
 
         expect(await screen.findByText('Når startet du som frilanser?')).toBeInTheDocument();
         expect(screen.getByText('Er du fortsatt frilanser?')).toBeInTheDocument();

@@ -1,32 +1,28 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '../.storybook/preview';
 import { Kvittering } from './Kvittering';
 
-const meta = {
+const meta = preview.meta({
     component: Kvittering,
-} satisfies Meta<typeof Kvittering>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const VenterPåSvar: Story = {
+export const VenterPåSvar = meta.story({
     args: {
         forsendelseStatus: {
             status: 'PENDING',
         },
         pageTitle: 'Foreldrepengesøknad',
     },
-};
+});
 
-export const KreverGoSysHandlingGåTilMinSide: Story = {
+export const KreverGoSysHandlingGåTilMinSide = meta.story({
     args: {
         forsendelseStatus: {
             status: 'MIDLERTIDIG',
         },
         pageTitle: 'Foreldrepengesøknad',
     },
-};
-export const JournalførtGåTilInnsyn: Story = {
+});
+export const JournalførtGåTilInnsyn = meta.story({
     args: {
         forsendelseStatus: {
             status: 'ENDELIG',
@@ -34,4 +30,4 @@ export const JournalførtGåTilInnsyn: Story = {
         },
         pageTitle: 'Foreldrepengesøknad',
     },
-};
+});

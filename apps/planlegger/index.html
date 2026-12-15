@@ -3,9 +3,30 @@
     <head>
         <title>Planlegg foreldrepenger</title>
         <meta charset="utf-8" />
-        <meta name="description" content="Planlegger for foreldrepenger" />
+        <meta name="description" content="Se hvor lenge dere kan ha permisjon, hvordan dere kan dele den og omtrent hvor mye dere kan få i foreldrepenger. Du trenger ikke logge inn." />
+        <link rel="canonical" href="https://www.nav.no/foreldrepenger/planlegger" />
+        <meta property="og:type" content="website" />
+        <meta property="og:site_name" content="nav.no" />
+        <meta property="og:locale" content="nb_NO" />
+        <meta property="og:url" content="https://www.nav.no/foreldrepenger/planlegger" />
         <meta property="og:title" content="Planlegg foreldrepengene dine - nav.no" />
         <meta property="og:description" content="Svar på noen spørsmål og se hvordan din permisjon kan se ut" />
+        <link rel="describedby" type="text/markdown" href="https://www.nav.no/foreldrepenger/planlegger/llms.txt" />
+        <script type="application/ld+json">
+            {
+                "@context": "https://schema.org",
+                "@type": "WebApplication",
+                "name": "Foreldrepengeplanleggeren",
+                "alternateName": "Planlegg foreldrepenger",
+                "url": "https://www.nav.no/foreldrepenger/planlegger",
+                "description": "Navs planlegger for foreldrepenger. Svar på noen spørsmål om dere og barnet, og se hvor lenge dere kan ha permisjon, hvordan dere kan dele den og omtrent hvor mye dere kan få. Du trenger ikke logge inn.",
+                "operatingSystem": "Any",
+                "inLanguage": ["nb", "nn", "en"],
+                "isAccessibleForFree": true,
+                "offers": { "@type": "Offer", "price": "0", "priceCurrency": "NOK" },
+                "provider": { "@type": "GovernmentOrganization", "name": "Nav", "url": "https://www.nav.no" }
+            }
+        </script>
         <meta http-equiv="X-UA-Compatible" content="IE=edge" />
         <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
         <script type="text/json" id="nav:appSettings">
@@ -28,6 +49,22 @@
     </head>
     <body>
         <div id="app"></div>
+        <noscript>
+            <h1>Planlegg foreldrepenger</h1>
+            <p>
+                Foreldrepengeplanleggeren er Navs verktøy for å planlegge foreldrepenger. Svar på noen spørsmål om dere
+                og barnet, og se hvor lenge dere kan ha permisjon, hvordan dere kan dele den og omtrent hvor mye dere
+                kan få. Du trenger ikke logge inn, og Nav lagrer ikke opplysningene dine.
+            </p>
+            <p>
+                Planleggeren fungerer ikke uten JavaScript. Du finner mer informasjon om foreldrepenger på
+                <a href="https://www.nav.no/foreldrepenger">nav.no/foreldrepenger</a>.
+            </p>
+            <p>
+                KI-assistenter kan lage en lenke til en ferdig utfylt plan ved hjelp av
+                <a href="https://www.nav.no/foreldrepenger/planlegger/llms.txt">veiledningen for KI-assistenter</a>.
+            </p>
+        </noscript>
         <script type="module" src="/src/bootstrap.tsx"></script>
     </body>
 </html>

@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { screen } from '@testing-library/react';
 
 import * as stories from './InntektsmeldingPage.stories';
@@ -13,7 +12,7 @@ const {
     LasterInntektsmelding,
     InntektsmeldingLastesTregt,
     FeilVedHentingAvInntektsmelding,
-} = composeStories(stories);
+} = stories;
 
 describe('<InntektsmeldingPage>', () => {
     it('Uten Refusjon', async () => {

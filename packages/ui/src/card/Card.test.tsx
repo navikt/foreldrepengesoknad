@@ -1,13 +1,12 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 
 import * as stories from './Card.stories';
 
-const { TyperOgStorleikar, TreVisuelleKanaler, States, KlikkbartVsStatisk } = composeStories(stories);
+const { TyperOgStorleikar, TreVisuelleKanaler, States, KlikkbartVsStatisk } = stories;
 
 describe('<Card>', () => {
     it('skal vise innhald for kvar storleik (micro/small/medium/xl)', async () => {
-        render(<TyperOgStorleikar />);
+        render(<TyperOgStorleikar.Component />);
         expect(await screen.findAllByText('Mors periode')).not.toHaveLength(0);
         expect(screen.getAllByText('Fars periode').length).not.toBe(0);
         expect(screen.getAllByText('Fellesperiode').length).not.toBe(0);
@@ -15,19 +14,19 @@ describe('<Card>', () => {
     });
 
     it('skal gje tone-kanalen si eiga soft bakgrunnsfarge', async () => {
-        render(<TreVisuelleKanaler />);
+        render(<TreVisuelleKanaler.Component />);
         const berreToneKort = (await screen.findByText('Berre tone')).closest('div');
         expect(berreToneKort?.className).toContain('bg-ax-bg-accent-soft');
     });
 
     it('skal falle tilbake til nøytral styling når ingen tone er sett', async () => {
-        render(<States />);
+        render(<States.Component />);
         const ingenPlanKort = (await screen.findByText('Ingen plan')).closest('div');
         expect(ingenPlanKort?.className).toContain('bg-ax-bg-default');
     });
 
     it('skal vise state-badge uavhengig av tone, og aldri bytte ut bakgrunnen', async () => {
-        render(<States />);
+        render(<States.Component />);
         const ufullstendigBadge = await screen.findByText('Ufullstendig');
         expect(ufullstendigBadge.className).toContain('bg-ax-bg-warning-soft');
 
@@ -42,7 +41,7 @@ describe('<Card>', () => {
     });
 
     it('skal invertere til sterk bakgrunn og kontrastfarga tekst når selected er sett', async () => {
-        render(<TreVisuelleKanaler />);
+        render(<TreVisuelleKanaler.Component />);
         const valgtKort = (await screen.findByText('Tone + state + valgt')).closest('div');
         expect(valgtKort?.className).toContain('bg-ax-bg-accent-strong');
 
@@ -51,18 +50,18 @@ describe('<Card>', () => {
     });
 
     it('skal vise skravert mønster for kort som manglar dekning, utan å ha ein tone', async () => {
-        render(<States />);
+        render(<States.Component />);
         const udekketKort = (await screen.findByText('Udekket dag')).closest('div');
         expect(udekketKort?.getAttribute('style')).toContain('repeating-linear-gradient');
     });
 
     it('skal rendre ein tom sirkel-indikator for ein dag utan periode enno', async () => {
-        render(<States />);
+        render(<States.Component />);
         expect(await screen.findByText('Ingen plan')).toBeInTheDocument();
     });
 
     it('skal rendre <button> når onClick er sett, elles ein <div>', async () => {
-        render(<KlikkbartVsStatisk />);
+        render(<KlikkbartVsStatisk.Component />);
         const klikkbartKort = (await screen.findByText('Klikkbar')).closest('button');
         expect(klikkbartKort).toBeInTheDocument();
         expect(klikkbartKort?.tagName).toBe('BUTTON');

@@ -1,15 +1,14 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import dayjs from 'dayjs';
 
 import * as stories from './Frilans.stories';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 describe('<Arbeid som frilanser>', () => {
     it('skal vise feilmelding når ingenting er fylt eller huket av', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Når startet du som frilanser?')).toBeInTheDocument();
 
@@ -22,7 +21,7 @@ describe('<Arbeid som frilanser>', () => {
     it('skal ikke vise feilmelding, alt er utfylt', async () => {
         const saveOnNext = vi.fn();
 
-        render(<Default saveOnNext={saveOnNext} />);
+        render(<Default.Component saveOnNext={saveOnNext} />);
 
         expect(await screen.findByText('Når startet du som frilanser?')).toBeInTheDocument();
         expect(screen.getByText('Er du fortsatt frilanser?')).toBeInTheDocument();
@@ -45,19 +44,19 @@ describe('<Arbeid som frilanser>', () => {
     });
 
     it('skal forhåndsutfylle startdato fra registeret', async () => {
-        render(<Default forhåndsutfyltOppstart="2023-11-15" />);
+        render(<Default.Component forhåndsutfyltOppstart="2023-11-15" />);
 
         expect(await screen.findByLabelText('Når startet du som frilanser?')).toHaveValue('15.11.2023');
     });
 
     it('skal prioritere mellomlagret startdato foran registerdato', async () => {
-        render(<Default frilans={{ oppstart: '2024-02-20' }} forhåndsutfyltOppstart="2023-11-15" />);
+        render(<Default.Component frilans={{ oppstart: '2024-02-20' }} forhåndsutfyltOppstart="2023-11-15" />);
 
         expect(await screen.findByLabelText('Når startet du som frilanser?')).toHaveValue('20.02.2024');
     });
 
     it('validering av dato på feil format', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Når startet du som frilanser?')).toBeInTheDocument();
         expect(screen.getByText('Er du fortsatt frilanser?')).toBeInTheDocument();
@@ -76,7 +75,7 @@ describe('<Arbeid som frilanser>', () => {
     it('skal avslutte søknad', async () => {
         const onAvsluttOgSlett = vi.fn();
 
-        render(<Default onFortsettSenere={vi.fn()} onAvsluttOgSlett={onAvsluttOgSlett} />);
+        render(<Default.Component onFortsettSenere={vi.fn()} onAvsluttOgSlett={onAvsluttOgSlett} />);
 
         expect(await screen.findByText('Når startet du som frilanser?')).toBeInTheDocument();
 
@@ -89,7 +88,7 @@ describe('<Arbeid som frilanser>', () => {
     it('skal gå til et tidligere steg', async () => {
         const onStepChange = vi.fn();
 
-        render(<Default onStepChange={onStepChange} />);
+        render(<Default.Component onStepChange={onStepChange} />);
 
         await userEvent.click(screen.getByText('Barnet'));
 
@@ -98,7 +97,7 @@ describe('<Arbeid som frilanser>', () => {
     });
 
     it('skal vise feilmelding når sluttdato er før startdato', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Når startet du som frilanser?')).toBeInTheDocument();
 
@@ -120,7 +119,7 @@ describe('<Arbeid som frilanser>', () => {
     it('skal ikke vise feilmelding når sluttdato er lik startdato', async () => {
         const saveOnNext = vi.fn();
 
-        render(<Default saveOnNext={saveOnNext} />);
+        render(<Default.Component saveOnNext={saveOnNext} />);
 
         expect(await screen.findByText('Når startet du som frilanser?')).toBeInTheDocument();
 

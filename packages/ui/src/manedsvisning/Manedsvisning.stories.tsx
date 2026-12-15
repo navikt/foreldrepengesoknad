@@ -6,7 +6,6 @@ import {
     PencilIcon,
     TrashIcon,
 } from '@navikt/aksel-icons';
-import { Meta, StoryObj } from '@storybook/react-vite';
 import dayjs from 'dayjs';
 import { useMemo, useState } from 'react';
 
@@ -25,17 +24,15 @@ import {
     VStack,
 } from '@navikt/ds-react';
 
+import preview from '../../.storybook/preview';
 import { Manedsvisning } from './Manedsvisning';
 import { ManedsvisningHendelse } from './types/ManedsvisningHendelse';
 import { ManedsvisningPeriode, ManedsvisningPeriodeType } from './types/ManedsvisningPeriode';
 
-const meta = {
+const meta = preview.meta({
     title: 'Manedsvisning',
     component: Manedsvisning,
-} satisfies Meta<typeof Manedsvisning>;
-export default meta;
-
-type Story = StoryObj<typeof meta>;
+});
 
 // ---------------------------------------------------------------------------
 // Mock-data — same scenario som i konseptskissa (mai 2026)
@@ -65,7 +62,7 @@ const HENDELSER_MAI_2026: ManedsvisningHendelse[] = [
     },
 ];
 
-export const Standard: Story = {
+export const Standard = meta.story({
     args: {
         year: 2026,
         month: 4,
@@ -74,30 +71,30 @@ export const Standard: Story = {
         showWeekNumbers: true,
         hideWeekend: false,
     },
-};
+});
 
-export const UtenUkenummer: Story = {
+export const UtenUkenummer = meta.story({
     args: {
-        ...Standard.args,
+        ...Standard.input.args,
         showWeekNumbers: false,
     },
-};
+});
 
-export const HelgSkjult: Story = {
+export const HelgSkjult = meta.story({
     args: {
-        ...Standard.args,
+        ...Standard.input.args,
         hideWeekend: true,
     },
-};
+});
 
-export const TomMåned: Story = {
+export const TomMåned = meta.story({
     args: {
         year: 2026,
         month: 5,
         periods: [],
         hendelser: [],
     },
-};
+});
 
 // ---------------------------------------------------------------------------
 // Interaktiv demo
@@ -374,10 +371,10 @@ const InteraktivDemo = () => {
     );
 };
 
-export const Interaktiv: Story = {
-    args: Standard.args,
+export const Interaktiv = meta.story({
+    args: Standard.input.args,
     render: () => <InteraktivDemo />,
-};
+});
 
 // ---------------------------------------------------------------------------
 // Dokumentasjon av designutfordringane, henta frå notatfeltet i konseptskissa
@@ -385,8 +382,8 @@ export const Interaktiv: Story = {
 // med her fordi det forklarer designvala som er gjort i Manedsvisning.
 // ---------------------------------------------------------------------------
 
-export const OmDesignet: Story = {
-    args: Standard.args,
+export const OmDesignet = meta.story({
+    args: Standard.input.args,
     render: () => (
         <VStack gap="space-16" maxWidth="640px">
             <Heading size="small" level="2">
@@ -423,4 +420,4 @@ export const OmDesignet: Story = {
             </List>
         </VStack>
     ),
-};
+});

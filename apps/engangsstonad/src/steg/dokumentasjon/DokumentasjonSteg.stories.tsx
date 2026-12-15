@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { Action, ContextDataType, EsDataContext } from 'appData/EsDataContext';
 import { Path } from 'appData/paths';
 import { API_URLS } from 'appData/queries';
@@ -9,6 +8,7 @@ import { action } from 'storybook/actions';
 
 import { BarnDto } from '@navikt/fp-types';
 
+import preview from '../../../.storybook/preview';
 import { DokumentasjonSteg } from './DokumentasjonSteg';
 
 const promiseAction = () => (): Promise<void> => {
@@ -22,7 +22,7 @@ type StoryArgs = {
     path: Path;
 } & ComponentProps<typeof DokumentasjonSteg>;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steg/DokumentasjonSteg',
     component: DokumentasjonSteg,
     render: ({ gåTilNesteSide = action('button-click'), mellomlagreOgNaviger, omBarnet, path }) => {
@@ -39,12 +39,9 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Terminbekreftelse: Story = {
+export const Terminbekreftelse = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(
@@ -66,9 +63,9 @@ export const Terminbekreftelse: Story = {
         },
         mellomlagreOgNaviger: promiseAction(),
     },
-};
+});
 
-export const Adopsjonsbekreftelse: Story = {
+export const Adopsjonsbekreftelse = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(
@@ -92,9 +89,9 @@ export const Adopsjonsbekreftelse: Story = {
         },
         mellomlagreOgNaviger: promiseAction(),
     },
-};
+});
 
-export const FeilerOpplastinger: Story = {
+export const FeilerOpplastinger = meta.story({
     beforeEach({ msw }) {
         msw.use(http.post(API_URLS.sendVedlegg, () => new HttpResponse(null, { status: 400 })));
     },
@@ -110,4 +107,4 @@ export const FeilerOpplastinger: Story = {
         },
         mellomlagreOgNaviger: promiseAction(),
     },
-};
+});

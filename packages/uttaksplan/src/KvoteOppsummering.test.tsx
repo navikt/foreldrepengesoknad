@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event/dist/cjs/setup/index.js';
 import { describe, expect, it } from 'vitest';
@@ -21,11 +20,11 @@ const {
     BeggeRettMedFriUtsettelseAnnenPart,
     BeggeRettMedFriUtsettelseUtenTrekkerDager,
     BHFRMedAvslåttePerioder,
-} = composeStories(stories);
+} = stories;
 
 describe('<KvoteOppsummering >', () => {
-    it('<BeggeRettMorLedigeDager >', () => {
-        render(<BeggeRettMorLedigeDager />);
+    it('<BeggeRettMorLedigeDager.Component >', () => {
+        render(<BeggeRettMorLedigeDager.Component />);
 
         expect(screen.getByText('Det er 17 uker og 1 dag igjen som kan legges til i planen')).toBeInTheDocument();
         expect(
@@ -47,8 +46,8 @@ describe('<KvoteOppsummering >', () => {
         ).toBeInTheDocument();
     });
 
-    it('<AleneomsorgMorLedigeDager >', () => {
-        render(<AleneomsorgMorLedigeDager />);
+    it('<AleneomsorgMorLedigeDager.Component >', () => {
+        render(<AleneomsorgMorLedigeDager.Component />);
 
         expect(
             screen.queryByText('Espen må sende søknad selv for å bruke sine uker med foreldrepenger.'),
@@ -60,22 +59,22 @@ describe('<KvoteOppsummering >', () => {
         ).toBeInTheDocument();
     });
 
-    it('<BeggeRettMorAlleDagerBrukt >', () => {
-        render(<BeggeRettMorAlleDagerBrukt />);
+    it('<BeggeRettMorAlleDagerBrukt.Component >', () => {
+        render(<BeggeRettMorAlleDagerBrukt.Component />);
 
         expect(screen.getByText('Alle dager er lagt inn i planen')).toBeInTheDocument();
         expect(
             screen.getByText('16 uker av fellesperioden, 18 uker til Helga og 15 uker til Espen er lagt til i planen.'),
         ).toBeInTheDocument();
     });
-    it('<EnRettFarAlleDagerBrukt >', () => {
-        render(<EnRettFarAlleDagerBrukt />);
+    it('<EnRettFarAlleDagerBrukt.Component >', () => {
+        render(<EnRettFarAlleDagerBrukt.Component />);
 
         expect(screen.getByText('Alle dager er lagt inn i planen')).toBeInTheDocument();
         expect(screen.getByText('Du har lagt til 40 uker i planen.')).toBeInTheDocument();
     });
-    it('<EnRettFarLedigeDager >', async () => {
-        render(<EnRettFarLedigeDager />);
+    it('<EnRettFarLedigeDager.Component >', async () => {
+        render(<EnRettFarLedigeDager.Component />);
 
         expect(screen.getByText('2 uker ligger ikke i planen.')).toBeInTheDocument();
         expect(
@@ -90,21 +89,21 @@ describe('<KvoteOppsummering >', () => {
         expect(screen.getByText('9 uker er lagt til, 1 uke gjenstår')).toBeInTheDocument();
         expect(screen.getByText('29 uker er lagt til, 1 uke gjenstår')).toBeInTheDocument();
     });
-    it('<AleneomsorgFarForMangeDager >', () => {
-        render(<AleneomsorgFarForMangeDager />);
+    it('<AleneomsorgFarForMangeDager.Component >', () => {
+        render(<AleneomsorgFarForMangeDager.Component />);
 
         expect(screen.getByText('Det er lagt til 4 uker og 4 dager for mye')).toBeInTheDocument();
         expect(screen.getByText('Du har lagt til 4 uker og 4 dager for mye i planen.')).toBeInTheDocument();
     });
 
-    it('<BeggeRettMorForMangeDagerBrukt >', () => {
-        render(<BeggeRettMorForMangeDagerBrukt />);
+    it('<BeggeRettMorForMangeDagerBrukt.Component >', () => {
+        render(<BeggeRettMorForMangeDagerBrukt.Component />);
 
         expect(screen.getByText('Det er lagt til 2 uker og 2 dager for mye')).toBeInTheDocument();
     });
 
     it('<MorOgMedmorBeggeRettMorIngenDagerBrukt - Medmors kvote skal være "Medmorkvote" >', async () => {
-        render(<BeggeRettMorOgMedmorMorIngenDagerBrukt />);
+        render(<BeggeRettMorOgMedmorMorIngenDagerBrukt.Component />);
         expect(screen.getByText('Det er 49 uker igjen som kan legges til i planen')).toBeInTheDocument();
 
         const expandButton = screen.getByRole('button', { expanded: false });
@@ -114,8 +113,8 @@ describe('<KvoteOppsummering >', () => {
         expect(screen.queryByText('Fedrekvote')).not.toBeInTheDocument();
     });
 
-    it('<BeggeRettMorIngenDagerBrukt - Fars kvote skal være "Fedrekvote" >', async () => {
-        render(<BeggeRettMorIngenDagerBrukt />);
+    it('<BeggeRettMorIngenDagerBrukt.Component - Fars kvote skal være "Fedrekvote" >', async () => {
+        render(<BeggeRettMorIngenDagerBrukt.Component />);
         expect(screen.getByText('Det er 49 uker igjen som kan legges til i planen')).toBeInTheDocument();
 
         const expandButton = screen.getByRole('button', { expanded: false });
@@ -124,8 +123,8 @@ describe('<KvoteOppsummering >', () => {
         expect(screen.queryByText('Medmorkvote')).not.toBeInTheDocument();
     });
 
-    it('<BeggeRettFarOgFarIngenDagerBrukt - skal vise genitivnavn for begge kvoter >', async () => {
-        render(<BeggeRettFarOgFarIngenDagerBrukt />);
+    it('<BeggeRettFarOgFarIngenDagerBrukt.Component - skal vise genitivnavn for begge kvoter >', async () => {
+        render(<BeggeRettFarOgFarIngenDagerBrukt.Component />);
         expect(screen.getByText('Det er 49 uker igjen som kan legges til i planen')).toBeInTheDocument();
 
         const expandButton = screen.getByRole('button', { expanded: false });
@@ -137,8 +136,8 @@ describe('<KvoteOppsummering >', () => {
         expect(screen.queryByText('Fedrekvote')).not.toBeInTheDocument();
     });
 
-    it('<MorHarPrematuruker - 8 uker og 3 dager av fellesperioden skal være brukt opp av pleiepenger >', async () => {
-        render(<MorHarPrematuruker />);
+    it('<MorHarPrematuruker.Component - 8 uker og 3 dager av fellesperioden skal være brukt opp av pleiepenger >', async () => {
+        render(<MorHarPrematuruker.Component />);
         expect(screen.getByText('Det er 43 uker og 3 dager igjen som kan legges til i planen')).toBeInTheDocument();
 
         const expandButton = screen.getByRole('button', { expanded: false });
@@ -152,8 +151,8 @@ describe('<KvoteOppsummering >', () => {
         expect(screen.queryByText('Medmorkvote')).not.toBeInTheDocument();
     });
 
-    it('<BeggeRettMangeOvertrukneDagerMedOverføringsÅrsak - Skal vise kvote istedetfor navn ved overtrukket dager med overføringsårsak >', () => {
-        render(<BeggeRettMangeOvertrukneDagerMedOverføringsÅrsak />);
+    it('<BeggeRettMangeOvertrukneDagerMedOverføringsÅrsak.Component - Skal vise kvote istedetfor navn ved overtrukket dager med overføringsårsak >', () => {
+        render(<BeggeRettMangeOvertrukneDagerMedOverføringsÅrsak.Component />);
 
         expect(
             screen.getByText(
@@ -163,8 +162,8 @@ describe('<KvoteOppsummering >', () => {
         ).toBeInTheDocument();
     });
 
-    it('<BHFRMedAvslåttePerioder - Skal trekke avslåtte perioder for BHFR >', async () => {
-        render(<BHFRMedAvslåttePerioder />);
+    it('<BHFRMedAvslåttePerioder.Component - Skal trekke avslåtte perioder for BHFR >', async () => {
+        render(<BHFRMedAvslåttePerioder.Component />);
 
         expect(screen.getByText('21 uker og 4 dager ligger ikke i planen.')).toBeInTheDocument();
 
@@ -175,7 +174,7 @@ describe('<KvoteOppsummering >', () => {
     });
 
     it('TFP-6964: Fri utsettelse frå annen part (pleiepenger) skal ikkje teljast som brukte dagar', async () => {
-        render(<BeggeRettMedFriUtsettelseAnnenPart />);
+        render(<BeggeRettMedFriUtsettelseAnnenPart.Component />);
 
         // Utan fixen ville dette vist "for mange dager" fordi fri utsettelse-perioden vart telt
         expect(screen.queryByText(/for mye/)).not.toBeInTheDocument();
@@ -188,7 +187,7 @@ describe('<KvoteOppsummering >', () => {
     });
 
     it('TFP-6964: Fri utsettelse utan trekkerDager-flagg skal heller ikkje teljast', async () => {
-        render(<BeggeRettMedFriUtsettelseUtenTrekkerDager />);
+        render(<BeggeRettMedFriUtsettelseUtenTrekkerDager.Component />);
 
         // Sjølv om trekkerDager er undefined, skal utsettelseperiodar ikkje teljast
         expect(screen.queryByText(/for mye/)).not.toBeInTheDocument();

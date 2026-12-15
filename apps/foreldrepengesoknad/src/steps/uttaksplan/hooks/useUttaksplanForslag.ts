@@ -209,6 +209,9 @@ const fordelPerioderEtterSøkerrolle = (perioder: UttakPeriodeDto[], søkersRoll
         return periode;
     });
 
+const beholdSøkersPerioder = (perioder: UttakPeriodeDto[]): UttakPeriodeDto[] =>
+    perioder.filter((periode) => periode.søker !== undefined).map(({ annenPart: _annenPart, ...periode }) => periode);
+
 const getBareFarMedmorHarRett = (rolle: Søkerrolle, annenForelder: AnnenForelder): boolean =>
     rolle !== 'mor' &&
     isAnnenForelderOppgitt(annenForelder) &&
@@ -344,16 +347,25 @@ export const useUttaksplanForslag = (
                 : stønadskvoter;
         if (erSøkerFarEllerMedmor) {
             const ønskerUttakEtterMor = fordeling.oppstartAvForeldrepengerValg === OppstartValg.IKKE_VED_FØDSEL;
-            return lagDeltUttakForFarMedmor(
-                Uttaksdagen.denneEllerNeste(familiehendelsedato).getDato(),
+            const helgejustertFamDato = Uttaksdagen.denneEllerNeste(familiehendelsedato).getDato();
+            const forslag = lagDeltUttakForFarMedmor(
+                helgejustertFamDato,
                 stønadskvoterForForslag,
                 oppstartsdato,
                 ønskerUttakEtterMor,
                 førFødsel ? fordelPerioderEtterSøkerrolle(førFødsel.perioder, 'FAR_MEDMOR') : undefined,
             );
+            if (erEndringssøknad) {
+                return forslag;
+            }
+            const erUttakVedFødsel =
+                søkersituasjon.situasjon === 'fødsel' && !ønskerUttakEtterMor && oppstartsdato === helgejustertFamDato;
+            return erUttakVedFødsel
+                ? forslag.filter((periode) => periode.søker !== undefined)
+                : beholdSøkersPerioder(forslag);
         }
 
-        return lagDeltUttakForMor({
+        const forslag = lagDeltUttakForMor({
             familiehendelsedato,
             stønadskvoter,
             stønadskvoterForForslag,
@@ -361,6 +373,7 @@ export const useUttaksplanForslag = (
             fordeling,
             førFødsel,
         });
+        return erEndringssøknad ? forslag : beholdSøkersPerioder(forslag);
     }
 
     const erFarOgFar = getErFarOgFar(søkersituasjon.rolle, annenForelder);

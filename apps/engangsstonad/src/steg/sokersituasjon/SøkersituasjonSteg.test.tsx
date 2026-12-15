@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/EsDataContext';
@@ -6,14 +5,14 @@ import { Path } from 'appData/paths';
 
 import * as stories from './SøkersituasjonSteg.stories';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 describe('<SøkersituasjonSteg>', () => {
     it('skal validere valg og så gå videre til neste steg', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreOgNaviger = vi.fn();
 
-        render(<Default gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={mellomlagreOgNaviger} />);
+        render(<Default.Component gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={mellomlagreOgNaviger} />);
         expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
 
         expect(screen.getAllByText('Din situasjon')).toHaveLength(2);
@@ -51,7 +50,7 @@ describe('<SøkersituasjonSteg>', () => {
         const gåTilNesteSide = vi.fn();
 
         render(
-            <Default
+            <Default.Component
                 søkersituasjon={{ situasjon: 'fødsel' }}
                 omBarnet={{ type: 'termin', antallBarn: 1, termindato: '2026-12-01' }}
                 dokumentasjon={{ terminbekreftelsedato: '2026-10-01', vedlegg: [] }}
@@ -80,7 +79,7 @@ describe('<SøkersituasjonSteg>', () => {
         const gåTilNesteSide = vi.fn();
 
         render(
-            <Default
+            <Default.Component
                 søkersituasjon={{ situasjon: 'fødsel' }}
                 omBarnet={{ type: 'termin', antallBarn: 1, termindato: '2026-12-01' }}
                 dokumentasjon={{ terminbekreftelsedato: '2026-10-01', vedlegg: [] }}
@@ -114,7 +113,7 @@ describe('<SøkersituasjonSteg>', () => {
         const gåTilNesteSide = vi.fn();
 
         render(
-            <Default
+            <Default.Component
                 søkersituasjon={{ situasjon: 'fødsel' }}
                 omBarnet={{ type: 'termin', antallBarn: 1, termindato: '2026-12-01' }}
                 dokumentasjon={{ terminbekreftelsedato: '2026-10-01', vedlegg: [] }}

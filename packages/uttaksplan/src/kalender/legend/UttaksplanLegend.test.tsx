@@ -1,14 +1,13 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import * as stories from './UttaksplanLegend.stories';
 
-const { VisAlleMedTekst, VisAlleUtenTekst } = composeStories(stories);
+const { VisAlleMedTekst, VisAlleUtenTekst } = stories;
 
 describe('<UttaksplanLegend>', () => {
     it('skal kunne åpne og lukke fargeforklaringen med tastatur', async () => {
-        render(<VisAlleUtenTekst />);
+        render(<VisAlleUtenTekst.Component />);
 
         expect(screen.queryByText('Hva fargene betyr')).not.toBeInTheDocument();
 
@@ -30,14 +29,14 @@ describe('<UttaksplanLegend>', () => {
     });
 
     it('skal skjule ikke-klikkbare fargebokser uten tekst for skjermleser og ikke vise dem som deaktiverte knapper', () => {
-        render(<VisAlleUtenTekst />);
+        render(<VisAlleUtenTekst.Component />);
 
         expect(screen.getAllByRole('button')).toHaveLength(1);
         expect(screen.queryByText('Helg')).not.toBeInTheDocument();
     });
 
     it('skal vise valgt tilstand med aria-pressed på klikkbare forklaringer', async () => {
-        render(<VisAlleMedTekst />);
+        render(<VisAlleMedTekst.Component />);
 
         const [førsteKlikkbare] = screen.getAllByRole('button', { pressed: false });
         expect(førsteKlikkbare).toBeDefined();

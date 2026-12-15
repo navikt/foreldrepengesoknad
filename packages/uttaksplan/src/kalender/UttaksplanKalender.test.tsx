@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import dayjs from 'dayjs';
@@ -19,6 +18,7 @@ const {
     MorOverførerFarsKvote,
     SamtidigUttak,
     MorSøkerOgFarHarEøsPeriode,
+    FarSøkerOgMorHarEøsPeriode,
     MarkerPeriodeNårFarHarFellesperiodeOgMorsAktivitetMåFyllesUt,
     MarkerFødselsdatoNårGraderingsaktivitetMangler,
     MarkerPeriodeNårGraderingsaktivitetMangler,
@@ -32,12 +32,12 @@ const {
     KunFarHarRettOgHarPauseperiode,
     SkalViseAvslåttPeriodeKorrekt,
     SkalIkkeMarkereAvslåttePerioderMedVarselOmMorsAktivitet,
-} = composeStories(stories);
+} = stories;
 
 const historiskKalenderArgs = {
     erEndringssøknad: true,
     barn: { type: BarnType.FØDT as const, fødselsdatoer: ['2026-06-01'], antallBarn: 1 },
-    perioder: stories.MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.args.perioder
+    perioder: stories.MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.composed.args.perioder
         .filter((periode) => periode.fom >= '2024-05-31')
         .map((periode) => ({
             ...periode,
@@ -57,7 +57,7 @@ describe('UttaksplanKalender', () => {
 
     it('skal ikke vise samtidig uttak der bare søker har samtidigUttak etter at annen part har fjernet sin del', () => {
         render(
-            <MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering
+            <MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component
                 perioder={[
                     {
                         fom: '2024-04-04',
@@ -88,7 +88,7 @@ describe('UttaksplanKalender', () => {
 
     it('skal vise 100 % for forelderen uten samtidigUttak, uten å forhåndsfylle prosenten i skjemaet', async () => {
         render(
-            <MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering
+            <MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component
                 perioder={[
                     {
                         fom: '2024-04-04',
@@ -120,7 +120,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal lese opp valgte dager og fortelle at Tab går til endringspanelet', async () => {
-        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering />);
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component />);
 
         const april = screen.getByTestId('year:2024;month:3');
         await userEvent.click(within(april).getByTestId('day:10;dayColor:BLUE'));
@@ -140,7 +140,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal beholde periodeteksten og sette aria-selected på valgte dager', async () => {
-        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering />);
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component />);
 
         const april = screen.getByRole('grid', { name: 'April 2024' });
         expect(april).toHaveAttribute('aria-multiselectable', 'true');
@@ -160,7 +160,7 @@ describe('UttaksplanKalender', () => {
 
     it('skal vise medmorkvote for medmor som annen part i samtidig uttak', async () => {
         render(
-            <MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering
+            <MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component
                 foreldreInfo={{
                     rettighetType: 'BEGGE_RETT',
                     søker: 'MOR',
@@ -193,7 +193,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal vise riktige labels og farger på periodene i kalender med gradering, samtidig uttak og tapte dager', () => {
-        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering />);
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component />);
 
         expect(screen.getByText('Din periode')).toBeInTheDocument();
         expect(screen.getByText('Fødsel')).toBeInTheDocument();
@@ -238,7 +238,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('Skal vise ha tapte dager i perioden 6 uker etter fam-dato frem til ferie', () => {
-        render(<FarSøkerMedTapteDagerOgFerie />);
+        render(<FarSøkerMedTapteDagerOgFerie.Component />);
         expect(screen.getByText('Din periode')).toBeInTheDocument();
         expect(screen.getByText('Fødsel')).toBeInTheDocument();
         expect(screen.getByText('Dager du kan miste')).toBeInTheDocument();
@@ -251,7 +251,7 @@ describe('UttaksplanKalender', () => {
         expect(within(juli).getByTestId('day:29;dayColor:BLUEOUTLINE')).toBeInTheDocument();
     });
     it('Skal ikke vise utsettelsegrunn i label når en har flere typer utsettelser i planen', () => {
-        render(<MorSøkerMedFlereUtsettelser />);
+        render(<MorSøkerMedFlereUtsettelser.Component />);
         expect(screen.getByText('Din periode')).toBeInTheDocument();
         expect(screen.getByText('Fødsel')).toBeInTheDocument();
         expect(screen.getByText('Ferie')).toBeInTheDocument();
@@ -269,7 +269,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal markere en periode som ikke overlapper med eksisterende perioder', async () => {
-        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering />);
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component />);
 
         const mars = screen.getByTestId('year:2024;month:2');
 
@@ -303,7 +303,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal velge enkeltperioder', async () => {
-        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering />);
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component />);
 
         const mars = screen.getByTestId('year:2024;month:2');
         await userEvent.click(within(mars).getByText('28'));
@@ -331,7 +331,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal markere en periode som overlapper med eksisterende perioder', async () => {
-        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering />);
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component />);
 
         const mars = screen.getByTestId('year:2024;month:2');
         const mai = screen.getByTestId('year:2024;month:4');
@@ -371,7 +371,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal vise infomelding når en velger dag før fødselsdato', async () => {
-        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering />);
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component />);
 
         const mars = screen.getByTestId('year:2024;month:2');
 
@@ -387,7 +387,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal vise infomelding når en velger dag i de første 6 ukene etter fødselsdato', async () => {
-        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering />);
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component />);
 
         const april = screen.getByTestId('year:2024;month:3');
 
@@ -403,7 +403,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal vise infomelding når valg av dager krysser familiehendelsedato', async () => {
-        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering />);
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component />);
 
         const mars = screen.getByTestId('year:2024;month:2');
         const april = screen.getByTestId('year:2024;month:3');
@@ -424,7 +424,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal vise endre-knapp og preutfylte felter når en velger en del av en eksisterende periode', async () => {
-        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering />);
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component />);
 
         const april = screen.getByTestId('year:2024;month:3');
 
@@ -446,7 +446,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal slette foreldrepenger før fødsel og fremdeles beholde markering for dagene etter fødsel', async () => {
-        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering />);
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component />);
 
         const mars = screen.getByTestId('year:2024;month:2');
         const april = screen.getByTestId('year:2024;month:3');
@@ -471,7 +471,7 @@ describe('UttaksplanKalender', () => {
     it('skal be om bekreftelse før historisk sletting og beholde utvalget når brukeren avbryter', async () => {
         vi.setSystemTime(new Date('2026-10-16T12:00:00.000Z'));
         render(
-            <MorAvslåttPeriodeUtenTapteDager
+            <MorAvslåttPeriodeUtenTapteDager.Component
                 barn={{ type: BarnType.FØDT, fødselsdatoer: ['2026-06-01'], antallBarn: 1 }}
                 perioder={[
                     {
@@ -512,7 +512,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal vise flere måneder i starten av kalender', async () => {
-        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering />);
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component />);
 
         const mars = screen.getByTestId('year:2024;month:2');
         await userEvent.click(within(mars).getByTestId('day:18;dayColor:BLUE'));
@@ -533,7 +533,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal ikke kunne legge til flere måneder på starten når en allerede viser maks antall måneder', async () => {
-        render(<HarPeriode11UkerFørFamiliehendelseDato />);
+        render(<HarPeriode11UkerFørFamiliehendelseDato.Component />);
 
         const juli = screen.getByTestId('year:2024;month:6');
 
@@ -548,7 +548,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal legge til nye måneder på slutten helt til maks antall måneder er nådd', async () => {
-        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering />);
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component />);
 
         const juli = screen.getByTestId('year:2024;month:6');
 
@@ -628,7 +628,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal vise perioder med aktivitetsfri kvote', async () => {
-        render(<VisFarsAktivitetsfriKvote />);
+        render(<VisFarsAktivitetsfriKvote.Component />);
 
         const juni = screen.getByTestId('year:2024;month:5');
 
@@ -642,7 +642,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal legge til samtidig uttak, så fjerne det igjen', async () => {
-        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering />);
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component />);
 
         const juni = screen.getByTestId('year:2024;month:5');
 
@@ -709,7 +709,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('mor vil overføre fars kvote', async () => {
-        render(<MorOverførerFarsKvote />);
+        render(<MorOverførerFarsKvote.Component />);
 
         const september = screen.getByTestId('year:2026;month:8');
 
@@ -735,6 +735,7 @@ describe('UttaksplanKalender', () => {
         ).toBeInTheDocument();
 
         await userEvent.click(screen.getByText('Far er innlagt på sykehus eller annen helseinstitusjon'));
+        await userEvent.click(screen.getByRole('radio', { name: 'Nei' }));
 
         await userEvent.click(screen.getByText('Fortsett'));
 
@@ -749,7 +750,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal vise advarsel om at en mister dager om en velger å gradere i treukersperioden før fødsel som mor', async () => {
-        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering />);
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component />);
 
         const mars = screen.getByTestId('year:2024;month:2');
 
@@ -779,7 +780,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal vise advarsel om at en mister dager om en velger å gradere i seksukersperioden etter fødsel som mor', async () => {
-        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering />);
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component />);
 
         const mai = screen.getByTestId('year:2024;month:4');
 
@@ -815,7 +816,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal kunne legge inn eget uttak i en periode der annen part har EØS-uttak, med advarsel om avslag', async () => {
-        render(<MorSøkerOgFarHarEøsPeriode />);
+        render(<MorSøkerOgFarHarEøsPeriode.Component />);
 
         const juli = screen.getByTestId('year:2024;month:6');
 
@@ -837,7 +838,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('mor og far tar samtidig uttak - far fellesperiode med 100 % samtidig uttak skal trigge aktivitetskrav', async () => {
-        render(<SamtidigUttak />);
+        render(<SamtidigUttak.Component />);
 
         const september = screen.getByTestId('year:2026;month:8');
 
@@ -892,9 +893,9 @@ describe('UttaksplanKalender', () => {
 
     it('mor og far tar samtidig uttak - lagret ARBEID som mors aktivitet må velges på nytt ved endring', async () => {
         render(
-            <SamtidigUttak
+            <SamtidigUttak.Component
                 perioder={[
-                    ...SamtidigUttak.args.perioder!.slice(0, 3),
+                    ...SamtidigUttak.composed.args.perioder.slice(0, 3),
                     {
                         fom: '2026-08-26',
                         tom: '2026-09-04',
@@ -931,7 +932,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('mor og far tar samtidig uttak - mindre enn 100 % samtidig uttak skal trigge krav om gradering', async () => {
-        render(<SamtidigUttak />);
+        render(<SamtidigUttak.Component />);
 
         const september = screen.getByTestId('year:2026;month:8');
 
@@ -995,7 +996,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('mor og far tar samtidig uttak - dersom kombinert uttak er mer enn 100 % skal man ikke kunne ta mer enn 50 % fellesperiode', async () => {
-        render(<SamtidigUttak />);
+        render(<SamtidigUttak.Component />);
 
         const september = screen.getByTestId('year:2026;month:8');
 
@@ -1066,7 +1067,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('mor og far tar samtidig uttak - fedrekvote + mødrekvote kan ikke være mer enn 100 % til sammen', async () => {
-        render(<SamtidigUttak />);
+        render(<SamtidigUttak.Component />);
 
         const september = screen.getByTestId('year:2026;month:8');
 
@@ -1116,8 +1117,52 @@ describe('UttaksplanKalender', () => {
         expect(within(september).getByTestId('day:7;dayColor:LIGHTGREENBLUE')).toBeInTheDocument();
     });
 
+    it('skal lese opp at mors aktivitet mangler på dager med varselikon', async () => {
+        render(<MarkerPeriodeNårFarHarFellesperiodeOgMorsAktivitetMåFyllesUt.Component />);
+
+        const juli = await screen.findByTestId('year:2024;month:6');
+
+        expect(within(juli).getByTestId('day:3;dayColor:GREEN;with-icon')).toHaveAccessibleName(
+            expect.stringContaining('Du må fylle ut informasjon om mors aktivitet i denne perioden'),
+        );
+    });
+
+    it('skal lese opp at arbeidsgiver mangler, også på fødselsdatoen med varsel i hjørnet', async () => {
+        render(<MarkerFødselsdatoNårGraderingsaktivitetMangler.Component />);
+
+        const januar = await screen.findByTestId('year:2027;month:0');
+        const varseltekst = 'Du må velge hvor du skal jobbe samtidig som du har foreldrepenger i denne perioden';
+
+        expect(
+            within(januar).getByTestId('day:6;dayColor:GREENSTRIPED;with-icon;with-corner-icon'),
+        ).toHaveAccessibleName(expect.stringContaining(varseltekst));
+        expect(within(januar).getByTestId('day:7;dayColor:GREENSTRIPED;with-icon')).toHaveAccessibleName(
+            expect.stringContaining(varseltekst),
+        );
+    });
+
+    it('skal lese opp mor som eier av EØS-perioden når far søker', () => {
+        render(<FarSøkerOgMorHarEøsPeriode.Component />);
+
+        const april = screen.getByTestId('year:2024;month:3');
+        const eøsDag = within(april).getByTestId('day:10', { exact: false });
+
+        expect(eøsDag).toHaveAccessibleName(expect.stringContaining('Perioden til Hanne.'));
+        expect(eøsDag).not.toHaveAccessibleName(expect.stringContaining('Hans'));
+    });
+
+    it('skal lese opp far som den som kan miste tapte dager når far søker', () => {
+        render(<FarSøkerMedTapteDagerOgFerie.Component />);
+
+        const juli = screen.getByTestId('year:2021;month:6');
+
+        expect(within(juli).getByTestId('day:12;dayColor:BLACK')).toHaveAccessibleName(
+            expect.stringContaining('Dager Hans kan miste'),
+        );
+    });
+
     it('skal vise meldinger om at en må fylle ut mors aktivitet når en har stjernemerkede perioder', async () => {
-        render(<MarkerPeriodeNårFarHarFellesperiodeOgMorsAktivitetMåFyllesUt />);
+        render(<MarkerPeriodeNårFarHarFellesperiodeOgMorsAktivitetMåFyllesUt.Component />);
 
         expect(
             await screen.findByText('Du må fylle ut informasjon om mors aktivitet i de markerte periodene'),
@@ -1148,7 +1193,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal vise melding om at gradering manglar arbeidsgiver når plan kjem frå planleggar', async () => {
-        render(<MarkerPeriodeNårGraderingsaktivitetMangler />);
+        render(<MarkerPeriodeNårGraderingsaktivitetMangler.Component />);
 
         expect(
             await screen.findByText(
@@ -1158,7 +1203,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal vise varseltrekant på fødselsdatoen når den ligger i en periode der gradering mangler arbeidsgiver', async () => {
-        render(<MarkerFødselsdatoNårGraderingsaktivitetMangler />);
+        render(<MarkerFødselsdatoNårGraderingsaktivitetMangler.Component />);
 
         const januar = await screen.findByTestId('year:2027;month:0');
 
@@ -1175,7 +1220,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal ikke som far kunne overskrive en dag i perioden to->tre uker før fødselsdato', async () => {
-        render(<FarSøkerEtterAtMorHarSøkt />);
+        render(<FarSøkerEtterAtMorHarSøkt.Component />);
 
         const mars = screen.getByTestId('year:2024;month:2');
 
@@ -1193,7 +1238,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal kunne legge til sin egen periode over perioden til annen part', async () => {
-        render(<FarSøkerEtterAtMorHarSøkt />);
+        render(<FarSøkerEtterAtMorHarSøkt.Component />);
 
         const mars = screen.getByTestId('year:2024;month:2');
 
@@ -1209,7 +1254,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal ikke kunne slette periodene til annen part', async () => {
-        render(<FarSøkerEtterAtMorHarSøkt />);
+        render(<FarSøkerEtterAtMorHarSøkt.Component />);
 
         const mars = screen.getByTestId('year:2024;month:2');
 
@@ -1225,7 +1270,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal automatisk få opp mor sin gradering når far velger BEGGE etter å ha trykket på mors periode', async () => {
-        render(<FarSøkerEtterAtMorHarSøkt />);
+        render(<FarSøkerEtterAtMorHarSøkt.Component />);
 
         const juni = screen.getByTestId('year:2024;month:5');
 
@@ -1274,7 +1319,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('dersom far/medmor tar ut fedrekvoten i perioden rundt fødsel forbeholdt mor må han laste opp dokumentasjon', async () => {
-        render(<FarsUttakMorForSyk />);
+        render(<FarsUttakMorForSyk.Component />);
 
         const februar = screen.getByTestId('year:2026;month:1');
 
@@ -1306,7 +1351,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal kunne velge å forskyve periodene ved innlegging av ferie', async () => {
-        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering />);
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component />);
 
         const juni = screen.getByTestId('year:2024;month:5');
 
@@ -1331,7 +1376,7 @@ describe('UttaksplanKalender', () => {
 
     it.each([true, false])('skal bekrefte historisk ferie med bevart forskyvningsvalg (%s)', async (skalForskyve) => {
         vi.setSystemTime(new Date('2026-10-16T12:00:00.000Z'));
-        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering {...historiskKalenderArgs} />);
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component {...historiskKalenderArgs} />);
 
         const juni = screen.getByTestId('year:2026;month:8');
         await userEvent.click(within(juni).getByTestId('day:7;dayColor:BLUE'));
@@ -1373,7 +1418,10 @@ describe('UttaksplanKalender', () => {
                 },
             ];
             render(
-                <MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering {...historiskKalenderArgs} perioder={perioder} />,
+                <MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component
+                    {...historiskKalenderArgs}
+                    perioder={perioder}
+                />,
             );
 
             const september = screen.getByTestId('year:2026;month:8');
@@ -1390,7 +1438,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal ikke vise «Endre til ferie»-knappen når en har valgt dager før familiehendelsesdato', async () => {
-        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering />);
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component />);
 
         const april = screen.getByTestId('year:2024;month:3');
 
@@ -1409,7 +1457,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal kunne velge å forskyve periodene ved endring til fars periode', async () => {
-        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering />);
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component />);
 
         const april = screen.getByTestId('year:2024;month:3');
 
@@ -1453,7 +1501,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal slette periode direkte uten å spørre om forskyvning', async () => {
-        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering />);
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component />);
 
         const mai = screen.getByTestId('year:2024;month:4');
 
@@ -1477,7 +1525,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal måtte oppgi arbeidsforhold når en graderer', async () => {
-        render(<MedArbeidsforhold />);
+        render(<MedArbeidsforhold.Component />);
 
         const juni = screen.getByTestId('year:2024;month:5');
 
@@ -1517,7 +1565,7 @@ describe('UttaksplanKalender', () => {
 
     it('skal beholde skjemaverdier og erstatningsvalg når historisk gradering avbrytes', async () => {
         vi.setSystemTime(new Date('2026-10-16T12:00:00.000Z'));
-        render(<MedArbeidsforhold {...historiskKalenderArgs} />);
+        render(<MedArbeidsforhold.Component {...historiskKalenderArgs} />);
 
         const juni = screen.getByTestId('year:2026;month:8');
         await userEvent.click(within(juni).getByTestId('day:7;dayColor:BLUE'));
@@ -1556,7 +1604,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal kunne minimere og maksimere redigeringspanelet med tastatur', async () => {
-        render(<SkalHaPeriodeMedFratrekkForPleiepenger />);
+        render(<SkalHaPeriodeMedFratrekkForPleiepenger.Component />);
 
         const april = screen.getByTestId('year:2024;month:3');
         await userEvent.click(within(april).getByTestId('day:24;dayColor:BLACKOUTLINE'));
@@ -1582,7 +1630,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal vise perioder for avslag av pleiepenger og annet', async () => {
-        render(<SkalHaPeriodeMedFratrekkForPleiepenger />);
+        render(<SkalHaPeriodeMedFratrekkForPleiepenger.Component />);
 
         const april = screen.getByTestId('year:2024;month:3');
 
@@ -1625,7 +1673,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal lukke dialog for forskyv/erstatt om en endrer på dager i kalender', async () => {
-        render(<MedArbeidsforhold />);
+        render(<MedArbeidsforhold.Component />);
 
         const juni = screen.getByTestId('year:2024;month:5');
 
@@ -1651,7 +1699,7 @@ describe('UttaksplanKalender', () => {
 
     it('skal gjøre samtidig uttak om til annen parts låste periode når søker sletter sin del', async () => {
         render(
-            <FarSøkerEtterAtMorHarSøkt
+            <FarSøkerEtterAtMorHarSøkt.Component
                 perioder={[
                     {
                         fom: '2024-04-04',
@@ -1693,7 +1741,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal ikke kunne legge ferie over annen parts låste periode', async () => {
-        render(<FarSøkerEtterAtMorHarSøkt />);
+        render(<FarSøkerEtterAtMorHarSøkt.Component />);
 
         const april = await screen.findByTestId('year:2024;month:3');
         await userEvent.click(within(april).getByTestId('day:8;dayColor:BLUE'));
@@ -1703,7 +1751,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal kunne legge ferie på dager uten annen parts låste perioder', async () => {
-        render(<FarSøkerEtterAtMorHarSøkt />);
+        render(<FarSøkerEtterAtMorHarSøkt.Component />);
 
         const april = await screen.findByTestId('year:2024;month:3');
         await userEvent.click(within(april).getByTestId('day:22;dayColor:NONE'));
@@ -1713,7 +1761,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal kunne legge til samtidig uttak i annen parts låste periode', async () => {
-        render(<FarSøkerEtterAtMorHarSøkt />);
+        render(<FarSøkerEtterAtMorHarSøkt.Component />);
 
         const juni = await screen.findByTestId('year:2024;month:5');
         await userEvent.click(within(juni).getByTestId('day:3;dayColor:BLUE'));
@@ -1730,7 +1778,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal ikke få spørsmål om forskyv/erstatt når en sletter siste dag i kalenderen', async () => {
-        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering />);
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component />);
 
         const juli = screen.getByTestId('year:2024;month:6');
 
@@ -1745,15 +1793,15 @@ describe('UttaksplanKalender', () => {
 
     it('skal vise årsak for utsettelse på grunn av arbeid i detaljene for valgt periode', async () => {
         render(
-            <HarUtsettelse
+            <HarUtsettelse.Component
                 perioder={[
-                    ...HarUtsettelse.args.perioder!.slice(0, 2),
+                    ...HarUtsettelse.composed.args.perioder.slice(0, 2),
                     {
                         fom: '2026-01-23',
                         tom: '2026-01-29',
                         søker: { forelder: 'MOR', utsettelseÅrsak: 'ARBEID', flerbarnsdager: false },
                     },
-                    HarUtsettelse.args.perioder![3]!,
+                    HarUtsettelse.composed.args.perioder[3]!,
                 ]}
             />,
         );
@@ -1767,9 +1815,9 @@ describe('UttaksplanKalender', () => {
 
     it('skal vise overføringsårsak i detaljene for valgt periode', async () => {
         render(
-            <MorOverførerFarsKvote
+            <MorOverførerFarsKvote.Component
                 perioder={[
-                    ...MorOverførerFarsKvote.args.perioder!.slice(0, 3),
+                    ...MorOverførerFarsKvote.composed.args.perioder.slice(0, 3),
                     {
                         fom: '2026-08-26',
                         tom: '2026-12-08',
@@ -1792,7 +1840,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal ha utsettelse og så legge til en ekstra dag med utsettelse', async () => {
-        render(<HarUtsettelse />);
+        render(<HarUtsettelse.Component />);
 
         expect(await screen.findByText('Du har utsatt uttaket av foreldrepenger')).toBeInTheDocument();
 
@@ -1818,7 +1866,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal fjerne utsettelse-dialog når en velger ny dag', async () => {
-        render(<HarUtsettelse />);
+        render(<HarUtsettelse.Component />);
 
         expect(await screen.findByText('Du har utsatt uttaket av foreldrepenger')).toBeInTheDocument();
 
@@ -1839,7 +1887,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal kunne legge til utsettelse så lenge minst en dag i 6-ukersperioden er valgt', async () => {
-        render(<HarUtsettelse />);
+        render(<HarUtsettelse.Component />);
 
         expect(await screen.findByText('Du har utsatt uttaket av foreldrepenger')).toBeInTheDocument();
 
@@ -1859,7 +1907,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal starte redigeringsmodus når en trykker på knapp Start redigering og fjerne valg når en trykker Stopp redigering', async () => {
-        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering />);
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component />);
 
         expect(await screen.findByText('Start redigering')).toBeInTheDocument();
 
@@ -1881,7 +1929,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal spørre om flerbarnsdager', async () => {
-        render(<FlerbarnMorOgFar />);
+        render(<FlerbarnMorOgFar.Component />);
 
         expect(await screen.findByText('Start redigering')).toBeInTheDocument();
 
@@ -1909,7 +1957,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal ikke spørre om aktivitetskrav for far dersom flerbarnsdager er valgt', async () => {
-        render(<FlerbarnMorOgFar />);
+        render(<FlerbarnMorOgFar.Component />);
 
         expect(await screen.findByText('Start redigering')).toBeInTheDocument();
 
@@ -1941,7 +1989,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal tillate 200 % samtidig uttak', async () => {
-        render(<FlerbarnMorOgFar />);
+        render(<FlerbarnMorOgFar.Component />);
 
         expect(await screen.findByText('Start redigering')).toBeInTheDocument();
 
@@ -2000,7 +2048,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal ikke tillate mindre enn 100 % samtidig uttak dersom man bruker flerbarnsdager', async () => {
-        render(<FlerbarnMorOgFar />);
+        render(<FlerbarnMorOgFar.Component />);
 
         expect(await screen.findByText('Start redigering')).toBeInTheDocument();
 
@@ -2057,7 +2105,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal ikke vise avslåtte perioder som overlapper med andre perioder', async () => {
-        render(<SkalIkkeViseAvslåttePerioderSomOverlapperMedAndrePerioder />);
+        render(<SkalIkkeViseAvslåttePerioderSomOverlapperMedAndrePerioder.Component />);
 
         const desember = screen.getByTestId('year:2025;month:11');
         const januar = screen.getByTestId('year:2026;month:0');
@@ -2077,7 +2125,7 @@ describe('UttaksplanKalender', () => {
         vi.setSystemTime(new Date('2026-10-16T12:00:00.000Z'));
         const user = userEvent.setup();
         render(
-            <KunFarHarRettOgHarPauseperiode
+            <KunFarHarRettOgHarPauseperiode.Component
                 erEndringssøknad
                 barn={{ type: BarnType.FØDT, fødselsdatoer: ['2026-06-01'], antallBarn: 1 }}
                 perioder={[
@@ -2120,7 +2168,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal vise pause og legge til ny pause', async () => {
-        render(<KunFarHarRettOgHarPauseperiode />);
+        render(<KunFarHarRettOgHarPauseperiode.Component />);
 
         expect(screen.getByText('Du har satt uttaket på pause')).toBeInTheDocument();
 
@@ -2153,7 +2201,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal skjule forelder-spørsmålet og sette verdien bak panseret når kun far har rett', async () => {
-        render(<KunFarHarRettOgHarPauseperiode />);
+        render(<KunFarHarRettOgHarPauseperiode.Component />);
 
         const juni = screen.getByTestId('year:2024;month:5');
 
@@ -2171,7 +2219,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal vise melding om at far ikke kan søke tidligere enn to uker før fødsel', async () => {
-        render(<KunFarHarRettOgHarPauseperiode />);
+        render(<KunFarHarRettOgHarPauseperiode.Component />);
 
         const mars = screen.getByTestId('year:2024;month:2');
 
@@ -2190,7 +2238,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal vise avslåtte periode korrekt og så markere som hull når en sletter', async () => {
-        render(<SkalViseAvslåttPeriodeKorrekt />);
+        render(<SkalViseAvslåttPeriodeKorrekt.Component />);
 
         const juli = screen.getByTestId('year:2026;month:6');
 
@@ -2210,7 +2258,7 @@ describe('UttaksplanKalender', () => {
     });
 
     it('skal ikke markere avslåtte perioder med varsel om mors aktivitet', () => {
-        render(<SkalIkkeMarkereAvslåttePerioderMedVarselOmMorsAktivitet />);
+        render(<SkalIkkeMarkereAvslåttePerioderMedVarselOmMorsAktivitet.Component />);
 
         const juni = screen.getByTestId('year:2024;month:5');
 

@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { screen } from '@testing-library/react';
 
 import { forventIngenUuFeil } from '@navikt/fp-utils-test/a11y';
@@ -19,14 +18,14 @@ import * as saksoversiktStories from './pages/saksoversikt/Saksoversikt.stories'
 type KøyrbarStory = { run: () => Promise<void> };
 
 const SIDER: Array<[string, KøyrbarStory]> = [
-    ['Forside', composeStories(forsideStories).Default],
-    ['Saksoversikt', composeStories(saksoversiktStories).Foreldrepenger],
-    ['Beregning', composeStories(beregningPageStories).BeregningDirekteUtbetaling],
-    ['Ettersending', composeStories(ettersendingStories).SkalIkkeFeileOpplasting],
-    ['Dokumenter - ettersending', composeStories(dokumenterEttersendingStories).Default],
-    ['Inntektsmelding', composeStories(inntektsmeldingStories).EnBortfaltNaturalytelse],
-    ['Minidialog', composeStories(minidialogPageStories).Default],
-    ['Brukt opplysninger om arbeidsforhold', composeStories(bruktOpplysningerStories).Default],
+    ['Forside', forsideStories.Default],
+    ['Saksoversikt', saksoversiktStories.Foreldrepenger],
+    ['Beregning', beregningPageStories.BeregningDirekteUtbetaling],
+    ['Ettersending', ettersendingStories.SkalIkkeFeileOpplasting],
+    ['Dokumenter - ettersending', dokumenterEttersendingStories.Default],
+    ['Inntektsmelding', inntektsmeldingStories.EnBortfaltNaturalytelse],
+    ['Minidialog', minidialogPageStories.Default],
+    ['Brukt opplysninger om arbeidsforhold', bruktOpplysningerStories.Default],
 ];
 
 describe('tilgjengelegheit', () => {

@@ -1,12 +1,11 @@
-import { composeStories } from '@storybook/react-vite';
 import { screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import * as stories from './DinPlan.stories';
 
-const { Default, FarSøker, MorMedFarSomHarTattOverMødrekvote } = composeStories(stories);
+const { Default, FarSøker, MorMedFarSomHarTattOverMødrekvote, FeilVedHentingAvKvoter } = stories;
 
-describe('<Default>', () => {
+describe('<Default.Component>', () => {
     it('Skal vise liste med fire perioder', async () => {
         await Default.run();
 
@@ -102,7 +101,7 @@ describe('<Default>', () => {
     });
 });
 
-describe('<MorMedFarSomHarTattOverMødrekvote>', () => {
+describe('<MorMedFarSomHarTattOverMødrekvote.Component>', () => {
     it('Skal vise at far har tatt over mødrekvoten – ikke tapte dager – i mors plan', async () => {
         await MorMedFarSomHarTattOverMødrekvote.run();
 
@@ -122,5 +121,16 @@ describe('<MorMedFarSomHarTattOverMødrekvote>', () => {
         expect(within(april2025).getByTestId('day:7;dayColor:GREEN')).toBeInTheDocument();
         expect(within(april2025).queryByTestId('day:7;dayColor:BLACK')).not.toBeInTheDocument();
         expect(within(april2025).queryAllByTestId('dayColor:BLACK', { exact: false })).toHaveLength(0);
+    });
+});
+
+describe('<FeilVedHentingAvKvoter.Component>', () => {
+    it('Skal vise feilmelding når henting av kvoter feiler', async () => {
+        await FeilVedHentingAvKvoter.run();
+
+        const varsel = await screen.findByRole('alert');
+        expect(varsel).toHaveTextContent('Vi har problemer med å vise planen din akkurat nå.');
+        expect(within(varsel).getByRole('button', { name: 'Prøv igjen' })).toBeInTheDocument();
+        expect(screen.queryByText('Liste')).not.toBeInTheDocument();
     });
 });

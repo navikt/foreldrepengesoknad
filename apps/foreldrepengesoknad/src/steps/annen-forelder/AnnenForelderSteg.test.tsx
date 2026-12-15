@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
@@ -29,13 +28,13 @@ const {
     FarFødtBarnMorHarVedtak,
     FarFødtBarnMorHarAvslåttVedtak,
     FarFødtBarnMorHarSøktUtenVedtak,
-} = composeStories(stories);
+} = stories;
 
 const renderForFar = (initialState: ContextDataMap, children?: ReactNode) => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
     client.setQueryData(['SAKER'], saker);
     client.setQueryData(
-        uttaksplanOptions(getUttaksplanParam(initialState.ANNEN_FORELDER!, ForFar.args.barn!)).queryKey,
+        uttaksplanOptions(getUttaksplanParam(initialState.ANNEN_FORELDER!, ForFar.composed.args.barn!)).queryKey,
         null,
     );
     const onDispatch = vi.fn();
@@ -49,15 +48,15 @@ const renderForFar = (initialState: ContextDataMap, children?: ReactNode) => {
                 <FpDataContext
                     onDispatch={onDispatch}
                     initialState={{
-                        [ContextDataType.SØKERSITUASJON]: ForFar.args.søkersituasjon,
-                        [ContextDataType.OM_BARNET]: ForFar.args.barn,
+                        [ContextDataType.SØKERSITUASJON]: ForFar.composed.args.søkersituasjon,
+                        [ContextDataType.OM_BARNET]: ForFar.composed.args.barn,
                         ...initialState,
                     }}
                 >
                     {children}
                     <MemoryRouter initialEntries={[SøknadRoutes.ANNEN_FORELDER]}>
                         <AnnenForelderSteg
-                            søkerInfo={ForFar.args.søkerInfo!}
+                            søkerInfo={ForFar.composed.args.søkerInfo}
                             mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger}
                             avbrytSøknad={vi.fn()}
                         />
@@ -82,7 +81,7 @@ describe('<AnnenForelderSteg>', () => {
         const mellomlagreSøknadOgNaviger = vi.fn();
 
         await AnnenForelderFraOppgittBarn.run({
-            args: { ...AnnenForelderFraOppgittBarn.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
+            args: { ...AnnenForelderFraOppgittBarn.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
         });
 
         expect(await screen.findByText('LEALAUS BÆREPOSE')).toBeInTheDocument();
@@ -127,7 +126,7 @@ describe('<AnnenForelderSteg>', () => {
         const mellomlagreSøknadOgNaviger = vi.fn();
 
         await AnnenForelderFraOppgittBarn.run({
-            args: { ...AnnenForelderFraOppgittBarn.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
+            args: { ...AnnenForelderFraOppgittBarn.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
         });
 
         expect(await screen.findByText('LEALAUS BÆREPOSE')).toBeInTheDocument();
@@ -148,7 +147,7 @@ describe('<AnnenForelderSteg>', () => {
         const mellomlagreSøknadOgNaviger = vi.fn();
 
         await AnnenForelderFraOppgittBarn.run({
-            args: { ...AnnenForelderFraOppgittBarn.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
+            args: { ...AnnenForelderFraOppgittBarn.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
         });
 
         expect(await screen.findByText('LEALAUS BÆREPOSE')).toBeInTheDocument();
@@ -199,7 +198,7 @@ describe('<AnnenForelderSteg>', () => {
         const mellomlagreSøknadOgNaviger = vi.fn();
 
         await AnnenForelderFraOppgittBarn.run({
-            args: { ...AnnenForelderFraOppgittBarn.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
+            args: { ...AnnenForelderFraOppgittBarn.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
         });
 
         expect(await screen.findByText('LEALAUS BÆREPOSE')).toBeInTheDocument();
@@ -283,7 +282,7 @@ describe('<AnnenForelderSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
         await AnnenForelderFraOppgittBarn.run({
-            args: { ...AnnenForelderFraOppgittBarn.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
+            args: { ...AnnenForelderFraOppgittBarn.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
         });
 
         expect(await screen.findByText('LEALAUS BÆREPOSE')).toBeInTheDocument();
@@ -329,7 +328,7 @@ describe('<AnnenForelderSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
         await SkalOppgiPersonalia.run({
-            args: { ...SkalOppgiPersonalia.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
+            args: { ...SkalOppgiPersonalia.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
         });
 
         expect(await screen.findAllByText('Den andre forelderen')).toHaveLength(2);
@@ -359,7 +358,7 @@ describe('<AnnenForelderSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
         await SkalOppgiPersonalia.run({
-            args: { ...SkalOppgiPersonalia.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
+            args: { ...SkalOppgiPersonalia.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
         });
 
         expect(await screen.findAllByText('Den andre forelderen')).toHaveLength(2);
@@ -410,7 +409,7 @@ describe('<AnnenForelderSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
         await ForFar.run({
-            args: { ...ForFar.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
+            args: { ...ForFar.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
         });
 
         expect(await screen.findByText('TALENTFULL MYGG')).toBeInTheDocument();
@@ -451,7 +450,7 @@ describe('<AnnenForelderSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
         await ForFar.run({
-            args: { ...ForFar.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
+            args: { ...ForFar.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
         });
 
         expect(await screen.findByText('TALENTFULL MYGG')).toBeInTheDocument();
@@ -559,7 +558,7 @@ describe('<AnnenForelderSteg>', () => {
 
     it('skal ikke sette at annenpart har rett når far har aleneomsorg og mor har vedtak', async () => {
         const gåTilNesteSide = vi.fn();
-        await FarFødtBarnMorHarVedtak.run({ args: { ...FarFødtBarnMorHarVedtak.args, gåTilNesteSide } });
+        await FarFødtBarnMorHarVedtak.run({ args: { ...FarFødtBarnMorHarVedtak.composed.args, gåTilNesteSide } });
 
         expect(await screen.findAllByText('Den andre forelderen')).toHaveLength(2);
         await userEvent.click(screen.getByText('Nei, jeg har aleneomsorg'));

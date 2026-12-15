@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import dayjs from 'dayjs';
@@ -20,10 +19,10 @@ const {
     HarUtsettelse,
     KunFarHarRettOgHarPauseperiode,
     EøsPerioderForAnnenPart,
-} = composeStories(stories);
+} = stories;
 
 const åpneTidsperiode = async (oppdaterUttaksplan = vi.fn()) => {
-    render(<Default oppdaterUttaksplan={oppdaterUttaksplan} />);
+    render(<Default.Component oppdaterUttaksplan={oppdaterUttaksplan} />);
     await userEvent.click(await screen.findByText('Legg til periode'));
     const fraOgMedDato = screen.getByLabelText('Fra og med dato');
     const tilOgMedDato = screen.getByLabelText('Til og med dato');
@@ -56,10 +55,10 @@ describe('historiske endringer i listevisningen', () => {
     const renderListe = (perioder = [periode], erEndringssøknad = true, søker: 'MOR' | 'FAR_MEDMOR' = 'MOR') => {
         const oppdaterUttaksplan = vi.fn();
         render(
-            <Default
+            <Default.Component
                 perioder={perioder}
                 erEndringssøknad={erEndringssøknad}
-                foreldreInfo={{ ...Default.args.foreldreInfo!, søker }}
+                foreldreInfo={{ ...Default.composed.args.foreldreInfo, søker }}
                 oppdaterUttaksplan={oppdaterUttaksplan}
             />,
         );
@@ -184,9 +183,8 @@ describe('historiske endringer i listevisningen', () => {
         await userEvent.click(screen.getByRole('radio', { name: overtarKvote ? 'Mors kvote' : 'Fars kvote' }));
         if (overtarKvote) {
             await userEvent.click(screen.getByRole('radio', { name: 'Mor er for syk til å ta seg av barnet' }));
-        } else {
-            await userEvent.click(screen.getByRole('radio', { name: gradert ? 'Ja' : 'Nei' }));
         }
+        await userEvent.click(screen.getByRole('radio', { name: gradert ? 'Ja' : 'Nei' }));
         if (gradert) {
             await userEvent.type(screen.getByLabelText('Hvor mange prosent skal far jobbe?'), '50');
         }
@@ -338,7 +336,7 @@ describe('UttaksplanListe', () => {
     it('skal legge til ny periode - ferie', async () => {
         const oppdaterUttaksplan = vi.fn();
 
-        render(<Default oppdaterUttaksplan={oppdaterUttaksplan} />);
+        render(<Default.Component oppdaterUttaksplan={oppdaterUttaksplan} />);
 
         expect(await screen.findByText('18. april 25 - 08. mai 25')).toBeInTheDocument();
         expect(screen.getByText('09. mai 25')).toBeInTheDocument();
@@ -396,7 +394,7 @@ describe('UttaksplanListe', () => {
     });
 
     it('skal kunne skrive inn antall uker og dager, og la dager over fire gå over i uker', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('18. april 25 - 08. mai 25')).toBeInTheDocument();
 
@@ -620,7 +618,7 @@ describe('UttaksplanListe', () => {
 
     it('skal endre antall uker i en eksisterende periode og vise og lagre den nye datoen', async () => {
         const oppdaterUttaksplan = vi.fn();
-        render(<Default oppdaterUttaksplan={oppdaterUttaksplan} />);
+        render(<Default.Component oppdaterUttaksplan={oppdaterUttaksplan} />);
         await userEvent.click(await screen.findByText('12. des. 25 - 26. mars 26'));
         await userEvent.click(screen.getAllByText('Endre')[2]!);
         const uker = screen.getByRole('textbox', { name: 'Uker' });
@@ -646,7 +644,7 @@ describe('UttaksplanListe', () => {
     it('skal legge til ny periode - Periode med foreldrepenger', async () => {
         const oppdaterUttaksplan = vi.fn();
 
-        render(<Default oppdaterUttaksplan={oppdaterUttaksplan} />);
+        render(<Default.Component oppdaterUttaksplan={oppdaterUttaksplan} />);
 
         expect(await screen.findByText('18. april 25 - 08. mai 25')).toBeInTheDocument();
         expect(screen.getByText('09. mai 25')).toBeInTheDocument();
@@ -750,7 +748,7 @@ describe('UttaksplanListe', () => {
     it('skal fjerne feilmelding om mer enn to uker rundt fødsel når far reduserer perioden', async () => {
         const oppdaterUttaksplan = vi.fn();
 
-        render(<Default oppdaterUttaksplan={oppdaterUttaksplan} />);
+        render(<Default.Component oppdaterUttaksplan={oppdaterUttaksplan} />);
 
         expect(await screen.findByText('18. april 25 - 08. mai 25')).toBeInTheDocument();
 
@@ -786,7 +784,7 @@ describe('UttaksplanListe', () => {
     it('Fedrekvote skal ikke arve aktivitetskrav (morsAktivitet) når far bytter kontotype fra fellesperiode', async () => {
         const oppdaterUttaksplan = vi.fn();
 
-        render(<Default oppdaterUttaksplan={oppdaterUttaksplan} />);
+        render(<Default.Component oppdaterUttaksplan={oppdaterUttaksplan} />);
 
         expect(await screen.findByText('18. april 25 - 08. mai 25')).toBeInTheDocument();
 
@@ -840,7 +838,7 @@ describe('UttaksplanListe', () => {
     it('Fedrekvote skal ikke beholde aktivitetskrav (morsAktivitet) når datoene flyttes til før fødsel', async () => {
         const oppdaterUttaksplan = vi.fn();
 
-        render(<Default oppdaterUttaksplan={oppdaterUttaksplan} />);
+        render(<Default.Component oppdaterUttaksplan={oppdaterUttaksplan} />);
 
         expect(await screen.findByText('18. april 25 - 08. mai 25')).toBeInTheDocument();
 
@@ -884,7 +882,7 @@ describe('UttaksplanListe', () => {
     it('Skal endre periode til ferie', async () => {
         const oppdaterUttaksplan = vi.fn();
 
-        render(<Default oppdaterUttaksplan={oppdaterUttaksplan} />);
+        render(<Default.Component oppdaterUttaksplan={oppdaterUttaksplan} />);
 
         expect(await screen.findByText('12. des. 25 - 26. mars 26')).toBeInTheDocument();
 
@@ -927,7 +925,7 @@ describe('UttaksplanListe', () => {
     it('Skal endre datoer for ferieperiode', async () => {
         const oppdaterUttaksplan = vi.fn();
 
-        render(<MorOgFarMedFerieopphold oppdaterUttaksplan={oppdaterUttaksplan} />);
+        render(<MorOgFarMedFerieopphold.Component oppdaterUttaksplan={oppdaterUttaksplan} />);
         expect(await screen.findByText('12. des. 25 - 15. des. 25')).toBeInTheDocument();
 
         await userEvent.click(screen.getByText('12. des. 25 - 15. des. 25'));
@@ -961,7 +959,7 @@ describe('UttaksplanListe', () => {
     });
 
     it('Skal skjule Endre- og Slett-knappene for tastatur og skjermleser når perioden er lukket', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         const periodeknapp = await screen.findByRole('button', { name: /09\. mai 25\s+- 11\. des\. 25/ });
         expect(periodeknapp).toHaveAttribute('aria-expanded', 'false');
@@ -985,7 +983,7 @@ describe('UttaksplanListe', () => {
     it('Skal slette periode', async () => {
         const oppdaterUttaksplan = vi.fn();
 
-        render(<Default oppdaterUttaksplan={oppdaterUttaksplan} />);
+        render(<Default.Component oppdaterUttaksplan={oppdaterUttaksplan} />);
 
         expect(await screen.findByText('09. mai 25 - 11. des. 25')).toBeInTheDocument();
 
@@ -1019,7 +1017,7 @@ describe('UttaksplanListe', () => {
 
     it('Skal vise "Fars kvote" når det er morOgFar', async () => {
         const oppdaterUttaksplan = vi.fn();
-        render(<Default oppdaterUttaksplan={oppdaterUttaksplan} />);
+        render(<Default.Component oppdaterUttaksplan={oppdaterUttaksplan} />);
 
         expect(await screen.findByText('09. mai 25 - 11. des. 25')).toBeInTheDocument();
         await userEvent.click(screen.getByText('12. des. 25 - 26. mars 26'));
@@ -1032,7 +1030,7 @@ describe('UttaksplanListe', () => {
     it('Skal vise "Medmors kvote" når det er morOgmor', async () => {
         const oppdaterUttaksplan = vi.fn();
 
-        render(<MorOgMedmor oppdaterUttaksplan={oppdaterUttaksplan} />);
+        render(<MorOgMedmor.Component oppdaterUttaksplan={oppdaterUttaksplan} />);
 
         expect(await screen.findByText('09. mai 25 - 11. des. 25')).toBeInTheDocument();
         await userEvent.click(screen.getByText('12. des. 25 - 26. mars 26'));
@@ -1043,7 +1041,7 @@ describe('UttaksplanListe', () => {
     });
 
     it('Skal vise periode uten foreldrepenger og to perioder for tapte dager', async () => {
-        render(<HullperiodeOverFamiliehendelsesdato />);
+        render(<HullperiodeOverFamiliehendelsesdato.Component />);
 
         expect(await screen.findByText('14. mars 24 - 01. april 24')).toBeInTheDocument();
 
@@ -1073,7 +1071,7 @@ describe('UttaksplanListe', () => {
     });
 
     it('Skal vise perioder med oppholdsårsak korrekt', async () => {
-        render(<VisPerioderMedOppholdsårsakKorrekt />);
+        render(<VisPerioderMedOppholdsårsakKorrekt.Component />);
 
         expect(await screen.findByText('18. nov. 24 - 08. des. 24')).toBeInTheDocument();
 
@@ -1106,7 +1104,7 @@ describe('UttaksplanListe', () => {
     });
 
     it('Skal ikke kunne redigere en EØS-periode', async () => {
-        render(<MorSøkerOgFarHarEøsPeriode />);
+        render(<MorSøkerOgFarHarEøsPeriode.Component />);
 
         expect(await screen.findByText('03. juli 24 - 15. juli 24')).toBeInTheDocument();
 
@@ -1126,7 +1124,7 @@ describe('UttaksplanListe', () => {
     });
 
     it('Skal få advarsel om at en må velge mors aktivitet', async () => {
-        render(<MarkeringNårFarHarFellesperiodeOgMorsAktivitetMåFyllesUt />);
+        render(<MarkeringNårFarHarFellesperiodeOgMorsAktivitetMåFyllesUt.Component />);
 
         expect(await screen.findByText('Du må velge mors aktivitet før du går videre')).toBeInTheDocument();
 
@@ -1149,7 +1147,7 @@ describe('UttaksplanListe', () => {
     });
 
     it('Skal få advarsel om at gradering manglar arbeidsgiver når plan kjem frå planleggar', async () => {
-        render(<MarkeringNårGraderingsaktivitetMangler />);
+        render(<MarkeringNårGraderingsaktivitetMangler.Component />);
 
         expect(
             await screen.findByText(
@@ -1163,7 +1161,7 @@ describe('UttaksplanListe', () => {
     });
 
     it('Skal kunne slette og endre alle perioder bortsett fra periodene til annen part', async () => {
-        render(<FarSøkerEtterAtMorHarSøkt />);
+        render(<FarSøkerEtterAtMorHarSøkt.Component />);
         expect(await screen.findAllByText('Hanne har foreldrepenger')).toHaveLength(6);
         expect(screen.getAllByText('Endre')).toHaveLength(2);
         expect(screen.queryByText('Slett')).not.toBeInTheDocument();
@@ -1179,7 +1177,7 @@ describe('UttaksplanListe', () => {
         } as const;
 
         render(
-            <FarSøkerEtterAtMorHarSøkt
+            <FarSøkerEtterAtMorHarSøkt.Component
                 oppdaterUttaksplan={oppdaterUttaksplan}
                 perioder={[
                     {
@@ -1214,7 +1212,7 @@ describe('UttaksplanListe', () => {
         const oppdaterUttaksplan = vi.fn();
 
         render(
-            <FarSøkerEtterAtMorHarSøkt
+            <FarSøkerEtterAtMorHarSøkt.Component
                 oppdaterUttaksplan={oppdaterUttaksplan}
                 erPeriodeneTilAnnenPartLåst={false}
                 perioder={[
@@ -1246,7 +1244,7 @@ describe('UttaksplanListe', () => {
     });
 
     it('Skal vise annen part sin ferie og gradering, ikkje berre kontonamn', async () => {
-        render(<FarSøkerEtterAtMorHarSøkt />);
+        render(<FarSøkerEtterAtMorHarSøkt.Component />);
 
         expect(await screen.findAllByText('Ferie')).toHaveLength(3);
         expect(screen.getByText('Hanne skal jobbe 50 % og ha 50 % foreldrepenger')).toBeInTheDocument();
@@ -1255,7 +1253,7 @@ describe('UttaksplanListe', () => {
 
     it('Skal vise begge foreldra sitt uttak når dei har samtidig uttak i same periode', async () => {
         render(
-            <FarSøkerEtterAtMorHarSøkt
+            <FarSøkerEtterAtMorHarSøkt.Component
                 perioder={[
                     {
                         fom: '2024-04-04',
@@ -1283,7 +1281,7 @@ describe('UttaksplanListe', () => {
 
     it('Skal ikke vise samtidig uttak-tekst når bare den ene forelderen har uttak i perioden', async () => {
         render(
-            <FarSøkerEtterAtMorHarSøkt
+            <FarSøkerEtterAtMorHarSøkt.Component
                 perioder={[
                     {
                         fom: '2024-04-04',
@@ -1321,7 +1319,7 @@ describe('UttaksplanListe', () => {
 
     it('Skal ikke vise overskrift for samtidig uttak når annen part har ferie i perioden', async () => {
         render(
-            <FarSøkerEtterAtMorHarSøkt
+            <FarSøkerEtterAtMorHarSøkt.Component
                 perioder={[
                     {
                         fom: '2024-04-04',
@@ -1359,7 +1357,7 @@ describe('UttaksplanListe', () => {
 
     it('Skal ikkje vise heile samtidig uttak som avslått når berre den eine parten har fått avslag', async () => {
         render(
-            <FarSøkerEtterAtMorHarSøkt
+            <FarSøkerEtterAtMorHarSøkt.Component
                 perioder={[
                     {
                         fom: '2024-04-04',
@@ -1395,7 +1393,7 @@ describe('UttaksplanListe', () => {
     });
 
     it('Mors fellesperiode skal vises som "Fellesperiode" i fars listevisning, ikke "med aktivitetskrav"', async () => {
-        render(<FarSøkerEtterAtMorHarSøkt />);
+        render(<FarSøkerEtterAtMorHarSøkt.Component />);
 
         // Mor har tre fellesperioder. Når far ser oversikten sin skal disse vises
         // som "Fellesperiode", ikke "Foreldrepenger med aktivitetskrav" (som er
@@ -1405,7 +1403,7 @@ describe('UttaksplanListe', () => {
     });
 
     it('Skal ikke kunne legge til annen part som forelder når en legger til ny periode', async () => {
-        render(<FarSøkerEtterAtMorHarSøkt />);
+        render(<FarSøkerEtterAtMorHarSøkt.Component />);
 
         expect(await screen.findByText('14. mars 24 - 03. april 24')).toBeInTheDocument();
 
@@ -1431,7 +1429,7 @@ describe('UttaksplanListe', () => {
     it('Skal slette periode direkte uten å spørre om forskyvning', async () => {
         const oppdaterUttaksplan = vi.fn();
 
-        render(<Default oppdaterUttaksplan={oppdaterUttaksplan} />);
+        render(<Default.Component oppdaterUttaksplan={oppdaterUttaksplan} />);
 
         expect(await screen.findByText('09. mai 25 - 11. des. 25')).toBeInTheDocument();
 
@@ -1466,7 +1464,7 @@ describe('UttaksplanListe', () => {
     it('Skal slette periode direkte og ikke spørre om forskyvning når en sletter siste periode', async () => {
         const oppdaterUttaksplan = vi.fn();
 
-        render(<Default oppdaterUttaksplan={oppdaterUttaksplan} />);
+        render(<Default.Component oppdaterUttaksplan={oppdaterUttaksplan} />);
 
         expect(await screen.findByText('12. des. 25 - 26. mars 26')).toBeInTheDocument();
 
@@ -1497,7 +1495,7 @@ describe('UttaksplanListe', () => {
     it('Skal kun vise utsettelse-valget når valgt tidsrom er innenfor 6-ukersperioden', async () => {
         const oppdaterUttaksplan = vi.fn();
 
-        render(<HarUtsettelse oppdaterUttaksplan={oppdaterUttaksplan} />);
+        render(<HarUtsettelse.Component oppdaterUttaksplan={oppdaterUttaksplan} />);
 
         expect(await screen.findByText('15. aug. 25 - 25. aug. 25')).toBeInTheDocument();
         expect(screen.getAllByText('Barnet er innlagt')).toHaveLength(2);
@@ -1558,7 +1556,7 @@ describe('UttaksplanListe', () => {
     it('Skal ha periode med pause og legge til ny periode med pause', async () => {
         const oppdaterUttaksplan = vi.fn();
 
-        render(<KunFarHarRettOgHarPauseperiode oppdaterUttaksplan={oppdaterUttaksplan} />);
+        render(<KunFarHarRettOgHarPauseperiode.Component oppdaterUttaksplan={oppdaterUttaksplan} />);
 
         expect(await screen.findByText('24. mai 24 - 28. mai 24')).toBeInTheDocument();
         expect(screen.getAllByText('Pause i uttaket')).toHaveLength(2);
@@ -1635,7 +1633,7 @@ describe('UttaksplanListe', () => {
     it('skal skjule forelder-spørsmålet og sette verdien bak panseret når kun far har rett', async () => {
         const oppdaterUttaksplan = vi.fn();
 
-        render(<KunFarHarRettOgHarPauseperiode oppdaterUttaksplan={oppdaterUttaksplan} />);
+        render(<KunFarHarRettOgHarPauseperiode.Component oppdaterUttaksplan={oppdaterUttaksplan} />);
 
         expect(await screen.findByText('24. mai 24 - 28. mai 24')).toBeInTheDocument();
 
@@ -1662,7 +1660,7 @@ describe('UttaksplanListe', () => {
     it('Skal ikke kunne legge til ferieperiode etter 6-ukerperioden for kun far har rett', async () => {
         const oppdaterUttaksplan = vi.fn();
 
-        render(<KunFarHarRettOgHarPauseperiode oppdaterUttaksplan={oppdaterUttaksplan} />);
+        render(<KunFarHarRettOgHarPauseperiode.Component oppdaterUttaksplan={oppdaterUttaksplan} />);
 
         expect(await screen.findByText('16. mai 24 - 16. mai 24')).toBeInTheDocument();
 
@@ -1683,7 +1681,7 @@ describe('UttaksplanListe', () => {
         });
         const oppdaterUttaksplan = vi.fn();
 
-        render(<EøsPerioderForAnnenPart oppdaterUttaksplan={oppdaterUttaksplan} />);
+        render(<EøsPerioderForAnnenPart.Component oppdaterUttaksplan={oppdaterUttaksplan} />);
 
         expect(await screen.findAllByText('Hanne har foreldrepenger (EU/EØS)')).toHaveLength(4);
 
@@ -1722,8 +1720,8 @@ describe('UttaksplanListe', () => {
     });
 
     it('Bare far har rett - avslåtte perioder skal ikke vise "med aktivitetskrav" i listevisningen', async () => {
-        const { BareFarHarRettMedAvslåttePerioder } = composeStories(stories);
-        render(<BareFarHarRettMedAvslåttePerioder />);
+        const { BareFarHarRettMedAvslåttePerioder } = stories;
+        render(<BareFarHarRettMedAvslåttePerioder.Component />);
 
         // Avslåtte perioder vert no skilde ut i eiga rad, så me får 3 rader:
         // - Rad 1 (09. mars - 15. mai): innvilget, morsAktivitet=IKKE_OPPGITT → "Foreldrepenger uten aktivitetskrav"

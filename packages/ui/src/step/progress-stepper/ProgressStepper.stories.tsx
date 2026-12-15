@@ -1,16 +1,12 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '../../../.storybook/preview';
 import { ProgressStepper } from './ProgressStepper';
 
-const meta = {
+const meta = preview.meta({
     title: 'step/ProgressStepper',
     component: ProgressStepper,
-} satisfies Meta<typeof ProgressStepper>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         steps: [
             { id: '0', label: 'Steg 1', isSelected: false },
@@ -21,11 +17,11 @@ export const Default: Story = {
         ],
         onStepChange: undefined,
     },
-};
+});
 
-export const WithInteractiveSteps: Story = {
+export const WithInteractiveSteps = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         onStepChange: () => undefined,
     },
-};
+});

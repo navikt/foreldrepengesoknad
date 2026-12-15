@@ -1,12 +1,11 @@
-import { composeStories } from '@storybook/react-vite';
+import { QueryClient } from '@tanstack/react-query';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect } from 'vitest';
 
 import * as stories from './EttersendingPage.stories';
 
-const { SkalIkkeFeileOpplasting, SkalFeileOpplasting, SkalSendeEttersending, SkalFeileInnsending } =
-    composeStories(stories);
+const { SkalIkkeFeileOpplasting, SkalFeileOpplasting, SkalSendeEttersending, SkalFeileInnsending } = stories;
 
 const lastOppOgSend = async () => {
     await userEvent.selectOptions(await screen.findByLabelText('Hva inneholder dokumentene dine?'), 'I000060');
@@ -19,6 +18,7 @@ const lastOppOgSend = async () => {
 
 afterEach(() => {
     document.body.replaceChildren();
+    vi.restoreAllMocks();
 });
 
 vi.mock('react-router', async () => {
@@ -112,7 +112,7 @@ describe('<EttersendingPage>', () => {
     });
 
     it('skal filtrere bort irrelevante dokumenttyper basert på verdier i queryparam', () => {
-        const utils = render(<SkalIkkeFeileOpplasting skjematypeQueryParamValue="I000141,I000063" />);
+        const utils = render(<SkalIkkeFeileOpplasting.Component skjematypeQueryParamValue="I000141,I000063" />);
 
         const select = utils.getByLabelText('Hva inneholder dokumentene dine?');
         const preselectedOption = within(select).getByRole('option', { selected: true });
@@ -128,7 +128,7 @@ describe('<EttersendingPage>', () => {
     });
 
     it('skal preselektere dokumenttype dersom kun én manglende dokumenttype i queryparam', () => {
-        const utils = render(<SkalIkkeFeileOpplasting skjematypeQueryParamValue="I000141" />);
+        const utils = render(<SkalIkkeFeileOpplasting.Component skjematypeQueryParamValue="I000141" />);
         const select = utils.getByLabelText('Hva inneholder dokumentene dine?');
         const preselectedOption = () => within(select).getByRole('option', { selected: true });
 
@@ -147,7 +147,21 @@ describe('<EttersendingPage>', () => {
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 
+    it('skal invalidere saker og sakens dokumenter, tidslinje og manglende vedlegg etter vellykket innsending', async () => {
+        const invalidateQueries = vi.spyOn(QueryClient.prototype, 'invalidateQueries');
+        await SkalSendeEttersending.run();
+
+        await lastOppOgSend();
+
+        expect(await screen.findByText('Dokumentene er sendt')).toBeInTheDocument();
+        expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['DOKUMENTER', '1'] });
+        expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['TIDSLINJEHENDELSER', '1'] });
+        expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['MANGLENDE_VEDLEGG', '1'] });
+        expect(invalidateQueries).toHaveBeenCalledWith({ queryKey: ['SAKER'], refetchType: 'none' });
+    });
+
     it('skal varsle med alert når innsending feiler', async () => {
+        const invalidateQueries = vi.spyOn(QueryClient.prototype, 'invalidateQueries');
         await SkalFeileInnsending.run();
 
         await lastOppOgSend();
@@ -156,5 +170,6 @@ describe('<EttersendingPage>', () => {
         expect(varsel).toHaveTextContent('Dokumentene ble ikke sendt');
         expect(varsel).toHaveTextContent('Vi klarte ikke å sende inn dokumentasjonen din.');
         expect(screen.getByRole('status')).toBeEmptyDOMElement();
+        expect(invalidateQueries).not.toHaveBeenCalled();
     });
 });

@@ -1,14 +1,13 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import * as stories from './UttaksplanListe.innsyn.fødsel.mor.stories';
 
-const { MorAleneOmOmsorg, PrematurUker, AvslåttePerioder } = composeStories(stories);
+const { MorAleneOmOmsorg, PrematurUker, AvslåttePerioder } = stories;
 
 describe('<UttaksplanListe - innsyn - fødsel mor >', () => {
     it('Mor er alene om omsorg', async () => {
-        render(<MorAleneOmOmsorg />);
+        render(<MorAleneOmOmsorg.Component />);
 
         expect(screen.getByText('16. sep. 25 - 29. sep. 25')).toBeInTheDocument();
         expect(screen.getByText('30. sep. 25 - 19. jan. 26')).toBeInTheDocument();
@@ -24,7 +23,7 @@ describe('<UttaksplanListe - innsyn - fødsel mor >', () => {
     });
 
     it('Prematuruker for mor', async () => {
-        render(<PrematurUker />);
+        render(<PrematurUker.Component />);
 
         expect(screen.getByText('13. aug. 25 - 10. okt. 25')).toBeInTheDocument();
         expect(screen.getByText('11. okt. 25 - 25. nov. 25')).toBeInTheDocument();
@@ -44,7 +43,7 @@ describe('<UttaksplanListe - innsyn - fødsel mor >', () => {
     });
 
     it('Avslåtte perioder vises med korrekt tekst og er ikkje redigerbare', async () => {
-        render(<AvslåttePerioder />);
+        render(<AvslåttePerioder.Component />);
 
         // Innvilga periode
         expect(screen.getByText('01. sep. 25 - 10. okt. 25')).toBeInTheDocument();

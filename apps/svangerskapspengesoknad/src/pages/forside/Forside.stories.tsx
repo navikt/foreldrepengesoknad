@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { Action, SvpDataContext } from 'appData/SvpDataContext';
 import { API_URLS } from 'appData/queries';
 import { HttpResponse, http } from 'msw';
@@ -8,6 +7,7 @@ import { ingenSaker, saker } from 'storybookData/saker/saker';
 
 import { withQueryClient } from '@navikt/fp-utils-test';
 
+import preview from '../../../.storybook/preview';
 import { Forside } from './Forside';
 
 const promiseAction = () => () => {
@@ -19,7 +19,7 @@ type StoryArgs = {
     gåTilNesteSide?: (action: Action) => void;
 } & ComponentProps<typeof Forside>;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'pages/Forside',
     component: Forside,
     decorators: [withQueryClient],
@@ -30,12 +30,9 @@ const meta = {
             </SvpDataContext>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         setHarGodkjentVilkår: action('button-click'),
         mellomlagreSøknadOgNaviger: promiseAction(),
@@ -45,9 +42,9 @@ export const Default: Story = {
     beforeEach({ msw }) {
         msw.use(http.get(API_URLS.saker, () => HttpResponse.json(ingenSaker)));
     },
-};
+});
 
-export const MedEksisterendeSøknad: Story = {
+export const MedEksisterendeSøknad = meta.story({
     args: {
         setHarGodkjentVilkår: action('button-click'),
         mellomlagreSøknadOgNaviger: promiseAction(),
@@ -57,4 +54,4 @@ export const MedEksisterendeSøknad: Story = {
     beforeEach({ msw }) {
         msw.use(http.get(API_URLS.saker, () => HttpResponse.json(saker)));
     },
-};
+});

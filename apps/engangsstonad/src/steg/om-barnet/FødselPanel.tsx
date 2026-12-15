@@ -10,6 +10,7 @@ import { RhfDatepicker, RhfRadioGroup, RhfSelect } from '@navikt/fp-form-hooks';
 import {
     erI22SvangerskapsukeEllerSenere,
     isAfterOrSame,
+    isBeforeOrSame,
     isBeforeTodayOrToday,
     isLessThanThreeWeeksBeforeFødsel,
     isRequired,
@@ -32,6 +33,9 @@ export const FødselPanel = () => {
     const antallBarn = watch('antallBarn');
     const fødselsdato = watch('fødselsdato');
 
+    const maksTermindatoForFødtBarn =
+        fødselsdato && ISO_DATE_REGEX.test(fødselsdato) ? dayjs(fødselsdato).add(6, 'months') : undefined;
+
     return (
         <>
             <RhfRadioGroup
@@ -53,7 +57,7 @@ export const FødselPanel = () => {
                 label={<FormattedMessage id="FødselPanel.Termindato" />}
                 description={intl.formatMessage({ id: 'FødselPanel.TermindatoFodselsdato.beskrivelse' })}
                 minDate={dayjs(fødselsdato).subtract(3, 'week')}
-                maxDate={dayjs().add(18, 'weeks').add(3, 'days')}
+                maxDate={erBarnetFødt ? maksTermindatoForFødtBarn : dayjs().add(18, 'weeks').add(3, 'days')}
                 validate={[
                     isRequired(intl.formatMessage({ id: 'FødselPanel.Termindato.DuMåOppgi' })),
                     isValidDate(intl.formatMessage({ id: 'FødselPanel.Termindato.Gyldig' })),
@@ -61,9 +65,14 @@ export const FødselPanel = () => {
                         intl.formatMessage({ id: 'FødselPanel.Termindato.TermindatoKanIkkeVære3UkerFørFødsel' }),
                         fødselsdato,
                     ),
-                    erI22SvangerskapsukeEllerSenere(
-                        intl.formatMessage({ id: 'FødselPanel.Termindato.DuMåVæreIUke22' }),
-                    ),
+                    erBarnetFødt
+                        ? isBeforeOrSame(
+                              intl.formatMessage({ id: 'FødselPanel.Termindato.ForLangtFremITid' }),
+                              maksTermindatoForFødtBarn,
+                          )
+                        : erI22SvangerskapsukeEllerSenere(
+                              intl.formatMessage({ id: 'FødselPanel.Termindato.DuMåVæreIUke22' }),
+                          ),
                 ]}
             />
             {erBarnetFødt && (

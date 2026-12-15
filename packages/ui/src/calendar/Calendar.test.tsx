@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ReactElement } from 'react';
@@ -8,7 +7,7 @@ import nbMessages from '../intl/messages/nb_NO.json';
 import { Calendar } from './Calendar';
 import * as stories from './Calendar.stories';
 
-const { Default, IkkeVisUkenr, PeriodsThatSpanOverAYear } = composeStories(stories);
+const { Default, IkkeVisUkenr, PeriodsThatSpanOverAYear } = stories;
 
 const renderMedIntl = (ui: ReactElement) =>
     render(ui, {
@@ -35,7 +34,7 @@ describe('<Calendar>', () => {
     });
 
     it('skal ikke flytte fokus inn i kalenderen i lesemodus', () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(document.body).toHaveFocus();
     });
@@ -211,7 +210,7 @@ describe('<Calendar>', () => {
     });
 
     it('skal vise riktige dagmarkeringer og familiehendelse', () => {
-        const { container } = render(<Default />);
+        const { container } = render(<Default.Component />);
 
         expect(container.querySelectorAll('[data-periode-color="NONE"]')).toHaveLength(22);
         expect(container.querySelectorAll('[data-periode-color="GRAY"]')).toHaveLength(69);
@@ -223,7 +222,7 @@ describe('<Calendar>', () => {
     });
 
     it('skal vise korrekt navn på måneder når perioden går over to år', () => {
-        render(<PeriodsThatSpanOverAYear />);
+        render(<PeriodsThatSpanOverAYear.Component />);
 
         expect(screen.getAllByRole('heading', { level: 4 })).toHaveLength(18);
         expect(screen.getByText('Februar 2024')).toBeInTheDocument();
@@ -235,7 +234,7 @@ describe('<Calendar>', () => {
     });
 
     it('skal vise korrekte ukenummer i januar (skal ikke telle videre fra forrige år)', async () => {
-        render(<PeriodsThatSpanOverAYear />);
+        render(<PeriodsThatSpanOverAYear.Component />);
 
         const januar2025 = await screen.findByTestId('year:2025;month:0');
         const ukenummer = within(januar2025)
@@ -246,7 +245,7 @@ describe('<Calendar>', () => {
     });
 
     it('skal lese opp ukedager med fullt navn for skjermleser', async () => {
-        render(<PeriodsThatSpanOverAYear />);
+        render(<PeriodsThatSpanOverAYear.Component />);
 
         const januar2025 = await screen.findByTestId('year:2025;month:0');
 
@@ -256,7 +255,7 @@ describe('<Calendar>', () => {
     });
 
     it('skal skjule ukenummer for skjermleser og lese uke på datoene i stedet', () => {
-        const { unmount } = render(<Default />);
+        const { unmount } = render(<Default.Component />);
 
         for (const ukenummer of screen.getAllByTestId('ukenummer')) {
             expect(ukenummer).toHaveAttribute('aria-hidden', 'true');
@@ -264,7 +263,7 @@ describe('<Calendar>', () => {
         expect(screen.getByRole('cell', { name: 'fredag 1. mars 2024, Mors periode, Uke 9' })).toBeInTheDocument();
 
         unmount();
-        render(<IkkeVisUkenr />);
+        render(<IkkeVisUkenr.Component />);
 
         expect(screen.getByRole('cell', { name: 'fredag 1. mars 2024, Mors periode' })).toBeInTheDocument();
     });

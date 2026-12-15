@@ -1,17 +1,44 @@
-import { composeStories } from '@storybook/react-vite';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import dayjs from 'dayjs';
 
 import { DDMMYYYY_DATE_FORMAT } from '@navikt/fp-constants';
+import { decompressFromUrl } from '@navikt/fp-utils';
 
 import { endreFordelingMedSlider } from '../vitest/testHelpers';
 import * as stories from './Planlegger.stories';
 
-const { DefaultMockaStønadskvoterOgSatser, FarFarMockaStønadskvoterOgSatser, MedValidertKontoKall, MedUgyldigLenke } =
-    composeStories(stories);
+const {
+    DefaultMockaStønadskvoterOgSatser,
+    FarFarMockaStønadskvoterOgSatser,
+    MedValidertKontoKall,
+    MedUgyldigLenke,
+    MedLenkeUtenData,
+    MedGammelLenkeMedNavn,
+} = stories;
 
 describe('<Planlegger>', () => {
+    it('skal vise navn fra gammel lenke, men fjerne dem fra lenken', async () => {
+        await MedGammelLenkeMedNavn.run();
+
+        expect(await screen.findByLabelText('Hva heter mor? (valgfritt)')).toHaveValue('Helga');
+        await waitFor(() => {
+            const data = new URLSearchParams(screen.getByTestId('gjeldende-lenke').textContent).get('data');
+            expect(JSON.parse(decompressFromUrl(data ?? '') ?? '{}')).toEqual({
+                HVEM_PLANLEGGER: { type: 'morOgFar' },
+            });
+        });
+    });
+
+    it('skal vise startsiden når lenken til et steg ikke har data', async () => {
+        await MedLenkeUtenData.run();
+
+        expect(await screen.findByText('Planleggeren består av to deler:')).toBeInTheDocument();
+        expect(
+            screen.queryByText('Vi kunne ikke lese planen fra lenken. Du kan lage en ny plan nedenfor.'),
+        ).not.toBeInTheDocument();
+    });
+
     it('skal starte ny plan og vise melding når lenken har ugyldige data', async () => {
         await MedUgyldigLenke.run();
 

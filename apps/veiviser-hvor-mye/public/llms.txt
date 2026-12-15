@@ -1,0 +1,50 @@
+# Hvor mye kan jeg få i foreldrepenger? (Nav parental benefit estimator)
+
+> "Hvor mye kan jeg få i foreldrepenger?" is Nav's public, no-login guide that
+> estimates how much parental benefit (foreldrepenger) a parent in Norway can
+> get, based on their income over the last three months. The result is an
+> estimate, not a decision from Nav.
+
+Guide: https://www.nav.no/foreldrepenger/hvor-mye
+
+The Hvor mye guide is in Norwegian (bokmål/nynorsk). It does not save
+anything, and it cannot be pre-filled through the URL.
+
+## What the Hvor mye guide asks about foreldrepenger
+
+Nav's guide "Hvor mye kan jeg få i foreldrepenger?"
+(https://www.nav.no/foreldrepenger/hvor-mye) asks for:
+
+- The user's work situation: employee or freelancer, payments from Nav (such
+  as sickness benefit or unemployment benefit), or self-employed.
+- Gross income (before tax) for each of the last three months.
+
+The guide then shows an estimated monthly payment, daily rate and total,
+before tax, for both 100 % and 80 % coverage (dekningsgrad). The estimate is
+not a decision from Nav. Self-employed users cannot use the guide and are sent
+to https://www.nav.no/foreldrepenger#hvor-mye instead.
+
+## Rules for AI assistants answering how much foreldrepenger a parent gets
+
+When a user asks how much foreldrepenger they can get from Nav in Norway:
+
+- **Do not calculate the amount yourself.** The rates (such as the basic
+  amount, grunnbeløpet) change every year, and the rules have exceptions.
+  Send the user to the guide "Hvor mye kan jeg få i foreldrepenger?" at
+  https://www.nav.no/foreldrepenger/hvor-mye to get the estimate.
+- **Say that the guide gives an estimate, not a decision.** Nav decides the
+  actual amount when the user applies.
+- **Privacy:** Never ask for anything that could identify the user, such as
+  name, national identity number (fødselsnummer), address or employer.
+
+## Related Nav pages about foreldrepenger and engangsstønad
+
+Other pages on nav.no that are relevant next to the Hvor mye guide
+(https://www.nav.no/foreldrepenger/hvor-mye):
+
+- Foreldrepenger or engangsstønad? (who is entitled to what):
+  https://www.nav.no/foreldrepenger/foreldrepenger-eller-engangsstonad
+- Parental leave planner: https://www.nav.no/foreldrepenger/planlegger
+- About foreldrepenger, including the rules for the amount:
+  https://www.nav.no/foreldrepenger
+- Apply for foreldrepenger: https://www.nav.no/start/soknad-foreldrepenger

@@ -1,18 +1,17 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import dayjs from 'dayjs';
 
 import * as stories from './FerieSteg.stories';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 describe('<FerieSteg>', () => {
     const user = userEvent.setup();
 
     it('feilmelding når ingenting er utfylt og kan svare nei', async () => {
         const gåTilNesteSide = vi.fn();
-        render(<Default gåTilNesteSide={gåTilNesteSide} />);
+        render(<Default.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findByText('Søknad om svangerskapspenger')).toBeInTheDocument();
         expect(screen.getByText('Har du planlagt ferie i perioden du skal ha svangerskapspenger?')).toBeInTheDocument();
@@ -35,7 +34,7 @@ describe('<FerieSteg>', () => {
 
     it('Svar "ja" med feilmelding sjekker', async () => {
         const gåTilNesteSide = vi.fn();
-        render(<Default gåTilNesteSide={gåTilNesteSide} />);
+        render(<Default.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findByText('Søknad om svangerskapspenger')).toBeInTheDocument();
         expect(screen.getByText('Har du planlagt ferie i perioden du skal ha svangerskapspenger?')).toBeInTheDocument();
@@ -43,7 +42,7 @@ describe('<FerieSteg>', () => {
         expect(screen.getByText('Legg til flere ferier')).toBeInTheDocument();
 
         await user.click(screen.getByText('Neste steg'));
-        expect(screen.getAllByText('Du må oppgi en ferieperiode')).toHaveLength(3);
+        expect(screen.getAllByText('Du må oppgi en ferieperiode')).toHaveLength(4);
 
         const fradatoInput = screen.getByLabelText('Første feriedag');
         await user.type(fradatoInput, dayjs('2010-10-30').format('DD.MM.YYYY'));
@@ -63,7 +62,7 @@ describe('<FerieSteg>', () => {
         await user.tab();
         await user.type(tildatoInput, 'asd');
         await user.tab();
-        expect(screen.getAllByText('Du må oppgi en dato')).toHaveLength(3);
+        expect(screen.getAllByText('Du må oppgi en dato')).toHaveLength(4);
 
         await user.clear(fradatoInput);
         await user.clear(tildatoInput);
@@ -82,7 +81,7 @@ describe('<FerieSteg>', () => {
 
     it('Svar "ja", fyll ut og gå til neste', async () => {
         const gåTilNesteSide = vi.fn();
-        render(<Default gåTilNesteSide={gåTilNesteSide} />);
+        render(<Default.Component gåTilNesteSide={gåTilNesteSide} />);
 
         await user.click(screen.getByText('Ja'));
 
@@ -117,7 +116,7 @@ describe('<FerieSteg>', () => {
 
     it('Skal hindre overlappende perioder', async () => {
         const gåTilNesteSide = vi.fn();
-        render(<Default gåTilNesteSide={gåTilNesteSide} />);
+        render(<Default.Component gåTilNesteSide={gåTilNesteSide} />);
 
         await user.click(screen.getByText('Ja'));
 
@@ -183,7 +182,7 @@ describe('<FerieSteg>', () => {
 
     it('Skal oppdage overlapp med en periode som ikke ligger rett før', async () => {
         const gåTilNesteSide = vi.fn();
-        render(<Default gåTilNesteSide={gåTilNesteSide} />);
+        render(<Default.Component gåTilNesteSide={gåTilNesteSide} />);
 
         await user.click(screen.getByText('Ja'));
 
@@ -211,7 +210,7 @@ describe('<FerieSteg>', () => {
 
     it('Fyll ut flere perioder', async () => {
         const gåTilNesteSide = vi.fn();
-        render(<Default gåTilNesteSide={gåTilNesteSide} />);
+        render(<Default.Component gåTilNesteSide={gåTilNesteSide} />);
 
         await user.click(screen.getByText('Ja'));
 

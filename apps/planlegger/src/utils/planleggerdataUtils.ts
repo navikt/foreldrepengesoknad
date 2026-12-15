@@ -1,7 +1,7 @@
 import { ContextDataMap, ContextDataType } from 'appData/PlanleggerDataContext';
 import { HvemPlanleggerType } from 'types/HvemPlanlegger';
 
-import { decompressFromUrl, konverterFlatePerioderTilIntervall } from '@navikt/fp-utils';
+import { compressToUrl, decompressFromUrl, konverterFlatePerioderTilIntervall } from '@navikt/fp-utils';
 
 type Objekt = Record<string, unknown>;
 
@@ -64,4 +64,18 @@ export const lesPlanleggerdataFraUrl = (dataParam: string | null): Planleggerdat
             : data,
         lenkeErUgyldig: false,
     };
+};
+
+export const harNavnIPlanleggerdata = (data: ContextDataMap | undefined) => {
+    const hvemPlanlegger: Objekt | undefined = data?.[ContextDataType.HVEM_PLANLEGGER];
+    return NAVNEFELT.some((felt) => hvemPlanlegger?.[felt] !== undefined);
+};
+
+// Lenken kan deles og havner i historikk og logger, så navn skal aldri være med i den
+export const lagPlanleggerdataTilUrl = (data: ContextDataMap): string => {
+    const hvemPlanlegger = data[ContextDataType.HVEM_PLANLEGGER];
+    const utenNavn = hvemPlanlegger
+        ? { ...data, [ContextDataType.HVEM_PLANLEGGER]: { type: hvemPlanlegger.type } }
+        : data;
+    return compressToUrl(JSON.stringify(utenNavn));
 };

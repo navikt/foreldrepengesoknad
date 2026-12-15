@@ -8,6 +8,8 @@ import { UttaksplanDataProvider } from '../../context/UttaksplanDataContext';
 import {
     VIS_FLERBARNSDAGER_SPØRSMÅL,
     VIS_INFO_FEDREKVOTE_RUNDT_FØDSEL,
+    VIS_KOMBINERE_ARBEID_OG_UTTAK_FAR_MEDMOR,
+    VIS_KOMBINERE_ARBEID_OG_UTTAK_MOR,
     VIS_MORS_AKTIVITETSKRAV_VED_SAMTIDIG_UTTAK,
     useFeltSynlighet,
 } from './feltSynlighet';
@@ -187,6 +189,45 @@ describe('spørsmålet om flerbarnsdager', () => {
         { kontoTypeFarMedmor: 'AKTIVITETSFRI_KVOTE' },
     ] satisfies Array<Partial<Kontekst>>)('beholder eksisterende avgrensning %j', (overstyringer) => {
         expect(VIS_FLERBARNSDAGER_SPØRSMÅL.skalVises(lagKontekst(overstyringer))).toBe(false);
+    });
+});
+
+describe('spørsmålet om å kombinere arbeid og uttak ved overføring', () => {
+    it.each([
+        'SYKDOM_ANNEN_FORELDER',
+        'INSTITUSJONSOPPHOLD_ANNEN_FORELDER',
+        'ALENEOMSORG',
+        'IKKE_RETT_ANNEN_FORELDER',
+    ] as const)('vises for mor som overtar fedrekvote med årsak %s', (overføringsårsak) => {
+        expect(
+            VIS_KOMBINERE_ARBEID_OG_UTTAK_MOR.skalVises(
+                lagKontekst({ forelder: 'MOR', søker: 'MOR', kontoTypeMor: 'FEDREKVOTE', overføringsårsak }),
+            ),
+        ).toBe(true);
+    });
+
+    it.each([
+        'SYKDOM_ANNEN_FORELDER',
+        'INSTITUSJONSOPPHOLD_ANNEN_FORELDER',
+        'ALENEOMSORG',
+        'IKKE_RETT_ANNEN_FORELDER',
+    ] as const)('vises for far/medmor som overtar mødrekvote med årsak %s', (overføringsårsak) => {
+        expect(
+            VIS_KOMBINERE_ARBEID_OG_UTTAK_FAR_MEDMOR.skalVises(
+                lagKontekst({ forelder: 'FAR_MEDMOR', kontoTypeFarMedmor: 'MØDREKVOTE', overføringsårsak }),
+            ),
+        ).toBe(true);
+    });
+
+    it('vises uavhengig av overføringsårsak når det ikke er overføring', () => {
+        expect(
+            VIS_KOMBINERE_ARBEID_OG_UTTAK_MOR.skalVises(lagKontekst({ forelder: 'MOR', kontoTypeMor: 'MØDREKVOTE' })),
+        ).toBe(true);
+        expect(
+            VIS_KOMBINERE_ARBEID_OG_UTTAK_FAR_MEDMOR.skalVises(
+                lagKontekst({ forelder: 'FAR_MEDMOR', kontoTypeFarMedmor: 'FEDREKVOTE' }),
+            ),
+        ).toBe(true);
     });
 });
 

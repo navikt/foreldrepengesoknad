@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { ContextDataType, PlanleggerDataContext } from 'appData/PlanleggerDataContext';
 import { PlanleggerRoutes } from 'appData/routes';
 import { ComponentProps } from 'react';
@@ -36,6 +35,7 @@ import {
     withSkyraMock,
 } from '@navikt/fp-utils-test';
 
+import preview from '../../../.storybook/preview';
 import { OppsummeringSteg } from './OppsummeringSteg';
 
 type StoryArgs = {
@@ -48,7 +48,7 @@ type StoryArgs = {
     uttaksplan?: UttakPeriode_fpoversikt[];
 } & ComponentProps<typeof OppsummeringSteg>;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steg/OppsummeringSteg',
     component: OppsummeringSteg,
     render: ({
@@ -80,12 +80,9 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const FlereForsørgereHundreProsentTermin: Story = {
+export const FlereForsørgereHundreProsentTermin = meta.story({
     args: {
         satser: DEFAULT_SATSER,
         hvemPlanlegger: {
@@ -161,9 +158,9 @@ export const FlereForsørgereHundreProsentTermin: Story = {
             },
         ],
     },
-};
+});
 
-export const MorOgFarKunFarHarRett: Story = {
+export const MorOgFarKunFarHarRett = meta.story({
     args: {
         satser: DEFAULT_SATSER,
         hvemPlanlegger: {
@@ -198,9 +195,9 @@ export const MorOgFarKunFarHarRett: Story = {
             },
         },
     },
-};
+});
 
-export const FarOgFarFødsel: Story = {
+export const FarOgFarFødsel = meta.story({
     args: {
         satser: DEFAULT_SATSER,
         hvemPlanlegger: {
@@ -237,9 +234,9 @@ export const FarOgFarFødsel: Story = {
             },
         },
     },
-};
+});
 
-export const FarOgFarAdopsjonKunFar1HarRett: Story = {
+export const FarOgFarAdopsjonKunFar1HarRett = meta.story({
     args: {
         satser: DEFAULT_SATSER,
         hvemPlanlegger: {
@@ -275,8 +272,8 @@ export const FarOgFarAdopsjonKunFar1HarRett: Story = {
             },
         },
     },
-};
-export const FarOgFarAdopsjonBeggeHarRett: Story = {
+});
+export const FarOgFarAdopsjonBeggeHarRett = meta.story({
     args: {
         satser: DEFAULT_SATSER,
         hvemPlanlegger: {
@@ -305,7 +302,7 @@ export const FarOgFarAdopsjonBeggeHarRett: Story = {
             status: Arbeidsstatus.JOBBER,
             jobberAnnenPart: true,
         },
-        stønadskvoter: FlereForsørgereHundreProsentTermin.args?.stønadskvoter,
+        stønadskvoter: FlereForsørgereHundreProsentTermin.input.args?.stønadskvoter,
         uttaksplan: [
             {
                 fom: '2024-09-23',
@@ -344,9 +341,9 @@ export const FarOgFarAdopsjonBeggeHarRett: Story = {
             },
         ],
     },
-};
+});
 
-export const AleneforsørgerÅttiProsentFødselToBarn: Story = {
+export const AleneforsørgerÅttiProsentFødselToBarn = meta.story({
     args: {
         satser: DEFAULT_SATSER,
         hvemPlanlegger: {
@@ -379,9 +376,9 @@ export const AleneforsørgerÅttiProsentFødselToBarn: Story = {
             },
         },
     },
-};
+});
 
-export const AleneforsørgerFarÅttiProsentFødsel: Story = {
+export const AleneforsørgerFarÅttiProsentFødsel = meta.story({
     args: {
         satser: DEFAULT_SATSER,
         hvemPlanlegger: {
@@ -414,9 +411,9 @@ export const AleneforsørgerFarÅttiProsentFødsel: Story = {
             },
         },
     },
-};
+});
 
-export const FlereForsørgereHundreProsentAdopsjon: Story = {
+export const FlereForsørgereHundreProsentAdopsjon = meta.story({
     args: {
         satser: DEFAULT_SATSER,
         hvemPlanlegger: {
@@ -445,7 +442,7 @@ export const FlereForsørgereHundreProsentAdopsjon: Story = {
             status: Arbeidsstatus.JOBBER,
             jobberAnnenPart: true,
         },
-        stønadskvoter: FlereForsørgereHundreProsentTermin.args?.stønadskvoter,
+        stønadskvoter: FlereForsørgereHundreProsentTermin.input.args?.stønadskvoter,
         uttaksplan: [
             {
                 fom: '2024-09-19',
@@ -484,9 +481,9 @@ export const FlereForsørgereHundreProsentAdopsjon: Story = {
             },
         ],
     },
-};
+});
 
-export const HarIkkeRett: Story = {
+export const HarIkkeRett = meta.story({
     args: {
         satser: DEFAULT_SATSER,
         hvemPlanlegger: {
@@ -506,9 +503,9 @@ export const HarIkkeRett: Story = {
             jobberAnnenPart: false,
         },
     },
-};
+});
 
-export const KunMorHarRett: Story = {
+export const KunMorHarRett = meta.story({
     args: {
         satser: DEFAULT_SATSER,
         hvemPlanlegger: {
@@ -552,9 +549,9 @@ export const KunMorHarRett: Story = {
             },
         },
     },
-};
+});
 
-export const AleneforsørgerMorErUfør: Story = {
+export const AleneforsørgerMorErUfør = meta.story({
     args: {
         satser: DEFAULT_SATSER,
         hvemPlanlegger: {
@@ -576,8 +573,8 @@ export const AleneforsørgerMorErUfør: Story = {
             status: Arbeidsstatus.UFØR,
         },
     },
-};
-export const OppsummeringFarOgFarKunFar2HarRett: Story = {
+});
+export const OppsummeringFarOgFarKunFar2HarRett = meta.story({
     args: {
         satser: DEFAULT_SATSER,
         hvemPlanlegger: {
@@ -612,15 +609,15 @@ export const OppsummeringFarOgFarKunFar2HarRett: Story = {
             },
         },
     },
-};
+});
 
 // Skyra er mocket. Bytt samtykke og svar under Controls. Viser wrapperens tilstander, ikke at den ekte integrasjonen virker.
-export const SkyraMedMock: StoryObj<StoryArgs & SkyraMockArgs> = {
-    ...FlereForsørgereHundreProsentTermin,
+export const SkyraMedMock = meta.type<{ args: SkyraMockArgs }>().story({
+    ...FlereForsørgereHundreProsentTermin.input,
     args: {
-        ...FlereForsørgereHundreProsentTermin.args,
+        ...FlereForsørgereHundreProsentTermin.input.args,
         ...skyraMockArgs,
     },
     argTypes: skyraMockArgTypes,
     decorators: [withSkyraMock],
-};
+});

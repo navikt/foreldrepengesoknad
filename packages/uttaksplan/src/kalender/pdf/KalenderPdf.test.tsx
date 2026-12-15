@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
@@ -10,7 +9,7 @@ vi.mock('./genererKalenderPdf', () => ({
     genererKalenderPdf: vi.fn(),
 }));
 
-const { MorSøkerMedFlereUtsettelser } = composeStories(stories);
+const { MorSøkerMedFlereUtsettelser } = stories;
 
 const genererKalenderPdfMock = vi.mocked(genererKalenderPdf);
 
@@ -21,7 +20,7 @@ describe('KalenderPdf', () => {
 
     it('skal vise feilmelding når PDF-generering feiler og fjerne den ved nytt vellykket forsøk', async () => {
         genererKalenderPdfMock.mockRejectedValueOnce(new Error('feil')).mockResolvedValueOnce(undefined);
-        render(<MorSøkerMedFlereUtsettelser />);
+        render(<MorSøkerMedFlereUtsettelser.Component />);
 
         await userEvent.click(screen.getByRole('button', { name: 'Last ned kalender som PDF' }));
         await userEvent.click(await screen.findByRole('button', { name: 'Last ned' }));
@@ -44,7 +43,7 @@ describe('KalenderPdf', () => {
                     avvisninger.push(reject);
                 }),
         );
-        render(<MorSøkerMedFlereUtsettelser />);
+        render(<MorSøkerMedFlereUtsettelser.Component />);
 
         await userEvent.click(screen.getByRole('button', { name: 'Last ned kalender som PDF' }));
         await userEvent.click(await screen.findByRole('button', { name: 'Last ned' }));
@@ -71,7 +70,7 @@ describe('KalenderPdf', () => {
 
     it('skal avbryte pågående forsøk når komponenten avmonteres', async () => {
         genererKalenderPdfMock.mockImplementation(() => new Promise<void>(() => undefined));
-        const { unmount } = render(<MorSøkerMedFlereUtsettelser />);
+        const { unmount } = render(<MorSøkerMedFlereUtsettelser.Component />);
 
         await userEvent.click(screen.getByRole('button', { name: 'Last ned kalender som PDF' }));
         await userEvent.click(await screen.findByRole('button', { name: 'Last ned' }));

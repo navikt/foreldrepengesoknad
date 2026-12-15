@@ -22,13 +22,19 @@ import {
 import {
     Uttaksperioden,
     capitalizeFirstLetter,
+    formatDate,
     formatDateMedUkedagShortMonth,
     getFamiliehendelsedato,
 } from '@navikt/fp-utils';
 import { erSamtidigUttakMedSøker } from '@navikt/fp-uttaksplan/periode-utils';
 import { notEmpty } from '@navikt/fp-validation';
 
-import { harEndretAnnenPartsUttak, uttaksperiodeKanJusteresVedFødsel } from './OppsummeringUtils';
+import {
+    finnDatoUttaketOpphører,
+    harEndretAnnenPartsUttak,
+    harSøktOmForeldrepengerForSøknadsfristen,
+    uttaksperiodeKanJusteresVedFødsel,
+} from './OppsummeringUtils';
 import { Overføringsperiodedetaljer } from './detaljer/Overføringsperiodedetaljer';
 import { Uttaksperiodedetaljer } from './detaljer/Uttaksperiodedetaljer';
 import { Utsettelsesperiodedetaljer } from './detaljer/Uttsettelsesperiodedetaljer';
@@ -39,7 +45,11 @@ interface Props {
     erEndringssøknad: boolean;
 }
 
-export const UttaksplanOppsummeringsliste = ({ navnPåForeldre, registrerteArbeidsforhold, erEndringssøknad }: Props) => {
+export const UttaksplanOppsummeringsliste = ({
+    navnPåForeldre,
+    registrerteArbeidsforhold,
+    erEndringssøknad,
+}: Props) => {
     const uttaksplan = notEmpty(useContextGetData(ContextDataType.UTTAKSPLAN));
     const opprinneligUttaksplan = useContextGetData(ContextDataType.OPPRINNELIG_UTTAKSPLAN);
     const valgtEksisterendeSaksnr = useContextGetData(ContextDataType.VALGT_EKSISTERENDE_SAKSNR);
@@ -52,13 +62,22 @@ export const UttaksplanOppsummeringsliste = ({ navnPåForeldre, registrerteArbei
     const barn = notEmpty(useContextGetData(ContextDataType.OM_BARNET));
     const annenPartsPlanQuery = useQuery({
         ...useUttaksplanOptions(),
-        select: (plan) => finnAnnenPartsPlanSomPasserSøknaden(plan, { dekningsgrad, annenForelder, barn }) !== undefined,
+        select: (plan) =>
+            finnAnnenPartsPlanSomPasserSøknaden(plan, { dekningsgrad, annenForelder, barn }) !== undefined,
     });
     const opprinneligePerioder =
         opprinneligUttaksplan?.saksnummer === valgtEksisterendeSaksnr ? (opprinneligUttaksplan?.perioder ?? []) : [];
     const søkerHarLagtTilPerioderForAnnenPart = erEndringssøknad
         ? harEndretAnnenPartsUttak(opprinneligePerioder, uttaksplan)
         : annenPartsPlanQuery.isSuccess && !annenPartsPlanQuery.data && annenPartsPerioder.length > 0;
+    const datoUttaketOpphører = erEndringssøknad
+        ? finnDatoUttaketOpphører(opprinneligePerioder, uttaksplan)
+        : undefined;
+    const visInfoOmSøknadsfristen = harSøktOmForeldrepengerForSøknadsfristen(
+        opprinneligePerioder,
+        uttaksplan,
+        erEndringssøknad,
+    );
 
     return (
         <>
@@ -68,6 +87,8 @@ export const UttaksplanOppsummeringsliste = ({ navnPåForeldre, registrerteArbei
                     uttaksplan={søkersPerioder}
                     registrerteArbeidsforhold={registrerteArbeidsforhold}
                     navnPåForeldre={navnPåForeldre}
+                    datoUttaketOpphører={datoUttaketOpphører}
+                    visInfoOmSøknadsfristen={visInfoOmSøknadsfristen}
                 />
             )}
             {annenPartsPerioder.length > 0 && (
@@ -89,12 +110,16 @@ const UttaksplanListe = ({
     registrerteArbeidsforhold,
     navnPåForeldre,
     visAdvarselOmEgendefinertePerioder,
+    datoUttaketOpphører,
+    visInfoOmSøknadsfristen,
 }: {
     erSøker: boolean;
     uttaksplan: UttakPeriodeDto[];
     registrerteArbeidsforhold: EksternArbeidsforholdDto_fpoversikt[];
     navnPåForeldre: NavnPåForeldre;
     visAdvarselOmEgendefinertePerioder?: boolean;
+    datoUttaketOpphører?: string;
+    visInfoOmSøknadsfristen?: boolean;
 }) => {
     const intl = useIntl();
 
@@ -179,6 +204,23 @@ const UttaksplanListe = ({
                             </BodyLong>
                         </Alert>
                     )}
+                    {datoUttaketOpphører && (
+                        <Alert variant="info">
+                            <BodyLong>
+                                <FormattedMessage
+                                    id="oppsummering.uttak.ingenPerioderEtterEndringsdato"
+                                    values={{ dato: formatDate(datoUttaketOpphører) }}
+                                />
+                            </BodyLong>
+                        </Alert>
+                    )}
+                    {visInfoOmSøknadsfristen && (
+                        <Alert variant="info">
+                            <BodyLong>
+                                <FormattedMessage id="oppsummering.uttak.søktLengerTilbakeEnnSøknadsfristen" />
+                            </BodyLong>
+                        </Alert>
+                    )}
                     <FormSummary.Answers>
                         {uttaksplan.map((periode) => {
                             const uttak = finnUttak(periode);
@@ -241,7 +283,13 @@ const UttaksplanListe = ({
                                                 id="oppsummering.overtakelse.pga"
                                                 values={{ kvote: getStønadskvoteNavnFraKvote(uttak.kontoType) }}
                                             />
-                                            <Overføringsperiodedetaljer uttak={uttak} navnPåForeldre={navnPåForeldre} />
+                                            <Overføringsperiodedetaljer
+                                                uttak={uttak}
+                                                navnPåForeldre={navnPåForeldre}
+                                                registrerteArbeidsforhold={registrerteArbeidsforhold}
+                                                annenForelder={annenForelder}
+                                                erSøker={erSøker}
+                                            />
                                         </FormSummary.Value>
                                     </FormSummary.Answer>
                                 );

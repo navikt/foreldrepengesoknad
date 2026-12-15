@@ -25,16 +25,17 @@ import {
 } from 'utils/HvemPlanleggerUtils';
 import { mapOmBarnetPlanleggerTilBarn } from 'utils/barnetUtils';
 import { HvemHarRett, utledHvemSomHarRett, utledRettighet } from 'utils/hvemHarRettUtils';
+import { lagPlanleggerdataTilUrl } from 'utils/planleggerdataUtils';
 import { getAntallUkerOgDagerFellesperiode } from 'utils/stønadskvoterUtils';
 import { useLagUttaksplanForslag } from 'utils/useLagUttaksplanForslag';
 import { finnAntallUkerOgDagerMedForeldrepenger, finnUttaksdata } from 'utils/uttakUtils';
 
 import { BodyLong, BodyShort, Box, Heading, InlineMessage, Tabs, ToggleGroup, VStack } from '@navikt/ds-react';
 
-import { loggUmamiEvent } from '@navikt/fp-observability';
+import { Events, loggUmamiEvent } from '@navikt/fp-observability';
 import { Dekningsgrad, FordelingPlanlegger, KontoBeregningResultatDto, UttakPeriodeDto } from '@navikt/fp-types';
 import { BluePanel, Infobox, StepButtons } from '@navikt/fp-ui';
-import { compressToUrl, useBreakpoints, useScrollBehaviour } from '@navikt/fp-utils';
+import { useBreakpoints, useScrollBehaviour } from '@navikt/fp-utils';
 import {
     FjernAltIUttaksplanModal,
     HistoriskEndringModal,
@@ -118,7 +119,7 @@ export const PlanenDeresSteg = ({ stønadskvoter }: Props) => {
             [ContextDataType.UTTAKSPLAN]: oppdatertUttaksplan,
         };
 
-        const encodedData = compressToUrl(JSON.stringify(contextData));
+        const encodedData = lagPlanleggerdataTilUrl(contextData);
         const currentPath = location.pathname;
         const newUrl = `${currentPath}?data=${encodedData}`;
 
@@ -207,9 +208,9 @@ export const PlanenDeresSteg = ({ stønadskvoter }: Props) => {
                             onChange={(value) => {
                                 loggUmamiEvent({
                                     origin: 'planlegger',
-                                    eventName: 'tab klikk',
+                                    eventName: Events.FANE_BYTTET,
                                     eventData: {
-                                        tittel: value,
+                                        tilFane: value,
                                     },
                                 });
                             }}

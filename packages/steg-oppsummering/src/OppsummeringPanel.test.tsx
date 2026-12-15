@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
@@ -9,13 +8,13 @@ const {
     HarIkkeBoddIUtlandetOgIkkeFødt,
     ArbeidsforholdOgInntektOppsummering,
     ArbeidsforholdOgInntektSvpOppsummering,
-} = composeStories(stories);
+} = stories;
 
 describe('<OppsummeringSteg>', () => {
     it('skal ha hatt utenlandsopphold for ES og så sende søknad', async () => {
         const sendSøknad = vi.fn();
 
-        render(<HarBoddIUtlandetOgFødt sendSøknad={sendSøknad} />);
+        render(<HarBoddIUtlandetOgFødt.Component sendSøknad={sendSøknad} />);
 
         expect(await screen.findAllByText('Oppsummering')).toHaveLength(2);
         expect(screen.getByText('Steg 2 av 2')).toBeInTheDocument();
@@ -50,7 +49,7 @@ describe('<OppsummeringSteg>', () => {
     });
 
     it('skal ikke ha hatt utenlandsopphold for ES', async () => {
-        render(<HarIkkeBoddIUtlandetOgIkkeFødt />);
+        render(<HarIkkeBoddIUtlandetOgIkkeFødt.Component />);
 
         expect(await screen.findAllByText('Oppsummering')).toHaveLength(2);
         expect(screen.getByText('Steg 2 av 2')).toBeInTheDocument();
@@ -65,7 +64,7 @@ describe('<OppsummeringSteg>', () => {
     it('skal gå til et tidligere steg', async () => {
         const onStepChange = vi.fn();
 
-        render(<HarBoddIUtlandetOgFødt onStepChange={onStepChange} />);
+        render(<HarBoddIUtlandetOgFødt.Component onStepChange={onStepChange} />);
 
         await userEvent.click(screen.getByText('Skal bo i utlandet'));
 
@@ -74,7 +73,7 @@ describe('<OppsummeringSteg>', () => {
     });
 
     it('skal vise informasjon for selvstendig næringsdrivende og frilans', async () => {
-        render(<ArbeidsforholdOgInntektOppsummering />);
+        render(<ArbeidsforholdOgInntektOppsummering.Component />);
 
         expect(await screen.findByText('Arbeidsforhold og inntekt')).toBeInTheDocument();
         expect(
@@ -97,7 +96,7 @@ describe('<OppsummeringSteg>', () => {
     });
 
     it('skal ikke vise legacy Ja/Nei-spørsmål for svangerskapspenger', async () => {
-        render(<ArbeidsforholdOgInntektSvpOppsummering />);
+        render(<ArbeidsforholdOgInntektSvpOppsummering.Component />);
 
         expect(await screen.findByText('Arbeidsforhold og inntekt')).toBeInTheDocument();
         expect(

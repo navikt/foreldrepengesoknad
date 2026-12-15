@@ -1,6 +1,6 @@
 import { linkTo } from '@storybook/addon-links';
-import { Meta, StoryObj } from '@storybook/react-vite';
 
+import preview from '../../.storybook/preview';
 import { Kolonne, RegelIdBadge, RegelkatalogSide } from './RegelkatalogSide';
 import {
     VIS_AKTIVITETSKRAV_FELT,
@@ -57,17 +57,13 @@ const Synlighetsregler = () => (
     />
 );
 
-const meta = {
+const meta = preview.meta({
     title: 'Uttaksplan/Synlighetsregler (dokumentasjon)',
     component: Synlighetsregler,
     parameters: { layout: 'fullscreen' },
-} satisfies Meta<typeof Synlighetsregler>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const AlleSynlighetsregler: Story = {};
+export const AlleSynlighetsregler = meta.story();
 
 const FORELDER_VALG_OMRÅDE: Synlighetsområde = {
     id: 'forelderValg',

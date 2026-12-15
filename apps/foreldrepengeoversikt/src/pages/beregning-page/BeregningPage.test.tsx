@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { screen, within } from '@testing-library/react';
 
 import * as stories from './BeregningPage.stories.tsx';
@@ -12,7 +11,7 @@ const {
     BeregningKunYtelse,
     BeregningMedNaturalytelser,
     BeregningCrossYear,
-} = composeStories(stories);
+} = stories;
 
 describe('<BeregningPage>', () => {
     it('BeregningDelvisRefusjon', async () => {

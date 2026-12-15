@@ -2,14 +2,16 @@ import { configure } from '@testing-library/dom';
 
 import { setupStorybookTests } from '@navikt/fp-utils-test/vitest';
 
-import * as globalStorybookConfig from '../.storybook/preview';
+import '../.storybook/preview';
 
-vi.mock(import('@navikt/nav-dekoratoren-moduler'), () => ({
+vi.mock(import('@navikt/nav-dekoratoren-moduler'), async (importOriginal) => ({
+    // Behold blant annet Events, som sporingen trenger selv når språkfunksjonene mockes.
+    ...(await importOriginal()),
     setAvailableLanguages: vi.fn(),
     onLanguageSelect: vi.fn(),
 }));
 
-setupStorybookTests(globalStorybookConfig, { scrollTo: true, streams: true });
+setupStorybookTests({ scrollTo: true, streams: true });
 
 // Browser-modus er tregare enn jsdom; auk Testing Library sin standard findBy*/waitFor-timeout.
 if (import.meta.env['TEST_MODE'] === 'browser-mode') {

@@ -1,18 +1,14 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '../../../../.storybook/preview';
 import { DinePersonopplysningerModal } from './DinePersonopplysningerModal';
 
-const meta = {
+const meta = preview.meta({
     title: 'pages/forside/DinePersonopplysningerModal',
     component: DinePersonopplysningerModal,
-} satisfies Meta<typeof DinePersonopplysningerModal>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         isOpen: true,
         onRequestClose: () => alert('Du prøver å lukke'),
     },
-};
+});

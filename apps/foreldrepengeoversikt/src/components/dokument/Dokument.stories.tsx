@@ -1,16 +1,12 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
-
+import preview from '../../../.storybook/preview';
 import { Dokument } from './Dokument';
 
-const meta = {
+const meta = preview.meta({
     title: 'Dokument',
     component: Dokument,
-} satisfies Meta<typeof Dokument>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         dokument: {
             type: 'UTGÅENDE_DOKUMENT',
@@ -21,9 +17,9 @@ export const Default: Story = {
             tittel: 'Dette er en tittel',
         },
     },
-};
+});
 
-export const UtenTittel: Story = {
+export const UtenTittel = meta.story({
     args: {
         dokument: {
             type: 'UTGÅENDE_DOKUMENT',
@@ -33,4 +29,4 @@ export const UtenTittel: Story = {
             mottatt: new Date().toISOString(),
         },
     },
-};
+});

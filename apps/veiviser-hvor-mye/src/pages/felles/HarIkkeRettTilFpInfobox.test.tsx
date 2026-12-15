@@ -1,13 +1,12 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 
 import * as stories from './HarIkkeRettTilFpInfobox.stories';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 describe('<HarIkkeRettTilFpInfobox>', () => {
     it('skal vise infoboks', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(
             await screen.findByText('Med årslønn under 100 000 kr har du ikke rett til foreldrepenger'),

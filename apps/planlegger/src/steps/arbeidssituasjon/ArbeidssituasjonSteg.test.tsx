@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/PlanleggerDataContext';
@@ -13,7 +12,7 @@ const {
     ArbeidssituasjonFarOgFar,
     ArbeidssituasjonAleneforsørger,
     ArbeidssituasjonMorOgMedmorUtenNavn,
-} = composeStories(stories);
+} = stories;
 
 vi.mock('react-router', async () => {
     const actual = await vi.importActual('react-router');
@@ -32,7 +31,7 @@ describe('<ArbeidssituasjonSteg>', () => {
 
         const gåTilNesteSide = vi.fn();
 
-        render(<ArbeidssituasjonMorOgFar gåTilNesteSide={gåTilNesteSide} />);
+        render(<ArbeidssituasjonMorOgFar.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findAllByText('Arbeidssituasjon')).toHaveLength(2);
 
@@ -65,7 +64,7 @@ describe('<ArbeidssituasjonSteg>', () => {
     it('skal vise arbeidssituasjon for far og mor og velge at kun mor har rett', async () => {
         const gåTilNesteSide = vi.fn();
 
-        render(<ArbeidssituasjonMorOgFar gåTilNesteSide={gåTilNesteSide} />);
+        render(<ArbeidssituasjonMorOgFar.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findAllByText('Arbeidssituasjon')).toHaveLength(2);
 
@@ -94,7 +93,7 @@ describe('<ArbeidssituasjonSteg>', () => {
     it('skal vise arbeidssituasjon for far og mor og velge at mor er ufør og far ikke har rett', async () => {
         const gåTilNesteSide = vi.fn();
 
-        render(<ArbeidssituasjonMorOgFar gåTilNesteSide={gåTilNesteSide} />);
+        render(<ArbeidssituasjonMorOgFar.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findAllByText('Arbeidssituasjon')).toHaveLength(2);
 
@@ -117,7 +116,7 @@ describe('<ArbeidssituasjonSteg>', () => {
     it('skal vise arbeidssituasjon for far og mor og velge at ingen av disse for mor og at far ikke har rett', async () => {
         const gåTilNesteSide = vi.fn();
 
-        render(<ArbeidssituasjonMorOgFar gåTilNesteSide={gåTilNesteSide} />);
+        render(<ArbeidssituasjonMorOgFar.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findAllByText('Arbeidssituasjon')).toHaveLength(2);
 
@@ -140,7 +139,7 @@ describe('<ArbeidssituasjonSteg>', () => {
     it('skal vise arbeidssituasjon for far og far og velge at kun en jobber', async () => {
         const gåTilNesteSide = vi.fn();
 
-        render(<ArbeidssituasjonFarOgFar gåTilNesteSide={gåTilNesteSide} />);
+        render(<ArbeidssituasjonFarOgFar.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findAllByText('Arbeidssituasjon')).toHaveLength(2);
 
@@ -163,7 +162,7 @@ describe('<ArbeidssituasjonSteg>', () => {
     it('skal vise arbeidssituasjon for aleneforsørger og at en har jobbet', async () => {
         const gåTilNesteSide = vi.fn();
 
-        render(<ArbeidssituasjonAleneforsørger gåTilNesteSide={gåTilNesteSide} />);
+        render(<ArbeidssituasjonAleneforsørger.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findAllByText('Arbeidssituasjon')).toHaveLength(2);
 
@@ -185,7 +184,7 @@ describe('<ArbeidssituasjonSteg>', () => {
     it('skal vise arbeidssituasjon for aleneforsørger og velge at en ikke har jobbet', async () => {
         const gåTilNesteSide = vi.fn();
 
-        render(<ArbeidssituasjonAleneforsørger gåTilNesteSide={gåTilNesteSide} />);
+        render(<ArbeidssituasjonAleneforsørger.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findAllByText('Arbeidssituasjon')).toHaveLength(2);
 
@@ -205,7 +204,7 @@ describe('<ArbeidssituasjonSteg>', () => {
     });
 
     it('skal omtale medmor som medmor hvis navn ikke er oppgitt', async () => {
-        render(<ArbeidssituasjonMorOgMedmorUtenNavn />);
+        render(<ArbeidssituasjonMorOgMedmorUtenNavn.Component />);
 
         expect(await screen.findAllByText('Arbeidssituasjon')).toHaveLength(2);
         await userEvent.click(screen.getByText('Ingen av disse'));

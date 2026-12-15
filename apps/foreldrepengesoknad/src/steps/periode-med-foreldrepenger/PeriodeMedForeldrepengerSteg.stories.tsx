@@ -1,8 +1,8 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { API_URLS } from 'api/queries';
 import { Action, ContextDataType, FpDataContext } from 'appData/FpDataContext';
 import { SøknadRoutes } from 'appData/routes';
 import { HttpResponse, http } from 'msw';
+import type { MswApi } from 'msw-storybook-addon/types';
 import { ComponentProps } from 'react';
 import { MemoryRouter } from 'react-router';
 import { action } from 'storybook/actions';
@@ -12,6 +12,7 @@ import { BarnType } from '@navikt/fp-constants';
 import { Barn, KontoBeregningDto, SøkersituasjonFp, UttakPeriodeDto } from '@navikt/fp-types';
 import { withQueryClient } from '@navikt/fp-utils-test';
 
+import preview from '../../../.storybook/preview';
 import { PeriodeMedForeldrepengerSteg } from './PeriodeMedForeldrepengerSteg';
 
 const UTTAKSPLAN_URL = API_URLS.uttaksplan;
@@ -114,7 +115,7 @@ type StoryArgs = {
     gåTilNesteSide?: (action: Action) => void;
 } & ComponentProps<typeof PeriodeMedForeldrepengerSteg>;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steps/PeriodeMedForeldrepengerSteg',
     component: PeriodeMedForeldrepengerSteg,
     decorators: [withQueryClient],
@@ -138,23 +139,22 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
+const mockUttaksplanOgKonto = ({ msw }: { msw: MswApi }) => {
+    msw.use(
+        http.post(UTTAKSPLAN_URL, () => new HttpResponse(null, { status: 204 })),
+        http.post(STØNADSKONTO_URL, () =>
+            HttpResponse.json({
+                '80': STØNADSKONTO_80,
+                '100': STØNADSKONTO_100,
+            }),
+        ),
+    );
+};
 
-export const FarEllerMedmorAleneomsorgFødsel: Story = {
-    beforeEach({ msw }) {
-        msw.use(
-            http.post(UTTAKSPLAN_URL, () => new HttpResponse(null, { status: 204 })),
-            http.post(STØNADSKONTO_URL, () =>
-                HttpResponse.json({
-                    '80': STØNADSKONTO_80,
-                    '100': STØNADSKONTO_100,
-                }),
-            ),
-        );
-    },
+export const FarEllerMedmorAleneomsorgFødsel = meta.story({
+    beforeEach: mockUttaksplanOgKonto,
 
     args: {
         ...fellesProps,
@@ -172,9 +172,9 @@ export const FarEllerMedmorAleneomsorgFødsel: Story = {
             kanIkkeOppgis: true,
         },
     },
-};
+});
 
-export const FarEllerMedmorFødselOgMorHarIkkeRett: Story = {
+export const FarEllerMedmorFødselOgMorHarIkkeRett = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(UTTAKSPLAN_URL, () => new HttpResponse(null, { status: 204 })),
@@ -204,7 +204,7 @@ export const FarEllerMedmorFødselOgMorHarIkkeRett: Story = {
     },
 
     args: {
-        ...FarEllerMedmorAleneomsorgFødsel.args,
+        ...FarEllerMedmorAleneomsorgFødsel.input.args,
         annenForelder: {
             etternavn: 'dfg',
             fornavn: 'dfg',
@@ -216,12 +216,10 @@ export const FarEllerMedmorFødselOgMorHarIkkeRett: Story = {
             erAleneOmOmsorg: false,
         },
     },
-};
+});
 
-export const FarEllerMedmorFødselBeggeHarRett: Story = {
-    beforeEach: FarEllerMedmorAleneomsorgFødsel.beforeEach,
+export const FarEllerMedmorFødselBeggeHarRett = FarEllerMedmorAleneomsorgFødsel.extend({
     args: {
-        ...FarEllerMedmorAleneomsorgFødsel.args,
         barnet: {
             type: BarnType.UFØDT,
             antallBarn: 1,
@@ -238,22 +236,20 @@ export const FarEllerMedmorFødselBeggeHarRett: Story = {
             erAleneOmOmsorg: false,
         },
     },
-};
+});
 
-export const FarEllerMedmorFødselBeggeHarRettTerminFør1Juli2024: Story = {
-    beforeEach: FarEllerMedmorFødselBeggeHarRett.beforeEach,
+export const FarEllerMedmorFødselBeggeHarRettTerminFør1Juli2024 = FarEllerMedmorFødselBeggeHarRett.extend({
     args: {
-        ...FarEllerMedmorFødselBeggeHarRett.args,
         barnet: {
             type: BarnType.UFØDT,
             antallBarn: 1,
             termindato: '2024-06-30',
         },
     },
-};
+});
 
-export const MorFødselBeggeHarRettFødselFør1Juli2024: Story = {
-    beforeEach: FarEllerMedmorAleneomsorgFødsel.beforeEach,
+export const MorFødselBeggeHarRettFødselFør1Juli2024 = meta.story({
+    beforeEach: mockUttaksplanOgKonto,
     args: {
         ...fellesProps,
         søkersituasjon: {
@@ -277,12 +273,10 @@ export const MorFødselBeggeHarRettFødselFør1Juli2024: Story = {
             erAleneOmOmsorg: false,
         },
     },
-};
+});
 
-export const MorBeggeHarRettAdopsjonEtter1Juli2024: Story = {
-    beforeEach: MorFødselBeggeHarRettFødselFør1Juli2024.beforeEach,
+export const MorBeggeHarRettAdopsjonEtter1Juli2024 = MorFødselBeggeHarRettFødselFør1Juli2024.extend({
     args: {
-        ...MorFødselBeggeHarRettFødselFør1Juli2024.args,
         søkersituasjon: {
             situasjon: 'adopsjon',
             rolle: 'mor',
@@ -294,9 +288,9 @@ export const MorBeggeHarRettAdopsjonEtter1Juli2024: Story = {
             fødselsdatoer: ['2024-07-01'],
         },
     },
-};
+});
 
-export const MorSøkerAdopsjonMedAleneomsorg: Story = {
+export const MorSøkerAdopsjonMedAleneomsorg = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(UTTAKSPLAN_URL, () => new HttpResponse(null, { status: 204 })),
@@ -350,12 +344,10 @@ export const MorSøkerAdopsjonMedAleneomsorg: Story = {
             kanIkkeOppgis: true,
         },
     },
-};
+});
 
-export const MorSøkerAdopsjonMedDeltUttak: Story = {
-    beforeEach: MorSøkerAdopsjonMedAleneomsorg.beforeEach,
+export const MorSøkerAdopsjonMedDeltUttak = MorSøkerAdopsjonMedAleneomsorg.extend({
     args: {
-        ...MorSøkerAdopsjonMedAleneomsorg.args,
         annenForelder: {
             fornavn: 'Espen',
             etternavn: 'Utvikler',
@@ -365,23 +357,19 @@ export const MorSøkerAdopsjonMedDeltUttak: Story = {
             erAleneOmOmsorg: false,
         },
     },
-};
+});
 
-export const FarSøkerAdopsjonMedDeltUttak: Story = {
-    beforeEach: MorSøkerAdopsjonMedDeltUttak.beforeEach,
+export const FarSøkerAdopsjonMedDeltUttak = MorSøkerAdopsjonMedDeltUttak.extend({
     args: {
-        ...MorSøkerAdopsjonMedDeltUttak.args,
         søkersituasjon: {
             situasjon: 'adopsjon',
             rolle: 'far',
         },
     },
-};
+});
 
-export const MorSøkerAdopsjonDerFarHarRettIEOS: Story = {
-    beforeEach: MorSøkerAdopsjonMedAleneomsorg.beforeEach,
+export const MorSøkerAdopsjonDerFarHarRettIEOS = MorSøkerAdopsjonMedAleneomsorg.extend({
     args: {
-        ...MorSøkerAdopsjonMedAleneomsorg.args,
         annenForelder: {
             fornavn: 'Espen',
             etternavn: 'Utvikler',
@@ -392,12 +380,10 @@ export const MorSøkerAdopsjonDerFarHarRettIEOS: Story = {
             erAleneOmOmsorg: false,
         },
     },
-};
+});
 
-export const MorSøkerFodselDerFarHarRettIEOS: Story = {
-    beforeEach: MorSøkerAdopsjonMedAleneomsorg.beforeEach,
+export const MorSøkerFodselDerFarHarRettIEOS = MorSøkerAdopsjonMedAleneomsorg.extend({
     args: {
-        ...MorSøkerAdopsjonMedAleneomsorg.args,
         søkersituasjon: {
             situasjon: 'fødsel',
             rolle: 'mor',
@@ -418,12 +404,10 @@ export const MorSøkerFodselDerFarHarRettIEOS: Story = {
             erAleneOmOmsorg: false,
         },
     },
-};
+});
 
-export const MorAleneomsorgFødsel: Story = {
-    beforeEach: MorSøkerAdopsjonMedAleneomsorg.beforeEach,
+export const MorAleneomsorgFødsel = MorSøkerAdopsjonMedAleneomsorg.extend({
     args: {
-        ...MorSøkerAdopsjonMedAleneomsorg.args,
         søkersituasjon: {
             situasjon: 'fødsel',
             rolle: 'mor',
@@ -434,9 +418,9 @@ export const MorAleneomsorgFødsel: Story = {
             antallBarn: 1,
         },
     },
-};
+});
 
-export const MorFødselDeltUttakPrematurFødsel: Story = {
+export const MorFødselDeltUttakPrematurFødsel = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(UTTAKSPLAN_URL, () => new HttpResponse(null, { status: 204 })),
@@ -476,9 +460,9 @@ export const MorFødselDeltUttakPrematurFødsel: Story = {
             erAleneOmOmsorg: false,
         },
     },
-};
+});
 
-export const MorAleneomsorgPrematurFødsel: Story = {
+export const MorAleneomsorgPrematurFødsel = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(UTTAKSPLAN_URL, () => new HttpResponse(null, { status: 204 })),
@@ -533,10 +517,10 @@ export const MorAleneomsorgPrematurFødsel: Story = {
             kanIkkeOppgis: true,
         },
     },
-};
+});
 
-export const MorFødselDeltUttak: Story = {
-    beforeEach: FarEllerMedmorAleneomsorgFødsel.beforeEach,
+export const MorFødselDeltUttak = meta.story({
+    beforeEach: mockUttaksplanOgKonto,
     args: {
         ...fellesProps,
         søkersituasjon: {
@@ -557,9 +541,9 @@ export const MorFødselDeltUttak: Story = {
             erAleneOmOmsorg: false,
         },
     },
-};
+});
 
-export const MorFødselMedTvillingFlerbarnsuker: Story = {
+export const MorFødselMedTvillingFlerbarnsuker = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(UTTAKSPLAN_URL, () => new HttpResponse(null, { status: 204 })),
@@ -634,9 +618,9 @@ export const MorFødselMedTvillingFlerbarnsuker: Story = {
             erAleneOmOmsorg: false,
         },
     },
-};
+});
 
-export const MorFødselAleneomsorgMedTrillingFlerbarnsuker: Story = {
+export const MorFødselAleneomsorgMedTrillingFlerbarnsuker = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(UTTAKSPLAN_URL, () => new HttpResponse(null, { status: 204 })),
@@ -706,9 +690,9 @@ export const MorFødselAleneomsorgMedTrillingFlerbarnsuker: Story = {
             kanIkkeOppgis: true,
         },
     },
-};
+});
 
-export const FarEllerMedmorSøkerOgMorHarLagetUttaksplan: Story = {
+export const FarEllerMedmorSøkerOgMorHarLagetUttaksplan = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(UTTAKSPLAN_URL, () =>
@@ -747,9 +731,9 @@ export const FarEllerMedmorSøkerOgMorHarLagetUttaksplan: Story = {
             erAleneOmOmsorg: false,
         },
     },
-};
+});
 
-export const FarEllerMedmorSøkerOgMorHarSøktUtenVedtak: Story = {
+export const FarEllerMedmorSøkerOgMorHarSøktUtenVedtak = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(UTTAKSPLAN_URL, () =>
@@ -773,10 +757,10 @@ export const FarEllerMedmorSøkerOgMorHarSøktUtenVedtak: Story = {
             ),
         );
     },
-    args: FarEllerMedmorSøkerOgMorHarLagetUttaksplan.args,
-};
+    args: FarEllerMedmorSøkerOgMorHarLagetUttaksplan.input.args,
+});
 
-export const FarEllerMedmorSøkerOgMorHarSøktUtenVedtak80: Story = {
+export const FarEllerMedmorSøkerOgMorHarSøktUtenVedtak80 = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(UTTAKSPLAN_URL, () =>
@@ -800,11 +784,11 @@ export const FarEllerMedmorSøkerOgMorHarSøktUtenVedtak80: Story = {
             ),
         );
     },
-    args: FarEllerMedmorSøkerOgMorHarLagetUttaksplan.args,
-};
+    args: FarEllerMedmorSøkerOgMorHarLagetUttaksplan.input.args,
+});
 
-export const FarMedMorMedTermin1Juli2024: Story = {
-    beforeEach: FarEllerMedmorAleneomsorgFødsel.beforeEach,
+export const FarMedMorMedTermin1Juli2024 = meta.story({
+    beforeEach: mockUttaksplanOgKonto,
     args: {
         ...fellesProps,
         søkersituasjon: {
@@ -825,9 +809,9 @@ export const FarMedMorMedTermin1Juli2024: Story = {
             erAleneOmOmsorg: false,
         },
     },
-};
+});
 
-export const MorMedTermin1Juli2024OgFarsSøknad: Story = {
+export const MorMedTermin1Juli2024OgFarsSøknad = meta.story({
     beforeEach({ msw }) {
         msw.use(
             http.post(UTTAKSPLAN_URL, () =>
@@ -866,4 +850,4 @@ export const MorMedTermin1Juli2024OgFarsSøknad: Story = {
             erAleneOmOmsorg: false,
         },
     },
-};
+});

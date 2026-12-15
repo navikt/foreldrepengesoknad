@@ -1,13 +1,12 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 
 import * as stories from './BlueHeading.stories';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 describe('<BlueHeading>', () => {
     it('skal vise blå versjon av header', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('blue')).toBeInTheDocument();
     });

@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { screen } from '@testing-library/react';
 
 import { forventIngenUuFeil } from '@navikt/fp-utils-test/a11y';
@@ -25,20 +24,20 @@ import * as uforutsetteEndringerStories from './steps/planen-deres/uforutsette-e
 type KøyrbarStory = { run: () => Promise<void> };
 
 const SIDER: Array<[string, KøyrbarStory]> = [
-    ['Planlegger (forside)', composeStories(planleggerStories).Default],
-    ['Hvem planlegger', composeStories(hvemPlanleggerStories).Default],
-    ['Om barnet', composeStories(omBarnetStories).FlereForsørgere],
-    ['Arbeidssituasjon', composeStories(arbeidssituasjonStories).ArbeidssituasjonMorOgFar],
-    ['Barnehageplass', composeStories(barnehageplassStories).FlereForsørgereBarnTerminDesemberStartAugustOmToÅr],
-    ['Hvor lang periode', composeStories(hvorLangPeriodeStories).FlereForsørgereEttBarnKunMorHarRett],
-    ['Hvor mye', composeStories(hvorMyeStories).FlereForsørgere],
-    ['Fordeling', composeStories(fordelingStories).FlereForsørgereEttBarn],
-    ['Planen deres - fødsel', composeStories(planenDeresFødselStories).MorOgFarBeggeHarRett],
-    ['Planen deres - adopsjon', composeStories(planenDeresAdopsjonStories).MorOgFarBeggeHarRett],
-    ['Hva er mulig', composeStories(hvaErMuligStories).FødselMorOgFarBeggeHarRett],
-    ['Uforutsette endringer', composeStories(uforutsetteEndringerStories).FødselMorOgFarBeggeHarRett],
-    ['Om planleggeren', composeStories(omPlanleggerenStories).Default],
-    ['Oppsummering', composeStories(oppsummeringStories).FlereForsørgereHundreProsentTermin],
+    ['Planlegger (forside)', planleggerStories.Default],
+    ['Hvem planlegger', hvemPlanleggerStories.Default],
+    ['Om barnet', omBarnetStories.FlereForsørgere],
+    ['Arbeidssituasjon', arbeidssituasjonStories.ArbeidssituasjonMorOgFar],
+    ['Barnehageplass', barnehageplassStories.FlereForsørgereBarnTerminDesemberStartAugustOmToÅr],
+    ['Hvor lang periode', hvorLangPeriodeStories.FlereForsørgereEttBarnKunMorHarRett],
+    ['Hvor mye', hvorMyeStories.FlereForsørgere],
+    ['Fordeling', fordelingStories.FlereForsørgereEttBarn],
+    ['Planen deres - fødsel', planenDeresFødselStories.MorOgFarBeggeHarRett],
+    ['Planen deres - adopsjon', planenDeresAdopsjonStories.MorOgFarBeggeHarRett],
+    ['Hva er mulig', hvaErMuligStories.FødselMorOgFarBeggeHarRett],
+    ['Uforutsette endringer', uforutsetteEndringerStories.FødselMorOgFarBeggeHarRett],
+    ['Om planleggeren', omPlanleggerenStories.Default],
+    ['Oppsummering', oppsummeringStories.FlereForsørgereHundreProsentTermin],
 ];
 
 describe('tilgjengelegheit', () => {

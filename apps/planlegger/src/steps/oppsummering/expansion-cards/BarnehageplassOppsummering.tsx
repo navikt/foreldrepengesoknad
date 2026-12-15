@@ -75,8 +75,8 @@ export const BarnehageplassOppsummering = ({ hvemPlanlegger, barnet }: Props) =>
                                         values={{
                                             erAlenesøker,
                                             familiehendelsesdato: intl.formatDate(getFamiliehendelsedato(barnet), {
-                                                day: '2-digit',
-                                                month: '2-digit',
+                                                day: 'numeric',
+                                                month: 'long',
                                                 year: 'numeric',
                                             }),
                                             antallBarn,

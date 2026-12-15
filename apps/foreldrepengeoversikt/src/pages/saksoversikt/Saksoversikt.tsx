@@ -22,6 +22,7 @@ import {
 import { BekreftelseSendtSøknad } from '../../components/bekreftelse-sendt-søknad/BekreftelseSendtSøknad';
 import { ContentSection } from '../../components/content-section/ContentSection';
 import { DinSakHeader, getSaksoversiktHeading } from '../../components/header/Header';
+import { HentFeiletVarsel } from '../../components/hent-feilet-varsel/HentFeiletVarsel';
 import { LenkePanel } from '../../components/lenke-panel/LenkePanel';
 import { Svangerskapspenger } from '../../components/svangerskapspenger/Svangerskapspenger';
 import { useGetSelectedSak } from '../../hooks/useSelectedSak';
@@ -160,13 +161,31 @@ const SaksoversiktInner = ({ søkerinfo }: Props) => {
                     skeleton={<TidslinjeSkeleton ytelse={gjeldendeSak.ytelse} />}
                     className="mb-2"
                 >
-                    <Tidslinje
-                        sak={gjeldendeSak}
-                        tidslinjeHendelser={tidslinjeHendelserQuery.data ?? []}
-                        manglendeVedlegg={manglendeVedleggQuery.data ?? []}
-                        søkersBarn={søkerinfo.barn ?? []}
-                        fellesUttaksplan={uttaksplanQuery.data ?? undefined}
-                    />
+                    <VStack gap="space-16">
+                        {tidslinjeHendelserQuery.isError && (
+                            <HentFeiletVarsel
+                                tittel={<FormattedMessage id="saksoversikt.tidslinje.feil" />}
+                                onPrøvIgjen={() => void tidslinjeHendelserQuery.refetch()}
+                                prøverIgjen={tidslinjeHendelserQuery.isFetching}
+                            />
+                        )}
+                        {manglendeVedleggQuery.isError && (
+                            <HentFeiletVarsel
+                                tittel={<FormattedMessage id="saksoversikt.manglendeVedlegg.feil" />}
+                                onPrøvIgjen={() => void manglendeVedleggQuery.refetch()}
+                                prøverIgjen={manglendeVedleggQuery.isFetching}
+                            />
+                        )}
+                        {tidslinjeHendelserQuery.isSuccess && (
+                            <Tidslinje
+                                sak={gjeldendeSak}
+                                tidslinjeHendelser={tidslinjeHendelserQuery.data}
+                                manglendeVedlegg={manglendeVedleggQuery.data ?? []}
+                                søkersBarn={søkerinfo.barn ?? []}
+                                fellesUttaksplan={uttaksplanQuery.data ?? undefined}
+                            />
+                        )}
+                    </VStack>
                 </ContentSection>
                 <HGrid gap="space-16" columns={{ sm: 1, md: 2 }} className="mb-12">
                     <LenkePanel

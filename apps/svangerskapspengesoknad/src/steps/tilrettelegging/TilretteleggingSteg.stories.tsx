@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { Action, ContextDataType, SvpDataContext } from 'appData/SvpDataContext';
 import { SøknadRoute, TILRETTELEGGING_PARAM, addTilretteleggingIdToRoute } from 'appData/routes';
 import dayjs from 'dayjs';
@@ -16,6 +15,7 @@ import { ISO_DATE_FORMAT } from '@navikt/fp-constants';
 import { EGEN_NÆRING_ID } from '@navikt/fp-steg-egen-naering';
 import { EksternArbeidsforholdDto_fpoversikt, FRILANS_ID, Frilans, NæringDto } from '@navikt/fp-types';
 
+import preview from '../../../.storybook/preview';
 import { TilretteleggingSteg } from './TilretteleggingSteg';
 
 const promiseAction = () => () => {
@@ -54,7 +54,7 @@ type StoryArgs = {
     tilrettelegginger?: Record<string, DelvisTilrettelegging | IngenTilrettelegging>;
 } & ComponentProps<typeof TilretteleggingSteg>;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steps/TilretteleggingSteg',
     component: TilretteleggingSteg,
     render: ({
@@ -99,12 +99,9 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const ForArbeidsforhold: Story = {
+export const ForArbeidsforhold = meta.story({
     args: {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: () => action('button-click'),
@@ -112,18 +109,18 @@ export const ForArbeidsforhold: Story = {
         harRegistrertNæring: false,
         valgtTilretteleggingId: VALGT_TILRETTELEGGING_ID,
     },
-};
+});
 
-export const ForArbeidsforholdMedFlereTilrettelegginger: Story = {
+export const ForArbeidsforholdMedFlereTilrettelegginger = meta.story({
     args: {
-        ...ForArbeidsforhold.args,
+        ...ForArbeidsforhold.input.args,
         valgteArbeidsforhold: [VALGT_TILRETTELEGGING_ID, ANNEN_TILRETTELEGGING_ID],
     },
-};
+});
 
-export const ForArbeidsforholdMedUtfyltTilrettelegging: Story = {
+export const ForArbeidsforholdMedUtfyltTilrettelegging = meta.story({
     args: {
-        ...ForArbeidsforhold.args,
+        ...ForArbeidsforhold.input.args,
         tilrettelegginger: {
             [VALGT_TILRETTELEGGING_ID]: {
                 type: 'delvis',
@@ -135,29 +132,29 @@ export const ForArbeidsforholdMedUtfyltTilrettelegging: Story = {
             } satisfies DelvisTilrettelegging,
         },
     },
-};
+});
 
-export const Frilanser: Story = {
+export const Frilanser = meta.story({
     args: {
-        ...ForArbeidsforhold.args,
+        ...ForArbeidsforhold.input.args,
         arbeidsforhold: [],
         valgtTilretteleggingId: FRILANS_ID,
         frilans: {
             oppstart: '2024-01-01',
         },
     },
-};
+});
 
-export const FrilanserMedFlereTilrettelegginger: Story = {
+export const FrilanserMedFlereTilrettelegginger = meta.story({
     args: {
-        ...Frilanser.args,
+        ...Frilanser.input.args,
         valgteArbeidsforhold: [FRILANS_ID, VALGT_TILRETTELEGGING_ID],
     },
-};
+});
 
-export const SelvstendigNæring: Story = {
+export const SelvstendigNæring = meta.story({
     args: {
-        ...ForArbeidsforhold.args,
+        ...ForArbeidsforhold.input.args,
         arbeidsforhold: [],
         valgtTilretteleggingId: EGEN_NÆRING_ID,
         egenNæring: {
@@ -167,11 +164,11 @@ export const SelvstendigNæring: Story = {
             næringstype: 'FISKE',
         },
     },
-};
+});
 
-export const SelvstendigNæringMedFlereTilrettelegginger: Story = {
+export const SelvstendigNæringMedFlereTilrettelegginger = meta.story({
     args: {
-        ...SelvstendigNæring.args,
+        ...SelvstendigNæring.input.args,
         valgteArbeidsforhold: [EGEN_NÆRING_ID, VALGT_TILRETTELEGGING_ID],
     },
-};
+});

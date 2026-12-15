@@ -1,9 +1,9 @@
-import type { StorybookConfig } from '@storybook/react-vite';
+import { defineMain } from '@storybook/react-vite/node';
 import { mergeConfig } from 'vite';
 
 import { storybookMockServiceWorker } from '@navikt/fp-config-vite';
 
-const config: StorybookConfig = {
+export default defineMain({
     stories: ['../src/**/*.stories.@(ts|tsx)'],
 
     addons: ['@storybook/addon-a11y'],
@@ -24,6 +24,4 @@ const config: StorybookConfig = {
             plugins: configType === 'PRODUCTION' ? [storybookMockServiceWorker()] : [],
         });
     },
-};
-
-export default config;
+});

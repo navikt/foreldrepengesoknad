@@ -1,10 +1,10 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { ComponentProps, useState } from 'react';
 import { action } from 'storybook/actions';
 
 import { BarnType } from '@navikt/fp-constants';
 import { UttakPeriodeDto } from '@navikt/fp-types';
 
+import preview from '../../.storybook/preview';
 import { HistoriskEndringModal } from '../HistoriskEndringModal';
 import { UttaksplanDataProvider } from '../context/UttaksplanDataContext';
 import { UttaksplanRedigeringProvider } from '../context/UttaksplanRedigeringContext';
@@ -17,49 +17,48 @@ const MINSTERETTER = {
     toTette: 0,
 };
 
-const meta = {
-    component: UttaksplanListe,
-    args: {
-        children: null,
-        harAktivitetskravIPeriodeUtenUttak: false,
-        oppdaterUttaksplan: action('button-click'),
-        harEndretPlan: false,
-        isReadOnly: false,
-        erPeriodeneTilAnnenPartLåst: false,
-    },
-    render: (args) => {
-        const [perioder, setPerioder] = useState<AllePerioder | undefined>(args.perioder);
+const meta = preview
+    .type<{
+        args: ComponentProps<typeof UttaksplanListe> &
+            ComponentProps<typeof UttaksplanDataProvider> &
+            ComponentProps<typeof UttaksplanRedigeringProvider>;
+    }>()
+    .meta({
+        component: UttaksplanListe,
+        args: {
+            children: null,
+            harAktivitetskravIPeriodeUtenUttak: false,
+            oppdaterUttaksplan: action('button-click'),
+            harEndretPlan: false,
+            isReadOnly: false,
+            erPeriodeneTilAnnenPartLåst: false,
+        },
+        render: (args) => {
+            const [perioder, setPerioder] = useState<AllePerioder | undefined>(args.perioder);
 
-        const handleOnPlanChange = (oppdatertePerioder: AllePerioder | undefined) => {
-            setPerioder(oppdatertePerioder);
+            const handleOnPlanChange = (oppdatertePerioder: AllePerioder | undefined) => {
+                setPerioder(oppdatertePerioder);
 
-            if (args.oppdaterUttaksplan) {
-                args.oppdaterUttaksplan(oppdatertePerioder);
-            }
-        };
+                if (args.oppdaterUttaksplan) {
+                    args.oppdaterUttaksplan(oppdatertePerioder);
+                }
+            };
 
-        return (
-            <UttaksplanDataProvider {...args} perioder={perioder ?? []}>
-                <UttaksplanRedigeringProvider
-                    oppdaterUttaksplan={handleOnPlanChange}
-                    harEndretPlan={perioder !== undefined}
-                >
-                    <UttaksplanListe isReadOnly={args.isReadOnly} />
-                    <HistoriskEndringModal />
-                </UttaksplanRedigeringProvider>
-            </UttaksplanDataProvider>
-        );
-    },
-} satisfies Meta<
-    ComponentProps<typeof UttaksplanListe> &
-        ComponentProps<typeof UttaksplanDataProvider> &
-        ComponentProps<typeof UttaksplanRedigeringProvider>
->;
-export default meta;
+            return (
+                <UttaksplanDataProvider {...args} perioder={perioder ?? []}>
+                    <UttaksplanRedigeringProvider
+                        oppdaterUttaksplan={handleOnPlanChange}
+                        harEndretPlan={perioder !== undefined}
+                    >
+                        <UttaksplanListe isReadOnly={args.isReadOnly} />
+                        <HistoriskEndringModal />
+                    </UttaksplanRedigeringProvider>
+                </UttaksplanDataProvider>
+            );
+        },
+    });
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         foreldreInfo: {
             rettighetType: 'BEGGE_RETT',
@@ -110,11 +109,11 @@ export const Default: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
-export const MorOgMedmor: Story = {
+export const MorOgMedmor = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         perioder: [
             {
                 fom: '2025-04-18',
@@ -147,11 +146,11 @@ export const MorOgMedmor: Story = {
             erMedmorDelAvSøknaden: true,
         },
     },
-};
+});
 
-export const MorOgFarMedFerieopphold: Story = {
+export const MorOgFarMedFerieopphold = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         perioder: [
             {
                 fom: '2025-04-18',
@@ -190,9 +189,9 @@ export const MorOgFarMedFerieopphold: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
-export const MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering: Story = {
+export const MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering = meta.story({
     args: {
         perioder: [
             {
@@ -267,8 +266,8 @@ export const MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering: Story = {
         },
         erEndringssøknad: false,
     },
-};
-export const HullperiodeOverFamiliehendelsesdato: Story = {
+});
+export const HullperiodeOverFamiliehendelsesdato = meta.story({
     args: {
         perioder: [
             {
@@ -305,11 +304,11 @@ export const HullperiodeOverFamiliehendelsesdato: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
-export const VisPerioderMedOppholdsårsakKorrekt: Story = {
+export const VisPerioderMedOppholdsårsakKorrekt = meta.story({
     args: {
-        ...HullperiodeOverFamiliehendelsesdato.args,
+        ...HullperiodeOverFamiliehendelsesdato.input.args,
         barn: {
             type: BarnType.FØDT,
             fødselsdatoer: ['2024-12-09'],
@@ -354,9 +353,9 @@ export const VisPerioderMedOppholdsårsakKorrekt: Story = {
         ],
         erEndringssøknad: false,
     },
-};
+});
 
-export const FarSøkerOmsorgsovertakelse: Story = {
+export const FarSøkerOmsorgsovertakelse = meta.story({
     args: {
         foreldreInfo: {
             rettighetType: 'BARE_SØKER_RETT',
@@ -392,9 +391,9 @@ export const FarSøkerOmsorgsovertakelse: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
-export const MorSøkerOgFarHarEøsPeriode: Story = {
+export const MorSøkerOgFarHarEøsPeriode = meta.story({
     args: {
         perioder: [
             {
@@ -442,9 +441,9 @@ export const MorSøkerOgFarHarEøsPeriode: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
-export const FarSøkerOgMorHarEøsPeriode: Story = {
+export const FarSøkerOgMorHarEøsPeriode = meta.story({
     args: {
         perioder: [
             {
@@ -492,9 +491,9 @@ export const FarSøkerOgMorHarEøsPeriode: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
-export const MarkeringNårFarHarFellesperiodeOgMorsAktivitetMåFyllesUt: Story = {
+export const MarkeringNårFarHarFellesperiodeOgMorsAktivitetMåFyllesUt = meta.story({
     args: {
         perioder: [
             {
@@ -546,9 +545,9 @@ export const MarkeringNårFarHarFellesperiodeOgMorsAktivitetMåFyllesUt: Story =
         },
         erEndringssøknad: false,
     },
-};
+});
 
-export const FarSøkerEtterAtMorHarSøkt: Story = {
+export const FarSøkerEtterAtMorHarSøkt = meta.story({
     args: {
         perioder: [
             {
@@ -613,9 +612,9 @@ export const FarSøkerEtterAtMorHarSøkt: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
-export const HarAvslåttePerioder: Story = {
+export const HarAvslåttePerioder = meta.story({
     args: {
         foreldreInfo: {
             rettighetType: 'BEGGE_RETT',
@@ -677,9 +676,9 @@ export const HarAvslåttePerioder: Story = {
         erPeriodeneTilAnnenPartLåst: false,
         erEndringssøknad: true,
     },
-};
+});
 
-export const HarUtsettelse: Story = {
+export const HarUtsettelse = meta.story({
     args: {
         foreldreInfo: {
             rettighetType: 'BEGGE_RETT',
@@ -716,9 +715,9 @@ export const HarUtsettelse: Story = {
         erPeriodeneTilAnnenPartLåst: false,
         erEndringssøknad: false,
     },
-};
+});
 
-export const KunFarHarRettOgHarPauseperiode: Story = {
+export const KunFarHarRettOgHarPauseperiode = meta.story({
     args: {
         barn: {
             type: BarnType.FØDT,
@@ -765,9 +764,9 @@ export const KunFarHarRettOgHarPauseperiode: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
-export const KunFarHarRettOgUfødtBarn: Story = {
+export const KunFarHarRettOgUfødtBarn = meta.story({
     args: {
         barn: {
             type: BarnType.UFØDT,
@@ -814,9 +813,9 @@ export const KunFarHarRettOgUfødtBarn: Story = {
         },
         erEndringssøknad: false,
     },
-};
+});
 
-export const EøsPerioderForAnnenPart: Story = {
+export const EøsPerioderForAnnenPart = meta.story({
     args: {
         barn: {
             type: BarnType.FØDT,
@@ -855,9 +854,9 @@ export const EøsPerioderForAnnenPart: Story = {
         },
         erEndringssøknad: true,
     },
-};
+});
 
-export const SkalIkkeMarkereAvslåttePerioderMedVarselOmMorsAktivitet: Story = {
+export const SkalIkkeMarkereAvslåttePerioderMedVarselOmMorsAktivitet = meta.story({
     args: {
         perioder: [
             {
@@ -919,9 +918,9 @@ export const SkalIkkeMarkereAvslåttePerioderMedVarselOmMorsAktivitet: Story = {
         },
         erEndringssøknad: true,
     },
-};
+});
 
-export const BareFarHarRettMedAvslåttePerioder: Story = {
+export const BareFarHarRettMedAvslåttePerioder = meta.story({
     args: {
         barn: {
             type: BarnType.FØDT,
@@ -994,9 +993,9 @@ export const BareFarHarRettMedAvslåttePerioder: Story = {
         },
         erEndringssøknad: true,
     },
-};
+});
 
-export const MarkeringNårGraderingsaktivitetMangler: Story = {
+export const MarkeringNårGraderingsaktivitetMangler = meta.story({
     args: {
         perioder: [
             {
@@ -1043,4 +1042,4 @@ export const MarkeringNårGraderingsaktivitetMangler: Story = {
         erEndringssøknad: false,
         aktiveArbeidsforhold: [],
     },
-};
+});

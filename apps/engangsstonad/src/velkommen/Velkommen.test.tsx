@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/EsDataContext';
@@ -6,7 +5,7 @@ import { Path } from 'appData/paths';
 
 import * as stories from './Velkommen.stories';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 describe('<Velkommen>', () => {
     it('skal vise velkomst-siden og så velge å starte søknaden', async () => {
@@ -15,7 +14,7 @@ describe('<Velkommen>', () => {
         const mellomlagreOgNaviger = vi.fn();
 
         render(
-            <Default
+            <Default.Component
                 startSøknad={startSøknad}
                 gåTilNesteSide={gåTilNesteSide}
                 mellomlagreOgNaviger={mellomlagreOgNaviger}

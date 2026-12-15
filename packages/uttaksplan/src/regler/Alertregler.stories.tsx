@@ -1,7 +1,6 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
-
 import { BodyShort, Tag, VStack } from '@navikt/ds-react';
 
+import preview from '../../.storybook/preview';
 import { Kolonne, MeldingSitat, RegelIdBadge, RegelkatalogSide } from './RegelkatalogSide';
 import { INFORMASJONS_ALERTS } from './alert/informasjonsAlerts';
 import { BLOKKERENDE_ALERTS, KONTEKSTUELLE_ALERTS } from './alert/skjemaAlerts';
@@ -77,17 +76,13 @@ const Alertregler = () => {
     );
 };
 
-const meta = {
+const meta = preview.meta({
     title: 'Uttaksplan/Alertregler (dokumentasjon)',
     component: Alertregler,
     parameters: { layout: 'fullscreen' },
-} satisfies Meta<typeof Alertregler>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const AlleAlertregler: Story = {};
+export const AlleAlertregler = meta.story();
 
 const BLOKKERENDE_ALERT_OMRÅDE: Alertområde = {
     id: 'blokkerendeAlerts',

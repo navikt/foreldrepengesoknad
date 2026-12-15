@@ -1,9 +1,9 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { Action, PlanleggerDataContext } from 'appData/PlanleggerDataContext';
 import { PlanleggerRoutes } from 'appData/routes';
 import { MemoryRouter, Route, Routes, useNavigate } from 'react-router';
 import { action } from 'storybook/actions';
 
+import preview from '../../../.storybook/preview';
 import { OmPlanleggerenSteg } from './OmPlanleggerenSteg';
 
 type StoryArgs = {
@@ -20,7 +20,7 @@ const NesteSteg = () => {
     );
 };
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steg/OmPlanleggerenSteg',
     component: OmPlanleggerenSteg,
     render: ({ gåTilNesteSide = action('button-click'), lenkeErUgyldig }) => {
@@ -42,18 +42,14 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {},
-};
+});
 
-export const MedUgyldigLenke: Story = {
+export const MedUgyldigLenke = meta.story({
     args: {
         lenkeErUgyldig: true,
     },
-};
+});

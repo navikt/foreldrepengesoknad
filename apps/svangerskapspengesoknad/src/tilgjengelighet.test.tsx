@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { screen } from '@testing-library/react';
 
 import { forventIngenUuFeil } from '@navikt/fp-utils-test/a11y';
@@ -27,22 +26,22 @@ import * as velgArbeidStories from './steps/velg-arbeidsforhold/VelgArbeidSteg.s
 type KøyrbarStory = { run: () => Promise<void> };
 
 const SIDER: Array<[string, KøyrbarStory]> = [
-    ['Forside', composeStories(forsideStories).Default],
-    ['Ikkje kvinne', composeStories(ikkeKvinneStories).Default],
-    ['Barnet', composeStories(barnetStories).Default],
-    ['Arbeidsforhold og inntekt', composeStories(arbeidsforholdOgInntektStories).Default],
-    ['Velg arbeidsforhold', composeStories(velgArbeidStories).Default],
-    ['Frilans', composeStories(frilansStories).Default],
-    ['Egen næring', composeStories(egenNæringStories).Default],
-    ['Arbeid i utlandet', composeStories(arbeidIUtlandetStories).Default],
-    ['Tilrettelegging', composeStories(tilretteleggingStories).ForArbeidsforhold],
-    ['Perioder', composeStories(perioderStories).Default],
-    ['Ferie', composeStories(ferieStories).Default],
-    ['Utenlandsopphold', composeStories(utenlandsoppholdStories).Default],
-    ['Tidligere utenlandsopphold', composeStories(tidligereUtenlandsoppholdStories).Default],
-    ['Senere utenlandsopphold', composeStories(senereUtenlandsoppholdStories).Default],
-    ['Skjema', composeStories(skjemaStories).SkalIkkeFeileOpplasting],
-    ['Oppsummering', composeStories(oppsummeringStories).Default],
+    ['Forside', forsideStories.Default],
+    ['Ikkje kvinne', ikkeKvinneStories.Default],
+    ['Barnet', barnetStories.Default],
+    ['Arbeidsforhold og inntekt', arbeidsforholdOgInntektStories.Default],
+    ['Velg arbeidsforhold', velgArbeidStories.Default],
+    ['Frilans', frilansStories.Default],
+    ['Egen næring', egenNæringStories.Default],
+    ['Arbeid i utlandet', arbeidIUtlandetStories.Default],
+    ['Tilrettelegging', tilretteleggingStories.ForArbeidsforhold],
+    ['Perioder', perioderStories.Default],
+    ['Ferie', ferieStories.Default],
+    ['Utenlandsopphold', utenlandsoppholdStories.Default],
+    ['Tidligere utenlandsopphold', tidligereUtenlandsoppholdStories.Default],
+    ['Senere utenlandsopphold', senereUtenlandsoppholdStories.Default],
+    ['Skjema', skjemaStories.SkalIkkeFeileOpplasting],
+    ['Oppsummering', oppsummeringStories.Default],
 ];
 
 describe('tilgjengelegheit', () => {

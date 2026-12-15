@@ -1,11 +1,10 @@
-import { composeStories } from '@storybook/react-vite';
 import { QueryClient, focusManager } from '@tanstack/react-query';
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import * as stories from './MinidialogPage.stories';
 
-const { FeilVedHentingAvMinidialog, FeilVedBakgrunnshentingAvMinidialog } = composeStories(stories);
+const { FeilVedHentingAvMinidialog, FeilVedBakgrunnshentingAvMinidialog } = stories;
 
 describe('<MinidialogPage>', () => {
     it('skal vise feilmelding med mulighet for å prøve igjen når henting av oppgaven feiler', async () => {

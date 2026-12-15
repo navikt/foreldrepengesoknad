@@ -3,7 +3,7 @@ import { FormattedMessage } from 'react-intl';
 
 import { Alert, BodyShort, Button, Heading, VStack } from '@navikt/ds-react';
 
-import { loggUmamiEvent } from '@navikt/fp-observability';
+import { Events, loggUmamiEvent } from '@navikt/fp-observability';
 import { AppName } from '@navikt/fp-types';
 
 import { SkjemaRotLayout } from '../skjema-rotlayout/SkjemaRotLayout';
@@ -22,7 +22,7 @@ export const RegisterdataUtdatert = ({ slettMellomlagringOgLastSidePåNytt, appN
     useEffect(() => {
         loggUmamiEvent({
             origin: appName,
-            eventName: 'besøk',
+            eventName: Events.BESOK,
             eventData: { tittel: 'registerdataUtdatert', ...(avvik ? { avvik } : {}) },
         });
     }, [appName, avvik]);

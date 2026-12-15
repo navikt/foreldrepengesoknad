@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { Action, ContextDataType, FpDataContext } from 'appData/FpDataContext';
 import { SøknadRoutes } from 'appData/routes';
 import { ComponentProps } from 'react';
@@ -14,6 +13,7 @@ import {
 } from '@navikt/fp-types';
 import { withQueryClient } from '@navikt/fp-utils-test';
 
+import preview from '../../../.storybook/preview';
 import { ArbeidsforholdOgInntektSteg } from './ArbeidsforholdOgInntektSteg';
 
 const DEFAULT_ARBEIDSFORHOLD = [
@@ -111,7 +111,7 @@ type StoryArgs = {
     registrerteNæringer?: SelvstendigNæringDto_fpoversikt[];
 } & ComponentProps<typeof ArbeidsforholdOgInntektSteg>;
 
-const meta = {
+const meta = preview.type<{ args: StoryArgs }>().meta({
     title: 'steps/ArbeidsforholdOgInntektSteg',
     component: ArbeidsforholdOgInntektSteg,
     decorators: [withQueryClient],
@@ -159,22 +159,19 @@ const meta = {
             </MemoryRouter>
         );
     },
-} satisfies Meta<StoryArgs>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const Default: Story = {
+export const Default = meta.story({
     args: {
         mellomlagreSøknadOgNaviger: promiseAction(),
         avbrytSøknad: () => action('button-click'),
         søkerInfo: {} as FpPersonopplysningerDto_fpoversikt,
     },
-};
+});
 
-export const IngenAktiveArbeidsforhold: Story = {
+export const IngenAktiveArbeidsforhold = meta.story({
     args: {
-        ...Default.args,
+        ...Default.input.args,
         arbeidsforhold: [],
     },
-};
+});

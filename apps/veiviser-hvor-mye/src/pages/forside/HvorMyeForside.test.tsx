@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { HvorMyeRoutes } from 'appData/routes';
@@ -6,7 +5,7 @@ import { useNavigate } from 'react-router';
 
 import * as stories from './HvorMyeForside.stories';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 vi.mock('react-router', async () => {
     const actual = await vi.importActual('react-router');
@@ -23,7 +22,7 @@ describe('<HvorMyeForside>', () => {
         const navigateMock = vi.fn();
         useNavigateMock.mockReturnValue(navigateMock);
 
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findAllByText('Hvor mye kan jeg få i foreldrepenger?')).toHaveLength(2);
 

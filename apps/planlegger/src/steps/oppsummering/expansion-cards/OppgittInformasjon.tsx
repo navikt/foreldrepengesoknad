@@ -118,12 +118,12 @@ export const OppgittInformasjon = ({
                                                 erFødt,
                                                 dato: intl.formatDate(barnet.fødselsdato, {
                                                     day: 'numeric',
-                                                    month: 'short',
+                                                    month: 'long',
                                                     year: 'numeric',
                                                 }),
                                                 dato2: intl.formatDate(barnet.termindato, {
                                                     day: 'numeric',
-                                                    month: 'short',
+                                                    month: 'long',
                                                     year: 'numeric',
                                                 }),
                                             }}
@@ -139,7 +139,7 @@ export const OppgittInformasjon = ({
                                                 erFødt,
                                                 dato: intl.formatDate(barnet.termindato, {
                                                     day: 'numeric',
-                                                    month: 'short',
+                                                    month: 'long',
                                                     year: 'numeric',
                                                 }),
                                             }}
@@ -154,12 +154,12 @@ export const OppgittInformasjon = ({
                                                 antallBarn,
                                                 dato2: intl.formatDate(barnet.fødselsdato, {
                                                     day: 'numeric',
-                                                    month: 'short',
+                                                    month: 'long',
                                                     year: 'numeric',
                                                 }),
                                                 dato: intl.formatDate(barnet.overtakelsesdato, {
                                                     day: 'numeric',
-                                                    month: 'short',
+                                                    month: 'long',
                                                     year: 'numeric',
                                                 }),
                                             }}

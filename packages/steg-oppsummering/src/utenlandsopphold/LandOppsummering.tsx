@@ -18,7 +18,7 @@ const formaterDato = (dato: string | undefined, intl: IntlShape) => {
 };
 
 const sortOpphold = (o1: UtenlandsoppholdPeriode, o2: UtenlandsoppholdPeriode) => {
-    return dayjs(o1.fom).isAfter(o2.fom, 'day') ? 1 : 0;
+    return dayjs(o1.fom).diff(dayjs(o2.fom), 'day');
 };
 
 interface Props {
@@ -30,7 +30,7 @@ export const LandOppsummering = ({ utenlandsoppholdListe }: Props) => {
     return (
         <FormSummary.Answers>
             {[...utenlandsoppholdListe].sort(sortOpphold).map((opphold) => (
-                <FormSummary.Answer key={opphold.landkode}>
+                <FormSummary.Answer key={`${opphold.landkode}-${opphold.fom}-${opphold.tom ?? ''}`}>
                     <FormSummary.Label>{getCountryName(opphold.landkode, intl.locale)}</FormSummary.Label>
                     <FormSummary.Value>
                         <FormattedMessage

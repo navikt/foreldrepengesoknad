@@ -1,6 +1,6 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { useIntl } from 'react-intl';
 
+import preview from '../../.storybook/preview';
 import { Kolonne, MeldingSitat, RegelIdBadge, RegelkatalogSide } from './RegelkatalogSide';
 import { lagHvaVilDuGjøreRegler } from './felt/hvaVilDuGjøre';
 import { lagSamtidigUttaksprosentRegler } from './felt/samtidigUttaksprosent';
@@ -76,17 +76,13 @@ const Feltregler = () => {
     );
 };
 
-const meta = {
+const meta = preview.meta({
     title: 'Uttaksplan/Feltregler (dokumentasjon)',
     component: Feltregler,
     parameters: { layout: 'fullscreen' },
-} satisfies Meta<typeof Feltregler>;
+});
 
-export default meta;
-
-type Story = StoryObj<typeof meta>;
-
-export const AlleFeltregler: Story = {};
+export const AlleFeltregler = meta.story();
 
 const INTRO =
     'Når brukeren fyller ut skjemaet for å legge til eller endre en periode, kjører hvert felt sine egne regler. ' +

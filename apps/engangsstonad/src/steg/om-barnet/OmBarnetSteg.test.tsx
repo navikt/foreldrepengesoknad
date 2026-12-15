@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/EsDataContext';
@@ -9,7 +8,7 @@ import { DDMMYYYY_DATE_FORMAT, ISO_DATE_FORMAT } from '@navikt/fp-constants';
 
 import * as stories from './OmBarnetSteg.stories';
 
-const { VisSideForAdopsjonKvinne, VisSideForAdopsjonMann, VisSideForFodsel } = composeStories(stories);
+const { VisSideForAdopsjonKvinne, VisSideForAdopsjonMann, VisSideForFodsel } = stories;
 
 const velgSvar = (spørsmål: string, svar: 'Ja' | 'Nei') =>
     userEvent.click(within(screen.getByRole('radiogroup', { name: spørsmål })).getByRole('radio', { name: svar }));
@@ -20,7 +19,10 @@ describe('<OmBarnetSteg>', () => {
         const mellomlagreOgNaviger = vi.fn();
 
         const utils = render(
-            <VisSideForAdopsjonKvinne gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={mellomlagreOgNaviger} />,
+            <VisSideForAdopsjonKvinne.Component
+                gåTilNesteSide={gåTilNesteSide}
+                mellomlagreOgNaviger={mellomlagreOgNaviger}
+            />,
         );
         expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
 
@@ -74,7 +76,10 @@ describe('<OmBarnetSteg>', () => {
         const mellomlagreOgNaviger = vi.fn();
 
         const utils = render(
-            <VisSideForAdopsjonMann gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={mellomlagreOgNaviger} />,
+            <VisSideForAdopsjonMann.Component
+                gåTilNesteSide={gåTilNesteSide}
+                mellomlagreOgNaviger={mellomlagreOgNaviger}
+            />,
         );
         expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
 
@@ -129,7 +134,10 @@ describe('<OmBarnetSteg>', () => {
         const mellomlagreOgNaviger = vi.fn();
 
         const utils = render(
-            <VisSideForAdopsjonKvinne gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={mellomlagreOgNaviger} />,
+            <VisSideForAdopsjonKvinne.Component
+                gåTilNesteSide={gåTilNesteSide}
+                mellomlagreOgNaviger={mellomlagreOgNaviger}
+            />,
         );
         expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
 
@@ -192,7 +200,7 @@ describe('<OmBarnetSteg>', () => {
         const mellomlagreOgNaviger = vi.fn();
 
         const utils = render(
-            <VisSideForFodsel gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={mellomlagreOgNaviger} />,
+            <VisSideForFodsel.Component gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={mellomlagreOgNaviger} />,
         );
         expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
 
@@ -243,12 +251,100 @@ describe('<OmBarnetSteg>', () => {
         expect(mellomlagreOgNaviger).toHaveBeenCalledOnce();
     });
 
+    it('skal ikke kreve 22. svangerskapsuke ut fra termindato når barnet er levendefødt før uke 22', async () => {
+        const gåTilNesteSide = vi.fn();
+        const mellomlagreOgNaviger = vi.fn();
+
+        const utils = render(
+            <VisSideForFodsel.Component gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={mellomlagreOgNaviger} />,
+        );
+        expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
+
+        await velgSvar('Er barnet født?', 'Ja');
+
+        const fødselsdato = utils.getByLabelText('Fødselsdato');
+        await userEvent.type(fødselsdato, dayjs().format(DDMMYYYY_DATE_FORMAT));
+        fireEvent.blur(fødselsdato);
+
+        const termindatoOm19Uker = dayjs().add(19, 'weeks');
+        const termindato = utils.getByLabelText('Termindato');
+        await userEvent.type(termindato, termindatoOm19Uker.format(DDMMYYYY_DATE_FORMAT));
+        fireEvent.blur(termindato);
+
+        await userEvent.click(screen.getByText('Ett barn'));
+
+        await userEvent.click(screen.getByText('Neste steg'));
+
+        expect(screen.queryByText('Du kan tidligst søke når du er i 22. svangerskapsuke')).not.toBeInTheDocument();
+        expect(gåTilNesteSide).toHaveBeenNthCalledWith(1, {
+            data: {
+                type: 'fødsel',
+                antallBarn: 1,
+                fødselsdato: dayjs().format(ISO_DATE_FORMAT),
+                termindato: termindatoOm19Uker.format(ISO_DATE_FORMAT),
+            },
+            key: ContextDataType.OM_BARNET,
+            type: 'update',
+        });
+        expect(mellomlagreOgNaviger).toHaveBeenCalledOnce();
+    });
+
+    it('skal blokkere termindato mer enn 6 måneder etter fødselsdato for født barn', async () => {
+        const gåTilNesteSide = vi.fn();
+
+        const utils = render(
+            <VisSideForFodsel.Component gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={vi.fn()} />,
+        );
+        expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
+
+        await velgSvar('Er barnet født?', 'Ja');
+
+        const fødselsdato = utils.getByLabelText('Fødselsdato');
+        await userEvent.type(fødselsdato, dayjs().format(DDMMYYYY_DATE_FORMAT));
+        fireEvent.blur(fødselsdato);
+
+        const termindato = utils.getByLabelText('Termindato');
+        await userEvent.type(termindato, dayjs().add(6, 'months').add(1, 'day').format(DDMMYYYY_DATE_FORMAT));
+        fireEvent.blur(termindato);
+
+        await userEvent.click(screen.getByText('Ett barn'));
+
+        await userEvent.click(screen.getByText('Neste steg'));
+
+        expect(
+            await screen.findAllByText('Termindatoen kan ikke være senere enn 6 måneder etter fødselsdatoen'),
+        ).toHaveLength(2);
+        expect(gåTilNesteSide).not.toHaveBeenCalled();
+    });
+
+    it('skal blokkere søknad for ufødt barn før 22. svangerskapsuke', async () => {
+        const gåTilNesteSide = vi.fn();
+
+        const utils = render(
+            <VisSideForFodsel.Component gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={vi.fn()} />,
+        );
+        expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
+
+        await velgSvar('Er barnet født?', 'Nei');
+
+        const termindato = utils.getByLabelText('Termindato');
+        await userEvent.type(termindato, dayjs().add(19, 'weeks').format(DDMMYYYY_DATE_FORMAT));
+        fireEvent.blur(termindato);
+
+        await userEvent.click(screen.getByText('Ett barn'));
+
+        await userEvent.click(screen.getByText('Neste steg'));
+
+        expect(await screen.findAllByText('Du kan tidligst søke når du er i 22. svangerskapsuke')).toHaveLength(2);
+        expect(gåTilNesteSide).not.toHaveBeenCalled();
+    });
+
     it('skal vise advarsel, men ikke blokkere søknaden, når fødselsdato er mer enn 6 måneder tilbake', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreOgNaviger = vi.fn();
 
         const utils = render(
-            <VisSideForFodsel gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={mellomlagreOgNaviger} />,
+            <VisSideForFodsel.Component gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={mellomlagreOgNaviger} />,
         );
         expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
 
@@ -267,7 +363,7 @@ describe('<OmBarnetSteg>', () => {
         ).toBeInTheDocument();
 
         const termindato = utils.getByLabelText('Termindato');
-        await userEvent.type(termindato, dayjs().format(DDMMYYYY_DATE_FORMAT));
+        await userEvent.type(termindato, fødselsdatoForSjuMånederSiden.format(DDMMYYYY_DATE_FORMAT));
         fireEvent.blur(termindato);
 
         await userEvent.click(screen.getByText('Ett barn'));
@@ -279,7 +375,7 @@ describe('<OmBarnetSteg>', () => {
                 type: 'fødsel',
                 antallBarn: 1,
                 fødselsdato: fødselsdatoForSjuMånederSiden.format(ISO_DATE_FORMAT),
-                termindato: dayjs().format(ISO_DATE_FORMAT),
+                termindato: fødselsdatoForSjuMånederSiden.format(ISO_DATE_FORMAT),
             },
             key: ContextDataType.OM_BARNET,
             type: 'update',
@@ -293,7 +389,7 @@ describe('<OmBarnetSteg>', () => {
         const mellomlagreOgNaviger = vi.fn();
 
         const utils = render(
-            <VisSideForFodsel gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={mellomlagreOgNaviger} />,
+            <VisSideForFodsel.Component gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={mellomlagreOgNaviger} />,
         );
         expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
 
@@ -314,7 +410,7 @@ describe('<OmBarnetSteg>', () => {
         const mellomlagreOgNaviger = vi.fn();
 
         const utils = render(
-            <VisSideForFodsel gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={mellomlagreOgNaviger} />,
+            <VisSideForFodsel.Component gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={mellomlagreOgNaviger} />,
         );
         expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
 
@@ -360,7 +456,7 @@ describe('<OmBarnetSteg>', () => {
         const gåTilNesteSide = vi.fn();
 
         const utils = render(
-            <VisSideForFodsel
+            <VisSideForFodsel.Component
                 omBarnet={{
                     type: 'adopsjon',
                     antallBarn: 1,
@@ -394,7 +490,7 @@ describe('<OmBarnetSteg>', () => {
         const gåTilNesteSide = vi.fn();
 
         render(
-            <VisSideForFodsel
+            <VisSideForFodsel.Component
                 omBarnet={{ type: 'termin', antallBarn: 1, termindato: dayjs().format(ISO_DATE_FORMAT) }}
                 dokumentasjon={{ terminbekreftelsedato: dayjs().format(ISO_DATE_FORMAT), vedlegg: [] }}
                 gåTilNesteSide={gåTilNesteSide}
@@ -423,7 +519,7 @@ describe('<OmBarnetSteg>', () => {
         const gåTilNesteSide = vi.fn();
 
         render(
-            <VisSideForFodsel
+            <VisSideForFodsel.Component
                 omBarnet={{ type: 'termin', antallBarn: 1, termindato: dayjs().format(ISO_DATE_FORMAT) }}
                 dokumentasjon={{ terminbekreftelsedato: dayjs().format(ISO_DATE_FORMAT), vedlegg: [] }}
                 gåTilNesteSide={gåTilNesteSide}

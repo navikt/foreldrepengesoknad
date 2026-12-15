@@ -1,4 +1,3 @@
-import { Meta, StoryObj } from '@storybook/react-vite';
 import { HttpResponse, http } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { endringFPSøknad, saker, sakerTidligFPSøknad, sakerVenterPåFpInntektsmelding } from 'storybookData/saker/saker';
@@ -9,6 +8,7 @@ import { Skjemanummer } from '@navikt/fp-constants';
 import { TidslinjeHendelseDto_fpoversikt } from '@navikt/fp-types';
 import { withQueryClient } from '@navikt/fp-utils-test';
 
+import preview from '../../../.storybook/preview';
 import { API_URLS } from '../../api/queries.ts';
 import { OversiktRoutes } from '../../routes/routes.ts';
 import { BekreftelseSendtSøknad } from './BekreftelseSendtSøknad';
@@ -21,7 +21,7 @@ const defaultHandlers = [
     http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
 ];
 
-const meta = {
+const meta = preview.type<{ args: { saksnummer?: string } }>().meta({
     title: 'BekreftelseSendtSøknad',
     component: BekreftelseSendtSøknad,
     decorators: [withQueryClient],
@@ -38,12 +38,9 @@ const meta = {
             </Routes>
         </MemoryRouter>
     ),
-} satisfies Meta<typeof BekreftelseSendtSøknad & { saksnummer: string }>;
-export default meta;
+});
 
-type Story = StoryObj<typeof meta>;
-
-export const ForForeldrepenger: Story = {
+export const ForForeldrepenger = meta.story({
     args: {
         saksnummer: FP_SAKSNUMMER,
         relevantNyTidslinjehendelse: {
@@ -63,10 +60,10 @@ export const ForForeldrepenger: Story = {
         harMinstEttArbeidsforhold: true,
         manglendeVedlegg: [],
     },
-};
+});
 
-export const ForForeldrepengerForTidligSøknad: Story = {
-    args: ForForeldrepenger.args,
+export const ForForeldrepengerForTidligSøknad = meta.story({
+    args: ForForeldrepenger.input.args,
 
     beforeEach({ msw }) {
         msw.use(
@@ -75,10 +72,10 @@ export const ForForeldrepengerForTidligSøknad: Story = {
             http.post(API_URLS.uttaksplan, () => HttpResponse.json(uttaksplanUtenPerioder)),
         );
     },
-};
+});
 
-export const ForForeldrepengerVenterPåInntektsmelding: Story = {
-    args: ForForeldrepenger.args,
+export const ForForeldrepengerVenterPåInntektsmelding = meta.story({
+    args: ForForeldrepenger.input.args,
 
     beforeEach({ msw }) {
         msw.use(
@@ -87,10 +84,10 @@ export const ForForeldrepengerVenterPåInntektsmelding: Story = {
             http.post(API_URLS.uttaksplan, () => HttpResponse.json(uttaksplanUtenPerioder)),
         );
     },
-};
+});
 
-export const ForForeldrepengerEndringsøknad: Story = {
-    args: ForForeldrepenger.args,
+export const ForForeldrepengerEndringsøknad = meta.story({
+    args: ForForeldrepenger.input.args,
 
     beforeEach({ msw }) {
         msw.use(
@@ -99,11 +96,11 @@ export const ForForeldrepengerEndringsøknad: Story = {
             http.post(API_URLS.uttaksplan, () => HttpResponse.json(uttaksplan)),
         );
     },
-};
+});
 
-export const ForForeldrepengerNårEnIkkeHarArbeidsforhold: Story = {
+export const ForForeldrepengerNårEnIkkeHarArbeidsforhold = meta.story({
     args: {
-        ...ForForeldrepenger.args,
+        ...ForForeldrepenger.input.args,
         harMinstEttArbeidsforhold: false,
     },
 
@@ -113,16 +110,16 @@ export const ForForeldrepengerNårEnIkkeHarArbeidsforhold: Story = {
             http.get(API_URLS.saker, () => HttpResponse.json(saker)),
         );
     },
-};
+});
 
-export const ForForeldrepengerManglerDokumentasjon: Story = {
+export const ForForeldrepengerManglerDokumentasjon = meta.story({
     args: {
-        ...ForForeldrepenger.args,
+        ...ForForeldrepenger.input.args,
         manglendeVedlegg: [Skjemanummer.HV_ØVELSE, Skjemanummer.NAV_TILTAK],
     },
-};
+});
 
-export const ForForeldrepengerUtenTidligsteBehandlingsdato: Story = {
+export const ForForeldrepengerUtenTidligsteBehandlingsdato = meta.story({
     args: {
         relevantNyTidslinjehendelse: {
             opprettet: new Date().toISOString(),
@@ -141,9 +138,9 @@ export const ForForeldrepengerUtenTidligsteBehandlingsdato: Story = {
         harMinstEttArbeidsforhold: true,
         manglendeVedlegg: [],
     },
-};
+});
 
-export const ForEngangsstønad: Story = {
+export const ForEngangsstønad = meta.story({
     args: {
         relevantNyTidslinjehendelse: {
             opprettet: new Date().toISOString(),
@@ -162,16 +159,16 @@ export const ForEngangsstønad: Story = {
         harMinstEttArbeidsforhold: true,
         manglendeVedlegg: [],
     },
-};
+});
 
-export const ForEngangsstønadManglerDokumentasjon: Story = {
+export const ForEngangsstønadManglerDokumentasjon = meta.story({
     args: {
-        ...ForEngangsstønad.args,
+        ...ForEngangsstønad.input.args,
         manglendeVedlegg: [Skjemanummer.DEPRECATED_TERMINBEKREFTELSE, Skjemanummer.NAV_TILTAK],
     },
-};
+});
 
-export const ForSvangerskapspenger: Story = {
+export const ForSvangerskapspenger = meta.story({
     args: {
         saksnummer: '308',
         relevantNyTidslinjehendelse: {
@@ -191,11 +188,11 @@ export const ForSvangerskapspenger: Story = {
         harMinstEttArbeidsforhold: true,
         manglendeVedlegg: [],
     },
-};
+});
 
-export const ForSvangerskapspengerUtenArbeidsforhold: Story = {
+export const ForSvangerskapspengerUtenArbeidsforhold = meta.story({
     args: {
-        ...ForSvangerskapspenger.args,
+        ...ForSvangerskapspenger.input.args,
         harMinstEttArbeidsforhold: false,
     },
 
@@ -205,9 +202,9 @@ export const ForSvangerskapspengerUtenArbeidsforhold: Story = {
             http.get(API_URLS.saker, () => HttpResponse.json(saker)),
         );
     },
-};
+});
 
-export const ForSvangerskapspengerUtenTidligsteBehandlingsdato: Story = {
+export const ForSvangerskapspengerUtenTidligsteBehandlingsdato = meta.story({
     args: {
         saksnummer: '308',
         relevantNyTidslinjehendelse: {
@@ -227,11 +224,11 @@ export const ForSvangerskapspengerUtenTidligsteBehandlingsdato: Story = {
         harMinstEttArbeidsforhold: true,
         manglendeVedlegg: [],
     },
-};
+});
 
-export const ForSvangerskapspengerManglerDokumentasjon: Story = {
+export const ForSvangerskapspengerManglerDokumentasjon = meta.story({
     args: {
-        ...ForSvangerskapspenger.args,
+        ...ForSvangerskapspenger.input.args,
         manglendeVedlegg: [Skjemanummer.DOK_UTDANNING_MOR, Skjemanummer.TERMINBEKREFTELSE],
     },
-};
+});

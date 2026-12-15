@@ -1,5 +1,5 @@
-import { composeStories, composeStory } from '@storybook/react-vite';
 import { screen, waitFor, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 
 import { getLenker } from '@navikt/fp-utils';
@@ -17,19 +17,21 @@ const {
     ForeldrepengerEndringssøknad,
     ForeldrepengerUtenUttaksplan,
     ForeldrepengerFeilVedHentingAvUttaksplan,
+    ForeldrepengerFeilVedHentingAvTidslinje,
+    ForeldrepengerTidslinjeFeilerFørsteGang,
+    ForeldrepengerFeilVedHentingAvManglendeVedlegg,
     UkjentSak,
     EngangsstønadTestAvSkyraNyligInnsending,
     SvangerskapspengerTestAvSkyraNyligInnsending,
-} = composeStories(stories);
+} = stories;
 
-const ForeldrepengerSkyraNN = composeStory(
-    { ...stories.ForeldrepengerTestAvSkyraNyligInnsending, globals: { locale: 'nn' } },
-    stories.default,
-);
-const ForeldrepengerSkyraEN = composeStory(
-    { ...stories.ForeldrepengerTestAvSkyraNyligInnsending, globals: { locale: 'en' } },
-    stories.default,
-);
+const ForeldrepengerSkyraNN = ForeldrepengerTestAvSkyraNyligInnsending.extend({ globals: { locale: 'nn' } });
+const ForeldrepengerSkyraEN = ForeldrepengerTestAvSkyraNyligInnsending.extend({ globals: { locale: 'en' } });
+
+const finnTidslinjeSeksjon = async () => {
+    const overskrift = await screen.findByRole('heading', { name: /Dette (skjer|har skjedd) i saken/ });
+    return notEmpty(overskrift.closest('section'));
+};
 
 describe('<Saksoversikt>', () => {
     it('skal vise hvor mye engangsstønad en har rett på', async () => {
@@ -64,12 +66,56 @@ describe('<Saksoversikt>', () => {
         await waitFor(() => expect(dinPlanSeksjon.querySelector('.aksel-skeleton')).not.toBeInTheDocument());
         expect(within(dinPlanSeksjon).queryByText('Kalender')).not.toBeInTheDocument();
         expect(within(dinPlanSeksjon).queryByText('Noe gikk galt. Prøv igjen senere')).not.toBeInTheDocument();
+        expect(
+            within(dinPlanSeksjon).queryByText('Vi har problemer med å vise planen din akkurat nå.'),
+        ).not.toBeInTheDocument();
     });
 
     it('skal vise feilmelding når henting av uttaksplan feiler', async () => {
         await ForeldrepengerFeilVedHentingAvUttaksplan.run();
 
         expect(await screen.findByText('Noe gikk galt. Prøv igjen senere')).toBeInTheDocument();
+    });
+
+    it('skal vise feilmelding i stedet for tom tidslinje når henting av tidslinjehendelser feiler', async () => {
+        await ForeldrepengerFeilVedHentingAvTidslinje.run();
+
+        const tidslinjeSeksjon = await finnTidslinjeSeksjon();
+        expect(
+            await within(tidslinjeSeksjon).findByText('Vi har problemer med å hente hendelsene i saken din.'),
+        ).toBeInTheDocument();
+        expect(within(tidslinjeSeksjon).getByRole('button', { name: 'Prøv igjen' })).toBeInTheDocument();
+        expect(
+            within(tidslinjeSeksjon).queryByText('Vi har problemer med å sjekke om vi mangler dokumentasjon fra deg.'),
+        ).not.toBeInTheDocument();
+    });
+
+    it('skal hente tidslinjehendelser på nytt og vise tidslinjen når bruker trykker prøv igjen', async () => {
+        await ForeldrepengerTidslinjeFeilerFørsteGang.run();
+
+        const tidslinjeSeksjon = await finnTidslinjeSeksjon();
+        await userEvent.click(await within(tidslinjeSeksjon).findByRole('button', { name: 'Prøv igjen' }));
+
+        expect(await within(tidslinjeSeksjon).findByText('Du har fått et svar på søknaden din')).toBeInTheDocument();
+        expect(
+            within(tidslinjeSeksjon).queryByText('Vi har problemer med å hente hendelsene i saken din.'),
+        ).not.toBeInTheDocument();
+    });
+
+    it('skal vise feilmelding når henting av manglende vedlegg feiler', async () => {
+        await ForeldrepengerFeilVedHentingAvManglendeVedlegg.run();
+
+        const tidslinjeSeksjon = await finnTidslinjeSeksjon();
+        expect(
+            await within(tidslinjeSeksjon).findByText(
+                'Vi har problemer med å sjekke om vi mangler dokumentasjon fra deg.',
+            ),
+        ).toBeInTheDocument();
+        expect(within(tidslinjeSeksjon).getByRole('button', { name: 'Prøv igjen' })).toBeInTheDocument();
+        expect(
+            within(tidslinjeSeksjon).queryByText('Vi har problemer med å hente hendelsene i saken din.'),
+        ).not.toBeInTheDocument();
+        expect(within(tidslinjeSeksjon).getByText('Du har fått et svar på søknaden din')).toBeInTheDocument();
     });
 
     it('skal ha en h1 når saken ikke finnes', async () => {

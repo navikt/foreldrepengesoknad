@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/PlanleggerDataContext';
@@ -16,7 +15,7 @@ const {
     FlereForsørgereToBarn80ProsentDekningsgrad,
     FlereForsørgereToBarn,
     FarOgFar,
-} = composeStories(stories);
+} = stories;
 
 vi.mock('react-router', async () => {
     const actual = await vi.importActual('react-router');
@@ -35,7 +34,7 @@ describe('<FordelingSteg>', () => {
 
         const gåTilNesteSide = vi.fn();
 
-        const utils = render(<FlereForsørgereEttBarn gåTilNesteSide={gåTilNesteSide} />);
+        const utils = render(<FlereForsørgereEttBarn.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findAllByText('Fordeling')).toHaveLength(2);
 
@@ -64,7 +63,7 @@ describe('<FordelingSteg>', () => {
 
         const gåTilNesteSide = vi.fn();
 
-        const utils = render(<FlereForsørgereEttBarn gåTilNesteSide={gåTilNesteSide} />);
+        const utils = render(<FlereForsørgereEttBarn.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findAllByText('Fordeling')).toHaveLength(2);
 
@@ -98,9 +97,9 @@ describe('<FordelingSteg>', () => {
 
         const gåTilNesteSide = vi.fn();
 
-        const originalArgs = FlereForsørgereEttBarn.args;
+        const originalArgs = FlereForsørgereEttBarn.composed.args;
         const utils = render(
-            <FlereForsørgereEttBarn
+            <FlereForsørgereEttBarn.Component
                 {...originalArgs}
                 omBarnet={{
                     ...originalArgs.omBarnet,
@@ -144,9 +143,9 @@ describe('<FordelingSteg>', () => {
 
         const gåTilNesteSide = vi.fn();
 
-        const originalArgs = FlereForsørgereEttBarn.args;
+        const originalArgs = FlereForsørgereEttBarn.composed.args;
         const utils = render(
-            <FlereForsørgereEttBarn
+            <FlereForsørgereEttBarn.Component
                 {...originalArgs}
                 omBarnet={{
                     ...(originalArgs.omBarnet as BarnetErAdoptertPlanlegger),
@@ -193,7 +192,7 @@ describe('<FordelingSteg>', () => {
 
         const gåTilNesteSide = vi.fn();
 
-        render(<FlereForsørgereEttBarn gåTilNesteSide={gåTilNesteSide} />);
+        render(<FlereForsørgereEttBarn.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findAllByText('Fordeling')).toHaveLength(2);
 
@@ -210,7 +209,7 @@ describe('<FordelingSteg>', () => {
         const gåTilNesteSide = vi.fn();
 
         // 80% med 1 barn har 101 dager fellesperiode = 20 uker + 1 dag
-        render(<FlereForsørgereEttBarn80ProsentDekningsgrad gåTilNesteSide={gåTilNesteSide} />);
+        render(<FlereForsørgereEttBarn80ProsentDekningsgrad.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findAllByText('Fordeling')).toHaveLength(2);
 
@@ -229,7 +228,7 @@ describe('<FordelingSteg>', () => {
         const gåTilNesteSide = vi.fn();
 
         // 80% med 2 barn har 207 dager fellesperiode = 41 uker + 2 dager
-        render(<FlereForsørgereToBarn80ProsentDekningsgrad gåTilNesteSide={gåTilNesteSide} />);
+        render(<FlereForsørgereToBarn80ProsentDekningsgrad.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findAllByText('Fordeling')).toHaveLength(2);
 
@@ -247,7 +246,7 @@ describe('<FordelingSteg>', () => {
 
         const gåTilNesteSide = vi.fn();
 
-        render(<FarOgFar gåTilNesteSide={gåTilNesteSide} />);
+        render(<FarOgFar.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findAllByText('Fordeling')).toHaveLength(2);
 
@@ -269,7 +268,7 @@ describe('<FordelingSteg>', () => {
 
         const gåTilNesteSide = vi.fn();
 
-        const utils = render(<FarOgFar gåTilNesteSide={gåTilNesteSide} />);
+        const utils = render(<FarOgFar.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findAllByText('Fordeling')).toHaveLength(2);
 
@@ -295,7 +294,7 @@ describe('<FordelingSteg>', () => {
     it('Skal ikke vise spørsmål om hvem som starter permisjonen for likekjønnet par ved fødsel', async () => {
         const gåTilNesteSide = vi.fn();
 
-        render(<FlereForsørgereToBarn gåTilNesteSide={gåTilNesteSide} />);
+        render(<FlereForsørgereToBarn.Component gåTilNesteSide={gåTilNesteSide} />);
 
         expect(await screen.findAllByText('Fordeling')).toHaveLength(2);
 
@@ -305,9 +304,9 @@ describe('<FordelingSteg>', () => {
     it('Skal vise spørsmål om hvem som starter permisjonen for mor og far ved adopsjon', async () => {
         const gåTilNesteSide = vi.fn();
 
-        const originalArgs = FlereForsørgereEttBarn.args;
+        const originalArgs = FlereForsørgereEttBarn.composed.args;
         render(
-            <FlereForsørgereEttBarn
+            <FlereForsørgereEttBarn.Component
                 {...originalArgs}
                 omBarnet={{
                     ...(originalArgs.omBarnet as BarnetErAdoptertPlanlegger),

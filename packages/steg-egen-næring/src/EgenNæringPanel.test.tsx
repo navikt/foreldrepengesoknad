@@ -1,4 +1,3 @@
-import { composeStories } from '@storybook/react-vite';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import dayjs from 'dayjs';
@@ -12,7 +11,7 @@ import { EgenNæringForm } from './EgenNæringPanel';
 import * as stories from './EgenNæringPanel.stories';
 import nbMessages from './intl/messages/nb_NO.json';
 
-const { Default } = composeStories(stories);
+const { Default } = stories;
 
 describe('<Arbeid som selvstendig næringsdrivende>', () => {
     it('skal vise og låse navn, organisasjonsnummer og type fra registeret', () => {
@@ -197,7 +196,7 @@ describe('<Arbeid som selvstendig næringsdrivende>', () => {
     });
 
     it('skal vise feilmelding når ingenting er fylt eller huket av', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Hvilken type næring har du hatt?')).toBeInTheDocument();
 
@@ -216,7 +215,7 @@ describe('<Arbeid som selvstendig næringsdrivende>', () => {
     it('skal ikke vise feilmelding, alt er utfylt', async () => {
         const saveOnNext = vi.fn();
 
-        render(<Default saveOnNext={saveOnNext} />);
+        render(<Default.Component saveOnNext={saveOnNext} />);
 
         expect(await screen.findByText('Hvilken type næring har du hatt?')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Gårdsdrift'));
@@ -268,7 +267,7 @@ describe('<Arbeid som selvstendig næringsdrivende>', () => {
     ])(
         'skal velge riktige inntektsspørsmål når virksomheten startet for $månederSidenOppstart måneder siden',
         async ({ månederSidenOppstart, spørOmNæringsresultat }) => {
-            render(<Default />);
+            render(<Default.Component />);
 
             const startdatoInput = screen.getByLabelText('Når startet du virksomheten?');
             await userEvent.type(startdatoInput, dayjs().subtract(månederSidenOppstart, 'month').format('DD.MM.YYYY'));
@@ -286,14 +285,14 @@ describe('<Arbeid som selvstendig næringsdrivende>', () => {
     );
 
     it('skal ikke vise fiske som valg for selvstendig næring', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Hvilken type næring har du hatt?')).toBeInTheDocument();
         expect(screen.queryByRole('radio', { name: 'Fiske' })).not.toBeInTheDocument();
     });
 
     it('validering av dato på feil format', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Når startet du virksomheten?')).toBeInTheDocument();
         const startdatoInput = screen.getByLabelText('Når startet du virksomheten?');
@@ -327,7 +326,7 @@ describe('<Arbeid som selvstendig næringsdrivende>', () => {
     });
 
     it('skal skjule spørsmål om registreringsland i ordinært næringssteg', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Hvilken type næring har du hatt?')).toBeInTheDocument();
         expect(screen.queryByText('Er virksomheten registrert i Norge?')).not.toBeInTheDocument();
@@ -335,7 +334,7 @@ describe('<Arbeid som selvstendig næringsdrivende>', () => {
     });
 
     it('skal vise feilmelding ved desimaltall i næringsinntekt etter varig endring', async () => {
-        render(<Default />);
+        render(<Default.Component />);
 
         expect(await screen.findByText('Hvilken type næring har du hatt?')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Gårdsdrift'));
@@ -372,7 +371,7 @@ describe('<Arbeid som selvstendig næringsdrivende>', () => {
     it('skal avslutte søknad', async () => {
         const onAvsluttOgSlett = vi.fn();
 
-        render(<Default onFortsettSenere={vi.fn()} onAvsluttOgSlett={onAvsluttOgSlett} />);
+        render(<Default.Component onFortsettSenere={vi.fn()} onAvsluttOgSlett={onAvsluttOgSlett} />);
 
         expect(await screen.findByText('Hvilken type næring har du hatt?')).toBeInTheDocument();
 
@@ -385,7 +384,7 @@ describe('<Arbeid som selvstendig næringsdrivende>', () => {
     it('skal gå til et tidligere steg', async () => {
         const onStepChange = vi.fn();
 
-        render(<Default onStepChange={onStepChange} />);
+        render(<Default.Component onStepChange={onStepChange} />);
 
         await userEvent.click(screen.getByText('Barnet'));
 
@@ -417,7 +416,7 @@ describe('<Arbeid som selvstendig næringsdrivende>', () => {
     ] as const)(
         'skal gi feilmelding når sluttdato er $månederSiden måneder tilbake i tid i $appOrigin',
         async ({ appOrigin, månederSiden, maksMåneder }) => {
-            render(<Default appOrigin={appOrigin} />);
+            render(<Default.Component appOrigin={appOrigin} />);
 
             await fyllUtAvsluttetNæring(dayjs().subtract(månederSiden, 'month'));
 
@@ -431,7 +430,7 @@ describe('<Arbeid som selvstendig næringsdrivende>', () => {
     ] as const)(
         'skal tillate sluttdato $månederSiden måneder tilbake i tid i $appOrigin',
         async ({ appOrigin, månederSiden, maksMåneder }) => {
-            render(<Default appOrigin={appOrigin} />);
+            render(<Default.Component appOrigin={appOrigin} />);
 
             await fyllUtAvsluttetNæring(dayjs().subtract(månederSiden, 'month'));
 
