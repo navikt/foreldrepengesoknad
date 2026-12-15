@@ -23,7 +23,7 @@ export const ErrorSummaryFelles = ({ errorRef, errors }: Props) => {
         >
             {Object.values(errors).map((error) => (
                 <ErrorSummary.Item
-                    key={error.message}
+                    key={error.href}
                     href={error.href}
                     onClick={(event) => {
                         if (error.focus) {

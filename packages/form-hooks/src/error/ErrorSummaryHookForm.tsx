@@ -36,18 +36,6 @@ const findAllErrors = (errors: FieldErrors<FieldValues>, pathPrefix = ''): Field
     }, {});
 };
 
-const dedupErrorsByMessage = (errors: FieldErrors<FieldValues>): FieldErrors<FieldValues> => {
-    const seenMessages = new Set<string>();
-    return Object.keys(errors).reduce<FieldErrors<FieldValues>>((acc, key) => {
-        const message = errors[key]?.message;
-        if (typeof message !== 'string' || seenMessages.has(message)) {
-            return acc;
-        }
-        seenMessages.add(message);
-        return { ...acc, [key]: errors[key] };
-    }, {});
-};
-
 export const ErrorSummaryHookForm = () => {
     const errorRef = useRef<HTMLDivElement>(null);
 
@@ -67,12 +55,14 @@ export const ErrorSummaryHookForm = () => {
         }
     }, [submitCount]);
 
-    const flattenAndUniqueErrors = dedupErrorsByMessage(findAllErrors(errors));
-
-    const mappedErrors = Object.entries(flattenAndUniqueErrors).map(([fieldName, error]) => {
+    const mappedErrors = Object.entries(findAllErrors(errors)).flatMap(([fieldName, error]) => {
+        const message = error?.message;
+        if (typeof message !== 'string') {
+            return [];
+        }
         const feltId = lagFeltId(control, fieldName);
         return {
-            message: typeof error?.message === 'string' ? error.message : undefined,
+            message,
             href: `#${feltId}`,
             focus: () => {
                 setFocus(fieldName);
@@ -85,9 +75,5 @@ export const ErrorSummaryHookForm = () => {
         };
     });
 
-    return (
-        Object.keys(flattenAndUniqueErrors).length > 0 && (
-            <ErrorSummaryFelles errorRef={errorRef} errors={mappedErrors} />
-        )
-    );
+    return mappedErrors.length > 0 && <ErrorSummaryFelles errorRef={errorRef} errors={mappedErrors} />;
 };
