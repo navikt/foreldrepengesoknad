@@ -25,8 +25,8 @@
     "devDependencies": {
         "@trivago/prettier-plugin-sort-imports": "6.0.3",
         "@types/node": "catalog:",
-        "knip": "6.53.0",
-        "msw": "3.0.9",
+        "knip": "6.55.0",
+        "msw": "3.0.10",
         "msw-storybook-addon": "3.0.3",
         "prettier": "3.10.2",
         "typescript": "catalog:"

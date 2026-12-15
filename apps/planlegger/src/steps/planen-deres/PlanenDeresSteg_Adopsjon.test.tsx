@@ -23,6 +23,19 @@ const {
 } = stories;
 
 describe('<PlanenDeresSteg - adopsjon>', () => {
+    beforeEach(() => {
+        // Testene er skrevet for mobilvisning, der redigeringspanelet starter minimert.
+        vi.stubGlobal('matchMedia', (query: string) => ({
+            matches: false,
+            media: query,
+            addEventListener: vi.fn(),
+            removeEventListener: vi.fn(),
+        }));
+    });
+    afterEach(() => {
+        vi.unstubAllGlobals();
+    });
+
     it('skal vise korrekt data for adopsjon - mor og far - begge har rett', async () => {
         render(<MorOgFarBeggeHarRett.Component />);
 

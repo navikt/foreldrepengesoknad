@@ -50,9 +50,17 @@ describe('UttaksplanKalender', () => {
     let opprinneligTid: Date;
     beforeEach(() => {
         opprinneligTid = new Date();
+        // Testene er skrevet for mobilvisning, der redigeringspanelet starter minimert.
+        vi.stubGlobal('matchMedia', (query: string) => ({
+            matches: false,
+            media: query,
+            addEventListener: vi.fn(),
+            removeEventListener: vi.fn(),
+        }));
     });
     afterEach(() => {
         vi.setSystemTime(opprinneligTid);
+        vi.unstubAllGlobals();
     });
 
     it('skal ikke vise samtidig uttak der bare søker har samtidigUttak etter at annen part har fjernet sin del', () => {
