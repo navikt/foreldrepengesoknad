@@ -9,7 +9,7 @@ catalog:
   '@navikt/ds-css': 8.24.0
   '@navikt/ds-react': 8.24.0
   '@navikt/ds-tailwind': 8.24.0
-  '@navikt/nav-dekoratoren-moduler': 4.6.1
+  '@navikt/nav-dekoratoren-moduler': 5.0.0
   '@storybook/addon-a11y': 11.0.2
   '@storybook/addon-links': 11.0.2
   '@storybook/react-vite': 11.0.2
