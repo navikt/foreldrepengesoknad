@@ -244,6 +244,12 @@ describe('mapTilSøknadDto', () => {
                 aleneomsorg,
             ]);
         });
+
+        it('skal ikke sende aleneomsorgsdokumentasjon når søker ikke lenger er alene om omsorgen', () => {
+            const data = medVedlegg(getStateMock(getAnnenForelderMock(), barnMock, []));
+
+            expect(mapTilSøknadDto(data, DEFAULT_SØKER_INFO).vedlegg).toEqual([]);
+        });
     });
 });
 
