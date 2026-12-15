@@ -4,6 +4,7 @@ import { definePreview } from '@storybook/react-vite';
 import * as storybookReactIntl from 'storybook-react-intl/preview';
 
 import { formHookMessages } from '@navikt/fp-form-hooks';
+import { egenNæringMessages } from '@navikt/fp-steg-egen-naering';
 import { uiMessages } from '@navikt/fp-ui';
 import { getIntlDecorator, withThemeDecorator } from '@navikt/fp-utils-test';
 
@@ -13,9 +14,9 @@ import nnMessages from '../src/intl/messages/nn_NO.json';
 import './index.css';
 
 const withIntlProvider = getIntlDecorator({
-    nb: { ...nbMessages, ...uiMessages.nb, ...formHookMessages.nb },
-    nn: { ...nnMessages, ...uiMessages.nn, ...formHookMessages.nn },
-    en: { ...enMessages, ...uiMessages.en, ...formHookMessages.en },
+    nb: { ...nbMessages, ...uiMessages.nb, ...formHookMessages.nb, ...egenNæringMessages.nb },
+    nn: { ...nnMessages, ...uiMessages.nn, ...formHookMessages.nn, ...egenNæringMessages.nn },
+    en: { ...enMessages, ...uiMessages.en, ...formHookMessages.en, ...egenNæringMessages.en },
 });
 
 //eslint-disable-next-line import-x/no-default-export

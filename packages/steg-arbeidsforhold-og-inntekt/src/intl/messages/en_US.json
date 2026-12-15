@@ -146,5 +146,6 @@
     "LeggTilAndreInntekterWizard.jobbIUtlandet.label": "Work abroad",
     "LeggTilAndreInntekterWizard.næringIUtlandet.label": "Business abroad",
     "LeggTilAndreInntekterWizard.etterlønn.label": "Severance pay",
-    "LeggTilAndreInntekterWizard.førstegangstjeneste.label": "Compulsory national service"
+    "LeggTilAndreInntekterWizard.førstegangstjeneste.label": "Compulsory national service",
+    "ArbeidsforholdOgInntektPanel.wizardIkkeFullført": "You have not finished “Add income source”. Select “Add” to save the income source, or “Cancel” if you do not want to add it."
 }

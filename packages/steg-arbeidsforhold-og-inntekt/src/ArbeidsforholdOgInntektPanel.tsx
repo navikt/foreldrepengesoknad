@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { FormattedMessage } from 'react-intl';
+import { FormattedMessage, useIntl } from 'react-intl';
 
 import { InlineMessage, VStack } from '@navikt/ds-react';
 
-import { ErrorSummaryHookForm, RhfForm } from '@navikt/fp-form-hooks';
+import { ErrorSummaryHookForm, RhfForm, useFeltId } from '@navikt/fp-form-hooks';
 import {
     AppName,
     ArbeidsforholdOgInntekt,
@@ -19,6 +19,8 @@ import { ArbeidsforholdInformasjon } from './components/arbeidsforhold-informasj
 import { BrukerKanIkkeSøke } from './components/bruker-kan-ikke-søke/BrukerKanIkkeSøke';
 import { InfoOmArbeidIUtlandet } from './components/info-om-arbeid-i-utlandet/InfoOmArbeidIUtlandet';
 import { AndreInntektskilder, AndreInntektskilderUtkast, erFerdigUtfylt } from './types/AndreInntektskilder';
+
+const LEGG_TIL_INNTEKTSKILDE_FELT = 'leggTilInntektskilde';
 
 interface Props<TYPE> {
     aktiveArbeidsforhold: EksternArbeidsforholdDto_fpoversikt[];
@@ -53,9 +55,20 @@ export const ArbeidsforholdOgInntektPanel = <TYPE extends string>({
     stepConfig,
     appOrigin,
 }: Props<TYPE>) => {
+    const intl = useIntl();
     const [isSubmitting, setIsSubmitting] = useState(false);
+    const [erWizardÅpen, setErWizardÅpen] = useState(false);
 
     const formMethods = useForm();
+    const wizardFeltId = useFeltId(LEGG_TIL_INNTEKTSKILDE_FELT, formMethods.control);
+    const wizardFeil = formMethods.formState.errors[LEGG_TIL_INNTEKTSKILDE_FELT]?.message;
+
+    const onWizardÅpenChange = (erÅpen: boolean) => {
+        setErWizardÅpen(erÅpen);
+        if (!erÅpen) {
+            formMethods.clearErrors(LEGG_TIL_INNTEKTSKILDE_FELT);
+        }
+    };
 
     const ferdigeAndreInntektskilder = andreInntektskilder.filter(erFerdigUtfylt);
 
@@ -75,6 +88,12 @@ export const ArbeidsforholdOgInntektPanel = <TYPE extends string>({
             <RhfForm
                 formMethods={formMethods}
                 onSubmit={() => {
+                    if (erWizardÅpen) {
+                        formMethods.setError(LEGG_TIL_INNTEKTSKILDE_FELT, {
+                            message: intl.formatMessage({ id: 'ArbeidsforholdOgInntektPanel.wizardIkkeFullført' }),
+                        });
+                        return;
+                    }
                     setIsSubmitting(true);
                     const registrerteArbeidsforhold = {
                         harJobbetSomFrilans: hattInntektSomFrilans,
@@ -115,6 +134,9 @@ export const ArbeidsforholdOgInntektPanel = <TYPE extends string>({
                     </VStack>
                     <VStack gap="space-4">
                         <LeggTilAndreInntekterWizard
+                            id={wizardFeltId}
+                            feilmelding={typeof wizardFeil === 'string' ? wizardFeil : undefined}
+                            onErÅpenChange={onWizardÅpenChange}
                             appOrigin={appOrigin}
                             harRegistrertNæring={registrerteNæringer.length > 0}
                             harEgenNæring={egenNæring !== undefined}

@@ -146,5 +146,6 @@
     "LeggTilAndreInntekterWizard.jobbIUtlandet.label": "Jobb i utlandet",
     "LeggTilAndreInntekterWizard.næringIUtlandet.label": "Næring i utlandet",
     "LeggTilAndreInntekterWizard.etterlønn.label": "Etterlønn eller sluttvederlag",
-    "LeggTilAndreInntekterWizard.førstegangstjeneste.label": "Førstegangstjeneste"
+    "LeggTilAndreInntekterWizard.førstegangstjeneste.label": "Førstegangstjeneste",
+    "ArbeidsforholdOgInntektPanel.wizardIkkeFullført": "Du har ikke fullført «Legg til inntektskilde». Trykk «Legg til» for å lagre inntektskilden, eller «Avbryt» hvis du ikke vil legge den til."
 }

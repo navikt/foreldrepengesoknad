@@ -1,9 +1,19 @@
 import { ExclamationmarkTriangleIcon, PersonEnvelopeIcon } from '@navikt/aksel-icons';
-import { useState } from 'react';
+import { type KeyboardEvent, useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { FormattedMessage, useIntl } from 'react-intl';
 
-import { BodyShort, Heading, InfoCard, Label, Radio, RadioGroup, ReadMore, VStack } from '@navikt/ds-react';
+import {
+    BodyShort,
+    ErrorMessage,
+    Heading,
+    InfoCard,
+    Label,
+    Radio,
+    RadioGroup,
+    ReadMore,
+    VStack,
+} from '@navikt/ds-react';
 
 import { ErrorSummaryHookForm, trimStringValues } from '@navikt/fp-form-hooks';
 import { EgenNæringForm } from '@navikt/fp-steg-egen-naering';
@@ -20,12 +30,18 @@ type WizardStep = 'START' | 'VELG_INNTEKTSTYPE' | 'EGEN_NÆRING' | 'FISKER' | 'A
 
 type Inntektstype = 'EGEN_NÆRING' | 'FISKER' | 'ANNEN_INNTEKT';
 
-interface Props {
+interface InnerProps {
     appOrigin: AppName;
     harRegistrertNæring?: boolean;
     harEgenNæring?: boolean;
     onSaveEgenNæring?: (egenNæring: NæringDto) => void;
     onSaveAndreInntekt?: (annenInntekt: AndreInntektskilder) => void;
+    onErÅpenChange?: (erÅpen: boolean) => void;
+}
+
+interface Props extends InnerProps {
+    id?: string;
+    feilmelding?: string;
 }
 
 interface EgenNæringWizardFormProps {
@@ -35,22 +51,43 @@ interface EgenNæringWizardFormProps {
     onBack: () => void;
 }
 
+// Veiviseren ligger inne i stegets <form>. Uten dette sender Enter i et tekstfelt inn hele steget.
+const hindreImplisittInnsending = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === 'Enter' && event.target instanceof HTMLInputElement) {
+        event.preventDefault();
+    }
+};
+
 export const LeggTilAndreInntekterWizard = ({
+    id,
+    feilmelding,
     appOrigin,
     harRegistrertNæring = false,
     harEgenNæring = false,
     onSaveEgenNæring,
     onSaveAndreInntekt,
+    onErÅpenChange,
 }: Props) => {
     return (
-        <div className="rounded-xl border border-dashed border-ax-border-neutral bg-ax-bg-input py-4 px-5">
-            <LeggTilAndreInntekterWizardInner
-                appOrigin={appOrigin}
-                harRegistrertNæring={harRegistrertNæring}
-                harEgenNæring={harEgenNæring}
-                onSaveEgenNæring={onSaveEgenNæring}
-                onSaveAndreInntekt={onSaveAndreInntekt}
-            />
+        <div
+            id={id}
+            tabIndex={-1}
+            onKeyDown={hindreImplisittInnsending}
+            className={`rounded-xl border bg-ax-bg-input py-4 px-5 ${
+                feilmelding ? 'border-2 border-ax-border-danger' : 'border-dashed border-ax-border-neutral'
+            }`}
+        >
+            <VStack gap="space-16">
+                {feilmelding && <ErrorMessage showIcon>{feilmelding}</ErrorMessage>}
+                <LeggTilAndreInntekterWizardInner
+                    appOrigin={appOrigin}
+                    harRegistrertNæring={harRegistrertNæring}
+                    harEgenNæring={harEgenNæring}
+                    onSaveEgenNæring={onSaveEgenNæring}
+                    onSaveAndreInntekt={onSaveAndreInntekt}
+                    onErÅpenChange={onErÅpenChange}
+                />
+            </VStack>
         </div>
     );
 };
@@ -80,7 +117,8 @@ const LeggTilAndreInntekterWizardInner = ({
     harEgenNæring = false,
     onSaveEgenNæring,
     onSaveAndreInntekt,
-}: Props) => {
+    onErÅpenChange,
+}: InnerProps) => {
     const intl = useIntl();
     const [step, setStep] = useState<WizardStep>('START');
     const [inntektstype, setInntektstype] = useState<Inntektstype>();
@@ -89,10 +127,18 @@ const LeggTilAndreInntekterWizardInner = ({
     const avsluttWizard = () => {
         setInntektstype(undefined);
         setStep('START');
+        onErÅpenChange?.(false);
     };
 
     if (step === 'START') {
-        return <LeggTilAndreInntekterButton onClick={() => setStep('VELG_INNTEKTSTYPE')} />;
+        return (
+            <LeggTilAndreInntekterButton
+                onClick={() => {
+                    setStep('VELG_INNTEKTSTYPE');
+                    onErÅpenChange?.(true);
+                }}
+            />
+        );
     }
 
     if (step === 'VELG_INNTEKTSTYPE') {
