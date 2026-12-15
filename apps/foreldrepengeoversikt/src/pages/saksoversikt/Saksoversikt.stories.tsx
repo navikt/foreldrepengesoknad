@@ -5,6 +5,7 @@ import { manglendeVedlegg } from 'storybookData/manglendeVedlegg/manglendeVedleg
 import { saker } from 'storybookData/saker/saker';
 import { SAK_1 } from 'storybookData/saker/svpsaker';
 import { søkerinfo } from 'storybookData/sokerinfo/sokerinfo';
+import { stønadskvoter1 } from 'storybookData/stønadskvoter/stønadskvoter1';
 import {
     tidslinjeHendelserFP,
     tidslinjeHendelser_ES_førstegangssøknad,
@@ -53,6 +54,7 @@ export const Foreldrepenger = meta.story({
             http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjeHendelserFP)),
             http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json(manglendeVedlegg)),
             http.post(API_URLS.uttaksplan, () => HttpResponse.json(uttaksplan)),
+            http.post(API_URLS.konto, () => HttpResponse.json(stønadskvoter1)),
         );
     },
 
@@ -70,6 +72,7 @@ export const ForeldrepengerUtenUttaksplan = meta.story({
             http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjeHendelserFP)),
             http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json(manglendeVedlegg)),
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
+            http.post(API_URLS.konto, () => new HttpResponse(null, { status: 500 })),
         );
     },
 
@@ -87,6 +90,63 @@ export const ForeldrepengerFeilVedHentingAvUttaksplan = meta.story({
             http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjeHendelserFP)),
             http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json(manglendeVedlegg)),
             http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 500 })),
+            http.post(API_URLS.konto, () => HttpResponse.json(stønadskvoter1)),
+        );
+    },
+
+    args: {
+        søkerinfo: søkerinfo,
+        saksnummer: '1',
+    },
+});
+
+export const ForeldrepengerFeilVedHentingAvTidslinje = meta.story({
+    beforeEach({ msw }) {
+        msw.use(
+            http.get(API_URLS.dokumenter, () => HttpResponse.json(dokumenter)),
+            http.get(API_URLS.saker, () => HttpResponse.json(saker)),
+            http.get(API_URLS.tidslinje, () => new HttpResponse(null, { status: 500 })),
+            http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json(manglendeVedlegg)),
+            http.post(API_URLS.uttaksplan, () => HttpResponse.json(uttaksplan)),
+            http.post(API_URLS.konto, () => HttpResponse.json(stønadskvoter1)),
+        );
+    },
+
+    args: {
+        søkerinfo: søkerinfo,
+        saksnummer: '1',
+    },
+});
+
+export const ForeldrepengerTidslinjeFeilerFørsteGang = meta.story({
+    beforeEach({ msw }) {
+        msw.use(
+            http.get(API_URLS.dokumenter, () => HttpResponse.json(dokumenter)),
+            http.get(API_URLS.saker, () => HttpResponse.json(saker)),
+            // ky prøver 5xx-feil på nytt selv, så 400 sikrer at bare første kall feiler
+            http.get(API_URLS.tidslinje, () => new HttpResponse(null, { status: 400 }), { once: true }),
+            http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjeHendelserFP)),
+            http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json(manglendeVedlegg)),
+            http.post(API_URLS.uttaksplan, () => HttpResponse.json(uttaksplan)),
+            http.post(API_URLS.konto, () => HttpResponse.json(stønadskvoter1)),
+        );
+    },
+
+    args: {
+        søkerinfo: søkerinfo,
+        saksnummer: '1',
+    },
+});
+
+export const ForeldrepengerFeilVedHentingAvManglendeVedlegg = meta.story({
+    beforeEach({ msw }) {
+        msw.use(
+            http.get(API_URLS.dokumenter, () => HttpResponse.json(dokumenter)),
+            http.get(API_URLS.saker, () => HttpResponse.json(saker)),
+            http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjeHendelserFP)),
+            http.get(API_URLS.manglendeVedlegg, () => new HttpResponse(null, { status: 500 })),
+            http.post(API_URLS.uttaksplan, () => HttpResponse.json(uttaksplan)),
+            http.post(API_URLS.konto, () => HttpResponse.json(stønadskvoter1)),
         );
     },
 
@@ -198,6 +258,7 @@ export const ForeldrepengerTestAvSkyraNyligInnsending = meta.story({
             http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjeHendelser_FP_førstegangssøknad_nylig)),
             http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json(manglendeVedlegg)),
             http.post(API_URLS.uttaksplan, () => HttpResponse.json(uttaksplan)),
+            http.post(API_URLS.konto, () => HttpResponse.json(stønadskvoter1)),
         );
     },
 
@@ -215,6 +276,7 @@ export const ForeldrepengerTestAvSkyraGammelInnsending = meta.story({
             http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjeHendelser_FP_førstegangssøknad_gammel)),
             http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json(manglendeVedlegg)),
             http.post(API_URLS.uttaksplan, () => HttpResponse.json(uttaksplan)),
+            http.post(API_URLS.konto, () => HttpResponse.json(stønadskvoter1)),
         );
     },
 
@@ -232,6 +294,7 @@ export const ForeldrepengerEndringssøknad = meta.story({
             http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjeHendelser_FP_endringssøknad_nylig)),
             http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json(manglendeVedlegg)),
             http.post(API_URLS.uttaksplan, () => HttpResponse.json(uttaksplan)),
+            http.post(API_URLS.konto, () => HttpResponse.json(stønadskvoter1)),
         );
     },
 

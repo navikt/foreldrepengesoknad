@@ -366,5 +366,9 @@
     "beregning.feriepenger.utbetaltTilAG": "{beløp} som vi betalar til arbeidsgivaren din.",
     "beregning.feriepenger.utbetalingDato.bareTilDeg": "Dei blir utbetalt innan utgangen av mai {år}.",
     "beregning.feriepenger.utbetalingDato.bareAG": "Vi utbetalar til arbeidsgivar.",
-    "beregning.feriepenger.utbetalingDato.begge": "Dei blir utbetalt til deg innan utgangen av mai {år} og litt seinare til arbeidsgivaren din"
+    "beregning.feriepenger.utbetalingDato.begge": "Dei blir utbetalt til deg innan utgangen av mai {år} og litt seinare til arbeidsgivaren din",
+    "felles.prøvIgjen": "Prøv igjen",
+    "saksoversikt.tidslinje.feil": "Vi har problem med å hente hendingane i saka di.",
+    "saksoversikt.manglendeVedlegg.feil": "Vi har problem med å sjekke om vi manglar dokumentasjon frå deg.",
+    "DinPlan.KvoteFeil": "Vi har problem med å vise planen din akkurat no."
 }
