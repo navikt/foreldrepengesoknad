@@ -216,7 +216,7 @@ export const getIkon = (uttaksplanperioder: Uttaksplanperiode[], familiehendelse
     const ikonfarge = getIkonFarge(uttaksplanperioder, erFamiliehendelse);
 
     if (erFamiliehendelse) {
-        return <HeartFillIcon className={ikonfarge} width={24} height={24} />;
+        return <HeartFillIcon className={ikonfarge} width={24} height={24} aria-hidden />;
     }
 
     if (
@@ -224,31 +224,31 @@ export const getIkon = (uttaksplanperioder: Uttaksplanperiode[], familiehendelse
         harUttaksplanperiodePrematuruker(uttaksplanperioder) ||
         erAlleUttaksplanperioderAvslått(uttaksplanperioder)
     ) {
-        return <InformationSquareFillIcon className={ikonfarge} width={24} height={24} />;
+        return <InformationSquareFillIcon className={ikonfarge} width={24} height={24} aria-hidden />;
     }
 
     const utsettelseÅrsak = getUttaksplanperiodeUtsettelseÅrsak(uttaksplanperioder);
     if (utsettelseÅrsak !== undefined) {
         if (utsettelseÅrsak === 'ARBEID' || utsettelseÅrsak === 'FRI') {
-            return <BriefcaseFillIcon className={ikonfarge} width={24} height={24} />;
+            return <BriefcaseFillIcon className={ikonfarge} width={24} height={24} aria-hidden />;
         }
 
         if (utsettelseÅrsak === 'FERIE') {
-            return <ParasolBeachFillIcon className={ikonfarge} width={24} height={24} />;
+            return <ParasolBeachFillIcon className={ikonfarge} width={24} height={24} aria-hidden />;
         }
 
-        return <BandageFillIcon className={ikonfarge} width={24} height={24} />;
+        return <BandageFillIcon className={ikonfarge} width={24} height={24} aria-hidden />;
     }
 
     if (periodeFørTermindato) {
-        return <PersonPregnantFillIcon className={ikonfarge} width={24} height={24} />;
+        return <PersonPregnantFillIcon className={ikonfarge} width={24} height={24} aria-hidden />;
     }
 
     if (erUttaksplanperiodeUtenUttak(uttaksplanperioder)) {
-        return <CloudFillIcon className={ikonfarge} width={24} height={24} />;
+        return <CloudFillIcon className={ikonfarge} width={24} height={24} aria-hidden />;
     }
 
-    return <BabyWrappedFillIcon className={ikonfarge} width={24} height={24} />;
+    return <BabyWrappedFillIcon className={ikonfarge} width={24} height={24} aria-hidden />;
 };
 
 export const getBorderFarge = (uttaksplanperioder: Uttaksplanperiode[]) => {
