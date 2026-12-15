@@ -439,7 +439,7 @@ describe('<OmBarnetSteg>', () => {
 
         await userEvent.click(screen.getByText('Neste steg'));
 
-        const feilmelding = 'Du kan ikke søke om foreldrepenger for barn som er eldre enn 15 år';
+        const feilmelding = 'Du kan ikke søke om foreldrepenger for barn som er 15 år eller eldre';
         expect(screen.queryAllByText(feilmelding).length > 0).toBe(skalAvvises);
         expect(gåTilNesteSide).toHaveBeenCalledTimes(skalAvvises ? 0 : 2);
     });
