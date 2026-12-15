@@ -424,6 +424,7 @@ describe('<OmBarnetSteg>', () => {
             data: expect.objectContaining({
                 [Skjemanummer.TERMINBEKREFTELSE]: [],
                 [Skjemanummer.OMSORGSOVERTAKELSE]: [],
+                [Skjemanummer.DOK_AV_ALENEOMSORG]: [],
             }),
             key: ContextDataType.VEDLEGG,
             type: 'update',

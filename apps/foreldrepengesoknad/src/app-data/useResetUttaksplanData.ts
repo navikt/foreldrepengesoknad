@@ -22,6 +22,7 @@ const NULLSTILTE_PERIODE_VEDLEGG: VedleggDataType = {
 const NULLSTILTE_BARNE_VEDLEGG: VedleggDataType = {
     [Skjemanummer.TERMINBEKREFTELSE]: [],
     [Skjemanummer.OMSORGSOVERTAKELSE]: [],
+    [Skjemanummer.DOK_AV_ALENEOMSORG]: [],
 };
 
 export const useResetUttaksplanData = () => {
