@@ -59,7 +59,9 @@ export const AdopsjonFodselFieldArray = ({ adopsjonsdato, antallBarn, antallBarn
                     name={`fødselsdatoer.${index}.dato`}
                     control={control}
                     minDate={dayjs(adopsjonsdato).subtract(15, 'year').add(1, 'day')}
-                    maxDate={dayjs()}
+                    maxDate={
+                        adopsjonsdato && dayjs(adopsjonsdato).isBefore(dayjs(), 'day') ? dayjs(adopsjonsdato) : dayjs()
+                    }
                     useStrategyAbsolute
                     label={
                         fields.length === 1
