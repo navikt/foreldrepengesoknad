@@ -4,12 +4,12 @@ import { API_URLS } from 'appData/queries';
 import ky from 'ky';
 import { useEffect, useMemo } from 'react';
 import { useIntl } from 'react-intl';
-import { Navigate, useLocation } from 'react-router';
+import { Navigate, useLocation, useNavigate } from 'react-router';
 import { Arbeidssituasjon, Arbeidsstatus } from 'types/Arbeidssituasjon';
 import { HvemPlanlegger, HvemPlanleggerType } from 'types/HvemPlanlegger';
 import { erBarnetAdoptert, erBarnetFødt, erBarnetUFødt } from 'utils/barnetUtils';
 import { HvemHarRett, harMorRett, utledHvemSomHarRett } from 'utils/hvemHarRettUtils';
-import { lesPlanleggerdataFraUrl } from 'utils/planleggerdataUtils';
+import { harNavnIPlanleggerdata, lagPlanleggerdataTilUrl, lesPlanleggerdataFraUrl } from 'utils/planleggerdataUtils';
 
 import { DEFAULT_SATSER } from '@navikt/fp-constants';
 import { KontoBeregningResultatDto, OmBarnetPlanlegger } from '@navikt/fp-types';
@@ -133,6 +133,13 @@ const PlanleggerDataInitContent = () => {
 
     const dataParam = new URLSearchParams(locations.search).get('data');
     const { data, lenkeErUgyldig } = useMemo(() => lesPlanleggerdataFraUrl(dataParam), [dataParam]);
+
+    const navigate = useNavigate();
+    useEffect(() => {
+        if (data && harNavnIPlanleggerdata(data)) {
+            void navigate(`${locations.pathname}?data=${lagPlanleggerdataTilUrl(data)}`, { replace: true });
+        }
+    }, [data]);
 
     useEffect(() => {
         const isSupportedLocale = intl.locale === 'nb' || intl.locale === 'nn';

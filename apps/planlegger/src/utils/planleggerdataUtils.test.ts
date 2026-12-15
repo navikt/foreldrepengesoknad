@@ -6,7 +6,7 @@ import { HvemPlanleggerType } from 'types/HvemPlanlegger';
 import { compressToUrl } from '@navikt/fp-utils';
 
 import llmsTxt from '../../public/llms.txt?raw';
-import { lesPlanleggerdataFraUrl } from './planleggerdataUtils';
+import { lagPlanleggerdataTilUrl, lesPlanleggerdataFraUrl } from './planleggerdataUtils';
 
 const tilUrl = (verdi: unknown) => compressToUrl(JSON.stringify(verdi));
 
@@ -73,6 +73,27 @@ describe('lesPlanleggerdataFraUrl', () => {
         ['fordeling som liste', { [ContextDataType.FORDELING]: [] }],
     ])('skal gi ny plan med melding når lenken har gyldig JSON med feil form: %s', (_, verdi) => {
         expect(lesPlanleggerdataFraUrl(tilUrl(verdi))).toEqual({ data: undefined, lenkeErUgyldig: true });
+    });
+});
+
+describe('lagPlanleggerdataTilUrl', () => {
+    it('skal fjerne navn, men beholde resten av dataene', () => {
+        const data = {
+            [ContextDataType.HVEM_PLANLEGGER]: {
+                type: HvemPlanleggerType.MOR_OG_FAR,
+                navnPåMor: 'Helga',
+                navnPåFar: 'Espen',
+            },
+            [ContextDataType.HVOR_MYE]: { lønnSøker1: 50_000 },
+        } as const;
+
+        const url = lagPlanleggerdataTilUrl(data);
+
+        expect(url).not.toContain('Helga');
+        expect(lesPlanleggerdataFraUrl(url).data).toEqual({
+            [ContextDataType.HVEM_PLANLEGGER]: { type: HvemPlanleggerType.MOR_OG_FAR },
+            [ContextDataType.HVOR_MYE]: { lønnSøker1: 50_000 },
+        });
     });
 });
 

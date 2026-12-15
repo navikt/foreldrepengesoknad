@@ -3,7 +3,7 @@ import { API_URLS } from 'appData/queries';
 import { PlanleggerRoutes } from 'appData/routes';
 import { HttpResponse, http } from 'msw';
 import { ComponentProps, StrictMode } from 'react';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, useLocation } from 'react-router';
 
 import { KontoBeregningResultatDto } from '@navikt/fp-types';
 import { ErrorBoundary } from '@navikt/fp-ui';
@@ -153,6 +153,24 @@ export const MedLenkeUtenData = meta.story({
     render: () => (
         <MemoryRouter initialEntries={[PlanleggerRoutes.PLANEN_DERES]}>
             <PlanleggerDataInit />
+        </MemoryRouter>
+    ),
+});
+
+const GjeldendeLenke = () => <code data-testid="gjeldende-lenke">{useLocation().search}</code>;
+
+export const MedGammelLenkeMedNavn = meta.story({
+    ...DefaultMockaStønadskvoterOgSatser.input,
+    render: () => (
+        <MemoryRouter
+            initialEntries={[
+                `${PlanleggerRoutes.HVEM_PLANLEGGER}?data=${compressToUrl(
+                    JSON.stringify({ HVEM_PLANLEGGER: { type: 'morOgFar', navnPåMor: 'Helga', navnPåFar: 'Espen' } }),
+                )}`,
+            ]}
+        >
+            <PlanleggerDataInit />
+            <GjeldendeLenke />
         </MemoryRouter>
     ),
 });
