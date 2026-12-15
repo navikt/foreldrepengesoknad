@@ -71,6 +71,59 @@ describe('<OmBarnetSteg>', () => {
         expect(mellomlagreOgNaviger).toHaveBeenCalledOnce();
     });
 
+    const fyllUtAdopsjonOgGåVidere = async (adopsjonsdato: dayjs.Dayjs, fødselsdato: dayjs.Dayjs) => {
+        const gåTilNesteSide = vi.fn();
+        render(<VisSideForAdopsjonKvinne.Component gåTilNesteSide={gåTilNesteSide} mellomlagreOgNaviger={vi.fn()} />);
+        expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
+
+        await userEvent.click(screen.getByText('Ja'));
+        const adopsjonsdatoInput = screen.getByLabelText('Fra hvilken dato adopterer du din ektefelles barn?');
+        await userEvent.type(adopsjonsdatoInput, adopsjonsdato.format(DDMMYYYY_DATE_FORMAT));
+        fireEvent.blur(adopsjonsdatoInput);
+        await userEvent.click(screen.getByText('Ett barn'));
+        const fødselsdatoInput = screen.getByLabelText('Fødselsdato');
+        await userEvent.type(fødselsdatoInput, fødselsdato.format(DDMMYYYY_DATE_FORMAT));
+        fireEvent.blur(fødselsdatoInput);
+
+        await userEvent.click(screen.getByText('Neste steg'));
+        return gåTilNesteSide;
+    };
+
+    const under15ÅrFeil = 'Du kan ikke søke om engangsstønad for barn som er 15 år eller eldre når du overtar omsorgen';
+
+    it('skal godta barn som fyller 15 år dagen etter adopsjonsdatoen', async () => {
+        const adopsjonsdato = dayjs().subtract(1, 'month');
+        const gåTilNesteSide = await fyllUtAdopsjonOgGåVidere(
+            adopsjonsdato,
+            adopsjonsdato.subtract(15, 'year').add(1, 'day'),
+        );
+
+        expect(screen.queryByText(under15ÅrFeil)).not.toBeInTheDocument();
+        expect(gåTilNesteSide).toHaveBeenCalledTimes(2);
+    });
+
+    it.each([0, 1])(
+        'skal avvise barn som har fylt 15 år på adopsjonsdatoen (%i dager etter 15-årsdagen)',
+        async (dagerEtter) => {
+            const adopsjonsdato = dayjs().subtract(1, 'month');
+            const gåTilNesteSide = await fyllUtAdopsjonOgGåVidere(
+                adopsjonsdato,
+                adopsjonsdato.subtract(15, 'year').subtract(dagerEtter, 'day'),
+            );
+
+            expect(screen.getAllByText(under15ÅrFeil)).toHaveLength(2);
+            expect(gåTilNesteSide).not.toHaveBeenCalled();
+        },
+    );
+
+    it('skal avvise fødselsdato etter adopsjonsdatoen', async () => {
+        const adopsjonsdato = dayjs().subtract(1, 'month');
+        const gåTilNesteSide = await fyllUtAdopsjonOgGåVidere(adopsjonsdato, adopsjonsdato.add(1, 'day'));
+
+        expect(screen.getAllByText('Fødselsdato kan ikke være etter datoen du overtar omsorgen')).toHaveLength(2);
+        expect(gåTilNesteSide).not.toHaveBeenCalled();
+    });
+
     it('skal vise side for adopsjon for mann', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreOgNaviger = vi.fn();

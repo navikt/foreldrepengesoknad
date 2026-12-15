@@ -6,7 +6,13 @@ import { IntlShape, useIntl } from 'react-intl';
 import { VStack } from '@navikt/ds-react';
 
 import { RhfDatepicker } from '@navikt/fp-form-hooks';
-import { isBeforeTodayOrToday, isRequired, isValidDate } from '@navikt/fp-validation';
+import {
+    erUnder15ÅrPåDato,
+    isBeforeOrSame,
+    isBeforeTodayOrToday,
+    isRequired,
+    isValidDate,
+} from '@navikt/fp-validation';
 
 type FormValues = {
     fødselsdatoer?: Array<{
@@ -52,7 +58,7 @@ export const AdopsjonFodselFieldArray = ({ adopsjonsdato, antallBarn, antallBarn
                     key={field.id}
                     name={`fødselsdatoer.${index}.dato`}
                     control={control}
-                    minDate={dayjs().subtract(15, 'year')}
+                    minDate={dayjs(adopsjonsdato).subtract(15, 'year').add(1, 'day')}
                     maxDate={dayjs()}
                     useStrategyAbsolute
                     label={
@@ -72,6 +78,16 @@ export const AdopsjonFodselFieldArray = ({ adopsjonsdato, antallBarn, antallBarn
                                   )(fødselsdato)
                                 : null;
                         },
+                        isBeforeOrSame(
+                            intl.formatMessage({
+                                id: 'AdopsjonFodselFieldArray.Fodselsdato.IkkeEtterOmsorgsovertakelse',
+                            }),
+                            adopsjonsdato,
+                        ),
+                        erUnder15ÅrPåDato(
+                            intl.formatMessage({ id: 'AdopsjonFodselFieldArray.Fodselsdato.Under15År' }),
+                            adopsjonsdato,
+                        ),
                     ]}
                 />
             ))}
