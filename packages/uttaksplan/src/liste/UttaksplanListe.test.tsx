@@ -539,15 +539,10 @@ describe('UttaksplanListe', () => {
         expect(screen.queryByText('Du kan ikke ta ut foreldrepenger etter 08.05.2028.')).not.toBeInTheDocument();
     });
 
-    it.each(['09.05.2028', '10.05.2028'])(
-        'skal avvise til og med-dato %s når barnet har fylt tre år',
-        async (dato) => {
-            await skrivTilOgMedDatoOgSendInn(dato);
-            expect(await screen.findAllByText('Du kan ikke ta ut foreldrepenger etter 08.05.2028.')).not.toHaveLength(
-                0,
-            );
-        },
-    );
+    it.each(['09.05.2028', '10.05.2028'])('skal avvise til og med-dato %s når barnet har fylt tre år', async (dato) => {
+        await skrivTilOgMedDatoOgSendInn(dato);
+        expect(await screen.findAllByText('Du kan ikke ta ut foreldrepenger etter 08.05.2028.')).not.toHaveLength(0);
+    });
 
     it('skal beholde minst én dag og la dagsknappene passere ukegrensen begge veier', async () => {
         const { uker, dager, tilOgMedDato } = await åpneTidsperiode();
