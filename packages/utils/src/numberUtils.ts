@@ -11,7 +11,8 @@ export const getFloatFromString = (value: string | undefined): number | undefine
         if (numberOfPoints > 1) {
             return undefined;
         }
-        return Number.parseFloat(trimmedValue);
+        const numValue = Number.parseFloat(trimmedValue);
+        return Number.isFinite(numValue) ? numValue : undefined;
     }
     return undefined;
 };
@@ -20,12 +21,12 @@ export const getNumberFromNumberInputValue = (inputValue: string | undefined): n
     if (inputValue === undefined || inputValue === '' || Array.isArray(inputValue)) {
         return undefined;
     }
-    if (typeof inputValue === 'number' && Number.isNaN(inputValue)) {
+    const value = `${inputValue}`.replace(/,/g, '.').trim();
+    if (value === '') {
         return undefined;
     }
-    const value = `${inputValue}`.replace(/,/g, '.').trim();
     const numValue = Number(value);
-    if (Number.isNaN(numValue)) {
+    if (!Number.isFinite(numValue)) {
         return undefined;
     }
     return numValue;

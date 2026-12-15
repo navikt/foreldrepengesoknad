@@ -86,5 +86,29 @@ describe('numberFormValidation', () => {
         it('returnerer undefined for verdi som ikke er et tall', () => {
             expect(formatValue('abc')).toBeUndefined();
         });
+        it('returnerer undefined for verdi med bare blanktegn', () => {
+            expect(formatValue(' ')).toBeUndefined();
+            expect(formatValue('   ')).toBeUndefined();
+            expect(formatValue('\t')).toBeUndefined();
+            expect(formatValue('\u00a0')).toBeUndefined();
+            expect(formatValue(undefined)).toBeUndefined();
+        });
+        it('returnerer 0 for eksplisitt null', () => {
+            expect(formatValue('0')).toBe(0);
+            expect(formatValue(' 0 ')).toBe(0);
+        });
+        it('returnerer undefined for verdier som ikke er endelige', () => {
+            expect(formatValue('Infinity')).toBeUndefined();
+            expect(formatValue('-Infinity')).toBeUndefined();
+            expect(formatValue('NaN')).toBeUndefined();
+        });
+        it('godtar desimalkomma og punktum', () => {
+            expect(formatValue('50,5')).toBe(50.5);
+            expect(formatValue('50.5')).toBe(50.5);
+        });
+        it('godtar ikke tusenskilletegn, i tråd med isValidNumber', () => {
+            expect(formatValue('600 000')).toBeUndefined();
+            expect(formatValue('600\u00a0000')).toBeUndefined();
+        });
     });
 });
