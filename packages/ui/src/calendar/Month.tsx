@@ -115,7 +115,9 @@ export const Month = React.memo(
                     >
                         <thead>
                             <tr>
-                                {showWeekNumbers && <td aria-hidden className={styles.weeknr} />}
+                                {showWeekNumbers && (
+                                    <td className={styles.weeknr} role={isEditable ? 'gridcell' : undefined} />
+                                )}
                                 {weekdayHeaders.map(({ short, full }) => (
                                     <th key={short} scope="col" className={styles.weekday}>
                                         <span aria-hidden>{short}</span>
@@ -134,8 +136,10 @@ export const Month = React.memo(
                                     <tr key={`week-${weekNr}`}>
                                         {showWeekNumbers && (
                                             // Skjult for skjermleser fordi uken leses opp på datoene.
-                                            <td className={styles.weeknr} data-testid="ukenummer" aria-hidden>
-                                                {weekNr}
+                                            <td className={styles.weeknr} role={isEditable ? 'gridcell' : undefined}>
+                                                <span data-testid="ukenummer" aria-hidden>
+                                                    {weekNr}
+                                                </span>
                                             </td>
                                         )}
                                         {Array.from({ length: 7 }).map((__, day) => {
