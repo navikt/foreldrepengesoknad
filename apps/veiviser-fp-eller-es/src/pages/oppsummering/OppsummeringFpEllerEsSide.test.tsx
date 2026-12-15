@@ -186,6 +186,7 @@ describe('<OppsummeringFpEllerEsSide>', () => {
         expect(within(harIkkeRettEs[0]!).getByText(/Du oppfyller mest sannsynlig ikke/)).toBeInTheDocument();
 
         expect(screen.getByText(/Din situasjon som far eller medmor/)).toBeInTheDocument();
+        expect(screen.getByText(/innen 58 uker og 1 dag etter barnet ble født eller adoptert/)).toBeInTheDocument();
 
         const harIkkeRettFp = screen.getAllByTestId('harIkkeRettFp');
         expect(within(harIkkeRettFp[0]!).getByText(/Du må ha hatt inntekt/)).toBeInTheDocument();
