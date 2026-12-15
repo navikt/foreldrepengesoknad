@@ -1,4 +1,4 @@
-import { type Dispatch, type SetStateAction, useCallback, useMemo, useState } from 'react';
+import { type Dispatch, type SetStateAction, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { FileObject } from '@navikt/ds-react';
 
@@ -42,29 +42,51 @@ const replaceAttachment = (
 ): FileUploaderAttachment[] =>
     currentAttachments.map((a) => (a.attachmentData.id === updatedAttachment.attachmentData.id ? updatedAttachment : a));
 
+type PendingUpload = {
+    attachment: FileUploaderAttachment;
+    controller: AbortController;
+};
+
 const uploadPendingAttachments = async ({
-    pendingAttachments,
+    pendingUploads,
     uploadPath,
     timeout,
     setAttachments,
+    uploadsInProgress,
 }: {
-    pendingAttachments: FileUploaderAttachment[];
+    pendingUploads: PendingUpload[];
     uploadPath: string;
     timeout?: number;
     setAttachments: Dispatch<SetStateAction<FileUploaderAttachment[]>>;
+    uploadsInProgress: Map<FileObject, PendingUpload>;
 }): Promise<void> => {
-    for (const pendingAttachment of pendingAttachments) {
-        if (pendingAttachment.fileObject.error) {
+    for (const { attachment: pendingAttachment, controller } of pendingUploads) {
+        if (controller.signal.aborted) {
             continue;
         }
 
-        const attachmentData = await uploadAttachment(pendingAttachment.attachmentData, uploadPath, timeout); // NOSONAR
-        setAttachments((current) => replaceAttachment(current, { ...pendingAttachment, attachmentData }));
+        const attachmentData = await uploadAttachment(pendingAttachment.attachmentData, uploadPath, timeout, controller.signal); // NOSONAR
+        if (uploadsInProgress.get(pendingAttachment.fileObject)?.controller === controller) {
+            uploadsInProgress.delete(pendingAttachment.fileObject);
+        }
+
+        if (!controller.signal.aborted) {
+            setAttachments((current) => replaceAttachment(current, { ...pendingAttachment, attachmentData }));
+        }
     }
 };
 
 export const useFileUploader = ({ existingAttachments, attachmentType, skjemanummer, uploadPath, timeout }: Args) => {
     const [attachments, setAttachments] = useState(() => convertToInternalFormat(existingAttachments));
+    const uploadsInProgressRef = useRef(new Map<FileObject, PendingUpload>());
+
+    useEffect(() => {
+        const uploadsInProgress = uploadsInProgressRef.current;
+        return () => {
+            uploadsInProgress.forEach(({ controller }) => controller.abort());
+            uploadsInProgress.clear();
+        };
+    }, []);
 
     const saveFiles = useCallback(
         (files: FileObject[]) => {
@@ -72,14 +94,29 @@ export const useFileUploader = ({ existingAttachments, attachmentType, skjemanum
                 getPendingAttachmentFromFile(file, attachmentType, skjemanummer),
             );
 
+            const uploadsInProgress = uploadsInProgressRef.current;
+            uploadsInProgress.forEach((upload, fileObject) => {
+                if (pendingAttachments.some((pending) => erSammeFil(upload.attachment, pending))) {
+                    upload.controller.abort();
+                    uploadsInProgress.delete(fileObject);
+                }
+            });
+
+            const pendingUploads = pendingAttachments
+                .filter((attachment) => !attachment.fileObject.error)
+                .map((attachment) => ({ attachment, controller: new AbortController() }));
+            pendingUploads.forEach((upload) => uploadsInProgress.set(upload.attachment.fileObject, upload));
+
             setAttachments((current) => addOrReplaceAttachments(current, pendingAttachments));
 
-            void uploadPendingAttachments({ pendingAttachments, uploadPath, timeout, setAttachments });
+            void uploadPendingAttachments({ pendingUploads, uploadPath, timeout, setAttachments, uploadsInProgress });
         },
         [attachmentType, skjemanummer, uploadPath, timeout],
     );
 
     const deleteAttachment = useCallback((fileToRemove: FileObject) => {
+        uploadsInProgressRef.current.get(fileToRemove)?.controller.abort();
+        uploadsInProgressRef.current.delete(fileToRemove);
         setAttachments((current) => current.filter((a) => a.fileObject !== fileToRemove));
     }, []);
 

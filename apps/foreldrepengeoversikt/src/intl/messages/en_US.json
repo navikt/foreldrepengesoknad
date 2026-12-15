@@ -366,5 +366,9 @@
     "beregning.feriepenger.utbetaltTilAG": "{beløp} that we pay to your employer.",
     "beregning.feriepenger.utbetalingDato.bareTilDeg": "They will be paid by the end of May {år}.",
     "beregning.feriepenger.utbetalingDato.bareAG": "We will pay to employer.",
-    "beregning.feriepenger.utbetalingDato.begge": "They will be paid to you by the end of May {år} and a bit later to your employer"
+    "beregning.feriepenger.utbetalingDato.begge": "They will be paid to you by the end of May {år} and a bit later to your employer",
+    "felles.prøvIgjen": "Try again",
+    "saksoversikt.tidslinje.feil": "We are having trouble retrieving the events in your case.",
+    "saksoversikt.manglendeVedlegg.feil": "We are having trouble checking whether we are missing documentation from you.",
+    "DinPlan.KvoteFeil": "We are having trouble displaying your plan right now."
 }

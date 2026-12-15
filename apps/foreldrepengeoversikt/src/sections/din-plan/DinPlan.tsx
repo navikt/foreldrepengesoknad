@@ -4,13 +4,14 @@ import { useState } from 'react';
 import { FormattedMessage } from 'react-intl';
 import { Foreldrepengesak } from 'types/Sak';
 
-import { Button, HStack, ToggleGroup, VStack } from '@navikt/ds-react';
+import { Button, HStack, Skeleton, ToggleGroup, VStack } from '@navikt/ds-react';
 
 import { NavnPåForeldre } from '@navikt/fp-types';
 import { getLenker, useBreakpoints } from '@navikt/fp-utils';
 import { KvoteOppsummering, UttaksplanDataProvider, UttaksplanKalender, UttaksplanListe } from '@navikt/fp-uttaksplan';
 
 import { hentUttakskvoteOptions } from '../../api/queries';
+import { HentFeiletVarsel } from '../../components/hent-feilet-varsel/HentFeiletVarsel';
 import { useUttaksplan } from '../../hooks/useUttaksplan';
 import { getBarnFraSak } from '../../utils/sakerUtils';
 
@@ -24,8 +25,10 @@ export const DinPlan = ({ navnPåForeldre, sak }: Props) => {
 
     const [visKalender, setVisKalender] = useState(false);
 
-    const kontoQuery = useQuery(
-        hentUttakskvoteOptions({
+    const uttaksplanQuery = useUttaksplan(sak);
+
+    const kontoQuery = useQuery({
+        ...hentUttakskvoteOptions({
             brukerrolle: sak.forelder === 'MOR' ? 'MOR' : 'FAR',
             morHarUføretrygd: sak.morUføretrygd,
             rettighetstype: sak.rettighetType,
@@ -35,12 +38,29 @@ export const DinPlan = ({ navnPåForeldre, sak }: Props) => {
             // Fødselsdato trumfer omsorgsovertakelseDato i APIet
             fødselsdato: sak.familiehendelse.omsorgsovertakelse ? undefined : sak.familiehendelse.fødselsdato,
         }),
-    );
-    const konto = sak.dekningsgrad === 'HUNDRE' ? kontoQuery.data?.['100'] : kontoQuery.data?.['80'];
+        enabled: !!uttaksplanQuery.data,
+    });
 
-    const uttaksplanQuery = useUttaksplan(sak);
+    if (!uttaksplanQuery.data) {
+        return null;
+    }
 
-    if (!konto || !uttaksplanQuery.data) {
+    if (kontoQuery.isPending) {
+        return <Skeleton height="210px" variant="rounded" />;
+    }
+
+    if (kontoQuery.isError) {
+        return (
+            <HentFeiletVarsel
+                tittel={<FormattedMessage id="DinPlan.KvoteFeil" />}
+                onPrøvIgjen={() => void kontoQuery.refetch()}
+                prøverIgjen={kontoQuery.isFetching}
+            />
+        );
+    }
+
+    const konto = sak.dekningsgrad === 'HUNDRE' ? kontoQuery.data['100'] : kontoQuery.data['80'];
+    if (!konto) {
         return null;
     }
 

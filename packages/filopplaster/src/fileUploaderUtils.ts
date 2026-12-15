@@ -54,9 +54,10 @@ export const uploadAttachment = async (
     attachment: Attachment,
     uploadPath: string,
     timeout?: number,
+    signal?: AbortSignal,
 ): Promise<Attachment> => {
     try {
-        const response = await getSaveAttachmentFetch({ uploadPath, attachment, timeout });
+        const response = await getSaveAttachmentFetch({ uploadPath, attachment, timeout, signal });
         if (response.success) {
             return { ...attachment, pending: false, uploaded: true, uuid: response.data };
         }

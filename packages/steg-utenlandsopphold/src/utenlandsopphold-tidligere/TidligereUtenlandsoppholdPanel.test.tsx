@@ -33,9 +33,9 @@ describe('<TidligereUtenlandsoppholdPanel>', () => {
 
         await userEvent.click(screen.getByText('Neste steg'));
 
-        expect(screen.getAllByText('Du må oppgi landet du oppholder deg i')).toHaveLength(3);
-        expect(screen.getAllByText('Du må oppgi en fra og med dato')).toHaveLength(3);
-        expect(screen.getAllByText('Du må oppgi en til og med dato')).toHaveLength(3);
+        expect(screen.getAllByText('Du må oppgi landet du oppholder deg i')).toHaveLength(4);
+        expect(screen.getAllByText('Du må oppgi en fra og med dato')).toHaveLength(4);
+        expect(screen.getAllByText('Du må oppgi en til og med dato')).toHaveLength(4);
     });
 
     it('skal fylle ut to perioder og så gå videre', async () => {
@@ -115,7 +115,7 @@ describe('<TidligereUtenlandsoppholdPanel>', () => {
 
         await userEvent.click(screen.getByText('Neste steg'));
 
-        expect(screen.getAllByText('Det kan ikke være flere utenlandsopphold i samme periode')).toHaveLength(5);
+        expect(screen.getAllByText('Det kan ikke være flere utenlandsopphold i samme periode')).toHaveLength(8);
     });
 
     it('skal legge til periode og så fjerne den', async () => {

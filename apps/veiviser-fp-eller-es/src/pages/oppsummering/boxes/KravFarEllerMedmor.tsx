@@ -52,7 +52,7 @@ export const KravFarEllerMedmor = () => {
                                 <FormattedMessage id="HvorforHarJegRettPanel.OvertarOmsorgMorDødFødsel" />
                             </List.Item>
                             <List.Item>
-                                <FormattedMessage id="HvorforHarJegRettPanel.Innen56Uker" />
+                                <FormattedMessage id="HvorforHarJegRettPanel.Innen58UkerOg1Dag" />
                             </List.Item>
                         </List>
                     </Box>

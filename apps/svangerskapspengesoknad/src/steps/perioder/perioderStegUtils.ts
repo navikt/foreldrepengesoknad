@@ -1,10 +1,9 @@
 import dayjs from 'dayjs';
 import { IntlShape } from 'react-intl';
 import { PeriodeMedVariasjonFormValues, TilOgMedDatoType } from 'types/Tilrettelegging';
-import { getFloatFromString } from 'utils/numberUtils';
 
 import { ISO_DATE_FORMAT } from '@navikt/fp-constants';
-import { formatDate } from '@navikt/fp-utils';
+import { formatDate, getFloatFromString } from '@navikt/fp-utils';
 import { hasValue, isValidDateString as isStringAValidDate } from '@navikt/fp-validation';
 
 export const getMåSendeNySøknad = (

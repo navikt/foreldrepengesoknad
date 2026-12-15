@@ -1028,7 +1028,7 @@ describe('Fordeling - MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning', () 
         expect(screen.getByText('Hvor mye av fellesperioden skal du ha?')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Neste steg'));
         expect(screen.getByText('Du må rette opp i følgende feil:')).toBeInTheDocument();
-        expect(screen.getAllByText('Du må oppgi en lengde på fellesperioden din.')).toHaveLength(3);
+        expect(screen.getAllByText('Du må oppgi en lengde på fellesperioden din.')).toHaveLength(4);
         const dagerInput = screen.getByLabelText('Dager');
         await userEvent.type(dagerInput, '1');
     });
@@ -1126,7 +1126,7 @@ describe('Fordeling - MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning', () 
         await userEvent.type(ukerInput, '2');
         await userEvent.click(screen.getByText('Neste steg'));
         expect(screen.getByText('Du må rette opp i følgende feil:')).toBeInTheDocument();
-        expect(screen.getAllByText('Fellesperioden kan være maksimalt 20 uker og 1 dag lang.')).toHaveLength(3);
+        expect(screen.getAllByText('Fellesperioden kan være maksimalt 20 uker og 1 dag lang.')).toHaveLength(4);
     });
 });
 

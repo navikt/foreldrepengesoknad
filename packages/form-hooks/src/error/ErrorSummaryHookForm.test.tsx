@@ -53,27 +53,73 @@ const Skjema = () => {
 };
 
 describe('<ErrorSummaryHookForm>', () => {
-    it('skal lenke hver feil til feltet med href, også når flere felt deler samme feilmelding', async () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    it('skal vise en lenke per felt med href til feltet, også når flere felt deler samme feilmelding', async () => {
+        const consoleError = vi.spyOn(console, 'error');
         render(<Skjema />);
 
         await userEvent.click(screen.getByRole('button', { name: 'Send' }));
 
-        const navnLenke = await screen.findByRole('link', { name: 'Navn mangler' });
+        const navnLenker = await screen.findAllByRole('link', { name: 'Navn mangler' });
         const svarLenke = screen.getByRole('link', { name: 'Svar mangler' });
 
-        expect(screen.getAllByRole('link')).toHaveLength(2);
-        expect(navnLenke).toHaveAttribute('href', `#${screen.getByLabelText('Fornavn').id}`);
+        expect(screen.getAllByRole('link')).toHaveLength(3);
+        expect(navnLenker.map((lenke) => lenke.getAttribute('href'))).toEqual([
+            `#${screen.getByLabelText('Fornavn').id}`,
+            `#${screen.getByLabelText('Etternavn').id}`,
+        ]);
         expect(svarLenke).toHaveAttribute('href', `#${screen.getByRole('radio').closest('fieldset')?.id}`);
+        expect(consoleError.mock.calls.flat().join(' ')).not.toContain('same key');
+    });
+
+    it('skal vise én lenke per felt i en liste når feltene har samme feilmelding', async () => {
+        const SkjemaMedPerioder = () => {
+            const formMethods = useForm<{ perioder: Array<{ fom?: string }> }>({
+                defaultValues: { perioder: [{ fom: '' }, { fom: '' }] },
+            });
+            return (
+                <IntlProvider locale="nb" messagesGroupedByLocale={{ nb: uiMessages.nb }}>
+                    <RhfForm formMethods={formMethods} onSubmit={() => undefined}>
+                        <ErrorSummaryHookForm />
+                        {[0, 1].map((index) => (
+                            <RhfTextField
+                                key={index}
+                                name={`perioder.${index}.fom`}
+                                control={formMethods.control}
+                                label={`Fra og med ${index + 1}`}
+                                validate={[påkrevd('Dato mangler')]}
+                            />
+                        ))}
+                        <button type="submit">Send</button>
+                    </RhfForm>
+                </IntlProvider>
+            );
+        };
+        render(<SkjemaMedPerioder />);
+
+        await userEvent.click(screen.getByRole('button', { name: 'Send' }));
+        const lenker = await screen.findAllByRole('link', { name: 'Dato mangler' });
+
+        expect(lenker.map((lenke) => lenke.getAttribute('href'))).toEqual([
+            `#${screen.getByLabelText('Fra og med 1').id}`,
+            `#${screen.getByLabelText('Fra og med 2').id}`,
+        ]);
+
+        await userEvent.click(lenker[1]!);
+        expect(screen.getByLabelText('Fra og med 2')).toHaveFocus();
     });
 
     it('skal flytte fokus til feltet når lenken aktiveres med tastatur', async () => {
         render(<Skjema />);
 
         await userEvent.click(screen.getByRole('button', { name: 'Send' }));
-        await screen.findByRole('link', { name: 'Navn mangler' });
+        const [fornavnLenke] = await screen.findAllByRole('link', { name: 'Navn mangler' });
 
         await userEvent.tab();
-        expect(screen.getByRole('link', { name: 'Navn mangler' })).toHaveFocus();
+        expect(fornavnLenke).toHaveFocus();
         await userEvent.keyboard('{Enter}');
         expect(screen.getByLabelText('Fornavn')).toHaveFocus();
 

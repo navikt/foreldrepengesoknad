@@ -1,10 +1,9 @@
 import dayjs from 'dayjs';
 import { IntlShape } from 'react-intl';
 import { PeriodeMedVariasjonFormValues, TilOgMedDatoType } from 'types/Tilrettelegging';
-import { getFloatFromString } from 'utils/numberUtils';
 import { getSlutteTekst } from 'utils/validationUtils';
 
-import { Tidsperioden, formatDate } from '@navikt/fp-utils';
+import { Tidsperioden, formatDate, getFloatFromString } from '@navikt/fp-utils';
 
 const validerStillingsprosentInput = (intl: IntlShape, value: string) => {
     if (!value || value.trim() === '') {
