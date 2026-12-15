@@ -4,6 +4,7 @@ import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
 import minMax from 'dayjs/plugin/minMax';
 
 import { ISO_DATE_FORMAT } from '@navikt/fp-constants';
+import type { Familiesituasjon } from '@navikt/fp-types';
 import { Tidsperioden, Uttaksdagen } from '@navikt/fp-utils';
 
 import {
@@ -118,6 +119,32 @@ export const UttaksperiodeValidatorer = {
                 ),
             ),
         );
+    },
+
+    erNoenPerioderFørAktivitetskravetStarter(
+        perioder: Periode[],
+        familiehendelsedato: string,
+        familiesituasjon: Familiesituasjon,
+    ) {
+        return familiesituasjon === 'adopsjon'
+            ? UttaksperiodeValidatorer.erNoenPerioderFørFamiliehendelsesdato(perioder, familiehendelsedato)
+            : UttaksperiodeValidatorer.erNoenPerioderFørSeksUkerEtterFamiliehendelsesdato(
+                  perioder,
+                  familiehendelsedato,
+              );
+    },
+
+    erNoenPerioderLikEllerEtterAktivitetskravetStarter(
+        perioder: Periode[],
+        familiehendelsedato: string,
+        familiesituasjon: Familiesituasjon,
+    ) {
+        return familiesituasjon === 'adopsjon'
+            ? UttaksperiodeValidatorer.erNoenPerioderLikEllerEtterFamiliehendelsesdato(perioder, familiehendelsedato)
+            : UttaksperiodeValidatorer.erNoenPerioderLikEllerEtter6UkerEtterFamiliehendelsedato(
+                  perioder,
+                  familiehendelsedato,
+              );
     },
 
     erNoenPerioderLikEllerEtterFamiliehendelsesdato(perioder: Periode[], familiehendelsedato: string) {

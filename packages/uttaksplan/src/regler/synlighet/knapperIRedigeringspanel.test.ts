@@ -40,6 +40,36 @@ const lagKontekst = (overrides: Partial<Kontekst> = {}): Kontekst => ({
     ...overrides,
 });
 
+describe('knapperIRedigeringspanel — pause for far/medmor med BARE_SØKER_RETT', () => {
+    const lagBfhrKontekst = (familiesituasjon: Familiesituasjon, sammenslåtteValgtePerioder: Periode[]) =>
+        lagKontekst({
+            søker: 'FAR_MEDMOR',
+            rettighetType: 'BARE_SØKER_RETT',
+            familiesituasjon,
+            sammenslåtteValgtePerioder,
+        });
+
+    it('skal ikke vise pauseknappen i de første seks ukene etter fødsel', () => {
+        const kontekst = lagBfhrKontekst('fødsel', [{ fom: '2024-08-31', tom: '2024-09-04' }]);
+
+        expect(SKAL_VISE_PAUSEKNAPP.skalVises(kontekst)).toBe(false);
+        expect(SKAL_VISE_FERIEKNAPP.skalVises(kontekst)).toBe(true);
+    });
+
+    it('skal vise pauseknappen i de første seks ukene etter omsorgsovertakelse ved adopsjon', () => {
+        const kontekst = lagBfhrKontekst('adopsjon', [{ fom: '2024-08-31', tom: '2024-09-04' }]);
+
+        expect(SKAL_VISE_PAUSEKNAPP.skalVises(kontekst)).toBe(true);
+        expect(SKAL_VISE_FERIEKNAPP.skalVises(kontekst)).toBe(false);
+    });
+
+    it('skal ikke vise pauseknappen før omsorgsovertakelsesdatoen ved adopsjon', () => {
+        const kontekst = lagBfhrKontekst('adopsjon', [{ fom: '2024-07-29', tom: '2024-07-30' }]);
+
+        expect(SKAL_VISE_PAUSEKNAPP.skalVises(kontekst)).toBe(false);
+    });
+});
+
 describe('knapperIRedigeringspanel — periode før familiehendelsesdato', () => {
     it('skal ikke vise «Legg til ferie»-knappen når perioden starter før familiehendelsesdato', () => {
         const kontekst = lagKontekst({

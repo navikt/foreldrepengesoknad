@@ -233,3 +233,59 @@ describe('hvaVilDuGjøre — ferie/opphold kan ikke legges før familiehendelses
         expect(feil).toBe(FERIE_FØR_FAMILIEHENDELSESDATO_FEILMELDING_ADOPSJON);
     });
 });
+
+describe('hvaVilDuGjøre — pause for far/medmor med BARE_SØKER_RETT', () => {
+    const lagBfhrInput = (overrides: Partial<Input>) =>
+        lagInput({ søker: 'FAR_MEDMOR', rettighetType: 'BARE_SØKER_RETT', ...overrides });
+
+    it('skal melde feil når pause legges i de første seks ukene etter fødsel', () => {
+        const feil = evaluer(
+            lagBfhrInput({
+                nyHvaVilDuGjøre: 'LEGG_TIL_PAUSE',
+                familiesituasjon: 'fødsel',
+                perioder: [{ fom: '2024-08-31', tom: '2024-09-04' }],
+            }),
+        );
+
+        expect(feil).toBe('Pause kan kun legges til når en har valgt dager etter 6-ukersperioden etter fødsel/termin');
+    });
+
+    it('skal tillate pause i de første seks ukene etter omsorgsovertakelse ved adopsjon', () => {
+        const feil = evaluer(
+            lagBfhrInput({
+                nyHvaVilDuGjøre: 'LEGG_TIL_PAUSE',
+                familiesituasjon: 'adopsjon',
+                perioder: [{ fom: FAMILIEHENDELSESDATO, tom: '2024-09-04' }],
+            }),
+        );
+
+        expect(feil).toBeUndefined();
+    });
+
+    it('skal melde feil når pause legges før omsorgsovertakelsesdatoen ved adopsjon', () => {
+        const feil = evaluer(
+            lagBfhrInput({
+                nyHvaVilDuGjøre: 'LEGG_TIL_PAUSE',
+                familiesituasjon: 'adopsjon',
+                perioder: [{ fom: '2024-07-29', tom: '2024-07-30' }],
+            }),
+        );
+
+        expect(feil).toBe('Pause kan ikke legges til før omsorgsovertakelsen');
+    });
+
+    it('skal melde feil når ferie legges etter omsorgsovertakelsen ved adopsjon, siden pause gjelder der', () => {
+        const feil = evaluer(
+            lagBfhrInput({
+                nyHvaVilDuGjøre: 'LEGG_TIL_FERIE',
+                familiesituasjon: 'adopsjon',
+                fomValue: '2024-08-31',
+                tomValue: '2024-09-04',
+            }),
+        );
+
+        expect(feil).toBe(
+            'Ferie og perioder uten foreldrepenger kan ikke legges til etter omsorgsovertakelsen. Bruk pause i stedet.',
+        );
+    });
+});

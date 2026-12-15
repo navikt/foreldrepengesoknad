@@ -48,7 +48,8 @@ export const VIS_LEGG_TIL_FERIE_VALG: Synlighetsregel<HvaVilDuGjøreValgKontekst
         'alternativet når det valgte tidsrommet ligger innenfor de første seks ukene etter familiehendelsesdato ' +
         '— der er utsettelse (barn/bruker innlagt eller bruker sykdom/skade) det eneste gyldige valget, ikke ' +
         'ferie. (2) For far/medmor med BARE_SØKER_RETT skjules alternativet når noen del av det valgte ' +
-        'tidsrommet ligger på eller etter seks uker etter familiehendelsesdato — ferie er da ikke aktuelt, og ' +
+        'tidsrommet ligger på eller etter at aktivitetskravet starter (seks uker etter fødsel/termin, eller ' +
+        'omsorgsovertakelsesdatoen ved adopsjon) — ferie er da ikke aktuelt, og ' +
         'pause er det riktige valget i stedet. (3) Alternativet skjules alltid når noen del av det valgte tidsrommet ligger ' +
         'før familiehendelsesdato — det finnes ingen stønadsrettighet å ta ferie fra før dette tidspunktet.',
     skalVises: (k) =>
@@ -76,13 +77,15 @@ export const VIS_LEGG_TIL_PAUSE_VALG: Synlighetsregel<HvaVilDuGjøreValgKontekst
     id: 'hvaVilDuGjøreValg.visLeggTilPause',
     beskrivelse:
         '«Pause» vises kun når far/medmor er alene om rettigheter (BARE_SØKER_RETT), og når ingen del av det ' +
-        'valgte tidsrommet ligger før seks uker etter familiehendelsesdato — pause er ikke gyldig i de første ' +
-        'seks ukene etter fødsel/termin.',
+        'valgte tidsrommet ligger før aktivitetskravet starter. Ved fødsel/termin starter aktivitetskravet seks ' +
+        'uker etter familiehendelsesdato, så pause er ikke gyldig i de første seks ukene. Ved adopsjon starter ' +
+        'aktivitetskravet på omsorgsovertakelsesdatoen, så pause er gyldig fra og med denne datoen.',
     skalVises: (k) =>
         harBareFarRett(k) &&
-        !UttaksperiodeValidatorer.erNoenPerioderFørSeksUkerEtterFamiliehendelsesdato(
+        !UttaksperiodeValidatorer.erNoenPerioderFørAktivitetskravetStarter(
             k.valgtePerioder,
             k.familiehendelsedato,
+            k.familiesituasjon,
         ),
 };
 
@@ -92,7 +95,8 @@ export const VIS_LEGG_TIL_OPPHOLD_VALG: Synlighetsregel<HvaVilDuGjøreValgKontek
         '«Legge til periode uten foreldrepenger» vises for alle søkere, med samme unntak som ferie: for mor ' +
         '(ikke ved adopsjon) skjules alternativet i de første seks ukene etter familiehendelsesdato, for ' +
         'far/medmor med BARE_SØKER_RETT skjules alternativet når noen del av det valgte tidsrommet ligger på ' +
-        'eller etter seks uker etter familiehendelsesdato, og alternativet skjules alltid når noen del av det valgte ' +
+        'eller etter at aktivitetskravet starter (seks uker etter fødsel/termin, eller omsorgsovertakelsesdatoen ' +
+        'ved adopsjon), og alternativet skjules alltid når noen del av det valgte ' +
         'tidsrommet ligger før familiehendelsesdato.',
     skalVises: (k) =>
         !VIS_LEGG_TIL_UTSETTELSE_VALG.skalVises(k) &&
@@ -133,9 +137,10 @@ const harBareFarRett = (k: HvaVilDuGjøreValgKontekst) =>
 
 const erFerieEllerOppholdSkjultForFarMedmorBareRett = (k: HvaVilDuGjøreValgKontekst): boolean =>
     harBareFarRett(k) &&
-    UttaksperiodeValidatorer.erNoenPerioderLikEllerEtter6UkerEtterFamiliehendelsedato(
+    UttaksperiodeValidatorer.erNoenPerioderLikEllerEtterAktivitetskravetStarter(
         k.valgtePerioder,
         k.familiehendelsedato,
+        k.familiesituasjon,
     );
 
 const erFerieEllerOppholdSkjultFørFamiliehendelsesdato = (k: HvaVilDuGjøreValgKontekst): boolean =>
