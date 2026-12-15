@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
 import { IntlShape, useIntl } from 'react-intl';
-import { useLocation } from 'react-router';
+import { useHref, useLocation } from 'react-router';
 import { erTerminDokumentasjon } from 'types/Dokumentasjon';
 
+import { lagStegHref } from '@navikt/fp-ui';
 import { notEmpty } from '@navikt/fp-validation';
 
 import { ContextDataMap, ContextDataType, useContextGetAnyData } from './EsDataContext';
@@ -89,6 +90,7 @@ export const useStepConfig = () => {
     const getStateData = useContextGetAnyData();
 
     const appPathList = useMemo(() => lagAppStegliste(getStateData), [getStateData]);
+    const basename = useHref('/');
 
     return useMemo(
         () =>
@@ -96,7 +98,8 @@ export const useStepConfig = () => {
                 id: p,
                 label: pathToLabelMap[p],
                 isSelected: p === currentPath,
+                href: lagStegHref(basename, p),
             })),
-        [appPathList, currentPath, pathToLabelMap],
+        [appPathList, currentPath, pathToLabelMap, basename],
     );
 };

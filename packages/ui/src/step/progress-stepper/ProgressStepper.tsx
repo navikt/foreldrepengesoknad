@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { MouseEvent, useState } from 'react';
 import { useIntl } from 'react-intl';
 
 import { FormProgress, Heading, VStack } from '@navikt/ds-react';
@@ -9,7 +9,13 @@ export type ProgressStep<TYPE> = {
     id: TYPE;
     label: string;
     isSelected: boolean;
+    href?: string;
 };
+
+export const lagStegHref = (basename: string, path: string) => (basename === '/' ? path : `${basename}${path}`);
+
+const erVanligKlikk = (event: MouseEvent) =>
+    event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 
 interface ProgressStepperProps<TYPE> {
     steps: Array<ProgressStep<TYPE>>;
@@ -42,12 +48,6 @@ export const ProgressStepper = <TYPE extends string>({
             <FormProgress
                 totalSteps={steps.length}
                 activeStep={activeStep}
-                onStepChange={(step) => {
-                    setActiveStep(step);
-                    if (onStepChange) {
-                        onStepChange(steps[step - 1]!.id);
-                    }
-                }}
                 interactiveSteps={!!onStepChange}
                 translations={{
                     hideAllSteps: intl.formatMessage({ id: 'ProgressStepper.HideSteps' }),
@@ -55,11 +55,34 @@ export const ProgressStepper = <TYPE extends string>({
                     step: intl.messages['ProgressStepper.StepCounter'] as string,
                 }}
             >
-                {steps.map((step, index) => (
-                    <FormProgress.Step key={step.id} href="#" interactive={onStepChange && index < currentStepIndex}>
-                        {step.label}
-                    </FormProgress.Step>
-                ))}
+                {steps.map((step, index) => {
+                    if (!onStepChange || index >= currentStepIndex) {
+                        return (
+                            <FormProgress.Step key={step.id} interactive={false}>
+                                {step.label}
+                            </FormProgress.Step>
+                        );
+                    }
+                    return (
+                        <FormProgress.Step
+                            key={step.id}
+                            as={step.href ? 'a' : 'button'}
+                            href={step.href}
+                            type={step.href ? undefined : 'button'}
+                            onClick={(event: MouseEvent) => {
+                                // Ctrl/Cmd/Shift-klikk skal opne steget i ny fane/nytt vindauge og ikkje navigere i appen
+                                if (step.href && !erVanligKlikk(event)) {
+                                    return;
+                                }
+                                event.preventDefault();
+                                setActiveStep(index + 1);
+                                onStepChange(step.id);
+                            }}
+                        >
+                            {step.label}
+                        </FormProgress.Step>
+                    );
+                })}
             </FormProgress>
         </VStack>
     );
