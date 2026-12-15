@@ -93,22 +93,7 @@ export const Day = React.memo(
         };
 
         const visuelt = (
-            <>
-                {(!Icon || (!iconFull && periodeColor === 'GRAY')) && <span>{day}</span>}
-
-                {Icon && iconFull && (
-                    <>
-                        {Icon}
-                        {CornerIcon && <div className={styles.cornerIcon}>{CornerIcon}</div>}
-                    </>
-                )}
-                {Icon && !iconFull && periodeColor !== 'GRAY' && (
-                    <>
-                        <span>{day}</span>
-                        <div className={styles.icon}>{Icon}</div>
-                    </>
-                )}
-            </>
+            <DagInnhold day={day} periodeColor={periodeColor} Icon={Icon} iconFull={iconFull} CornerIcon={CornerIcon} />
         );
 
         if (!isEditable) {
@@ -157,6 +142,32 @@ export const Day = React.memo(
         );
     },
 );
+
+const DagInnhold = ({
+    day,
+    periodeColor,
+    Icon,
+    iconFull,
+    CornerIcon,
+}: Pick<Props, 'periodeColor' | 'Icon' | 'iconFull' | 'CornerIcon'> & { day: number }) => {
+    if (Icon && iconFull) {
+        return (
+            <>
+                {Icon}
+                {CornerIcon && <div className={styles.cornerIcon}>{CornerIcon}</div>}
+            </>
+        );
+    }
+    if (Icon && periodeColor !== 'GRAY') {
+        return (
+            <>
+                <span>{day}</span>
+                <div className={styles.icon}>{Icon}</div>
+            </>
+        );
+    }
+    return <span>{day}</span>;
+};
 
 export const isWeekend = (date: Dayjs) => date.isoWeekday() === 6 || date.isoWeekday() === 7;
 
