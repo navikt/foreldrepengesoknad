@@ -14,6 +14,7 @@ type Props = {
     isoDate: string;
     periodeColor: CalendarPeriodColor;
     isActive: boolean;
+    isSelected: boolean;
     shouldMoveFocus: boolean;
     srText?: string;
     weekLabel?: string;
@@ -34,6 +35,7 @@ export const Day = React.memo(
         isoDate,
         periodeColor,
         isActive,
+        isSelected,
         shouldMoveFocus,
         srText,
         weekLabel,
@@ -53,59 +55,40 @@ export const Day = React.memo(
         const day = date.date();
         const erHelg = isWeekend(date);
 
-        const buttonRef = React.useRef<HTMLButtonElement>(null);
+        const dayRef = React.useRef<HTMLButtonElement>(null);
 
         React.useEffect(() => {
             if (shouldMoveFocus) {
-                buttonRef.current?.focus();
+                dayRef.current?.focus();
             }
         }, [shouldMoveFocus]);
 
-        const isClickable = !!dateClickCallback && !erHelg;
+        const isEditable = !!dateClickCallback;
+        const isClickable = isEditable && !erHelg;
+        const visValgt = isEditable && isSelected && !erHelg;
 
-        const helgSrText = dateClickCallback
-            ? intl.formatMessage({ id: 'Calendar.Helg.KanIkkeVelges' })
-            : intl.formatMessage({ id: 'Calendar.Helg' });
-
-        const ariaLabel = [
+        const srLabel = [
             `${date.format('dddd')} ${formaterDatoUtenDag(date)}`,
             srText,
             weekLabel,
-            erHelg ? helgSrText : undefined,
+            erHelg ? intl.formatMessage({ id: 'Calendar.Helg' }) : undefined,
+            visValgt ? intl.formatMessage({ id: 'Calendar.Valgt' }) : undefined,
         ]
             .filter(Boolean)
             .join(', ');
 
-        return (
-            <button
-                ref={buttonRef}
-                type="button"
-                data-testid={`day:${day};dayColor:${periodeColor}${Icon ? ';with-icon' : ''}${CornerIcon ? ';with-corner-icon' : ''}`}
-                data-shape={shape}
-                data-clickable={isClickable}
-                data-fade-in={isUpdated}
-                data-periode-color={periodeColor}
-                data-hover-preview={isHoverPreview && !erHelg && periodeColor !== 'DARKBLUE'}
-                tabIndex={isActive ? 0 : -1}
-                className={styles.days}
-                onFocus={() => onDayFocus(date)}
-                onMouseEnter={onDateHover && isClickable ? () => onDateHover(isoDate) : undefined}
-                onClick={isClickable ? () => dateClickCallback(isoDate) : undefined}
-                onKeyDown={
-                    dateClickCallback
-                        ? (e) =>
-                              handleKeyNavigationAndSelection(
-                                  e,
-                                  date,
-                                  dateClickCallback,
-                                  onKeyboardNavigation,
-                                  onDateHover,
-                              )
-                        : undefined
-                }
-                aria-disabled={dateClickCallback && erHelg ? true : undefined}
-                aria-label={ariaLabel}
-            >
+        const dagProps = {
+            'data-testid': `day:${day};dayColor:${periodeColor}${Icon ? ';with-icon' : ''}${CornerIcon ? ';with-corner-icon' : ''}`,
+            className: styles.days,
+            'data-shape': shape,
+            'data-clickable': isClickable,
+            'data-fade-in': isUpdated,
+            'data-periode-color': periodeColor,
+            'data-hover-preview': isHoverPreview && !erHelg && periodeColor !== 'DARKBLUE',
+        };
+
+        const visuelt = (
+            <>
                 {(!Icon || (!iconFull && periodeColor === 'GRAY')) && <span>{day}</span>}
 
                 {Icon && iconFull && (
@@ -120,7 +103,45 @@ export const Day = React.memo(
                         <div className={styles.icon}>{Icon}</div>
                     </>
                 )}
-            </button>
+            </>
+        );
+
+        if (!isEditable) {
+            // Teksten ligger som innhold og ikke som aria-label, fordi skjermlesere i lesemodus leser
+            // innholdet i tabellceller og ofte overser aria-label på div.
+            return (
+                <td className={styles.cell}>
+                    <div {...dagProps}>
+                        <span aria-hidden className={styles.visuelt}>
+                            {visuelt}
+                        </span>
+                        <span className="sr-only">{srLabel}</span>
+                    </div>
+                </td>
+            );
+        }
+
+        // Valgt-status står både som aria-selected på cellen og som tekst i knappen, fordi skjermlesere
+        // ikke alltid leser opp aria-selected på cellen når fokus står på knappen inni.
+        return (
+            <td role="gridcell" className={styles.cell} aria-selected={erHelg ? undefined : isSelected}>
+                <button
+                    ref={dayRef}
+                    type="button"
+                    {...dagProps}
+                    tabIndex={isActive ? 0 : -1}
+                    aria-disabled={erHelg ? true : undefined}
+                    aria-label={srLabel}
+                    onFocus={() => onDayFocus(date)}
+                    onMouseEnter={onDateHover && isClickable ? () => onDateHover(isoDate) : undefined}
+                    onClick={isClickable ? () => dateClickCallback(isoDate) : undefined}
+                    onKeyDown={(e) =>
+                        handleKeyNavigationAndSelection(e, date, dateClickCallback, onKeyboardNavigation, onDateHover)
+                    }
+                >
+                    {visuelt}
+                </button>
+            </td>
         );
     },
 );
