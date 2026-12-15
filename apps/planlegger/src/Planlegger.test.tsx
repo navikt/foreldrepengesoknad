@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import dayjs from 'dayjs';
 
 import { DDMMYYYY_DATE_FORMAT } from '@navikt/fp-constants';
+import { decompressFromUrl } from '@navikt/fp-utils';
 
 import { endreFordelingMedSlider } from '../vitest/testHelpers';
 import * as stories from './Planlegger.stories';
@@ -13,9 +14,22 @@ const {
     MedValidertKontoKall,
     MedUgyldigLenke,
     MedLenkeUtenData,
+    MedGammelLenkeMedNavn,
 } = stories;
 
 describe('<Planlegger>', () => {
+    it('skal vise navn fra gammel lenke, men fjerne dem fra lenken', async () => {
+        await MedGammelLenkeMedNavn.run();
+
+        expect(await screen.findByLabelText('Hva heter mor? (valgfritt)')).toHaveValue('Helga');
+        await waitFor(() => {
+            const data = new URLSearchParams(screen.getByTestId('gjeldende-lenke').textContent).get('data');
+            expect(JSON.parse(decompressFromUrl(data ?? '') ?? '{}')).toEqual({
+                HVEM_PLANLEGGER: { type: 'morOgFar' },
+            });
+        });
+    });
+
     it('skal vise startsiden når lenken til et steg ikke har data', async () => {
         await MedLenkeUtenData.run();
 

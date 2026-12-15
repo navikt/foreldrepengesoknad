@@ -578,6 +578,7 @@ describe('<PlanenDeresSteg - fødsel>', () => {
             HVOR_LANG_PERIODE: { dekningsgrad: '80' },
             FORDELING: { antallDagerSøker1: 46 },
         });
+        expect(hentDataFraUrl()).toHaveProperty('HVEM_PLANLEGGER', { type: 'morOgFar' });
     });
 
     it('Skal ikke vise ekstra dag info når det ikke er restdager', async () => {
@@ -725,5 +726,12 @@ describe('<PlanenDeresSteg - fødsel>', () => {
         expect(uttaksplanDispatch.data.length).toBeGreaterThan(0);
 
         expect(navigateMock).toHaveBeenCalledWith(expect.stringMatching(PlanleggerRoutes.OPPSUMMERING));
+
+        const [url] = navigateMock.mock.calls.at(-1) as [string];
+        const data = JSON.parse(
+            decompressFromUrl(new URL(url, location.origin).searchParams.get('data') ?? '') ?? '{}',
+        );
+        expect(data.HVEM_PLANLEGGER).toEqual({ type: 'morOgFar' });
+        expect(data.UTTAKSPLAN).toBeDefined();
     });
 });
