@@ -68,7 +68,7 @@ spec:
         - application: fpoversikt
         - application: fpgrunndata
         - application: nav-dekoratoren
-          namespace: personbruker
+          namespace: navno
   env:
   {{#each env}}
    - name: {{@key}}
