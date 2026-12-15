@@ -1,6 +1,6 @@
 import dayjs, { Dayjs } from 'dayjs';
 import React, { ReactElement } from 'react';
-import { useIntl } from 'react-intl';
+import { IntlShape, useIntl } from 'react-intl';
 
 import { ISO_DATE_FORMAT } from '@navikt/fp-constants';
 import { formaterDatoUtenDag } from '@navikt/fp-utils';
@@ -68,25 +68,22 @@ export const Day = React.memo(
         const isEditable = !!dateClickCallback;
         const erSperret = isEditable && (erHelg || !!erEtterSisteValgbareDag);
         const isClickable = isEditable && !erSperret;
-        const visValgt = isEditable && isSelected && !erHelg;
+        const erSperretUtenomHelg = erSperret && !erHelg;
 
-        const srLabel = [
-            `${date.format('dddd')} ${formaterDatoUtenDag(date)}`,
+        const srLabel = lagSrLabel(intl, date, {
             srText,
             weekLabel,
-            erHelg ? intl.formatMessage({ id: 'Calendar.Helg' }) : undefined,
-            visValgt ? intl.formatMessage({ id: 'Calendar.Valgt' }) : undefined,
-            erSperret && !erHelg ? intl.formatMessage({ id: 'Calendar.KanIkkeVelges' }) : undefined,
-        ]
-            .filter(Boolean)
-            .join(', ');
+            erHelg,
+            visValgt: isEditable && isSelected && !erHelg,
+            kanIkkeVelges: erSperretUtenomHelg,
+        });
 
         const dagProps = {
-            'data-testid': `day:${day};dayColor:${periodeColor}${Icon ? ';with-icon' : ''}${CornerIcon ? ';with-corner-icon' : ''}`,
+            'data-testid': lagTestId(day, periodeColor, !!Icon, !!CornerIcon),
             className: styles.days,
             'data-shape': shape,
             'data-clickable': isClickable,
-            'data-sperret': erSperret && !erHelg,
+            'data-sperret': erSperretUtenomHelg,
             'data-fade-in': isUpdated,
             'data-periode-color': periodeColor,
             'data-hover-preview': isHoverPreview && isClickable && periodeColor !== 'DARKBLUE',
@@ -142,6 +139,27 @@ export const Day = React.memo(
         );
     },
 );
+
+const lagSrLabel = (
+    intl: IntlShape,
+    date: Dayjs,
+    status: { srText?: string; weekLabel?: string; erHelg: boolean; visValgt: boolean; kanIkkeVelges: boolean },
+) =>
+    [
+        `${date.format('dddd')} ${formaterDatoUtenDag(date)}`,
+        status.srText,
+        status.weekLabel,
+        status.erHelg && intl.formatMessage({ id: 'Calendar.Helg' }),
+        status.visValgt && intl.formatMessage({ id: 'Calendar.Valgt' }),
+        status.kanIkkeVelges && intl.formatMessage({ id: 'Calendar.KanIkkeVelges' }),
+    ]
+        .filter(Boolean)
+        .join(', ');
+
+const lagTestId = (day: number, periodeColor: CalendarPeriodColor, harIkon: boolean, harHjørneikon: boolean) =>
+    [`day:${day}`, `dayColor:${periodeColor}`, harIkon && 'with-icon', harHjørneikon && 'with-corner-icon']
+        .filter(Boolean)
+        .join(';');
 
 const DagInnhold = ({
     day,
