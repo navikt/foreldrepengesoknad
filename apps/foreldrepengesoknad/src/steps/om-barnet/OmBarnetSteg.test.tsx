@@ -4,14 +4,27 @@ import { ContextDataType } from 'appData/FpDataContext';
 import { SøknadRoutes } from 'appData/routes';
 import dayjs from 'dayjs';
 
-import { DDMMYYYY_DATE_FORMAT, ISO_DATE_FORMAT } from '@navikt/fp-constants';
-import { FødtBarn } from '@navikt/fp-types';
+import { AttachmentType, BarnType, DDMMYYYY_DATE_FORMAT, ISO_DATE_FORMAT, Skjemanummer } from '@navikt/fp-constants';
+import { Attachment, FødtBarn } from '@navikt/fp-types';
 
 import * as stories from './OmBarnetSteg.stories';
 
 vi.mock('utils/hooks/useSaveLoadedRoute', () => {
     return { default: vi.fn() };
 });
+
+const TERMINBEKREFTELSE_VEDLEGG = {
+    id: '1',
+    file: new File(['abc'], 'termin.pdf'),
+    filename: 'termin.pdf',
+    filesize: 5,
+    innsendingsType: 'LASTET_OPP',
+    pending: false,
+    skjemanummer: Skjemanummer.TERMINBEKREFTELSE,
+    type: AttachmentType.TERMINBEKREFTELSE,
+    uploaded: true,
+    uuid: 'uuid-termin',
+} satisfies Attachment;
 
 const {
     MorFødsel,
@@ -376,6 +389,119 @@ describe('<OmBarnetSteg>', () => {
         );
     });
 
+    it('skal nullstille uttaksplanen og barnevedlegg når ufødt barn endres til født på termindato', async () => {
+        const gåTilNesteSide = vi.fn();
+        const termindato = dayjs().subtract(5, 'days');
+
+        await MorFødsel.run({
+            args: {
+                ...MorFødsel.composed.args,
+                gåTilNesteSide,
+                barn: { type: BarnType.UFØDT, antallBarn: 1, termindato: termindato.format(ISO_DATE_FORMAT) },
+                vedlegg: { [Skjemanummer.TERMINBEKREFTELSE]: [TERMINBEKREFTELSE_VEDLEGG] },
+            },
+        });
+
+        expect(await screen.findByText('Er barnet født?')).toBeInTheDocument();
+        await userEvent.click(screen.getByText('Ja'));
+        await userEvent.click(screen.getByText('Ett barn'));
+
+        await userEvent.type(screen.getByLabelText('Når ble barnet født?'), termindato.format(DDMMYYYY_DATE_FORMAT));
+        await userEvent.tab();
+        const termindatoInput = screen.getByLabelText('Hva var termindatoen?');
+        await userEvent.clear(termindatoInput);
+        await userEvent.type(termindatoInput, termindato.format(DDMMYYYY_DATE_FORMAT));
+        await userEvent.tab();
+
+        await userEvent.click(screen.getByText('Neste steg'));
+
+        expect(gåTilNesteSide).toHaveBeenCalledWith({
+            data: undefined,
+            key: ContextDataType.UTTAKSPLAN,
+            type: 'update',
+        });
+        expect(gåTilNesteSide).toHaveBeenCalledWith({
+            data: expect.objectContaining({
+                [Skjemanummer.TERMINBEKREFTELSE]: [],
+                [Skjemanummer.OMSORGSOVERTAKELSE]: [],
+                [Skjemanummer.DOK_AV_ALENEOMSORG]: [],
+            }),
+            key: ContextDataType.VEDLEGG,
+            type: 'update',
+        });
+        expect(gåTilNesteSide).toHaveBeenCalledWith(
+            expect.objectContaining({
+                data: expect.objectContaining({ type: 'født' }),
+                key: ContextDataType.OM_BARNET,
+            }),
+        );
+    });
+
+    it('skal beholde uttaksplanen og vedleggene når barnet er uendret', async () => {
+        const gåTilNesteSide = vi.fn();
+        const termindato = dayjs().add(20, 'days').format(ISO_DATE_FORMAT);
+
+        await MorFødsel.run({
+            args: {
+                ...MorFødsel.composed.args,
+                gåTilNesteSide,
+                barn: {
+                    type: BarnType.UFØDT,
+                    antallBarn: 1,
+                    termindato,
+                    terminbekreftelsedato: dayjs().subtract(10, 'days').format(ISO_DATE_FORMAT),
+                },
+                vedlegg: { [Skjemanummer.TERMINBEKREFTELSE]: [TERMINBEKREFTELSE_VEDLEGG] },
+            },
+        });
+
+        expect(await screen.findByText('Er barnet født?')).toBeInTheDocument();
+        await userEvent.click(screen.getByText('Neste steg'));
+
+        expect(gåTilNesteSide).toHaveBeenCalledWith(
+            expect.objectContaining({ data: expect.objectContaining({ termindato }), key: ContextDataType.OM_BARNET }),
+        );
+        expect(gåTilNesteSide).not.toHaveBeenCalledWith(expect.objectContaining({ key: ContextDataType.UTTAKSPLAN }));
+        expect(gåTilNesteSide).not.toHaveBeenCalledWith(expect.objectContaining({ key: ContextDataType.VEDLEGG }));
+    });
+
+    it('skal beholde uttaksplanen når stebarnsadopsjon endres til annen adopsjon med samme datoer', async () => {
+        const gåTilNesteSide = vi.fn();
+        const adopsjonsdato = dayjs().subtract(5, 'days');
+        const fødselsdato = dayjs().subtract(1, 'year').format(ISO_DATE_FORMAT);
+
+        await ForAdopsjon.run({
+            args: {
+                ...ForAdopsjon.composed.args,
+                gåTilNesteSide,
+                barn: {
+                    type: BarnType.ADOPTERT_STEBARN,
+                    antallBarn: 1,
+                    adopsjonsdato: adopsjonsdato.format(ISO_DATE_FORMAT),
+                    fødselsdatoer: [fødselsdato],
+                },
+            },
+        });
+
+        expect(await screen.findByText('Gjelder søknaden din stebarnsadopsjon?')).toBeInTheDocument();
+        await userEvent.click(screen.getByText('Nei'));
+
+        const overtaOmsorgDatoInput = screen.getByLabelText('Når overtar du omsorgen?');
+        await userEvent.clear(overtaOmsorgDatoInput);
+        await userEvent.type(overtaOmsorgDatoInput, adopsjonsdato.format(DDMMYYYY_DATE_FORMAT));
+        await userEvent.tab();
+
+        await userEvent.click(screen.getByText('Neste steg'));
+
+        expect(gåTilNesteSide).toHaveBeenCalledWith(
+            expect.objectContaining({
+                data: expect.objectContaining({ type: BarnType.ADOPTERT_ANNET_BARN }),
+                key: ContextDataType.OM_BARNET,
+            }),
+        );
+        expect(gåTilNesteSide).not.toHaveBeenCalledWith(expect.objectContaining({ key: ContextDataType.UTTAKSPLAN }));
+    });
+
     it('skal søke stebarnsadopsjon for ett barn', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
@@ -416,6 +542,32 @@ describe('<OmBarnetSteg>', () => {
             key: ContextDataType.APP_ROUTE,
             type: 'update',
         });
+    });
+
+    it.each([
+        [dayjs().subtract(15, 'year').add(1, 'day'), false],
+        [dayjs().subtract(15, 'year'), true],
+        [dayjs().subtract(15, 'year').subtract(1, 'day'), true],
+    ])('skal bare godta adopsjon av barn under 15 år på adopsjonsdatoen (%#)', async (fødselsdato, skalAvvises) => {
+        const gåTilNesteSide = vi.fn();
+
+        await ForAdopsjon.run({ args: { ...ForAdopsjon.composed.args, gåTilNesteSide } });
+
+        await userEvent.click(await screen.findByText('Ja'));
+        await userEvent.type(
+            screen.getByLabelText('Oppgi datoen for stebarnsadopsjon'),
+            dayjs().format(DDMMYYYY_DATE_FORMAT),
+        );
+        await userEvent.tab();
+        await userEvent.click(screen.getByText('Ett barn'));
+        await userEvent.type(screen.getByLabelText('Når ble barnet født?'), fødselsdato.format(DDMMYYYY_DATE_FORMAT));
+        await userEvent.tab();
+
+        await userEvent.click(screen.getByText('Neste steg'));
+
+        const feilmelding = 'Du kan ikke søke om foreldrepenger for barn som er 15 år eller eldre';
+        expect(screen.queryAllByText(feilmelding).length > 0).toBe(skalAvvises);
+        expect(gåTilNesteSide).toHaveBeenCalledTimes(skalAvvises ? 0 : 2);
     });
 
     it('skal søke stebarnsadopsjon for flere barn', async () => {

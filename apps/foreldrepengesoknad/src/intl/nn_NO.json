@@ -501,7 +501,7 @@
     "oppsummering.barn.antallBarn.toBarn": "to barn",
     "oppsummering.barn.antallBarn.flere": "fleire barn",
     "valideringsfeil.omBarnet.fødselsdato.duMåOppgi": "Du må oppgi fødselsdatoen",
-    "valideringsfeil.omBarnet.fødselsdato.ikkeMerEnn15År3MndTilbake": "Du kan ikkje søke om foreldrepengar for barn som er eldre enn 15 år",
+    "valideringsfeil.omBarnet.fødselsdato.ikkeMerEnn15År3MndTilbake": "Du kan ikkje søke om foreldrepengar for barn som er 15 år eller eldre",
     "valideringsfeil.omBarnet.fødselsdato.ikkeMerEnn3År3MndTilbake": "Du kan ikkje søkje om foreldrepengar for barn som er eldre enn 3 år og 4 månader.",
     "valideringsfeil.omBarnet.fødselsdato.måVæreIdagEllerTidligere": "Fødselsdatoen må vere i dag eller tidlegare",
     "valideringsfeil.omBarnet.fødselsdato.ugyldigDatoFormat": "Fødselsdato må vere ein gyldig dato på formatet dd.mm.åååå",

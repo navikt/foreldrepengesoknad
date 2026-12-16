@@ -51,12 +51,17 @@ const periodeMedDokumentasjonskrav = {
     },
 } satisfies UttakPeriodeDto;
 
-const hentSteg = (data: ContextDataMap, erEndringssøknad: boolean, sak?: FpSak_fpoversikt) => {
+const hentSteg = (
+    data: ContextDataMap,
+    erEndringssøknad: boolean,
+    sak?: FpSak_fpoversikt,
+    route: SøknadRoutes = SøknadRoutes.UTTAKSPLAN,
+) => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const wrapper = ({ children }: { children: ReactNode }) => (
         <QueryClientProvider client={queryClient}>
             <IntlProvider locale="nb" messagesGroupedByLocale={{ nb: nbMessages }}>
-                <MemoryRouter initialEntries={[SøknadRoutes.UTTAKSPLAN]}>
+                <MemoryRouter initialEntries={[route]}>
                     <FpDataContext initialState={{ ...grunnlag, ...data }}>{children}</FpDataContext>
                 </MemoryRouter>
             </IntlProvider>
@@ -220,5 +225,12 @@ describe('dokumentasjonssteg i endringssøknad', () => {
         );
 
         expect(steg).toEqual([SøknadRoutes.UTTAKSPLAN, SøknadRoutes.OPPSUMMERING]);
+    });
+});
+
+describe('dokumentasjonssteg i ny søknad', () => {
+    it('skal vise dokumentasjon mens brukeren står på steget selv om ingen vedlegg lenger kreves', () => {
+        expect(hentSteg({}, false)).not.toContain(SøknadRoutes.DOKUMENTASJON);
+        expect(hentSteg({}, false, undefined, SøknadRoutes.DOKUMENTASJON)).toContain(SøknadRoutes.DOKUMENTASJON);
     });
 });

@@ -61,13 +61,14 @@ export const SKAL_VISE_PAUSEKNAPP: Synlighetsregel<KnapperIRedigeringspanelKonte
     id: 'knapperIRedigeringspanel.skalVisePauseknapp',
     beskrivelse:
         '«Legg til pause»-knappen vises kun når far/medmor er aleneom rettigheter (BARE_SØKER_RETT), og når ' +
-        'ingen av de valgte periodene ligger før seks uker etter familiehendelsesdato — pause er ikke gyldig ' +
-        'i de første seks ukene.',
+        'ingen av de valgte periodene ligger før aktivitetskravet starter — seks uker etter fødsel/termin, ' +
+        'eller omsorgsovertakelsesdatoen ved adopsjon.',
     skalVises: (k) =>
         harBareFarRett(k) &&
-        !UttaksperiodeValidatorer.erNoenPerioderFørSeksUkerEtterFamiliehendelsesdato(
+        !UttaksperiodeValidatorer.erNoenPerioderFørAktivitetskravetStarter(
             [...k.sammenslåtteValgtePerioder],
             k.familiehendelsedato,
+            k.familiesituasjon,
         ),
 };
 
@@ -76,7 +77,8 @@ export const SKAL_VISE_FERIEKNAPP: Synlighetsregel<KnapperIRedigeringspanelKonte
     beskrivelse:
         '«Legg til ferie»-knappen vises som hovedalternativ når verken utsettelse eller pause er tilgjengelig. ' +
         'For far/medmor med BARE_SØKER_RETT skjules den likevel hvis minst én valgt periode ligger på eller ' +
-        'etter seks uker etter familiehendelsesdato — der er pause det riktige valget i stedet for ferie. ' +
+        'etter at aktivitetskravet starter (seks uker etter fødsel/termin, eller omsorgsovertakelsesdatoen ved ' +
+        'adopsjon) — der er pause det riktige valget i stedet for ferie. ' +
         'Knappen skjules også alltid hvis minst én valgt periode (ny eller eksisterende) ligger før ' +
         'familiehendelsesdato — det finnes ingen stønadsrettighet å ta eller endre til ferie fra før dette ' +
         'tidspunktet, verken ved å legge til nye dager eller ved å endre eksisterende perioder.',
@@ -85,9 +87,10 @@ export const SKAL_VISE_FERIEKNAPP: Synlighetsregel<KnapperIRedigeringspanelKonte
         !SKAL_VISE_PAUSEKNAPP.skalVises(k) &&
         !(
             harBareFarRett(k) &&
-            UttaksperiodeValidatorer.erNoenPerioderLikEllerEtter6UkerEtterFamiliehendelsedato(
+            UttaksperiodeValidatorer.erNoenPerioderLikEllerEtterAktivitetskravetStarter(
                 [...k.sammenslåtteValgtePerioder],
                 k.familiehendelsedato,
+                k.familiesituasjon,
             )
         ) &&
         !UttaksperiodeValidatorer.erNoenPerioderFørFamiliehendelsesdato(

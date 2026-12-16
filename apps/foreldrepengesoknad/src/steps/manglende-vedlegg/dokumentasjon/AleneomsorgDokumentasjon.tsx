@@ -14,10 +14,13 @@ interface Props {
     annenForelder: AnnenForelder;
 }
 
+export const skalViseAleneomsorgDokumentasjon = (annenForelder: AnnenForelder | undefined): boolean =>
+    !!annenForelder && isAnnenForelderOppgitt(annenForelder) && !!annenForelder.datoForAleneomsorg;
+
 export const AleneomsorgDokumentasjon = ({ attachments, updateAttachments, annenForelder }: Props) => {
     const intl = useIntl();
 
-    if (!isAnnenForelderOppgitt(annenForelder) || !annenForelder.datoForAleneomsorg) {
+    if (!skalViseAleneomsorgDokumentasjon(annenForelder)) {
         return null;
     }
 

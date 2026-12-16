@@ -62,6 +62,8 @@
     "AdopsjonFodselFieldArray.Fødselsdato.Gyldig": "Fødseldato må være en gyldig dato på formatet dd.mm.åååå",
     "AdopsjonFodselFieldArray.Fodselsdato.DuMåOppgi": "Du må oppgi fødselsdato",
     "AdopsjonFodselFieldArray.fodselsdato.MåVæreIdagEllerTidligere": "Fødselsdato må være i dag eller tidligere",
+    "AdopsjonFodselFieldArray.Fodselsdato.IkkeEtterOmsorgsovertakelse": "Fødselsdato kan ikke være etter datoen du overtar omsorgen",
+    "AdopsjonFodselFieldArray.Fodselsdato.Under15År": "Du kan ikke søke om engangsstønad for barn som er 15 år eller eldre når du overtar omsorgen",
     "FødselPanel.Spørsmål.ErBarnetFødt": "Er barnet født?",
     "FødselPanel.Spørsmål.ErBarnetFødt.Required": "Du må oppgi om barnet er født",
     "FødselPanel.Radiobutton.Ja": "Ja",

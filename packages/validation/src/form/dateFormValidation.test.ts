@@ -2,7 +2,27 @@ import dayjs from 'dayjs';
 
 import { ISO_DATE_FORMAT } from '@navikt/fp-constants';
 
-import { isPeriodNotOverlappingOthers, isValidDate } from './dateFormValidation';
+import { erUnder15ÅrPåDato, isPeriodNotOverlappingOthers, isValidDate } from './dateFormValidation';
+
+describe('erUnder15ÅrPåDato', () => {
+    const validate = erUnder15ÅrPåDato('feil', '2025-06-10');
+
+    it('godtar barn som fyller 15 år dagen etter datoen', () => {
+        expect(validate('2010-06-11')).toBeNull();
+    });
+
+    it.each(['2010-06-10', '2010-06-09'])('avviser barn født %s som har fylt 15 år på datoen', (fødselsdato) => {
+        expect(validate(fødselsdato)).toBe('feil');
+    });
+
+    it('godtar barn født 29. februar som fyller 15 år 1. mars', () => {
+        expect(erUnder15ÅrPåDato('feil', '2027-02-28')('2012-02-29')).toBeNull();
+    });
+
+    it('validerer ikke når datoen mangler', () => {
+        expect(erUnder15ÅrPåDato('feil', undefined)('2000-01-01')).toBeNull();
+    });
+});
 
 describe('isValidDate', () => {
     const validate = isValidDate('feil');

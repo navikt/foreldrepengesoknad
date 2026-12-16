@@ -97,6 +97,15 @@ export const terminbekreftelsedatoMåVæreUtstedetEtter22Svangerskapsuke =
         return dayjs(date).isBefore(attenUkerOg3DagerFørTermindato) ? i18nText : null;
     };
 
+export const erUnder15ÅrPåDato =
+    (i18nText: string, dato: string | undefined) =>
+    (fødselsdato: string): FormValidationResult => {
+        if (!dato || !fødselsdato) {
+            return null;
+        }
+        return dayjs(fødselsdato).isAfter(dayjs(dato).subtract(15, 'year'), 'day') ? null : i18nText;
+    };
+
 export const isLessThanOneAndHalfYearsAgo =
     (i18nText: string) =>
     (date: string): FormValidationResult =>

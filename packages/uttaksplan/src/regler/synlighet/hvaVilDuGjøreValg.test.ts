@@ -125,6 +125,36 @@ describe('hvaVilDuGjøreValg', () => {
         });
     });
 
+    describe('far/medmor med BARE_SØKER_RETT ved adopsjon', () => {
+        const lagAdopsjonKontekst = (valgtePerioder: Periode[]) =>
+            lagKontekst({
+                søker: 'FAR_MEDMOR',
+                rettighetType: 'BARE_SØKER_RETT',
+                familiesituasjon: 'adopsjon',
+                valgtePerioder,
+            });
+
+        it('skal vise «Legg til pause» i de første seks ukene etter omsorgsovertakelse, og ikke ferie eller opphold', () => {
+            const kontekst = lagAdopsjonKontekst([{ fom: '2024-08-31', tom: '2024-09-04' }]);
+
+            expect(VIS_LEGG_TIL_PAUSE_VALG.skalVises(kontekst)).toBe(true);
+            expect(VIS_LEGG_TIL_FERIE_VALG.skalVises(kontekst)).toBe(false);
+            expect(VIS_LEGG_TIL_OPPHOLD_VALG.skalVises(kontekst)).toBe(false);
+        });
+
+        it('skal vise «Legg til pause» fra og med omsorgsovertakelsesdatoen', () => {
+            const kontekst = lagAdopsjonKontekst([{ fom: FAMILIEHENDELSESDATO, tom: FAMILIEHENDELSESDATO }]);
+
+            expect(VIS_LEGG_TIL_PAUSE_VALG.skalVises(kontekst)).toBe(true);
+        });
+
+        it('skal ikke vise «Legg til pause» før omsorgsovertakelsesdatoen', () => {
+            const kontekst = lagAdopsjonKontekst([{ fom: '2024-07-29', tom: '2024-07-30' }]);
+
+            expect(VIS_LEGG_TIL_PAUSE_VALG.skalVises(kontekst)).toBe(false);
+        });
+    });
+
     describe('periode før familiehendelsesdato', () => {
         it('skal ikke vise «Legg til ferie» når perioden starter før familiehendelsesdato', () => {
             const kontekst = lagKontekst({

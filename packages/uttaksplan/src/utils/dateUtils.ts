@@ -1,6 +1,8 @@
 import dayjs from 'dayjs';
 import { IntlShape } from 'react-intl';
 
+import { ISO_DATE_FORMAT } from '@navikt/fp-constants';
+
 type VarighetFormat = 'full' | 'normal' | 'kompakt';
 
 const getSeparatorString = (intl: IntlShape, format: VarighetFormat): string => {
@@ -53,3 +55,6 @@ export const countWeekdaysBetween = (start: dayjs.Dayjs, end: dayjs.Dayjs) => {
 
     return count;
 };
+
+export const finnSisteMuligeUttaksdag = (familiehendelsedato: string): string =>
+    dayjs(familiehendelsedato).add(3, 'year').subtract(1, 'day').format(ISO_DATE_FORMAT);

@@ -18,6 +18,7 @@ interface Props {
     isRangeSelection?: boolean;
     firstDateInCalendar: string;
     lastDateInCalendar?: string;
+    lastSelectableDate?: string;
     setSelectedPeriods?: (value: React.SetStateAction<CalendarPeriod[]>) => void;
     gridAriaDescribedby?: string;
 }
@@ -29,6 +30,7 @@ export const Calendar = ({
     isRangeSelection = false,
     firstDateInCalendar,
     lastDateInCalendar,
+    lastSelectableDate,
     setSelectedPeriods,
     gridAriaDescribedby,
 }: Props) => {
@@ -92,6 +94,7 @@ export const Calendar = ({
                         }
                         showWeekNumbers={showWeekNumbers}
                         describedById={gridAriaDescribedby}
+                        lastSelectableDate={lastSelectableDate}
                         dateClickCallback={setSelectedPeriods ? dateClickCallback : undefined}
                         pendingFom={setSelectedPeriods ? pendingFom : undefined}
                         onDateHover={setSelectedPeriods ? onDateHover : undefined}

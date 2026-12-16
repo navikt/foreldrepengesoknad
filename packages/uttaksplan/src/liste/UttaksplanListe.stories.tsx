@@ -111,6 +111,36 @@ export const Default = meta.story({
     },
 });
 
+export const FarSøkerAdopsjonBareSøkerRett = meta.story({
+    args: {
+        foreldreInfo: {
+            rettighetType: 'BARE_SØKER_RETT',
+            søker: 'FAR_MEDMOR',
+            navnPåForeldre: { mor: 'Olga Utvikler', farMedmor: 'Espen Utvikler' },
+            erMedmorDelAvSøknaden: false,
+        },
+        barn: {
+            type: BarnType.ADOPTERT_ANNET_BARN,
+            fødselsdatoer: ['2020-05-21'],
+            adopsjonsdato: '2025-05-21',
+            antallBarn: 1,
+        },
+        perioder: [
+            {
+                fom: '2025-05-21',
+                tom: '2025-06-03',
+                søker: { forelder: 'FAR_MEDMOR', kontoType: 'FORELDREPENGER', flerbarnsdager: false },
+            },
+        ],
+        harAktivitetskravIPeriodeUtenUttak: false,
+        valgtStønadskvote: {
+            kontoer: [{ konto: 'FORELDREPENGER', dager: 200 }],
+            minsteretter: MINSTERETTER,
+        },
+        erEndringssøknad: false,
+    },
+});
+
 export const MorOgMedmor = meta.story({
     args: {
         ...Default.input.args,

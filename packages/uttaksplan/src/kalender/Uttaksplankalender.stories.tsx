@@ -232,6 +232,36 @@ export const FarSøkerMedTapteDagerOgFerie = meta.story({
     },
 });
 
+export const FarSøkerAdopsjonBareSøkerRett = meta.story({
+    args: {
+        perioder: [
+            {
+                fom: '2024-05-21',
+                tom: '2024-06-03',
+                søker: { forelder: 'FAR_MEDMOR', kontoType: 'FORELDREPENGER', flerbarnsdager: false },
+            },
+        ] satisfies UttakPeriodeDto[],
+        barn: {
+            type: BarnType.ADOPTERT_ANNET_BARN,
+            fødselsdatoer: ['2020-05-21'],
+            adopsjonsdato: '2024-05-21',
+            antallBarn: 1,
+        },
+        valgtStønadskvote: {
+            kontoer: [{ konto: 'FORELDREPENGER', dager: 200 }],
+            minsteretter: MINSTERETTER,
+        },
+        foreldreInfo: {
+            rettighetType: 'BARE_SØKER_RETT',
+            søker: 'FAR_MEDMOR',
+            navnPåForeldre: { mor: 'Hanne', farMedmor: 'Hans' },
+            erMedmorDelAvSøknaden: false,
+        },
+        harAktivitetskravIPeriodeUtenUttak: false,
+        erEndringssøknad: false,
+    },
+});
+
 export const MorSøkerMedFlereUtsettelser = meta.story({
     args: {
         perioder: [
@@ -486,6 +516,36 @@ export const KortPeriodeMedHelgFødsel = meta.story({
         barn: {
             type: BarnType.FØDT,
             fødselsdatoer: ['2024-05-23'],
+            antallBarn: 1,
+        },
+        foreldreInfo: {
+            rettighetType: 'BEGGE_RETT',
+            søker: 'MOR',
+            navnPåForeldre: { mor: 'Hanne', farMedmor: 'Hans' },
+            erMedmorDelAvSøknaden: false,
+        },
+        harAktivitetskravIPeriodeUtenUttak: false,
+        erEndringssøknad: false,
+    },
+});
+
+export const PeriodeNærTreårsgrensen = meta.story({
+    args: {
+        perioder: [
+            {
+                fom: '2025-05-09',
+                tom: '2025-08-21',
+                søker: { forelder: 'MOR', kontoType: 'MØDREKVOTE', flerbarnsdager: false },
+            },
+            {
+                fom: '2028-04-24',
+                tom: '2028-05-05',
+                søker: { forelder: 'MOR', kontoType: 'FELLESPERIODE', flerbarnsdager: false },
+            },
+        ] satisfies UttakPeriodeDto[],
+        barn: {
+            type: BarnType.FØDT,
+            fødselsdatoer: ['2025-05-09'],
             antallBarn: 1,
         },
         foreldreInfo: {

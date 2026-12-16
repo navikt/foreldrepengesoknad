@@ -34,6 +34,7 @@ export {
 export { isValidNumber } from './src/other/numberValidation';
 export {
     erI22SvangerskapsukeEllerSenere,
+    erUnder15ÅrPåDato,
     isAfterOrSameAsSixMonthsAgo,
     isBeforeTodayOrToday,
     isDatesNotTheSame,

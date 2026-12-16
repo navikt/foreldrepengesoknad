@@ -1,4 +1,5 @@
 import { ContextDataMap, ContextDataType, OpprinneligUttaksplan } from 'appData/FpDataContext';
+import { fjernBarnevedleggSomIkkeSkalVises } from 'steps/manglende-vedlegg/barnevedleggUtils';
 import { harMinstEnUttaksEllerOverføringsperiode } from 'steps/uttaksplan/submitValidering';
 import { AnnenForelder, isAnnenForelderIkkeOppgitt } from 'types/AnnenForelder';
 import { GyldigeSkjemanummer } from 'types/GyldigeSkjemanummer';
@@ -200,7 +201,15 @@ export const mapTilSøknadDto = (
             ønskerJustertUttakVedFødsel,
         },
         utenlandsopphold: [...(utenlandsoppholdSiste12Mnd ?? []), ...(utenlandsoppholdNeste12Mnd ?? [])],
-        vedlegg: convertAttachmentsMapToArray(vedlegg),
+        vedlegg: convertAttachmentsMapToArray(
+            vedlegg &&
+                fjernBarnevedleggSomIkkeSkalVises(vedlegg, {
+                    barn,
+                    søkersituasjon,
+                    annenForelder,
+                    arbeidsforhold: søkerinfo.arbeidsforhold,
+                }),
+        ),
     };
 };
 
