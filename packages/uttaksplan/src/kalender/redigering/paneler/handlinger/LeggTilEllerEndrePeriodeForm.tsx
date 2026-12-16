@@ -1,6 +1,7 @@
 import dayjs from 'dayjs';
 import isSameOrAfter from 'dayjs/plugin/isSameOrAfter';
 import isSameOrBefore from 'dayjs/plugin/isSameOrBefore';
+import { useLayoutEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { FormattedMessage } from 'react-intl';
 
@@ -61,10 +62,22 @@ export const LeggTilEllerEndrePeriodeForm = ({ lukkRedigeringsmodus }: Props) =>
 
     const skalDuKombinereArbeidOgUttakMor = formMethods.watch('skalDuKombinereArbeidOgUttakMor');
     const forelder = formMethods.watch('forelder');
+    const skjemaMedFokusertForeldervalgRef = useRef<HTMLFormElement | null>(null);
+
+    useLayoutEffect(() => {
+        const skjema = skjemaMedFokusertForeldervalgRef.current;
+        skjemaMedFokusertForeldervalgRef.current = null;
+        skjema?.querySelector<HTMLInputElement>('input[name="forelder"]:checked')?.focus();
+    }, [forelder]);
 
     const { feilmelding, validerVedInnsending } = useSubmitFeilmelding(formMethods, sammenslåtteValgtePerioder);
 
     const resetFormValuesVedEndringAvForelder = (forelderVerdi: BrukerRolleSak_fpoversikt | 'BEGGE' | undefined) => {
+        const fokusertFelt = document.activeElement;
+        if (fokusertFelt instanceof HTMLInputElement && fokusertFelt.name === 'forelder') {
+            skjemaMedFokusertForeldervalgRef.current = fokusertFelt.form;
+        }
+
         const erFarMedmorLåst = erPeriodeneTilAnnenPartLåst && søker === 'MOR';
         const erMorLåst = erPeriodeneTilAnnenPartLåst && søker === 'FAR_MEDMOR';
 
@@ -166,6 +179,8 @@ export const LeggTilEllerEndrePeriodeForm = ({ lukkRedigeringsmodus }: Props) =>
                     )}
 
                     <LeggTilEllerEndrePeriodeFellesForm
+                        // Registrer feltene på nytt etter reset når valgt forelder endres.
+                        key={forelder}
                         valgtePerioder={sammenslåtteValgtePerioder}
                         resetFormValuesVedEndringAvForelder={resetFormValuesVedEndringAvForelder}
                     />

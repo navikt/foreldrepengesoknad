@@ -856,7 +856,9 @@ describe('UttaksplanKalender', () => {
         await userEvent.click(screen.getAllByText('Endre')[0]!);
 
         expect(screen.getByText('Hvem skal ha foreldrepenger?')).toBeInTheDocument();
-        await userEvent.click(screen.getByText('Begge'));
+        screen.getByRole('radio', { name: 'Begge' }).focus();
+        await userEvent.keyboard(' ');
+        expect(screen.getByRole('radio', { name: 'Begge' })).toHaveFocus();
 
         expect(screen.getByText('Mor skal ha?')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Mors kvote'));
