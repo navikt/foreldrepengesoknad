@@ -2,17 +2,18 @@ import { PATH_ORDER, PlanleggerRoutes, REQUIRED_APP_STEPS } from 'appData/routes
 import dayjs from 'dayjs';
 import { useMemo } from 'react';
 import { IntlShape, useIntl } from 'react-intl';
-import { useLocation } from 'react-router';
+import { useHref, useLocation } from 'react-router';
 import { Arbeidssituasjon, Arbeidsstatus } from 'types/Arbeidssituasjon';
 import { HvemPlanleggerType } from 'types/HvemPlanlegger';
 import { erFlereSøkere } from 'utils/HvemPlanleggerUtils';
 import { erBarnetAdoptert, erBarnetFødt } from 'utils/barnetUtils';
+import { lagPlanleggerdataTilUrl } from 'utils/planleggerdataUtils';
 
 import { DATE_3_YEARS_AGO } from '@navikt/fp-constants';
 import { OmBarnetPlanlegger } from '@navikt/fp-types';
-import { ProgressStep } from '@navikt/fp-ui';
+import { ProgressStep, lagStegHref } from '@navikt/fp-ui';
 
-import { ContextDataMap, ContextDataType, useContextGetAnyData } from './PlanleggerDataContext';
+import { ContextDataMap, ContextDataType, useContextComplete, useContextGetAnyData } from './PlanleggerDataContext';
 
 const getLabelConfig = (intl: IntlShape): Record<PlanleggerRoutes, string> => ({
     [PlanleggerRoutes.ARBEIDSSITUASJON]: intl.formatMessage({ id: 'ArbeidssituasjonSteg.Tittel' }),
@@ -133,9 +134,14 @@ export const useStepData = (): Array<ProgressStep<PlanleggerRoutes>> => {
         [getStateData],
     );
 
+    const basename = useHref('/');
+    const context = useContextComplete();
+    const dataQuery = useMemo(() => `?data=${lagPlanleggerdataTilUrl(context)}`, [context]);
+
     return appPathList.map((p) => ({
         id: p,
         isSelected: p === currentPath,
         label: labelMap[p],
+        href: `${lagStegHref(basename, p)}${dataQuery}`,
     }));
 };

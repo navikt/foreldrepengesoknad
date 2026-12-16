@@ -1,7 +1,7 @@
 import { REQUIRED_APP_STEPS, REQUIRED_APP_STEPS_ENDRINGSSØKNAD, ROUTES_ORDER, SøknadRoutes } from 'appData/routes.ts';
 import { useMemo } from 'react';
 import { IntlShape, useIntl } from 'react-intl';
-import { useLocation } from 'react-router';
+import { useHref, useLocation } from 'react-router';
 import { skalViseOmsorgsovertakelseDokumentasjon } from 'steps/manglende-vedlegg/dokumentasjon/OmsorgsovertakelseDokumentasjon.tsx';
 import { skalViseTerminbekreftelseDokumentasjon } from 'steps/manglende-vedlegg/dokumentasjon/TerminbekreftelseDokumentasjon.tsx';
 import { isAnnenForelderOppgitt } from 'types/AnnenForelder';
@@ -12,6 +12,7 @@ import { kreverUttaksplanVedleggNy } from 'utils/uttaksplanInfoUtils';
 
 import { skalViseEgenNæringSteg } from '@navikt/fp-steg-egen-naering';
 import { EksternArbeidsforholdDto_fpoversikt, FpSak_fpoversikt } from '@navikt/fp-types';
+import { lagStegHref } from '@navikt/fp-ui';
 import { notEmpty } from '@navikt/fp-validation';
 
 import { getFamiliehendelsedato } from '../utils/barnUtils';
@@ -243,6 +244,8 @@ export const useStepConfig = ({
         ],
     );
 
+    const basename = useHref('/');
+
     return useMemo(
         () =>
             appPathList.map((p, index) => ({
@@ -250,7 +253,8 @@ export const useStepConfig = ({
                 id: p,
                 label: pathToLabelMap[p],
                 isSelected: p === currentPath,
+                href: lagStegHref(basename, p),
             })),
-        [appPathList, currentPath, pathToLabelMap],
+        [appPathList, currentPath, pathToLabelMap, basename],
     );
 };

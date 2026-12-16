@@ -9,11 +9,11 @@ const meta = preview.meta({
 export const Default = meta.story({
     args: {
         steps: [
-            { id: '0', label: 'Steg 1', isSelected: false },
-            { id: '1', label: 'Steg 2', isSelected: false },
-            { id: '2', label: 'Steg 3', isSelected: true },
-            { id: '3', label: 'Steg 4', isSelected: false },
-            { id: '4', label: 'Steg 5', isSelected: false },
+            { id: '0', label: 'Steg 1', isSelected: false, href: '/steg-1' },
+            { id: '1', label: 'Steg 2', isSelected: false, href: '/steg-2' },
+            { id: '2', label: 'Steg 3', isSelected: true, href: '/steg-3' },
+            { id: '3', label: 'Steg 4', isSelected: false, href: '/steg-4' },
+            { id: '4', label: 'Steg 5', isSelected: false, href: '/steg-5' },
         ],
         onStepChange: undefined,
     },
