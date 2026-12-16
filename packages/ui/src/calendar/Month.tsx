@@ -104,7 +104,13 @@ export const Month = React.memo(
                 data-month-key={`${year}-${month}`}
             >
                 <VStack gap="space-12">
-                    <Heading id={headingId} size="small" level="4" align="center">
+                    <Heading
+                        id={headingId}
+                        size="small"
+                        level="4"
+                        align="center"
+                        tabIndex={isEditable ? -1 : undefined}
+                    >
                         {`${capitalizeFirstLetter(firstDayOfMonth.format('MMMM'))} ${year}`}
                     </Heading>
 
