@@ -51,8 +51,11 @@ export const ErrorSummaryHookForm = () => {
     // error summary right after a submit attempt, so we key off `submitCount` instead of `errors`.
     useEffect(() => {
         if (submitCount > 0 && errorRef?.current) {
-            errorRef.current.focus();
+            // React Hook Form refokuserer første ugyldige felt med setTimeout etter innsending.
+            const frame = window.requestAnimationFrame(() => errorRef.current?.focus());
+            return () => window.cancelAnimationFrame(frame);
         }
+        return undefined;
     }, [submitCount]);
 
     const mappedErrors = Object.entries(findAllErrors(errors)).flatMap(([fieldName, error]) => {
