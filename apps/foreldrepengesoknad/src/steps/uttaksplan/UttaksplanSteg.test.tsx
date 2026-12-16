@@ -13,6 +13,11 @@ const infoTekst = [
     'Den andre forelderen må bekrefte sin del av planen i sin egen søknad.',
 ].join(' ');
 
+const finnTilbakestillValg = async () => {
+    await userEvent.click(screen.getByRole('button', { name: 'Endre planen' }));
+    return screen.findByRole('menuitem', { name: /Tilbakestill plan/ });
+};
+
 const {
     FødselMorOgFarBeggeHarRett,
     FødselMorOgFarBeggeHarRettAnnenPartTomtVedtak,
@@ -330,6 +335,7 @@ describe('<UttaksplanSteg>', () => {
 
         // Gå til redigeringsmodus
         await userEvent.click(screen.getByText('Start redigering'));
+        await userEvent.click(screen.getByRole('tab', { name: 'Liste' }));
 
         // Fjern alt for å aktivere 'Tilbakestill plan'-knappen
         await userEvent.click(screen.getByText('Fjern alt'));
@@ -341,7 +347,7 @@ describe('<UttaksplanSteg>', () => {
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
         // Klikk på 'Tilbakestill plan'
-        await userEvent.click(screen.getByRole('button', { name: 'Tilbakestill plan' }));
+        await userEvent.click(await finnTilbakestillValg());
         expect(await screen.findByText('Ønsker du å tilbakestille planen?')).toBeInTheDocument();
 
         // Avbryt lukker modalen uten å tilbakestille
@@ -351,7 +357,7 @@ describe('<UttaksplanSteg>', () => {
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
         // Tilbakestill-knappen er fortsatt aktiv (planen er ikke tilbakestilt)
-        expect(screen.getByRole('button', { name: 'Tilbakestill plan' })).not.toBeDisabled();
+        expect(await finnTilbakestillValg()).not.toHaveAttribute('aria-disabled', 'true');
     });
 
     it('skal tilbakestille planen ved bekreftelse i TilbakestillPlanModal', async () => {
@@ -370,6 +376,7 @@ describe('<UttaksplanSteg>', () => {
 
         // Gå til redigeringsmodus
         await userEvent.click(screen.getByText('Start redigering'));
+        await userEvent.click(screen.getByRole('tab', { name: 'Liste' }));
 
         // Fjern alt for å aktivere 'Tilbakestill plan'-knappen
         await userEvent.click(screen.getByText('Fjern alt'));
@@ -381,7 +388,7 @@ describe('<UttaksplanSteg>', () => {
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
         // Klikk på 'Tilbakestill plan'
-        await userEvent.click(screen.getByRole('button', { name: 'Tilbakestill plan' }));
+        await userEvent.click(await finnTilbakestillValg());
         expect(await screen.findByText('Ønsker du å tilbakestille planen?')).toBeInTheDocument();
 
         // Bekreft tilbakestilling
@@ -391,7 +398,7 @@ describe('<UttaksplanSteg>', () => {
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
         // Tilbakestill-knappen er nå deaktivert (planen er tilbakestilt til standardforslaget)
-        expect(screen.getByRole('button', { name: 'Tilbakestill plan' })).toBeDisabled();
+        expect(await finnTilbakestillValg()).toHaveAttribute('aria-disabled', 'true');
     });
 
     it('TFP-6962: skal kunne gå videre med forhåndsutfylt plan fra eksisterende sak når det er en ny søknad (ikke endringssøknad)', async () => {
@@ -570,9 +577,11 @@ describe('<UttaksplanSteg>', () => {
 
         // Gå til redigeringsmodus
         await userEvent.click(screen.getByText('Start redigering'));
+        await userEvent.click(screen.getByRole('tab', { name: 'Liste' }));
 
         // Den overførte planen er utgangspunktet, så "Tilbakestill plan" er deaktivert frå start
-        expect(screen.getByRole('button', { name: 'Tilbakestill plan' })).toBeDisabled();
+        expect(await finnTilbakestillValg()).toHaveAttribute('aria-disabled', 'true');
+        await userEvent.keyboard('{Escape}');
 
         // Fjern alt tømmer planen og aktiverer "Tilbakestill plan"
         await userEvent.click(screen.getByText('Fjern alt'));
@@ -583,10 +592,10 @@ describe('<UttaksplanSteg>', () => {
         // Vent til 'Fjern alt'-modalen er heilt lukka før vi sjekkar bakgrunnsknappen.
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
-        expect(screen.getByRole('button', { name: 'Tilbakestill plan' })).not.toBeDisabled();
+        expect(await finnTilbakestillValg()).not.toHaveAttribute('aria-disabled', 'true');
 
         // Tilbakestill plan skal hente opp den overførte planen igjen
-        await userEvent.click(screen.getByRole('button', { name: 'Tilbakestill plan' }));
+        await userEvent.click(screen.getByRole('menuitem', { name: /Tilbakestill plan/ }));
         expect(await screen.findByText('Ønsker du å tilbakestille planen?')).toBeInTheDocument();
         await userEvent.click(screen.getByRole('button', { name: 'Tilbakestill' }));
 
@@ -594,7 +603,7 @@ describe('<UttaksplanSteg>', () => {
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
         // Planen er tilbake til utgangspunktet, så "Tilbakestill plan" er deaktivert igjen
-        expect(screen.getByRole('button', { name: 'Tilbakestill plan' })).toBeDisabled();
+        expect(await finnTilbakestillValg()).toHaveAttribute('aria-disabled', 'true');
     });
 
     it.each([true, false])(
@@ -621,10 +630,11 @@ describe('<UttaksplanSteg>', () => {
             });
             expect(await screen.findAllByText('Din plan med foreldrepenger')).toHaveLength(2);
             await userEvent.click(screen.getByText('Start redigering'));
+            await userEvent.click(screen.getByRole('tab', { name: 'Liste' }));
             await userEvent.click(screen.getByRole('button', { name: 'Fjern alt' }));
             await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Fjern alt' }));
             await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-            await userEvent.click(screen.getByRole('button', { name: 'Tilbakestill plan' }));
+            await userEvent.click(await finnTilbakestillValg());
             await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Tilbakestill' }));
             await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
@@ -638,7 +648,7 @@ describe('<UttaksplanSteg>', () => {
                 key: ContextDataType.OPPRINNELIG_UTTAKSPLAN,
                 data: undefined,
             });
-            expect(screen.getByRole('button', { name: 'Tilbakestill plan' })).toBeDisabled();
+            expect(await finnTilbakestillValg()).toHaveAttribute('aria-disabled', 'true');
             expect(screen.queryByText('Fordeling av foreldrepenger') !== null).toBe(!gjenbruk);
         },
     );
