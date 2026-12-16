@@ -175,8 +175,6 @@ describe('<UttaksplanSteg>', () => {
         // Lukk aksjonspanel for dag
         await userEvent.click(within(juni).getByTestId('day:10;dayColor:DARKBLUE'));
 
-        await userEvent.click(screen.getByRole('button', { name: 'Utvid panel' }));
-
         await userEvent.click(screen.getByText('Fjern alt'));
 
         expect(await screen.findByText('Ønsker du å fjerne alt som er lagt til?')).toBeInTheDocument();
@@ -330,9 +328,8 @@ describe('<UttaksplanSteg>', () => {
 
         expect(await screen.findAllByText('Din plan med foreldrepenger')).toHaveLength(2);
 
-        // Gå til redigeringsmodus og ekspander mobilpanelet
+        // Gå til redigeringsmodus
         await userEvent.click(screen.getByText('Start redigering'));
-        await userEvent.click(screen.getByRole('button', { name: 'Utvid panel' }));
 
         // Fjern alt for å aktivere 'Tilbakestill plan'-knappen
         await userEvent.click(screen.getByText('Fjern alt'));
@@ -371,9 +368,8 @@ describe('<UttaksplanSteg>', () => {
 
         expect(await screen.findAllByText('Din plan med foreldrepenger')).toHaveLength(2);
 
-        // Gå til redigeringsmodus og ekspander mobilpanelet
+        // Gå til redigeringsmodus
         await userEvent.click(screen.getByText('Start redigering'));
-        await userEvent.click(screen.getByRole('button', { name: 'Utvid panel' }));
 
         // Fjern alt for å aktivere 'Tilbakestill plan'-knappen
         await userEvent.click(screen.getByText('Fjern alt'));
@@ -461,7 +457,6 @@ describe('<UttaksplanSteg>', () => {
 
         expect(await screen.findAllByText('Din plan med foreldrepenger')).toHaveLength(2);
         await userEvent.click(screen.getByText('Start redigering'));
-        await userEvent.click(screen.getByRole('button', { name: 'Utvid panel' }));
         await userEvent.click(screen.getByRole('button', { name: 'Fjern alt' }));
         await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Fjern alt' }));
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
@@ -573,9 +568,8 @@ describe('<UttaksplanSteg>', () => {
         // Den overførte planen er vist (ikkje tom)
         expect(await screen.findAllByText('Din plan med foreldrepenger')).toHaveLength(2);
 
-        // Gå til redigeringsmodus og ekspander mobilpanelet
+        // Gå til redigeringsmodus
         await userEvent.click(screen.getByText('Start redigering'));
-        await userEvent.click(screen.getByRole('button', { name: 'Utvid panel' }));
 
         // Den overførte planen er utgangspunktet, så "Tilbakestill plan" er deaktivert frå start
         expect(screen.getByRole('button', { name: 'Tilbakestill plan' })).toBeDisabled();
@@ -627,7 +621,6 @@ describe('<UttaksplanSteg>', () => {
             });
             expect(await screen.findAllByText('Din plan med foreldrepenger')).toHaveLength(2);
             await userEvent.click(screen.getByText('Start redigering'));
-            await userEvent.click(screen.getByRole('button', { name: 'Utvid panel' }));
             await userEvent.click(screen.getByRole('button', { name: 'Fjern alt' }));
             await userEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Fjern alt' }));
             await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
