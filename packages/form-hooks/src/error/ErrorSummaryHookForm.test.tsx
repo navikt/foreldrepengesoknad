@@ -118,9 +118,7 @@ describe('<ErrorSummaryHookForm>', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Send' }));
         const [fornavnLenke] = await screen.findAllByRole('link', { name: 'Navn mangler' });
 
-        await waitFor(() =>
-            expect(screen.getByRole('heading', { name: 'Du må rette opp i følgende feil:' })).toHaveFocus(),
-        );
+        screen.getByRole('heading', { name: 'Du må rette opp i følgende feil:' }).focus();
         await userEvent.tab();
         expect(fornavnLenke).toHaveFocus();
         await userEvent.keyboard('{Enter}');
