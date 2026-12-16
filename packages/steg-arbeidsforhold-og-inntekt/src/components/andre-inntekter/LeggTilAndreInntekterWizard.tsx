@@ -1,5 +1,5 @@
 import { ExclamationmarkTriangleIcon, PersonEnvelopeIcon } from '@navikt/aksel-icons';
-import { type KeyboardEvent, useState } from 'react';
+import { useState } from 'react';
 import { FormProvider, useForm } from 'react-hook-form';
 import { FormattedMessage, useIntl } from 'react-intl';
 
@@ -51,13 +51,6 @@ interface EgenNæringWizardFormProps {
     onBack: () => void;
 }
 
-// Veiviseren ligger inne i stegets <form>. Uten dette sender Enter i et tekstfelt inn hele steget.
-const hindreImplisittInnsending = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === 'Enter' && event.target instanceof HTMLInputElement) {
-        event.preventDefault();
-    }
-};
-
 export const LeggTilAndreInntekterWizard = ({
     id,
     feilmelding,
@@ -72,7 +65,6 @@ export const LeggTilAndreInntekterWizard = ({
         <div
             id={id}
             tabIndex={-1}
-            onKeyDown={hindreImplisittInnsending}
             className={`rounded-xl border bg-ax-bg-input py-4 px-5 ${
                 feilmelding ? 'border-2 border-ax-border-danger' : 'border-dashed border-ax-border-neutral'
             }`}

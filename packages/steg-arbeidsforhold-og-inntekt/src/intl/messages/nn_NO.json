@@ -147,5 +147,5 @@
     "LeggTilAndreInntekterWizard.næringIUtlandet.label": "Næring i utlandet",
     "LeggTilAndreInntekterWizard.etterlønn.label": "Etterløn eller sluttvederlag",
     "LeggTilAndreInntekterWizard.førstegangstjeneste.label": "Førstegongsteneste",
-    "ArbeidsforholdOgInntektPanel.wizardIkkeFullført": "Du har ikkje fullført «Legg til inntektskjelde». Trykk «Legg til» for å lagre inntektskjelda, eller «Avbryt» om du ikkje vil leggje henne til."
+    "ArbeidsforholdOgInntektPanel.wizardIkkeFullført": "Fullfør eller avbryt «Legg til inntektskjelde» før du går vidare."
 }

@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { FormProvider, useForm } from 'react-hook-form';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { InlineMessage, VStack } from '@navikt/ds-react';
 
-import { ErrorSummaryHookForm, RhfForm, useFeltId } from '@navikt/fp-form-hooks';
+import { ErrorSummaryHookForm, useFeltId } from '@navikt/fp-form-hooks';
 import {
     AppName,
     ArbeidsforholdOgInntekt,
@@ -83,34 +83,33 @@ export const ArbeidsforholdOgInntektPanel = <TYPE extends string>({
 
     const erSvp = appOrigin === 'svangerskapspengesoknad';
 
+    const gåTilNesteSteg = formMethods.handleSubmit(() => {
+        if (erWizardÅpen) {
+            formMethods.setError(LEGG_TIL_INNTEKTSKILDE_FELT, {
+                message: intl.formatMessage({ id: 'ArbeidsforholdOgInntektPanel.wizardIkkeFullført' }),
+            });
+            return;
+        }
+        setIsSubmitting(true);
+        const registrerteArbeidsforhold = {
+            harJobbetSomFrilans: hattInntektSomFrilans,
+            harJobbetSomSelvstendigNæringsdrivende: hattInntektSomNæringsdrivende,
+        };
+        saveOnNext(
+            erSvp
+                ? {
+                      ...registrerteArbeidsforhold,
+                      harHattArbeidIUtlandet: ferdigeAndreInntektskilder.some(
+                          (inntekt) => inntekt.type === 'JOBB_I_UTLANDET',
+                      ),
+                  }
+                : registrerteArbeidsforhold,
+        );
+    });
+
     return (
         <Step steps={stepConfig} onStepChange={onStepChange}>
-            <RhfForm
-                formMethods={formMethods}
-                onSubmit={() => {
-                    if (erWizardÅpen) {
-                        formMethods.setError(LEGG_TIL_INNTEKTSKILDE_FELT, {
-                            message: intl.formatMessage({ id: 'ArbeidsforholdOgInntektPanel.wizardIkkeFullført' }),
-                        });
-                        return;
-                    }
-                    setIsSubmitting(true);
-                    const registrerteArbeidsforhold = {
-                        harJobbetSomFrilans: hattInntektSomFrilans,
-                        harJobbetSomSelvstendigNæringsdrivende: hattInntektSomNæringsdrivende,
-                    };
-                    saveOnNext(
-                        erSvp
-                            ? {
-                                  ...registrerteArbeidsforhold,
-                                  harHattArbeidIUtlandet: ferdigeAndreInntektskilder.some(
-                                      (inntekt) => inntekt.type === 'JOBB_I_UTLANDET',
-                                  ),
-                              }
-                            : registrerteArbeidsforhold,
-                    );
-                }}
-            >
+            <FormProvider {...formMethods}>
                 <VStack gap="space-40">
                     <ErrorSummaryHookForm />
                     <InlineMessage status="info">
@@ -149,6 +148,7 @@ export const ArbeidsforholdOgInntektPanel = <TYPE extends string>({
                     </VStack>
                     {erSvp && kanIkkeSøke && <BrukerKanIkkeSøke />}
                     <StepButtons
+                        nextButtonOnClick={() => void gåTilNesteSteg()}
                         onFortsettSenere={onFortsettSenere}
                         onAvsluttOgSlett={onAvsluttOgSlett}
                         isNextButtonVisible={!erSvp || (erSvp && !kanIkkeSøke)}
@@ -156,7 +156,7 @@ export const ArbeidsforholdOgInntektPanel = <TYPE extends string>({
                         goToPreviousStep={goToPreviousStep}
                     />
                 </VStack>
-            </RhfForm>
+            </FormProvider>
         </Step>
     );
 };

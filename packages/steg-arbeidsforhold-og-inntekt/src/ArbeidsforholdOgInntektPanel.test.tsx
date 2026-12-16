@@ -60,11 +60,13 @@ describe('<ArbeidsforholdOgInntektPanel>', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Fortsett' }));
         await userEvent.click(screen.getByRole('radio', { name: 'Lott' }));
         await userEvent.click(screen.getByRole('button', { name: 'Fortsett' }));
-        await userEvent.type(screen.getByLabelText(/Hva heter virksomheten/), 'Fiskebåten{Enter}');
+        const virksomhetsnavn = screen.getByRole('textbox', { name: /Hva heter virksomheten/ });
+        expect(virksomhetsnavn).toHaveProperty('form', null);
+        await userEvent.type(virksomhetsnavn, 'Fiskebåten{Enter}');
 
         expect(saveOnNext).not.toHaveBeenCalled();
-        expect(screen.queryByText(/Du har ikke fullført «Legg til inntektskilde»/)).not.toBeInTheDocument();
-        expect(screen.getByLabelText(/Hva heter virksomheten/)).toHaveValue('Fiskebåten');
+        expect(screen.queryByText(/Fullfør eller avbryt «Legg til inntektskilde»/)).not.toBeInTheDocument();
+        expect(virksomhetsnavn).toHaveValue('Fiskebåten');
     });
 
     it('skal ikke gå til neste steg når wizarden for andre inntekter ikke er fullført', async () => {
@@ -76,7 +78,7 @@ describe('<ArbeidsforholdOgInntektPanel>', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Neste steg' }));
 
         expect(saveOnNext).not.toHaveBeenCalled();
-        const feilmelding = /Du har ikke fullført «Legg til inntektskilde»/;
+        const feilmelding = /Fullfør eller avbryt «Legg til inntektskilde»/;
         expect(screen.getAllByText(feilmelding)).toHaveLength(2);
 
         await userEvent.click(screen.getByRole('button', { name: 'Avbryt' }));
