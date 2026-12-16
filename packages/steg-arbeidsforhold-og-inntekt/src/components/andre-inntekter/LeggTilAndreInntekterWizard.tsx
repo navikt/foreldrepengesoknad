@@ -1,6 +1,6 @@
 import { ExclamationmarkTriangleIcon, PersonEnvelopeIcon } from '@navikt/aksel-icons';
 import { useState } from 'react';
-import { FormProvider, useForm } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import {
@@ -15,7 +15,7 @@ import {
     VStack,
 } from '@navikt/ds-react';
 
-import { ErrorSummaryHookForm, trimStringValues } from '@navikt/fp-form-hooks';
+import { ErrorSummaryHookForm, RhfForm, RhfRadioGroup } from '@navikt/fp-form-hooks';
 import { EgenNæringForm } from '@navikt/fp-steg-egen-naering';
 import type { AppName, NæringDto } from '@navikt/fp-types';
 
@@ -64,6 +64,7 @@ export const LeggTilAndreInntekterWizard = ({
     return (
         <div
             id={id}
+            // Feillenken kan flytte fokus hit uten at veiviseren blir et ekstra stopp i Tab-rekkefølgen.
             tabIndex={-1}
             className={`rounded-xl border bg-ax-bg-input py-4 px-5 ${
                 feilmelding ? 'border-2 border-ax-border-danger' : 'border-dashed border-ax-border-neutral'
@@ -94,10 +95,7 @@ const EgenNæringWizardForm = ({ appOrigin, onSubmit, onAbort, onBack }: EgenNæ
                 appOrigin={appOrigin}
                 fixedRegistrertINorge
                 onSubmit={onSubmit}
-                withoutFormElement
-                renderActions={(submitForm) => (
-                    <WizardNavigator isLastStep onCancel={onAbort} onBack={onBack} onNext={() => submitForm()} />
-                )}
+                renderActions={() => <WizardNavigator isLastStep submit onCancel={onAbort} onBack={onBack} />}
             />
         </>
     );
@@ -113,11 +111,13 @@ const LeggTilAndreInntekterWizardInner = ({
 }: InnerProps) => {
     const intl = useIntl();
     const [step, setStep] = useState<WizardStep>('START');
-    const [inntektstype, setInntektstype] = useState<Inntektstype>();
+    const inntektstypeForm = useForm<{ inntektstype: Inntektstype | '' }>({
+        defaultValues: { inntektstype: '' },
+    });
     const harNæring = harRegistrertNæring || harEgenNæring;
 
     const avsluttWizard = () => {
-        setInntektstype(undefined);
+        inntektstypeForm.reset();
         setStep('START');
         onErÅpenChange?.(false);
     };
@@ -135,73 +135,81 @@ const LeggTilAndreInntekterWizardInner = ({
 
     if (step === 'VELG_INNTEKTSTYPE') {
         return (
-            <VStack gap="space-40">
-                <Heading level="2" size="small">
-                    <FormattedMessage id="LeggTilAndreInntekterWizard.tittel" />
-                </Heading>
-                <RadioGroup
-                    legend={intl.formatMessage({ id: 'LeggTilAndreInntekterWizard.velgInntektstype.legend' })}
-                    description={intl.formatMessage({
-                        id: 'LeggTilAndreInntekterWizard.velgInntektstype.description',
-                    })}
-                    value={inntektstype ?? ''}
-                    onChange={setInntektstype}
-                >
-                    <Radio value="EGEN_NÆRING">
-                        <FormattedMessage id="LeggTilAndreInntekterWizard.egenNæring.label" />
-                    </Radio>
-                    <Radio
-                        value="FISKER"
+            <RhfForm
+                formMethods={inntektstypeForm}
+                onSubmit={({ inntektstype }) => {
+                    if (inntektstype) {
+                        setStep(inntektstype);
+                    }
+                }}
+            >
+                <VStack gap="space-40">
+                    <Heading level="2" size="small">
+                        <FormattedMessage id="LeggTilAndreInntekterWizard.tittel" />
+                    </Heading>
+                    <RhfRadioGroup
+                        name="inntektstype"
+                        control={inntektstypeForm.control}
+                        label={intl.formatMessage({ id: 'LeggTilAndreInntekterWizard.velgInntektstype.legend' })}
                         description={intl.formatMessage({
-                            id: 'LeggTilAndreInntekterWizard.fisker.description',
+                            id: 'LeggTilAndreInntekterWizard.velgInntektstype.description',
                         })}
+                        validate={[
+                            (inntektstype) =>
+                                inntektstype
+                                    ? null
+                                    : intl.formatMessage({
+                                          id: 'LeggTilAndreInntekterWizard.velgInntektstype.påkrevd',
+                                      }),
+                        ]}
                     >
-                        <FormattedMessage id="LeggTilAndreInntekterWizard.fisker.label" />
-                    </Radio>
-                    <Radio
-                        value="ANNEN_INNTEKT"
-                        description={
-                            appOrigin === 'svangerskapspengesoknad'
-                                ? intl.formatMessage({ id: 'LeggTilAndreInntekterWizard.annenInntekt.descriptionSvp' })
-                                : intl.formatMessage({ id: 'LeggTilAndreInntekterWizard.annenInntekt.descriptionFp' })
-                        }
-                    >
-                        <FormattedMessage id="LeggTilAndreInntekterWizard.annenInntekt.label" />
-                    </Radio>
-                </RadioGroup>
-                <VStack gap="space-12">
-                    <ReadMore
-                        variant="moderate"
-                        header={intl.formatMessage({ id: 'LeggTilAndreInntekterWizard.aktivInntekt.header' })}
-                    >
-                        <BodyShort>
-                            <FormattedMessage id="LeggTilAndreInntekterWizard.aktivInntekt.content" />
-                        </BodyShort>
-                    </ReadMore>
-                    <ReadMore
-                        variant="moderate"
-                        header={intl.formatMessage({ id: 'LeggTilAndreInntekterWizard.savnerInntekt.header' })}
-                    >
-                        <BodyShort>
-                            <FormattedMessage id="LeggTilAndreInntekterWizard.savnerInntekt.content" />
-                        </BodyShort>
-                    </ReadMore>
+                        <Radio value="EGEN_NÆRING">
+                            <FormattedMessage id="LeggTilAndreInntekterWizard.egenNæring.label" />
+                        </Radio>
+                        <Radio
+                            value="FISKER"
+                            description={intl.formatMessage({
+                                id: 'LeggTilAndreInntekterWizard.fisker.description',
+                            })}
+                        >
+                            <FormattedMessage id="LeggTilAndreInntekterWizard.fisker.label" />
+                        </Radio>
+                        <Radio
+                            value="ANNEN_INNTEKT"
+                            description={
+                                appOrigin === 'svangerskapspengesoknad'
+                                    ? intl.formatMessage({
+                                          id: 'LeggTilAndreInntekterWizard.annenInntekt.descriptionSvp',
+                                      })
+                                    : intl.formatMessage({
+                                          id: 'LeggTilAndreInntekterWizard.annenInntekt.descriptionFp',
+                                      })
+                            }
+                        >
+                            <FormattedMessage id="LeggTilAndreInntekterWizard.annenInntekt.label" />
+                        </Radio>
+                    </RhfRadioGroup>
+                    <VStack gap="space-12">
+                        <ReadMore
+                            variant="moderate"
+                            header={intl.formatMessage({ id: 'LeggTilAndreInntekterWizard.aktivInntekt.header' })}
+                        >
+                            <BodyShort>
+                                <FormattedMessage id="LeggTilAndreInntekterWizard.aktivInntekt.content" />
+                            </BodyShort>
+                        </ReadMore>
+                        <ReadMore
+                            variant="moderate"
+                            header={intl.formatMessage({ id: 'LeggTilAndreInntekterWizard.savnerInntekt.header' })}
+                        >
+                            <BodyShort>
+                                <FormattedMessage id="LeggTilAndreInntekterWizard.savnerInntekt.content" />
+                            </BodyShort>
+                        </ReadMore>
+                    </VStack>
+                    <WizardNavigator isLastStep={false} submit onCancel={avsluttWizard} />
                 </VStack>
-                <WizardNavigator
-                    isLastStep={false}
-                    isNextDisabled={!inntektstype}
-                    onCancel={avsluttWizard}
-                    onNext={() => {
-                        if (inntektstype === 'EGEN_NÆRING') {
-                            setStep('EGEN_NÆRING');
-                        } else if (inntektstype === 'FISKER') {
-                            setStep('FISKER');
-                        } else if (inntektstype === 'ANNEN_INNTEKT') {
-                            setStep('ANNEN_INNTEKT');
-                        }
-                    }}
-                />
-            </VStack>
+            </RhfForm>
         );
     }
 
@@ -393,10 +401,7 @@ const FiskerEgenNæringForm = ({ appOrigin, harNæring, onSubmit, onAbort, onBac
             fixedRegistrertINorge
             appOrigin={appOrigin}
             onSubmit={onSubmit}
-            withoutFormElement
-            renderActions={(submitForm) => (
-                <WizardNavigator isLastStep onCancel={onAbort} onBack={onBack} onNext={() => submitForm()} />
-            )}
+            renderActions={() => <WizardNavigator isLastStep submit onCancel={onAbort} onBack={onBack} />}
         />
     );
 };
@@ -546,12 +551,12 @@ const AnnenInntektForm = ({
         formMethods.setValue('andreInntektskilder.0', type === 'NÆRING_I_UTLANDET' ? { type: undefined } : { type });
     };
 
-    const submitForm = formMethods.handleSubmit((values) => {
-        const ferdigInntektskilde = trimStringValues(values).andreInntektskilder.find(erFerdigUtfylt);
+    const lagreInntektskilde = (values: AndreInntekterFormValues) => {
+        const ferdigInntektskilde = values.andreInntektskilder.find(erFerdigUtfylt);
         if (ferdigInntektskilde) {
             onSubmit(ferdigInntektskilde);
         }
-    });
+    };
 
     if (step === 'VELG_INNTEKTSTYPE') {
         return (
@@ -594,29 +599,34 @@ const AnnenInntektForm = ({
         );
     }
 
-    return (
-        <FormProvider {...formMethods}>
+    const gåTilbakeTilInntektstype = () => setStep('VELG_INNTEKTSTYPE');
+    const overskrift = (
+        <Heading level="2" size="small">
+            <FormattedMessage id="LeggTilAndreInntekterWizard.tittel" />
+        </Heading>
+    );
+
+    if (valgtInntektstype === 'NÆRING_I_UTLANDET') {
+        return (
             <VStack gap="space-40">
-                <Heading level="2" size="small">
-                    <FormattedMessage id="LeggTilAndreInntekterWizard.tittel" />
-                </Heading>
+                {overskrift}
+                <EgenNæringForm
+                    appOrigin={appOrigin}
+                    fixedRegistrertINorge={false}
+                    onSubmit={onSubmitEgenNæring}
+                    renderActions={() => (
+                        <WizardNavigator isLastStep submit onCancel={onAbort} onBack={gåTilbakeTilInntektstype} />
+                    )}
+                />
+            </VStack>
+        );
+    }
+
+    return (
+        <RhfForm formMethods={formMethods} onSubmit={lagreInntektskilde}>
+            <VStack gap="space-40">
+                {overskrift}
                 <ErrorSummaryHookForm />
-                {valgtInntektstype === 'NÆRING_I_UTLANDET' && (
-                    <EgenNæringForm
-                        appOrigin={appOrigin}
-                        fixedRegistrertINorge={false}
-                        onSubmit={onSubmitEgenNæring}
-                        withoutFormElement
-                        renderActions={(submitEgenNæring) => (
-                            <WizardNavigator
-                                isLastStep
-                                onCancel={onAbort}
-                                onBack={() => setStep('VELG_INNTEKTSTYPE')}
-                                onNext={() => submitEgenNæring()}
-                            />
-                        )}
-                    />
-                )}
                 {inntektskilde.type === 'JOBB_I_UTLANDET' && (
                     <JobbIUtlandetPanel index={0} inntektskilde={inntektskilde} />
                 )}
@@ -626,16 +636,14 @@ const AnnenInntektForm = ({
                 {inntektskilde.type === 'MILITÆR_ELLER_SIVILTJENESTE' && (
                     <FørstegangstjenestePanel index={0} inntektskilde={inntektskilde} />
                 )}
-                {valgtInntektstype !== 'NÆRING_I_UTLANDET' && (
-                    <WizardNavigator
-                        isLastStep
-                        isNextDisabled={!inntektskilde.type}
-                        onCancel={onAbort}
-                        onBack={() => setStep('VELG_INNTEKTSTYPE')}
-                        onNext={submitForm}
-                    />
-                )}
+                <WizardNavigator
+                    isLastStep
+                    submit
+                    isNextDisabled={!inntektskilde.type}
+                    onCancel={onAbort}
+                    onBack={gåTilbakeTilInntektstype}
+                />
             </VStack>
-        </FormProvider>
+        </RhfForm>
     );
 };

@@ -112,6 +112,7 @@
     "SelvstendigNæring.ManglerOpplysninger": "Vi trenger flere opplysninger om næringen din. Dette svarer du på i neste steg.",
     "LeggTilAndreInntekterWizard.tittel": "Legg til inntektskilde",
     "LeggTilAndreInntekterWizard.velgInntektstype.legend": "Hvilken type inntekt har du hatt?",
+    "LeggTilAndreInntekterWizard.velgInntektstype.påkrevd": "Velg hvilken type inntekt du har hatt.",
     "LeggTilAndreInntekterWizard.velgInntektstype.description": "Oppgi kun aktiv inntekt de siste 10 månedene",
     "LeggTilAndreInntekterWizard.egenNæring.label": "Jeg har jobbet i selskap med delt ansvar (DA) eller i ektefelles virksomhet (ENK)",
     "LeggTilAndreInntekterWizard.fisker.label": "Jeg er fisker eller mannskap på båt",

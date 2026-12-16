@@ -112,6 +112,7 @@
     "SelvstendigNæring.ManglerOpplysninger": "We need more information about your business. You will answer this in the next step.",
     "LeggTilAndreInntekterWizard.tittel": "Add income source",
     "LeggTilAndreInntekterWizard.velgInntektstype.legend": "What type of income have you had?",
+    "LeggTilAndreInntekterWizard.velgInntektstype.påkrevd": "Select the type of income you have had.",
     "LeggTilAndreInntekterWizard.velgInntektstype.description": "State only active income for the last 10 months",
     "LeggTilAndreInntekterWizard.egenNæring.label": "I have worked in a general partnership with shared liability (DA) or in my spouse's sole proprietorship (ENK)",
     "LeggTilAndreInntekterWizard.fisker.label": "I am a fisher or crew member on a boat",

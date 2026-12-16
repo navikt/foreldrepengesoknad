@@ -50,7 +50,7 @@ describe('<ArbeidsforholdOgInntektPanel>', () => {
         expect(screen.getByText('Hvilken type inntekt har du hatt?')).toBeInTheDocument();
     });
 
-    it('skal ikke gå til neste steg når bruker trykker Enter i et tekstfelt i wizarden', async () => {
+    it('skal vise feil i veiviseren uten å gå til neste steg når bruker trykker Enter med manglende opplysninger', async () => {
         const saveOnNext = vi.fn();
         render(<ForForeldrepenger.Component saveOnNext={saveOnNext} />);
 
@@ -61,10 +61,10 @@ describe('<ArbeidsforholdOgInntektPanel>', () => {
         await userEvent.click(screen.getByRole('radio', { name: 'Lott' }));
         await userEvent.click(screen.getByRole('button', { name: 'Fortsett' }));
         const virksomhetsnavn = screen.getByRole('textbox', { name: /Hva heter virksomheten/ });
-        expect(virksomhetsnavn).toHaveProperty('form', null);
         await userEvent.type(virksomhetsnavn, 'Fiskebåten{Enter}');
 
         expect(saveOnNext).not.toHaveBeenCalled();
+        expect(screen.getByRole('link', { name: 'Du må oppgi en startdato.' })).toBeVisible();
         expect(screen.queryByText(/Fullfør eller avbryt «Legg til inntektskilde»/)).not.toBeInTheDocument();
         expect(virksomhetsnavn).toHaveValue('Fiskebåten');
     });

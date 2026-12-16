@@ -37,14 +37,17 @@ describe('<LeggTilAndreInntekterWizard>', () => {
 
         expect(screen.queryByRole('button', { name: 'Tilbake' })).not.toBeInTheDocument();
         const neste = screen.getByRole('button', { name: 'Fortsett' });
-        expect(neste).toBeDisabled();
+        expect(neste).toBeEnabled();
+        await userEvent.click(neste);
+        expect(screen.getByText('Velg hvilken type inntekt du har hatt.')).toBeVisible();
+        expect(screen.getByRole('radio', { name: /ektefelles virksomhet/ })).toHaveFocus();
 
         await userEvent.click(screen.getByText('Jeg er fisker eller mannskap på båt'));
 
         expect(screen.getByText('Hvilken type inntekt har du hatt?')).toBeInTheDocument();
         expect(neste).toBeEnabled();
 
-        await userEvent.click(neste);
+        await userEvent.keyboard('{Enter}');
 
         expect(screen.getByText('Hvilken ordning har du som fisker eller mannskap?')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Tilbake' })).toBeInTheDocument();
@@ -142,8 +145,9 @@ describe('<LeggTilAndreInntekterWizard>', () => {
         expect(screen.getAllByText('Du må oppgi perioden den gjelder fra').length).toBeGreaterThan(0);
 
         await userEvent.type(screen.getByLabelText('Perioden den gjelder fra'), '01.01.2024');
-        await userEvent.type(screen.getByLabelText('Til'), '31.01.2024');
-        await userEvent.click(screen.getByRole('button', { name: 'Legg til' }));
+        const tilDato = screen.getByLabelText('Til');
+        await userEvent.type(tilDato, '31.01.2024');
+        await userEvent.keyboard('{Enter}');
 
         expect(onSaveAndreInntekt).toHaveBeenCalledWith({
             type: 'ETTERLØNN_SLUTTPAKKE',
@@ -328,7 +332,7 @@ describe('<LeggTilAndreInntekterWizard>', () => {
         expect(screen.queryByRole('radio', { name: 'Førstegangstjeneste' })).not.toBeInTheDocument();
     });
 
-    it('skal lagre fisker som EGEN_NÆRING', async () => {
+    it('skal lagre fisker som EGEN_NÆRING når bruker trykker Enter', async () => {
         const onSaveEgenNæring = vi.fn();
         renderWizard({ onSaveEgenNæring });
 
@@ -358,11 +362,12 @@ describe('<LeggTilAndreInntekterWizard>', () => {
                 }),
             ).getByRole('radio', { name: 'Nei' }),
         );
-        await userEvent.click(screen.getByRole('button', { name: 'Legg til' }));
+        await userEvent.type(screen.getByRole('textbox', { name: /Hva heter virksomheten/ }), 'Fiskebåten{Enter}');
 
         expect(onSaveEgenNæring).toHaveBeenCalledWith(
             expect.objectContaining({
                 næringstype: 'FISKE',
+                navnPåNæringen: 'Fiskebåten',
                 fom: '2023-04-30',
                 næringsinntekt: '1000',
                 registrertINorge: true,
