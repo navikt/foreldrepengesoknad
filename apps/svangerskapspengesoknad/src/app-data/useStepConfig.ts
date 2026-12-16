@@ -1,5 +1,5 @@
 import { IntlShape, useIntl } from 'react-intl';
-import { useLocation } from 'react-router';
+import { useHref, useLocation } from 'react-router';
 import {
     Arbeidsforholdstype,
     DelivisTilretteleggingPeriodeType,
@@ -11,7 +11,7 @@ import { getTilretteleggingId, getTypeArbeidForTilrettelegging } from 'utils/til
 
 import { EGEN_NÆRING_ID, skalViseEgenNæringSteg } from '@navikt/fp-steg-egen-naering';
 import { EksternArbeidsforholdDto_fpoversikt, FRILANS_ID } from '@navikt/fp-types';
-import { ProgressStep } from '@navikt/fp-ui';
+import { ProgressStep, lagStegHref } from '@navikt/fp-ui';
 import { capitalizeFirstLetterInEveryWordOnly } from '@navikt/fp-utils';
 
 import { ContextDataMap, ContextDataType, useContextGetAnyData } from './SvpDataContext';
@@ -270,6 +270,10 @@ export const useStepConfig = ({
 
     const location = useLocation();
     const getStateData = useContextGetAnyData();
+    const basename = useHref('/');
 
-    return getStepConfig(intl, location.pathname, arbeidsforhold, getStateData, harRegistrertNæring);
+    return getStepConfig(intl, location.pathname, arbeidsforhold, getStateData, harRegistrertNæring).map((step) => ({
+        ...step,
+        href: lagStegHref(basename, step.id),
+    }));
 };

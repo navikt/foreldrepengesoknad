@@ -35,7 +35,13 @@ export const Step = <TYPE extends string>({
     return (
         <VStack gap="space-24">
             <div role="presentation">
-                <ProgressStepper steps={steps} hideHeader={hideHeader} onStepChange={onStepChange} />
+                {/* Søknadene sender brukeren til mellomlagret steg ved oppstart, så en ny fane ville ikke landet på steget det ble klikket på */}
+                <ProgressStepper
+                    steps={steps}
+                    hideHeader={hideHeader}
+                    onStepChange={onStepChange}
+                    navigerVedModifikatorklikk
+                />
             </div>
             {!noFieldsRequired && (
                 <BodyShort>

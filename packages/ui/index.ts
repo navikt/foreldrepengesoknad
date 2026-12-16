@@ -25,7 +25,7 @@ export { Step } from './src/step/page-step/Step';
 export { useFokusVedNavigasjon } from './src/fokus/useFokusVedNavigasjon';
 export { SidetittelProvider, useSidetittel, useStegSidetittel } from './src/sidetittel/Sidetittel';
 export { StepFooter } from './src/step/page-step/step-footer/StepFooter';
-export { ProgressStepper } from './src/step/progress-stepper/ProgressStepper';
+export { ProgressStepper, lagStegHref } from './src/step/progress-stepper/ProgressStepper';
 export { Card } from './src/card/Card';
 export type { CardProps } from './src/card/Card';
 export { CardIconCircle } from './src/card/CardIconCircle';
