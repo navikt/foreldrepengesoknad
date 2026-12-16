@@ -71,14 +71,18 @@ const createConfig = (setupFileDirName) => {
     const args = process.argv.join(' ');
     // Kjører browser-mode kun hvis --project=browser er satt. Dette for å unngå at både jsdom og browser-mode kjører i editorer, som ikke filtrerer på prosjekt.
     const enableBrowser = /--project(?:=|\s+)browser\b/.test(args);
-    const browserModeExclusions = process.cwd().endsWith('/apps/planlegger')
-        ? [
-              '**/ArbeidssituasjonSteg.test.tsx',
-              '**/FordelingSteg.test.tsx',
-              '**/HvorLangPeriodeSteg.test.tsx',
-              '**/PlanenDeresSteg_Fødsel.test.tsx',
-          ]
-        : [];
+    const browserModeExclusions = [
+        ...(process.cwd().endsWith('/apps/planlegger')
+            ? [
+                  '**/ArbeidssituasjonSteg.test.tsx',
+                  '**/FordelingSteg.test.tsx',
+                  '**/HvorLangPeriodeSteg.test.tsx',
+                  '**/PlanenDeresSteg_Fødsel.test.tsx',
+              ]
+            : []),
+        // Den reine builder-unit-testen mockar observability, som Storybook-setup alt har lasta i browser-mode.
+        ...(process.cwd().endsWith('/packages/uttaksplan') ? ['**/UttakPeriodeBuilder.spec.ts'] : []),
+    ];
 
     return defineConfig({
         plugins: [
