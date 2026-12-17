@@ -21,7 +21,8 @@ interface Props {
     lastSelectableDate?: string;
     setSelectedPeriods?: (value: React.SetStateAction<CalendarPeriod[]>) => void;
     gridAriaDescribedby?: string;
-    monthToMoveFocusTo?: string;
+    // Nytt objekt per forespørsel, slik at samme måned kan få fokus flere ganger.
+    monthToMoveFocusTo?: { month: string };
 }
 
 export const Calendar = ({
@@ -60,7 +61,7 @@ export const Calendar = ({
     if (monthToMoveFocusTo !== previousMonthToMoveFocusTo) {
         setPreviousMonthToMoveFocusTo(monthToMoveFocusTo);
         if (monthToMoveFocusTo && setSelectedPeriods) {
-            const month = dayjs(monthToMoveFocusTo);
+            const month = dayjs(monthToMoveFocusTo.month);
             const firstWeekday = findFirstWeekdayInMonth({ year: month.year(), month: month.month() });
             if (isDateInMonths(firstWeekday, allMonths)) {
                 setActiveDay({ date: firstWeekday, moveFocus: true });

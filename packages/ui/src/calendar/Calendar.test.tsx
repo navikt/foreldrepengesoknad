@@ -34,8 +34,8 @@ describe('<Calendar>', () => {
         expect(document.body).toHaveFocus();
     });
 
-    it('skal flytte fokus til første ukedag i måneden når monthToMoveFocusTo endres, og ikke ta fokus tilbake senere', () => {
-        const kalender = (monthToMoveFocusTo?: string, periods: CalendarPeriod[] = []) => (
+    it('skal flytte fokus til første ukedag i måneden for hver ny forespørsel, og ikke ta fokus tilbake ved rerender', () => {
+        const kalender = (monthToMoveFocusTo?: { month: string }, periods: CalendarPeriod[] = []) => (
             <Calendar
                 periods={periods}
                 firstDateInCalendar="2024-01-01"
@@ -46,14 +46,19 @@ describe('<Calendar>', () => {
         );
         const { rerender } = renderMedIntl(kalender());
 
-        rerender(kalender('2024-03-15'));
+        const forespørsel = { month: '2024-03-15' };
+        rerender(kalender(forespørsel));
 
         expect(screen.getByRole('button', { name: 'fredag 1. mars 2024, Uke 9' })).toHaveFocus();
 
         screen.getByRole('button', { name: 'tirsdag 2. januar 2024, Uke 1' }).focus();
-        rerender(kalender('2024-03-15', [{ fom: '2024-01-08', tom: '2024-01-12', color: 'BLUE' }]));
+        rerender(kalender(forespørsel, [{ fom: '2024-01-08', tom: '2024-01-12', color: 'BLUE' }]));
 
         expect(screen.getByRole('button', { name: 'tirsdag 2. januar 2024, Uke 1' })).toHaveFocus();
+
+        rerender(kalender({ month: '2024-03-15' }));
+
+        expect(screen.getByRole('button', { name: 'fredag 1. mars 2024, Uke 9' })).toHaveFocus();
     });
 
     it('skal ikke flytte fokus inn i kalenderen i lesemodus', () => {

@@ -33,7 +33,7 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
     const [skalViseFørsteMuligeDatoIKalender, setSkalViseFørsteMuligeDatoIKalender] = useState(false);
     // Knappen som ble klikket kan forsvinne når månedene er lagt til. Da flyttes fokus til
     // første ukedag i den første nye måneden, slik at fokus ikke faller tilbake til body.
-    const [månedSomSkalFåFokus, setMånedSomSkalFåFokus] = useState<string>();
+    const [månedSomSkalFåFokus, setMånedSomSkalFåFokus] = useState<{ month: string }>();
 
     const [erRedigeringAktiv, setErRedigeringAktiv] = useState(false);
     const [isRangeSelection, setIsRangeSelection] = useState(true);
@@ -210,7 +210,7 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
                     {kanLeggeTilFlereMånederPåStarten && !erRedigeringInaktiv && (
                         <Button
                             onClick={() => {
-                                setMånedSomSkalFåFokus(førsteMuligeDato);
+                                setMånedSomSkalFåFokus({ month: førsteMuligeDato });
                                 setSkalViseFørsteMuligeDatoIKalender(true);
                             }}
                             type="button"
@@ -281,7 +281,9 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
                             onClick={() => {
                                 const nyttAntall = antallMånederLagtTilPåSluttenAvKalender + 3;
                                 if (nyttAntall >= maksAntallEkstraMånederPåSlutten) {
-                                    setMånedSomSkalFåFokus(dayjs(sisteDatoIKalender).add(1, 'month').toISOString());
+                                    setMånedSomSkalFåFokus({
+                                        month: dayjs(sisteDatoIKalender).add(1, 'month').toISOString(),
+                                    });
                                 }
                                 setAntallMånederLagtTilPåSluttenAvKalender(nyttAntall);
                             }}
