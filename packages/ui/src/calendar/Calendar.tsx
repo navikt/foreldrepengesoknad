@@ -59,7 +59,7 @@ export const Calendar = ({
     const [previousMonthToMoveFocusTo, setPreviousMonthToMoveFocusTo] = useState(monthToMoveFocusTo);
     if (monthToMoveFocusTo !== previousMonthToMoveFocusTo) {
         setPreviousMonthToMoveFocusTo(monthToMoveFocusTo);
-        if (monthToMoveFocusTo) {
+        if (monthToMoveFocusTo && setSelectedPeriods) {
             const month = dayjs(monthToMoveFocusTo);
             setActiveDay({
                 date: findFirstWeekdayInMonth({ year: month.year(), month: month.month() }),

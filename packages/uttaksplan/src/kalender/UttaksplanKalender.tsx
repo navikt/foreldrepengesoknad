@@ -31,7 +31,9 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
 
     const [antallMånederLagtTilPåSluttenAvKalender, setAntallMånederLagtTilPåSluttenAvKalender] = useState(0);
     const [skalViseFørsteMuligeDatoIKalender, setSkalViseFørsteMuligeDatoIKalender] = useState(false);
-    const [sisteKlikkForNyeMåneder, setSisteKlikkForNyeMåneder] = useState<KlikkForNyeMåneder>();
+    // Knappen som ble klikket kan forsvinne når månedene er lagt til. Da flyttes fokus til
+    // første ukedag i den første nye måneden, slik at fokus ikke faller tilbake til body.
+    const [månedSomSkalFåFokus, setMånedSomSkalFåFokus] = useState<string>();
 
     const [erRedigeringAktiv, setErRedigeringAktiv] = useState(false);
     const [isRangeSelection, setIsRangeSelection] = useState(true);
@@ -92,18 +94,12 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
         kanLeggeTilFlereMånederPåStarten,
         kanLeggeTilFlereMånederPåSlutten,
         sisteValgbareDato,
+        førsteMuligeDato,
+        maksAntallEkstraMånederPåSlutten,
     } = useAntallMånederIKalenderData(
         antallMånederLagtTilPåSluttenAvKalender,
         skalViseFørsteMuligeDatoIKalender,
         barnehagestartdato,
-    );
-
-    // Knappen som ble klikket kan forsvinne når månedene er lagt til. Da flyttes fokus til
-    // første ukedag i den første nye måneden, slik at fokus ikke faller tilbake til body.
-    const månedSomSkalFåFokus = finnMånedSomSkalFåFokus(
-        sisteKlikkForNyeMåneder,
-        førsteDatoIKalender,
-        kanLeggeTilFlereMånederPåSlutten,
     );
 
     const setValgtLegend = (color: CalendarPeriodColor) => {
@@ -214,7 +210,7 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
                     {kanLeggeTilFlereMånederPåStarten && !erRedigeringInaktiv && (
                         <Button
                             onClick={() => {
-                                setSisteKlikkForNyeMåneder({ posisjon: 'START' });
+                                setMånedSomSkalFåFokus(førsteMuligeDato);
                                 setSkalViseFørsteMuligeDatoIKalender(true);
                             }}
                             type="button"
@@ -283,11 +279,11 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
                     {kanLeggeTilFlereMånederPåSlutten && !erRedigeringInaktiv && (
                         <Button
                             onClick={() => {
-                                setSisteKlikkForNyeMåneder({
-                                    posisjon: 'SLUTT',
-                                    førsteNyeMåned: dayjs(sisteDatoIKalender).add(1, 'month').toISOString(),
-                                });
-                                setAntallMånederLagtTilPåSluttenAvKalender((value) => value + 3);
+                                const nyttAntall = antallMånederLagtTilPåSluttenAvKalender + 3;
+                                if (nyttAntall >= maksAntallEkstraMånederPåSlutten) {
+                                    setMånedSomSkalFåFokus(dayjs(sisteDatoIKalender).add(1, 'month').toISOString());
+                                }
+                                setAntallMånederLagtTilPåSluttenAvKalender(nyttAntall);
                             }}
                             type="button"
                             variant="secondary"
@@ -313,22 +309,6 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
             />
         </VStack>
     );
-};
-
-type KlikkForNyeMåneder = { posisjon: 'START' } | { posisjon: 'SLUTT'; førsteNyeMåned: string };
-
-const finnMånedSomSkalFåFokus = (
-    klikk: KlikkForNyeMåneder | undefined,
-    førsteDatoIKalender: string,
-    kanLeggeTilFlereMånederPåSlutten: boolean,
-): string | undefined => {
-    if (klikk?.posisjon === 'START') {
-        return førsteDatoIKalender;
-    }
-    if (klikk?.posisjon === 'SLUTT' && !kanLeggeTilFlereMånederPåSlutten) {
-        return klikk.førsteNyeMåned;
-    }
-    return undefined;
 };
 
 const sortPeriods = (a: CalendarPeriod, b: CalendarPeriod) => dayjs(a.fom).diff(dayjs(b.fom));

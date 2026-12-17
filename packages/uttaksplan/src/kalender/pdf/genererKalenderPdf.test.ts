@@ -32,14 +32,12 @@ const lagKalenderElement = (antallMåneder: number) => {
 describe('genererKalenderPdf', () => {
     it('skal ikke fange flere biter eller lagre PDF når forsøket avbrytes under fanging', async () => {
         let fullførFanging: (canvas: HTMLCanvasElement) => void = () => undefined;
-        html2canvasMock
-            .mockResolvedValueOnce(document.createElement('canvas'))
-            .mockImplementationOnce(
-                () =>
-                    new Promise<HTMLCanvasElement>((resolve) => {
-                        fullførFanging = resolve;
-                    }),
-            );
+        html2canvasMock.mockResolvedValueOnce(document.createElement('canvas')).mockImplementationOnce(
+            () =>
+                new Promise<HTMLCanvasElement>((resolve) => {
+                    fullførFanging = resolve;
+                }),
+        );
         const kontroller = new AbortController();
 
         const resultat = genererKalenderPdf({

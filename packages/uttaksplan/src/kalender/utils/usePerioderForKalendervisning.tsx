@@ -119,16 +119,7 @@ export const usePerioderForKalendervisning = (
             return [
                 ...acc,
                 ...perioderMedBarnehageOgFamiliehendelse,
-                ...splittPeriodeITo(
-                    periode,
-                    barnehagestartdato,
-                    color,
-                    navnPåForeldre,
-                    søker,
-                    intl,
-                    isUpdated,
-                    varsel,
-                ),
+                ...splittPeriodeITo(periode, barnehagestartdato, color, navnPåForeldre, søker, intl, isUpdated, varsel),
             ];
         }
 
