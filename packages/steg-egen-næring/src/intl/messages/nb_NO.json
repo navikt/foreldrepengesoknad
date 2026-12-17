@@ -28,7 +28,7 @@
     "egenNæring.veileder": "Nav henter opplysninger om virksomheten og inntekten din fra offentlige registre. Nav tar kontakt med deg hvis vi trenger flere opplysninger.",
     "egenNæring.blittYrkesaktivSiste3År": "Har du vært yrkesaktiv i mindre enn tre år?",
     "egenNæring.blittYrkesaktivSiste3År.info.tittel": "Hva teller som yrkesaktiv?",
-    "egenNæring.blittYrkesaktivSiste3År.info.del1": "Hvis du har jobbet i næringen din eller hatt en annen fast inntekt i de tre siste hele kalenderårene, regnes du som yrkesaktiv. Annen fast inntekt kan for eksempel være lønn fra et ordinært arbeidsforhold.",
+    "egenNæring.blittYrkesaktivSiste3År.info.del1": "Hvis du har jobbet i næringen din eller hatt en annen fast inntekt i de tre siste hele kalenderårene, regnes du som yrkesaktiv. Annen fast inntekt kan for eksempel være lønn fra et ordinært arbeidsforhold. Hvis du har jobbet i næringen din i mindre enn tre år, men har hatt en annen fast inntekt i de siste tre årene, har du vært yrkesaktiv i mer enn tre år.",
     "egenNæring.yrkesaktivDato": "Når ble du yrkesaktiv?",
     "egenNæring.egenNæringHattVarigEndringDeSiste4Årene": "Har du hatt en varig endring i virksomheten eller arbeidssituasjonen din de siste 4 årene?",
     "egenNæring.egenNæringHattVarigEndringDeSiste4Årene.info.åpneLabel": "Hva er varig endring?",

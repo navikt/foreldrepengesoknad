@@ -28,7 +28,7 @@
     "egenNæring.veileder": "Nav retrieves information about your business and income from public registers. Nav will contact you if we need additional information.",
     "egenNæring.blittYrkesaktivSiste3År": "Have you been professionally active for less than three years?",
     "egenNæring.blittYrkesaktivSiste3År.info.tittel": "What counts as professionally active?",
-    "egenNæring.blittYrkesaktivSiste3År.info.del1": "You are considered professionally active if you worked in your business or had another regular income during the last three full calendar years. Another regular income could be a salary from regular employment.",
+    "egenNæring.blittYrkesaktivSiste3År.info.del1": "You are considered professionally active if you worked in your business or had another regular income during the last three full calendar years. Another regular income could be a salary from regular employment. If you have worked in your business for less than three years, but have had another regular income during the last three years, you have been professionally active for more than three years.",
     "egenNæring.yrkesaktivDato": "When did you become professionally active?",
     "egenNæring.egenNæringHattVarigEndringDeSiste4Årene": "Have you had a permanent change in your business or work situation in the last 4 years?",
     "egenNæring.egenNæringHattVarigEndringDeSiste4Årene.info.åpneLabel": "What is a permanent change?",
