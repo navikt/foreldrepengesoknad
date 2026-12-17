@@ -478,6 +478,46 @@ export const MorAvslåttPeriodeUtenTapteDager = meta.story({
     },
 });
 
+export const MorSøkerMedGradertMødrekvote = meta.story({
+    args: {
+        perioder: [
+            {
+                fom: '2024-03-14',
+                tom: '2024-04-03',
+                søker: { kontoType: 'FORELDREPENGER_FØR_FØDSEL', forelder: 'MOR', flerbarnsdager: false },
+            },
+            {
+                fom: '2024-04-04',
+                tom: '2024-04-18',
+                søker: { kontoType: 'MØDREKVOTE', forelder: 'MOR', flerbarnsdager: false },
+            },
+            {
+                fom: '2024-04-19',
+                tom: '2024-05-02',
+                søker: {
+                    kontoType: 'MØDREKVOTE',
+                    forelder: 'MOR',
+                    gradering: { arbeidstidprosent: 40 },
+                    flerbarnsdager: false,
+                },
+            },
+        ] satisfies UttakPeriodeDto[],
+        barn: {
+            type: BarnType.FØDT,
+            fødselsdatoer: ['2024-04-04'],
+            antallBarn: 1,
+        },
+        foreldreInfo: {
+            rettighetType: 'BEGGE_RETT',
+            søker: 'MOR',
+            navnPåForeldre: { mor: 'Hanne', farMedmor: 'Hans' },
+            erMedmorDelAvSøknaden: false,
+        },
+        harAktivitetskravIPeriodeUtenUttak: false,
+        erEndringssøknad: false,
+    },
+});
+
 export const KortPeriodeMedHelg = meta.story({
     args: {
         perioder: [

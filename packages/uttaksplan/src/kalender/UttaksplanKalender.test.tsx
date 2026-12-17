@@ -10,6 +10,8 @@ import * as stories from './Uttaksplankalender.stories';
 
 const {
     MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering,
+    FarSøkerMedSamtidigUttakMorUtsettelseMorOgGradering,
+    MorSøkerMedGradertMødrekvote,
     MorAvslåttPeriodeUtenTapteDager,
     FarSøkerMedTapteDagerOgFerie,
     MorSøkerMedFlereUtsettelser,
@@ -1154,13 +1156,56 @@ describe('UttaksplanKalender', () => {
         );
     });
 
+    it('skal lese opp gradering for mødrekvote, men ikke for ugradert mødrekvote', () => {
+        render(<MorSøkerMedGradertMødrekvote.Component />);
+
+        const april = screen.getByTestId('year:2024;month:3');
+
+        expect(within(april).getByTestId('day:24;dayColor:BLUESTRIPED')).toHaveAccessibleName(
+            expect.stringContaining('Perioden til Hanne. Mødrekvote, kombinert med 40 % jobb fra den'),
+        );
+        expect(within(april).getByTestId('day:10;dayColor:BLUE')).toHaveAccessibleName(
+            expect.stringContaining('Perioden til Hanne. Mødrekvote fra den'),
+        );
+    });
+
+    it('skal lese opp gradering for fedrekvote', () => {
+        render(<FarSøkerMedSamtidigUttakMorUtsettelseMorOgGradering.Component />);
+
+        const juni = screen.getByTestId('year:2024;month:5');
+
+        expect(within(juni).getByTestId('day:18;dayColor:GREENSTRIPED', { exact: false })).toHaveAccessibleName(
+            expect.stringContaining('Perioden til Hans. Fedrekvote, kombinert med 50 % jobb fra den'),
+        );
+    });
+
+    it('skal lese opp gradering for fellesperiode', () => {
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component />);
+
+        const juni = screen.getByTestId('year:2024;month:5');
+
+        expect(within(juni).getByTestId('day:18;dayColor:BLUESTRIPED')).toHaveAccessibleName(
+            expect.stringContaining('Perioden til Hanne. Fellesperiode, kombinert med 50 % jobb fra den'),
+        );
+    });
+
+    it('skal lese opp at perioden til annen part er en EØS-periode', () => {
+        render(<MorSøkerOgFarHarEøsPeriode.Component />);
+
+        const juli = screen.getByTestId('year:2024;month:6');
+
+        expect(within(juli).getByTestId('day:10;dayColor:GREEN_WITH_BLACK_OUTLINE')).toHaveAccessibleName(
+            expect.stringContaining('EØS-perioden til Hans. Fedrekvote fra den'),
+        );
+    });
+
     it('skal lese opp mor som eier av EØS-perioden når far søker', () => {
         render(<FarSøkerOgMorHarEøsPeriode.Component />);
 
         const april = screen.getByTestId('year:2024;month:3');
         const eøsDag = within(april).getByTestId('day:10', { exact: false });
 
-        expect(eøsDag).toHaveAccessibleName(expect.stringContaining('Perioden til Hanne.'));
+        expect(eøsDag).toHaveAccessibleName(expect.stringContaining('EØS-perioden til Hanne.'));
         expect(eøsDag).not.toHaveAccessibleName(expect.stringContaining('Hans'));
     });
 

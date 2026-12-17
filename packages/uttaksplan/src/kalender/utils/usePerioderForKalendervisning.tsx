@@ -305,36 +305,25 @@ const getKalenderSkjermleserPeriodetekst = (
     const forelder = visning?.type === 'EØS' ? getAnnenPartsRolle(søker) : visning?.uttak.forelder;
     const navn = getNavnForRolle(forelder ?? 'MOR', navnPåForeldre);
 
-    const periodenTilhører = intl.formatMessage({ id: 'kalender.srText.PeriodenTil' }, { navn });
+    const medEier = (periodetype: string) =>
+        visning?.type === 'EØS'
+            ? intl.formatMessage({ id: 'kalender.srText.EøsPeriodenTil' }, { navn, periodetype })
+            : intl.formatMessage({ id: 'kalender.srText.PeriodenTil' }, { navn, periodetype });
 
     if (erAvslåttPeriode(periode)) {
         const avslåttUttak = visning?.type === 'UTTAK' ? visning.uttak : undefined;
         if (avslåttUttak?.resultat?.årsak === 'AVSLAG_FRATREKK_PLEIEPENGER') {
-            return periodenTilhører + intl.formatMessage({ id: 'kalender.avslagFratrekkPleiepenger' });
+            return medEier(intl.formatMessage({ id: 'kalender.avslagFratrekkPleiepenger' }));
         }
-        return periodenTilhører + intl.formatMessage({ id: 'kalender.srText.AvslåttPeriode' });
+        return medEier(intl.formatMessage({ id: 'kalender.srText.AvslåttPeriode' }));
     }
 
     if (erPeriodeDto(periode) && erSamtidigUttakMedSøker(periode)) {
         return intl.formatMessage({ id: 'kalender.srText.SamtidigUttaksperiode' });
     }
 
-    const kontoType = visning?.uttak.kontoType;
-    if (kontoType) {
-        switch (kontoType) {
-            case 'FORELDREPENGER_FØR_FØDSEL':
-                return periodenTilhører + intl.formatMessage({ id: 'kalender.srText.ForeldrepengerFørFødsel' });
-            case 'MØDREKVOTE':
-                return periodenTilhører + intl.formatMessage({ id: 'kalender.srText.Mødrekvote' });
-            case 'FEDREKVOTE':
-                return periodenTilhører + intl.formatMessage({ id: 'kalender.srText.Fedrekvote' });
-            case 'FELLESPERIODE':
-                return periodenTilhører + intl.formatMessage({ id: 'kalender.srText.Fellesperiode' });
-            case 'FORELDREPENGER':
-                return finnSkjermleserTekstForKvoteForeldrepenger(visning, periodenTilhører, intl);
-            default:
-                return assertUnreachable('Error: ukjent kontoType i getKalenderSkjermleserPeriodetekst');
-        }
+    if (visning?.uttak.kontoType) {
+        return medEier(leggTilGradering(getKvotetekst(visning, visning.uttak.kontoType, intl), visning, intl));
     }
 
     // Ferie vises uten forelder, fordi ferie lagres på mor uansett hvem som legger den inn.
@@ -342,33 +331,39 @@ const getKalenderSkjermleserPeriodetekst = (
         return intl.formatMessage({ id: 'kalender.srText.LovbestemtFerie' });
     }
 
-    return periodenTilhører + intl.formatMessage({ id: 'kalender.srText.Utsettelse' });
+    return medEier(intl.formatMessage({ id: 'kalender.srText.Utsettelse' }));
 };
 
-const finnSkjermleserTekstForKvoteForeldrepenger = (
+const getKvotetekst = (
     visning: VisningsUttak,
-    periodenTilhører: string,
+    kontoType: NonNullable<VisningsUttak['uttak']['kontoType']>,
     intl: IntlShape,
 ): string => {
-    if (visning.type === 'EØS') {
-        return periodenTilhører + intl.formatMessage({ id: 'kalender.srText.ForeldrepengerIkkeGradert' });
+    switch (kontoType) {
+        case 'FORELDREPENGER_FØR_FØDSEL':
+            return intl.formatMessage({ id: 'kalender.srText.ForeldrepengerFørFødsel' });
+        case 'MØDREKVOTE':
+            return intl.formatMessage({ id: 'kalender.srText.Mødrekvote' });
+        case 'FEDREKVOTE':
+            return intl.formatMessage({ id: 'kalender.srText.Fedrekvote' });
+        case 'FELLESPERIODE':
+            return intl.formatMessage({ id: 'kalender.srText.Fellesperiode' });
+        case 'FORELDREPENGER':
+            return visning.type === 'UTTAK' && visning.uttak.morsAktivitet === 'IKKE_OPPGITT'
+                ? intl.formatMessage({ id: 'kalender.srText.ForeldrepengerUtenAktivitetskrav' })
+                : intl.formatMessage({ id: 'kalender.srText.Foreldrepenger' });
+        default:
+            return assertUnreachable('Error: ukjent kontoType i getKvotetekst');
     }
+};
 
-    const { uttak } = visning;
-
-    if (uttak.morsAktivitet === 'IKKE_OPPGITT') {
-        if (uttak.gradering?.arbeidstidprosent) {
-            return periodenTilhører + intl.formatMessage({ id: 'kalender.srText.AktivitetsfrieDelGradert' });
-        }
-
-        return periodenTilhører + intl.formatMessage({ id: 'kalender.srText.AktivitetsfrieIkkeGradert' });
+// Samme vilkår som stripet farge i getKalenderFargeForPeriode. Ugraderte perioder får ingen tilleggstekst.
+const leggTilGradering = (kvotetekst: string, visning: VisningsUttak, intl: IntlShape): string => {
+    const arbeidstidprosent = visning.type === 'UTTAK' ? visning.uttak.gradering?.arbeidstidprosent : undefined;
+    if (!arbeidstidprosent || arbeidstidprosent <= 0) {
+        return kvotetekst;
     }
-
-    if (uttak.gradering?.arbeidstidprosent) {
-        return periodenTilhører + intl.formatMessage({ id: 'kalender.srText.ForeldrepengerGradert' });
-    }
-
-    return periodenTilhører + intl.formatMessage({ id: 'kalender.srText.ForeldrepengerIkkeGradert' });
+    return intl.formatMessage({ id: 'kalender.srText.Gradert' }, { periodetype: kvotetekst, arbeidstidprosent });
 };
 
 const splittPeriodeITo = (
