@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ComponentProps } from 'react';
 
@@ -147,13 +147,17 @@ describe('<LeggTilAndreInntekterWizard>', () => {
         await userEvent.type(screen.getByLabelText('Perioden den gjelder fra'), '01.01.2024');
         const tilDato = screen.getByLabelText('Til');
         await userEvent.type(tilDato, '31.01.2024');
+        expect(screen.getByLabelText('Perioden den gjelder fra')).toHaveValue('01.01.2024');
+        expect(screen.getByLabelText('Til')).toHaveValue('31.01.2024');
         await userEvent.keyboard('{Enter}');
 
-        expect(onSaveAndreInntekt).toHaveBeenCalledWith({
-            type: 'ETTERLØNN_SLUTTPAKKE',
-            fom: '2024-01-01',
-            tom: '2024-01-31',
-        });
+        await waitFor(() =>
+            expect(onSaveAndreInntekt).toHaveBeenCalledWith({
+                type: 'ETTERLØNN_SLUTTPAKKE',
+                fom: '2024-01-01',
+                tom: '2024-01-31',
+            }),
+        );
         expect(screen.getByRole('button', { name: 'Legg til inntekt' })).toBeInTheDocument();
     });
 

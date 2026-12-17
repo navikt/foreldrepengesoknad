@@ -51,6 +51,7 @@ describe('KalenderPdf', () => {
 
         expect(genererKalenderPdfMock.mock.calls[0]?.[0].signal?.aborted).toBe(true);
 
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
         await userEvent.click(screen.getByRole('button', { name: 'Last ned kalender som PDF' }));
         const lastNedKnapp = await screen.findByRole('button', { name: 'Last ned' });
         await userEvent.click(lastNedKnapp);

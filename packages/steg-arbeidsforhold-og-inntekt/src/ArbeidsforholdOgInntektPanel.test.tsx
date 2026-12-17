@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import type { NæringDto } from '@navikt/fp-types';
@@ -105,7 +105,7 @@ describe('<ArbeidsforholdOgInntektPanel>', () => {
         await userEvent.click(toggle);
 
         expect(toggle).toHaveAttribute('aria-expanded', 'true');
-        expect(screen.getByText('Hva er selvstendig næring?')).toBeVisible();
+        await waitFor(() => expect(screen.getByText('Hva er selvstendig næring?')).toBeVisible());
         expect(screen.getByText('Hva er frilans?')).toBeVisible();
         expect(screen.getByText('Hva er et ordinært arbeidsforhold?')).toBeVisible();
         expect(screen.getByText('Er du fisker eller mannskap på båt?')).toBeVisible();
