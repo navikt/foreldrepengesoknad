@@ -1,19 +1,17 @@
-import { getAnalyticsInstance } from '@navikt/nav-dekoratoren-moduler';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import dayjs from 'dayjs';
 
 import { DDMMYYYY_DATE_FORMAT } from '@navikt/fp-constants';
+import { loggUmamiEvent } from '@navikt/fp-observability';
 import { decompressFromUrl } from '@navikt/fp-utils';
 
 import { endreFordelingMedSlider } from '../vitest/testHelpers';
 import * as stories from './Planlegger.stories';
 
-const loggÅpning = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
-
-vi.mock('@navikt/nav-dekoratoren-moduler', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('@navikt/nav-dekoratoren-moduler')>()),
-    getAnalyticsInstance: vi.fn(() => ({ custom: loggÅpning })),
+vi.mock('@navikt/fp-observability', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@navikt/fp-observability')>()),
+    loggUmamiEvent: vi.fn(),
 }));
 
 const {
@@ -27,51 +25,48 @@ const {
 
 describe('<Planlegger>', () => {
     beforeEach(() => {
-        vi.stubEnv('MODE', 'production');
-        loggÅpning.mockClear();
-        vi.mocked(getAnalyticsInstance).mockClear();
-    });
-
-    afterEach(() => {
-        vi.unstubAllEnvs();
+        vi.mocked(loggUmamiEvent).mockClear();
     });
 
     it('skal måle åpning med en gyldig plan fra lenke uten å sende planinnhold', async () => {
         await MedGammelLenkeMedNavn.run();
 
         await waitFor(() =>
-            expect(loggÅpning).toHaveBeenCalledWith('planlegger åpnet', { fraLenke: true, seksjon: 'ytelse' }),
+            expect(loggUmamiEvent).toHaveBeenCalledWith({
+                origin: 'planlegger',
+                eventName: 'planlegger åpnet',
+                eventData: { fraLenke: true },
+            }),
         );
-        expect(getAnalyticsInstance).toHaveBeenCalledWith('planlegger');
-        expect(loggÅpning).toHaveBeenCalledTimes(1);
+        expect(loggUmamiEvent).toHaveBeenCalledTimes(1);
     });
 
     it('skal måle åpning uten plan, men ikke telle intern navigasjon som ny åpning', async () => {
         await MedLenkeUtenData.run();
 
         await waitFor(() =>
-            expect(loggÅpning).toHaveBeenCalledWith('planlegger åpnet', { fraLenke: false, seksjon: 'ytelse' }),
+            expect(loggUmamiEvent).toHaveBeenCalledWith({
+                origin: 'planlegger',
+                eventName: 'planlegger åpnet',
+                eventData: { fraLenke: false },
+            }),
         );
         await userEvent.click(screen.getByText('Start'));
         await waitFor(() => expect(screen.getAllByText('Hvem planlegger?')).toHaveLength(2));
-        expect(loggÅpning).toHaveBeenCalledTimes(1);
+        expect(loggUmamiEvent).toHaveBeenCalledTimes(1);
     });
 
     it('skal ikke regne en ugyldig lenke som en gjenopprettet plan', async () => {
         await MedUgyldigLenke.run();
 
         await waitFor(() =>
-            expect(loggÅpning).toHaveBeenCalledWith('planlegger åpnet', { fraLenke: false, seksjon: 'ytelse' }),
+            expect(loggUmamiEvent).toHaveBeenCalledWith({
+                origin: 'planlegger',
+                eventName: 'planlegger åpnet',
+                eventData: { fraLenke: false },
+            }),
         );
-        expect(loggÅpning).toHaveBeenCalledTimes(1);
-    });
-
-    it('skal ikke sende besøksdata i mock-modus', async () => {
-        vi.stubEnv('MODE', 'mock');
-        await MedGammelLenkeMedNavn.run();
-
-        expect(await screen.findByLabelText('Hva heter mor? (valgfritt)')).toHaveValue('Helga');
-        expect(getAnalyticsInstance).not.toHaveBeenCalled();
+        expect(loggUmamiEvent).toHaveBeenCalledTimes(1);
     });
 
     it('skal vise navn fra gammel lenke, men fjerne dem fra lenken', async () => {

@@ -1,4 +1,3 @@
-import { getAnalyticsInstance } from '@navikt/nav-dekoratoren-moduler';
 import { useQuery } from '@tanstack/react-query';
 import { ContextDataType, PlanleggerDataContext, useContextGetData } from 'appData/PlanleggerDataContext';
 import { API_URLS } from 'appData/queries';
@@ -13,6 +12,7 @@ import { HvemHarRett, harMorRett, utledHvemSomHarRett } from 'utils/hvemHarRettU
 import { harNavnIPlanleggerdata, lagPlanleggerdataTilUrl, lesPlanleggerdataFraUrl } from 'utils/planleggerdataUtils';
 
 import { DEFAULT_SATSER } from '@navikt/fp-constants';
+import { loggUmamiEvent } from '@navikt/fp-observability';
 import { KontoBeregningResultatDto, OmBarnetPlanlegger } from '@navikt/fp-types';
 import { SidetittelProvider, SimpleErrorPage } from '@navikt/fp-ui';
 
@@ -137,11 +137,11 @@ const PlanleggerDataInitContent = () => {
     const [fraLenke] = useState(() => data !== undefined && Object.keys(data).length > 0);
 
     useEffect(() => {
-        if (import.meta.env.MODE === 'production') {
-            void getAnalyticsInstance('planlegger')
-                .custom('planlegger åpnet', { fraLenke, seksjon: 'ytelse' })
-                .catch(() => {});
-        }
+        loggUmamiEvent({
+            origin: 'planlegger',
+            eventName: 'planlegger åpnet',
+            eventData: { fraLenke },
+        });
     }, [fraLenke]);
 
     const navigate = useNavigate();
