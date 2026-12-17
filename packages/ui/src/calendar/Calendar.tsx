@@ -21,6 +21,7 @@ interface Props {
     lastSelectableDate?: string;
     setSelectedPeriods?: (value: React.SetStateAction<CalendarPeriod[]>) => void;
     gridAriaDescribedby?: string;
+    monthToFocusHeading?: string;
 }
 
 export const Calendar = ({
@@ -33,6 +34,7 @@ export const Calendar = ({
     lastSelectableDate,
     setSelectedPeriods,
     gridAriaDescribedby,
+    monthToFocusHeading,
 }: Props) => {
     const [activeDay, setActiveDay] = useState<{ date: dayjs.Dayjs; moveFocus: boolean } | undefined>();
     const [hoverDate, setHoverDate] = useState<string | undefined>();
@@ -53,6 +55,10 @@ export const Calendar = ({
         [firstDateInCalendar, lastDateInCalendar],
     );
     const periodsByMonth = useMemo(() => groupPeriodsByMonth(allMonths, periods), [allMonths, periods]);
+
+    const monthKeyToFocusHeading = monthToFocusHeading
+        ? getMonthKey(dayjs(monthToFocusHeading).year(), dayjs(monthToFocusHeading).month())
+        : undefined;
 
     const validActiveDay = activeDay && isDateInMonths(activeDay.date, allMonths) ? activeDay : undefined;
     const activeDate = validActiveDay?.date ?? findFirstWeekdayInMonth(allMonths[0]!);
@@ -102,6 +108,7 @@ export const Calendar = ({
                         moveFocusToActiveDate={isActiveMonth && !!validActiveDay?.moveFocus}
                         onDayFocus={onDayFocus}
                         onKeyboardNavigation={onKeyboardNavigation}
+                        focusHeading={monthKeyToFocusHeading === getMonthKey(year, month)}
                     />
                 );
             })}

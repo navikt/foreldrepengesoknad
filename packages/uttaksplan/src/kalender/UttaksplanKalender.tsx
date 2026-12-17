@@ -31,6 +31,7 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
 
     const [antallMånederLagtTilPåSluttenAvKalender, setAntallMånederLagtTilPåSluttenAvKalender] = useState(0);
     const [skalViseFørsteMuligeDatoIKalender, setSkalViseFørsteMuligeDatoIKalender] = useState(false);
+    const [sisteKlikkForNyeMåneder, setSisteKlikkForNyeMåneder] = useState<KlikkForNyeMåneder>();
 
     const [erRedigeringAktiv, setErRedigeringAktiv] = useState(false);
     const [isRangeSelection, setIsRangeSelection] = useState(true);
@@ -97,23 +98,13 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
         barnehagestartdato,
     );
 
-    const fokusEtterNyeMånederRef = useRef<FokusEtterNyeMåneder | undefined>(undefined);
-
     // Knappen som ble klikket kan forsvinne når månedene er lagt til. Da flyttes fokus til
     // overskriften for den første nye måneden, slik at fokus ikke faller tilbake til body.
-    useEffect(() => {
-        const fokus = fokusEtterNyeMånederRef.current;
-        if (!fokus) {
-            return;
-        }
-        fokusEtterNyeMånederRef.current = undefined;
-
-        if (fokus.posisjon === 'START') {
-            fokuserMånedsoverskrift(dayjs(førsteDatoIKalender));
-        } else if (!kanLeggeTilFlereMånederPåSlutten) {
-            fokuserMånedsoverskrift(fokus.førsteNyeMåned);
-        }
-    }, [førsteDatoIKalender, sisteDatoIKalender, kanLeggeTilFlereMånederPåSlutten]);
+    const månedMedFokusPåOverskrift = finnMånedMedFokusPåOverskrift(
+        sisteKlikkForNyeMåneder,
+        førsteDatoIKalender,
+        kanLeggeTilFlereMånederPåSlutten,
+    );
 
     const setValgtLegend = (color: CalendarPeriodColor) => {
         const perioderMedFarge = perioderForKalendervisning.filter((p) => p.color === color);
@@ -223,7 +214,7 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
                     {kanLeggeTilFlereMånederPåStarten && !erRedigeringInaktiv && (
                         <Button
                             onClick={() => {
-                                fokusEtterNyeMånederRef.current = { posisjon: 'START' };
+                                setSisteKlikkForNyeMåneder({ posisjon: 'START' });
                                 setSkalViseFørsteMuligeDatoIKalender(true);
                             }}
                             type="button"
@@ -257,6 +248,7 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
                             firstDateInCalendar={førsteDatoIKalender}
                             lastDateInCalendar={sisteDatoIKalender}
                             lastSelectableDate={sisteValgbareDato}
+                            monthToFocusHeading={månedMedFokusPåOverskrift}
                         />
                     </section>
                     {!readOnly && !erRedigeringInaktiv && uttaksplanRedigering && scrollToKvoteOppsummering && (
@@ -291,10 +283,10 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
                     {kanLeggeTilFlereMånederPåSlutten && !erRedigeringInaktiv && (
                         <Button
                             onClick={() => {
-                                fokusEtterNyeMånederRef.current = {
+                                setSisteKlikkForNyeMåneder({
                                     posisjon: 'SLUTT',
-                                    førsteNyeMåned: dayjs(sisteDatoIKalender).add(1, 'month'),
-                                };
+                                    førsteNyeMåned: dayjs(sisteDatoIKalender).add(1, 'month').toISOString(),
+                                });
                                 setAntallMånederLagtTilPåSluttenAvKalender((value) => value + 3);
                             }}
                             type="button"
@@ -323,12 +315,20 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
     );
 };
 
-type FokusEtterNyeMåneder = { posisjon: 'START' } | { posisjon: 'SLUTT'; førsteNyeMåned: dayjs.Dayjs };
+type KlikkForNyeMåneder = { posisjon: 'START' } | { posisjon: 'SLUTT'; førsteNyeMåned: string };
 
-const fokuserMånedsoverskrift = (måned: dayjs.Dayjs) => {
-    document
-        .querySelector<HTMLElement>(`[data-month-key="${måned.year()}-${måned.month()}"] :is(h1, h2, h3, h4, h5, h6)`)
-        ?.focus();
+const finnMånedMedFokusPåOverskrift = (
+    klikk: KlikkForNyeMåneder | undefined,
+    førsteDatoIKalender: string,
+    kanLeggeTilFlereMånederPåSlutten: boolean,
+): string | undefined => {
+    if (klikk?.posisjon === 'START') {
+        return førsteDatoIKalender;
+    }
+    if (klikk?.posisjon === 'SLUTT' && !kanLeggeTilFlereMånederPåSlutten) {
+        return klikk.førsteNyeMåned;
+    }
+    return undefined;
 };
 
 const sortPeriods = (a: CalendarPeriod, b: CalendarPeriod) => dayjs(a.fom).diff(dayjs(b.fom));
