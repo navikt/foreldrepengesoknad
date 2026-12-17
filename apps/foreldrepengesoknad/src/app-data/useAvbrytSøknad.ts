@@ -1,6 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { API_URLS } from 'api/queries';
-import ky from 'ky';
+import { fpApi } from 'api/fpApi';
 import { useCallback } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -17,7 +16,7 @@ export const useAvbrytSøknad = (
     const reset = useContextReset();
 
     const { mutate: slettMellomlagring } = useMutation({
-        mutationFn: () => ky.delete(API_URLS.mellomlagring),
+        mutationFn: () => fpApi.delete('mellomlagring'),
     });
 
     const avbrytSøknadHandler = useCallback(() => {

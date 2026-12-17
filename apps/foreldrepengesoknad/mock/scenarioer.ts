@@ -1,6 +1,6 @@
 import { mockHttp } from 'api/mockHttp';
 import { FpMellomlagretData } from 'appData/useMellomlagreSøknad';
-import { HttpResponse, RequestHandler } from 'msw';
+import { HttpResponse, RequestHandler, http } from 'msw';
 import { mellomlagretSøknad } from 'storybookData/mellomlagretSøknad';
 import { saker } from 'storybookData/saker';
 import { søkerinfo, søkerinfoKvinne } from 'storybookData/søkerinfo';
@@ -10,7 +10,7 @@ import { FellesUttaksplanDto, FpPersonopplysningerDto_fpoversikt, Saker_fpoversi
 import { type MockScenario, fpgrunndataHandlers, mellomlagringHandlers } from '@navikt/fp-utils-test/mock';
 import { notEmpty } from '@navikt/fp-validation';
 
-import { API_URLS, urlPrefiks } from '../src/api/queries.ts';
+import { API_URLS, urlPrefiks } from '../src/api/fpApi.ts';
 
 export const lagHandlers = ({
     søkerinfo: personopplysninger,
@@ -40,8 +40,9 @@ export const lagHandlers = ({
     mockHttp.post('sendSøknad', () => new HttpResponse(null, { status: 200 })),
     mockHttp.post('endreSøknad', () => new HttpResponse(null, { status: 200 })),
     mockHttp.post('sendVedlegg', () => HttpResponse.json(crypto.randomUUID(), { status: 201 })),
-    mockHttp.delete('hentVedlegg', () => new HttpResponse(null, { status: 204 })),
-    mockHttp.get('hentVedlegg', () => HttpResponse.arrayBuffer(new ArrayBuffer(0))),
+    // Vedleggs-URL-en er parametrisert og står derfor utenfor FpApi.
+    http.delete(API_URLS.hentVedlegg(':uuid'), () => new HttpResponse(null, { status: 204 })),
+    http.get(API_URLS.hentVedlegg(':uuid'), () => HttpResponse.arrayBuffer(new ArrayBuffer(0))),
 ];
 
 const ingenSaker: Saker_fpoversikt = {
