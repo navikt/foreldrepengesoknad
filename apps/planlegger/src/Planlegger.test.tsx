@@ -1,3 +1,4 @@
+import { getAnalyticsInstance } from '@navikt/nav-dekoratoren-moduler';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import dayjs from 'dayjs';
@@ -7,6 +8,13 @@ import { decompressFromUrl } from '@navikt/fp-utils';
 
 import { endreFordelingMedSlider } from '../vitest/testHelpers';
 import * as stories from './Planlegger.stories';
+
+const loggÅpning = vi.hoisted(() => vi.fn().mockResolvedValue(undefined));
+
+vi.mock('@navikt/nav-dekoratoren-moduler', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@navikt/nav-dekoratoren-moduler')>()),
+    getAnalyticsInstance: vi.fn(() => ({ custom: loggÅpning })),
+}));
 
 const {
     DefaultMockaStønadskvoterOgSatser,
@@ -18,6 +26,54 @@ const {
 } = stories;
 
 describe('<Planlegger>', () => {
+    beforeEach(() => {
+        vi.stubEnv('MODE', 'production');
+        loggÅpning.mockClear();
+        vi.mocked(getAnalyticsInstance).mockClear();
+    });
+
+    afterEach(() => {
+        vi.unstubAllEnvs();
+    });
+
+    it('skal måle åpning med en gyldig plan fra lenke uten å sende planinnhold', async () => {
+        await MedGammelLenkeMedNavn.run();
+
+        await waitFor(() =>
+            expect(loggÅpning).toHaveBeenCalledWith('planlegger åpnet', { fraLenke: true, seksjon: 'ytelse' }),
+        );
+        expect(getAnalyticsInstance).toHaveBeenCalledWith('planlegger');
+        expect(loggÅpning).toHaveBeenCalledTimes(1);
+    });
+
+    it('skal måle åpning uten plan, men ikke telle intern navigasjon som ny åpning', async () => {
+        await MedLenkeUtenData.run();
+
+        await waitFor(() =>
+            expect(loggÅpning).toHaveBeenCalledWith('planlegger åpnet', { fraLenke: false, seksjon: 'ytelse' }),
+        );
+        await userEvent.click(screen.getByText('Start'));
+        await waitFor(() => expect(screen.getAllByText('Hvem planlegger?')).toHaveLength(2));
+        expect(loggÅpning).toHaveBeenCalledTimes(1);
+    });
+
+    it('skal ikke regne en ugyldig lenke som en gjenopprettet plan', async () => {
+        await MedUgyldigLenke.run();
+
+        await waitFor(() =>
+            expect(loggÅpning).toHaveBeenCalledWith('planlegger åpnet', { fraLenke: false, seksjon: 'ytelse' }),
+        );
+        expect(loggÅpning).toHaveBeenCalledTimes(1);
+    });
+
+    it('skal ikke sende besøksdata i mock-modus', async () => {
+        vi.stubEnv('MODE', 'mock');
+        await MedGammelLenkeMedNavn.run();
+
+        expect(await screen.findByLabelText('Hva heter mor? (valgfritt)')).toHaveValue('Helga');
+        expect(getAnalyticsInstance).not.toHaveBeenCalled();
+    });
+
     it('skal vise navn fra gammel lenke, men fjerne dem fra lenken', async () => {
         await MedGammelLenkeMedNavn.run();
 

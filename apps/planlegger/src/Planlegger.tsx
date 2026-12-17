@@ -1,8 +1,9 @@
+import { getAnalyticsInstance } from '@navikt/nav-dekoratoren-moduler';
 import { useQuery } from '@tanstack/react-query';
 import { ContextDataType, PlanleggerDataContext, useContextGetData } from 'appData/PlanleggerDataContext';
 import { API_URLS } from 'appData/queries';
 import ky from 'ky';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { Arbeidssituasjon, Arbeidsstatus } from 'types/Arbeidssituasjon';
@@ -133,6 +134,15 @@ const PlanleggerDataInitContent = () => {
 
     const dataParam = new URLSearchParams(locations.search).get('data');
     const { data, lenkeErUgyldig } = useMemo(() => lesPlanleggerdataFraUrl(dataParam), [dataParam]);
+    const [fraLenke] = useState(() => data !== undefined && Object.keys(data).length > 0);
+
+    useEffect(() => {
+        if (import.meta.env.MODE === 'production') {
+            void getAnalyticsInstance('planlegger')
+                .custom('planlegger åpnet', { fraLenke, seksjon: 'ytelse' })
+                .catch(() => {});
+        }
+    }, [fraLenke]);
 
     const navigate = useNavigate();
     useEffect(() => {
