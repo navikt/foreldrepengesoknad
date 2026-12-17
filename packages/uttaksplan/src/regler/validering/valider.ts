@@ -7,44 +7,38 @@ import { lagFlerbarnsdagerFørFødselOmråde } from './flerbarnsdagerFørFødsel
 import { lagSamtidigUttakOmråde } from './samtidigUttak';
 import { ValideringInput, Valideringsområde, førsteBrutteValideringsregel } from './types';
 
+/**
+ * Områdene i den rekkefølgen `valider` kjører dem. Storybook-katalogen viser
+ * samme liste, så et område som kjøres er alltid dokumentert.
+ */
 export const lagValideringsområder = (intl: IntlShape) =>
     [
-        lagFlerbarnsdagerFørFødselOmråde(intl),
-        lagArbeidOgUttakFørsteSeksUkerOmråde(intl),
-        lagSamtidigUttakOmråde(intl),
-        lagFarMedmorRundtFødselOmråde(intl),
-        lagFarMedmorMaksToUkerRundtFødselOmråde(intl),
+        medValidering(lagFlerbarnsdagerFørFødselOmråde(intl)),
+        medValidering(lagArbeidOgUttakFørsteSeksUkerOmråde(intl)),
+        medValidering(lagSamtidigUttakOmråde(intl)),
+        medValidering(lagFarMedmorRundtFødselOmråde(intl)),
+        medValidering(lagFarMedmorMaksToUkerRundtFødselOmråde(intl)),
     ] as const;
 
-const validerOmråde = <TCtx>(område: Valideringsområde<TCtx>, input: ValideringInput): string | null => {
-    const kontekst = område.byggKontekst(input);
-    if (kontekst === null) {
-        return null;
-    }
+const medValidering = <TCtx>(område: Valideringsområde<TCtx>) => ({
+    ...område,
+    valider: (input: ValideringInput): string | null => {
+        const kontekst = område.byggKontekst(input);
+        if (kontekst === null) {
+            return null;
+        }
 
-    return førsteBrutteValideringsregel(område.regler, kontekst)?.feilmelding ?? null;
-};
+        return førsteBrutteValideringsregel(område.regler, kontekst)?.feilmelding ?? null;
+    },
+});
 
 /**
  * Kjører hele regelkatalogen mot en gitt input og returnerer første feilmelding,
  * eller `null` om alt er gyldig.
  */
 export const valider = (input: ValideringInput, intl: IntlShape): string | null => {
-    const [
-        flerbarnsdagerFørFødselOmråde,
-        arbeidOgUttakFørsteSeksUkerOmråde,
-        samtidigUttakOmråde,
-        farMedmorRundtFødselOmråde,
-        farMedmorMaksToUkerRundtFødselOmråde,
-    ] = lagValideringsområder(intl);
-
-    for (const feilmelding of [
-        validerOmråde(flerbarnsdagerFørFødselOmråde, input),
-        validerOmråde(arbeidOgUttakFørsteSeksUkerOmråde, input),
-        validerOmråde(samtidigUttakOmråde, input),
-        validerOmråde(farMedmorRundtFødselOmråde, input),
-        validerOmråde(farMedmorMaksToUkerRundtFødselOmråde, input),
-    ]) {
+    for (const område of lagValideringsområder(intl)) {
+        const feilmelding = område.valider(input);
         if (feilmelding !== null) {
             return feilmelding;
         }
