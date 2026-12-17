@@ -210,7 +210,7 @@ describe('<Arbeid som selvstendig næringsdrivende>', () => {
             screen.getAllByText('Du må oppgi personinntekten fra næringen de siste 12 månedene.')[0],
         ).toBeInTheDocument();
         expect(
-            screen.getAllByText('Du må oppgi om du har begynt å jobbe i løpet av de 3 siste ferdigliknede årene.')[0],
+            screen.getAllByText('Du må svare på om du har vært yrkesaktiv i mindre enn tre år.')[0],
         ).toBeInTheDocument();
     });
 
