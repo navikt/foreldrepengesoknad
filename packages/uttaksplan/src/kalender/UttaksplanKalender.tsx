@@ -99,8 +99,8 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
     );
 
     // Knappen som ble klikket kan forsvinne når månedene er lagt til. Da flyttes fokus til
-    // overskriften for den første nye måneden, slik at fokus ikke faller tilbake til body.
-    const månedMedFokusPåOverskrift = finnMånedMedFokusPåOverskrift(
+    // første ukedag i den første nye måneden, slik at fokus ikke faller tilbake til body.
+    const månedSomSkalFåFokus = finnMånedSomSkalFåFokus(
         sisteKlikkForNyeMåneder,
         førsteDatoIKalender,
         kanLeggeTilFlereMånederPåSlutten,
@@ -248,7 +248,7 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
                             firstDateInCalendar={førsteDatoIKalender}
                             lastDateInCalendar={sisteDatoIKalender}
                             lastSelectableDate={sisteValgbareDato}
-                            monthToFocusHeading={månedMedFokusPåOverskrift}
+                            monthToMoveFocusTo={månedSomSkalFåFokus}
                         />
                     </section>
                     {!readOnly && !erRedigeringInaktiv && uttaksplanRedigering && scrollToKvoteOppsummering && (
@@ -317,7 +317,7 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
 
 type KlikkForNyeMåneder = { posisjon: 'START' } | { posisjon: 'SLUTT'; førsteNyeMåned: string };
 
-const finnMånedMedFokusPåOverskrift = (
+const finnMånedSomSkalFåFokus = (
     klikk: KlikkForNyeMåneder | undefined,
     førsteDatoIKalender: string,
     kanLeggeTilFlereMånederPåSlutten: boolean,

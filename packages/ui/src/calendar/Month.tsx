@@ -1,6 +1,6 @@
 import dayjs, { Dayjs } from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
-import React, { useEffect, useId, useMemo, useRef } from 'react';
+import React, { useId, useMemo } from 'react';
 import { useIntl } from 'react-intl';
 
 import { Box, Heading, VStack } from '@navikt/ds-react';
@@ -30,7 +30,6 @@ interface Props {
     onDateHover?: (date: string | undefined) => void;
     onDayFocus: (date: Dayjs) => void;
     onKeyboardNavigation: (date: Dayjs) => void;
-    focusHeading?: boolean;
 }
 
 export const Month = React.memo(
@@ -49,19 +48,11 @@ export const Month = React.memo(
         onDateHover,
         onDayFocus,
         onKeyboardNavigation,
-        focusHeading = false,
     }: Props) => {
         logOnLocalhost(`Rendering Month: ${month}-${year}`);
         const intl = useIntl();
         const headingId = useId();
         const isEditable = !!dateClickCallback;
-        const headingRef = useRef<HTMLHeadingElement>(null);
-
-        useEffect(() => {
-            if (focusHeading) {
-                headingRef.current?.focus();
-            }
-        }, [focusHeading]);
 
         const { periodMap, selectedPeriodMap } = useMemo(() => buildPeriodMaps(periods), [periods]);
 
@@ -113,14 +104,7 @@ export const Month = React.memo(
                 data-month-key={`${year}-${month}`}
             >
                 <VStack gap="space-12">
-                    <Heading
-                        ref={headingRef}
-                        id={headingId}
-                        size="small"
-                        level="4"
-                        align="center"
-                        tabIndex={isEditable ? -1 : undefined}
-                    >
+                    <Heading id={headingId} size="small" level="4" align="center">
                         {`${capitalizeFirstLetter(firstDayOfMonth.format('MMMM'))} ${year}`}
                     </Heading>
 

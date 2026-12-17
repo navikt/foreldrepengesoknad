@@ -21,7 +21,7 @@ interface Props {
     lastSelectableDate?: string;
     setSelectedPeriods?: (value: React.SetStateAction<CalendarPeriod[]>) => void;
     gridAriaDescribedby?: string;
-    monthToFocusHeading?: string;
+    monthToMoveFocusTo?: string;
 }
 
 export const Calendar = ({
@@ -34,7 +34,7 @@ export const Calendar = ({
     lastSelectableDate,
     setSelectedPeriods,
     gridAriaDescribedby,
-    monthToFocusHeading,
+    monthToMoveFocusTo,
 }: Props) => {
     const [activeDay, setActiveDay] = useState<{ date: dayjs.Dayjs; moveFocus: boolean } | undefined>();
     const [hoverDate, setHoverDate] = useState<string | undefined>();
@@ -56,9 +56,17 @@ export const Calendar = ({
     );
     const periodsByMonth = useMemo(() => groupPeriodsByMonth(allMonths, periods), [allMonths, periods]);
 
-    const monthKeyToFocusHeading = monthToFocusHeading
-        ? getMonthKey(dayjs(monthToFocusHeading).year(), dayjs(monthToFocusHeading).month())
-        : undefined;
+    const [previousMonthToMoveFocusTo, setPreviousMonthToMoveFocusTo] = useState(monthToMoveFocusTo);
+    if (monthToMoveFocusTo !== previousMonthToMoveFocusTo) {
+        setPreviousMonthToMoveFocusTo(monthToMoveFocusTo);
+        if (monthToMoveFocusTo) {
+            const month = dayjs(monthToMoveFocusTo);
+            setActiveDay({
+                date: findFirstWeekdayInMonth({ year: month.year(), month: month.month() }),
+                moveFocus: true,
+            });
+        }
+    }
 
     const validActiveDay = activeDay && isDateInMonths(activeDay.date, allMonths) ? activeDay : undefined;
     const activeDate = validActiveDay?.date ?? findFirstWeekdayInMonth(allMonths[0]!);
@@ -108,7 +116,6 @@ export const Calendar = ({
                         moveFocusToActiveDate={isActiveMonth && !!validActiveDay?.moveFocus}
                         onDayFocus={onDayFocus}
                         onKeyboardNavigation={onKeyboardNavigation}
-                        focusHeading={monthKeyToFocusHeading === getMonthKey(year, month)}
                     />
                 );
             })}

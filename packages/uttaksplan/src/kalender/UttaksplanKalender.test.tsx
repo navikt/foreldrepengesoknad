@@ -539,7 +539,7 @@ describe('UttaksplanKalender', () => {
 
         expect(screen.queryByRole('button', { name: 'Vis tidligere måneder' })).not.toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Vis senere måneder' })).toBeInTheDocument();
-        expect(screen.getByRole('heading', { name: 'Januar 2024' })).toHaveFocus();
+        expect(screen.getByRole('button', { name: 'mandag 1. januar 2024, Uke 1' })).toHaveFocus();
     });
 
     it('skal ikke kunne legge til flere måneder på starten når en allerede viser maks antall måneder', async () => {
@@ -637,7 +637,7 @@ describe('UttaksplanKalender', () => {
 
         expect(screen.getByText('Du viser maks antall måneder (3 år)')).toBeInTheDocument();
         expect(screen.queryByRole('button', { name: 'Vis senere måneder' })).not.toBeInTheDocument();
-        expect(screen.getByRole('heading', { name: 'April 2027' })).toHaveFocus();
+        expect(screen.getByRole('button', { name: 'torsdag 1. april 2027, Uke 13' })).toHaveFocus();
     });
 
     it('skal vise perioder med aktivitetsfri kvote', async () => {
