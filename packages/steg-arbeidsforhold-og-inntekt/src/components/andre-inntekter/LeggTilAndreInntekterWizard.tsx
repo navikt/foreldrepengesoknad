@@ -538,18 +538,16 @@ const AnnenInntektForm = ({
     onSubmitEgenNæring,
 }: AnnenInntektFormProps) => {
     const intl = useIntl();
-    const [valgtInntektstype, setValgtInntektstype] = useState<AnnenInntektValg>();
     const [step, setStep] = useState<AnnenInntektStep>('VELG_INNTEKTSTYPE');
+    const inntektstypeForm = useForm<{ inntektstype: AnnenInntektValg | '' }>({
+        defaultValues: { inntektstype: '' },
+    });
+    const valgtInntektstype = inntektstypeForm.watch('inntektstype');
     const formMethods = useForm<AndreInntekterFormValues>({
         defaultValues: { andreInntektskilder: [{ type: undefined }] },
         shouldUnregister: true,
     });
     const inntektskilde = formMethods.watch('andreInntektskilder.0') ?? { type: undefined };
-
-    const velgInntektstype = (type: AnnenInntektValg) => {
-        setValgtInntektstype(type);
-        formMethods.setValue('andreInntektskilder.0', type === 'NÆRING_I_UTLANDET' ? { type: undefined } : { type });
-    };
 
     const lagreInntektskilde = (values: AndreInntekterFormValues) => {
         const ferdigInntektskilde = values.andreInntektskilder.find(erFerdigUtfylt);
@@ -560,42 +558,51 @@ const AnnenInntektForm = ({
 
     if (step === 'VELG_INNTEKTSTYPE') {
         return (
-            <VStack gap="space-40">
-                <Heading level="2" size="small">
-                    <FormattedMessage id="LeggTilAndreInntekterWizard.tittel" />
-                </Heading>
-                <RadioGroup
-                    legend={intl.formatMessage({ id: 'LeggTilAndreInntekterWizard.annenInntektForm.legend' })}
-                    value={valgtInntektstype ?? ''}
-                    onChange={velgInntektstype}
-                >
-                    <Radio value="JOBB_I_UTLANDET">
-                        <FormattedMessage id="LeggTilAndreInntekterWizard.jobbIUtlandet.label" />
-                    </Radio>
-                    {!harNæring && (
-                        <Radio value="NÆRING_I_UTLANDET">
-                            <FormattedMessage id="LeggTilAndreInntekterWizard.næringIUtlandet.label" />
+            <RhfForm formMethods={inntektstypeForm} onSubmit={() => setStep('FYLL_UT_INNTEKT')}>
+                <VStack gap="space-40">
+                    <Heading level="2" size="small">
+                        <FormattedMessage id="LeggTilAndreInntekterWizard.tittel" />
+                    </Heading>
+                    <RhfRadioGroup
+                        name="inntektstype"
+                        control={inntektstypeForm.control}
+                        label={intl.formatMessage({ id: 'LeggTilAndreInntekterWizard.annenInntektForm.legend' })}
+                        validate={[
+                            (inntektstype) =>
+                                inntektstype
+                                    ? null
+                                    : intl.formatMessage({
+                                          id: 'LeggTilAndreInntekterWizard.annenInntektForm.påkrevd',
+                                      }),
+                        ]}
+                        onChange={(type) =>
+                            formMethods.setValue('andreInntektskilder.0', {
+                                type: type && type !== 'NÆRING_I_UTLANDET' ? type : undefined,
+                            })
+                        }
+                    >
+                        <Radio value="JOBB_I_UTLANDET">
+                            <FormattedMessage id="LeggTilAndreInntekterWizard.jobbIUtlandet.label" />
                         </Radio>
-                    )}
-                    {appOrigin !== 'svangerskapspengesoknad' && (
-                        <>
-                            <Radio value="ETTERLØNN_SLUTTPAKKE">
-                                <FormattedMessage id="LeggTilAndreInntekterWizard.etterlønn.label" />
+                        {!harNæring && (
+                            <Radio value="NÆRING_I_UTLANDET">
+                                <FormattedMessage id="LeggTilAndreInntekterWizard.næringIUtlandet.label" />
                             </Radio>
-                            <Radio value="MILITÆR_ELLER_SIVILTJENESTE">
-                                <FormattedMessage id="LeggTilAndreInntekterWizard.førstegangstjeneste.label" />
-                            </Radio>
-                        </>
-                    )}
-                </RadioGroup>
-                <WizardNavigator
-                    isLastStep={false}
-                    isNextDisabled={!valgtInntektstype}
-                    onCancel={onAbort}
-                    onBack={onBack}
-                    onNext={() => setStep('FYLL_UT_INNTEKT')}
-                />
-            </VStack>
+                        )}
+                        {appOrigin !== 'svangerskapspengesoknad' && (
+                            <>
+                                <Radio value="ETTERLØNN_SLUTTPAKKE">
+                                    <FormattedMessage id="LeggTilAndreInntekterWizard.etterlønn.label" />
+                                </Radio>
+                                <Radio value="MILITÆR_ELLER_SIVILTJENESTE">
+                                    <FormattedMessage id="LeggTilAndreInntekterWizard.førstegangstjeneste.label" />
+                                </Radio>
+                            </>
+                        )}
+                    </RhfRadioGroup>
+                    <WizardNavigator isLastStep={false} submit onCancel={onAbort} onBack={onBack} />
+                </VStack>
+            </RhfForm>
         );
     }
 

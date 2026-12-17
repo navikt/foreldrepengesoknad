@@ -144,6 +144,7 @@
     "LeggTilAndreInntekterWizard.egenBåt.label": "Fiske med egen båt",
     "LeggTilAndreInntekterWizard.egenBåt.content": "Hvis du er fisker med egen båt, er du selvstendig næringsdrivende. Spørsmålene du får i søknaden er tilpasset din situasjon og du får veiledning og informasjon underveis. Du kan bare legge inn én virksomhet. Vi henter all personinntekt fra næring når du er selvstendig næringsdrivende. Det gjør vi også fra virksomheter som ikke er registrert her.",
     "LeggTilAndreInntekterWizard.annenInntektForm.legend": "Hvilken annen type pensjonsgivende inntekt har du hatt de siste 10 månedene?",
+    "LeggTilAndreInntekterWizard.annenInntektForm.påkrevd": "Velg hvilken annen type pensjonsgivende inntekt du har hatt.",
     "LeggTilAndreInntekterWizard.jobbIUtlandet.label": "Jobb i utlandet",
     "LeggTilAndreInntekterWizard.næringIUtlandet.label": "Næring i utlandet",
     "LeggTilAndreInntekterWizard.etterlønn.label": "Etterlønn eller sluttvederlag",
