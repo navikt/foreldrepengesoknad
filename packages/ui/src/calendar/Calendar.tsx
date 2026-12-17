@@ -21,6 +21,8 @@ interface Props {
     lastSelectableDate?: string;
     setSelectedPeriods?: (value: React.SetStateAction<CalendarPeriod[]>) => void;
     gridAriaDescribedby?: string;
+    // Nytt objekt per forespørsel, slik at samme måned kan få fokus flere ganger.
+    monthToMoveFocusTo?: { month: string };
 }
 
 export const Calendar = ({
@@ -33,6 +35,7 @@ export const Calendar = ({
     lastSelectableDate,
     setSelectedPeriods,
     gridAriaDescribedby,
+    monthToMoveFocusTo,
 }: Props) => {
     const [activeDay, setActiveDay] = useState<{ date: dayjs.Dayjs; moveFocus: boolean } | undefined>();
     const [hoverDate, setHoverDate] = useState<string | undefined>();
@@ -53,6 +56,18 @@ export const Calendar = ({
         [firstDateInCalendar, lastDateInCalendar],
     );
     const periodsByMonth = useMemo(() => groupPeriodsByMonth(allMonths, periods), [allMonths, periods]);
+
+    const [previousMonthToMoveFocusTo, setPreviousMonthToMoveFocusTo] = useState(monthToMoveFocusTo);
+    if (monthToMoveFocusTo !== previousMonthToMoveFocusTo) {
+        setPreviousMonthToMoveFocusTo(monthToMoveFocusTo);
+        if (monthToMoveFocusTo && setSelectedPeriods) {
+            const month = dayjs(monthToMoveFocusTo.month);
+            const firstWeekday = findFirstWeekdayInMonth({ year: month.year(), month: month.month() });
+            if (isDateInMonths(firstWeekday, allMonths)) {
+                setActiveDay({ date: firstWeekday, moveFocus: true });
+            }
+        }
+    }
 
     const validActiveDay = activeDay && isDateInMonths(activeDay.date, allMonths) ? activeDay : undefined;
     const activeDate = validActiveDay?.date ?? findFirstWeekdayInMonth(allMonths[0]!);

@@ -283,7 +283,7 @@ describe('UttaksplanKalender', () => {
 
         await userEvent.click(within(mars).getByText('29'));
 
-        await userEvent.click(screen.getAllByText('Vis flere måneder')[0]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Vis tidligere måneder' }));
 
         await userEvent.click(within(mars).getByText('29'));
 
@@ -320,7 +320,7 @@ describe('UttaksplanKalender', () => {
 
         await userEvent.click(screen.getByText('Enkeltdager'));
 
-        await userEvent.click(screen.getAllByText('Vis flere måneder')[0]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Vis tidligere måneder' }));
 
         const januar = screen.getByTestId('year:2024;month:0');
 
@@ -525,19 +525,21 @@ describe('UttaksplanKalender', () => {
         const mars = screen.getByTestId('year:2024;month:2');
         await userEvent.click(within(mars).getByTestId('day:18;dayColor:BLUE'));
 
-        expect(screen.getAllByText('Vis flere måneder')).toHaveLength(2);
+        expect(screen.getByRole('button', { name: 'Vis tidligere måneder' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Vis senere måneder' })).toBeInTheDocument();
 
         expect(screen.getByTestId('year:2024;month:2')).toBeInTheDocument();
         expect(screen.queryByTestId('year:2024;month:1')).not.toBeInTheDocument();
         expect(screen.queryByTestId('year:2024;month:0')).not.toBeInTheDocument();
 
-        await userEvent.click(screen.getAllByText('Vis flere måneder')[0]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Vis tidligere måneder' }));
 
         expect(screen.getByTestId('year:2024;month:1')).toBeInTheDocument();
         expect(screen.getByTestId('year:2024;month:0')).toBeInTheDocument();
 
-        // Kun den på slutten vises
-        expect(screen.getByText('Vis flere måneder')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Vis tidligere måneder' })).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Vis senere måneder' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'mandag 1. januar 2024, Uke 1' })).toHaveFocus();
     });
 
     it('skal ikke kunne legge til flere måneder på starten når en allerede viser maks antall måneder', async () => {
@@ -547,8 +549,8 @@ describe('UttaksplanKalender', () => {
 
         await userEvent.click(within(juli).getByTestId('day:3;dayColor:GREEN'));
 
-        // Kun den på slutten vises
-        expect(screen.getByText('Vis flere måneder')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Vis tidligere måneder' })).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Vis senere måneder' })).toBeInTheDocument();
 
         expect(screen.getByTestId('year:2024;month:2')).toBeInTheDocument();
         expect(screen.getByTestId('year:2024;month:1')).toBeInTheDocument();
@@ -565,74 +567,77 @@ describe('UttaksplanKalender', () => {
         expect(screen.getByTestId('year:2024;month:6')).toBeInTheDocument();
         expect(screen.queryByTestId('year:2025;month:0')).not.toBeInTheDocument();
 
-        await userEvent.click(screen.getAllByText('Vis flere måneder')[1]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Vis senere måneder' }));
 
         expect(screen.getByTestId('year:2025;month:0')).toBeInTheDocument();
         expect(screen.getByTestId('year:2025;month:1')).toBeInTheDocument();
         expect(screen.getByTestId('year:2025;month:2')).toBeInTheDocument();
         expect(screen.queryByTestId('year:2025;month:3')).not.toBeInTheDocument();
 
-        await userEvent.click(screen.getAllByText('Vis flere måneder')[1]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Vis senere måneder' }));
 
         expect(screen.getByTestId('year:2025;month:3')).toBeInTheDocument();
         expect(screen.getByTestId('year:2025;month:4')).toBeInTheDocument();
         expect(screen.getByTestId('year:2025;month:5')).toBeInTheDocument();
         expect(screen.queryByTestId('year:2025;month:6')).not.toBeInTheDocument();
 
-        await userEvent.click(screen.getAllByText('Vis flere måneder')[1]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Vis senere måneder' }));
 
         expect(screen.getByTestId('year:2025;month:6')).toBeInTheDocument();
         expect(screen.getByTestId('year:2025;month:7')).toBeInTheDocument();
         expect(screen.getByTestId('year:2025;month:8')).toBeInTheDocument();
         expect(screen.queryByTestId('year:2025;month:9')).not.toBeInTheDocument();
 
-        await userEvent.click(screen.getAllByText('Vis flere måneder')[1]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Vis senere måneder' }));
 
         expect(screen.getByTestId('year:2025;month:9')).toBeInTheDocument();
         expect(screen.getByTestId('year:2025;month:10')).toBeInTheDocument();
         expect(screen.getByTestId('year:2025;month:11')).toBeInTheDocument();
         expect(screen.queryByTestId('year:2026;month:0')).not.toBeInTheDocument();
 
-        await userEvent.click(screen.getAllByText('Vis flere måneder')[1]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Vis senere måneder' }));
 
         expect(screen.getByTestId('year:2026;month:0')).toBeInTheDocument();
         expect(screen.getByTestId('year:2026;month:1')).toBeInTheDocument();
         expect(screen.getByTestId('year:2026;month:2')).toBeInTheDocument();
         expect(screen.queryByTestId('year:2026;month:3')).not.toBeInTheDocument();
 
-        await userEvent.click(screen.getAllByText('Vis flere måneder')[1]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Vis senere måneder' }));
 
         expect(screen.getByTestId('year:2026;month:3')).toBeInTheDocument();
         expect(screen.getByTestId('year:2026;month:4')).toBeInTheDocument();
         expect(screen.getByTestId('year:2026;month:5')).toBeInTheDocument();
         expect(screen.queryByTestId('year:2026;month:6')).not.toBeInTheDocument();
 
-        await userEvent.click(screen.getAllByText('Vis flere måneder')[1]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Vis senere måneder' }));
 
         expect(screen.getByTestId('year:2026;month:6')).toBeInTheDocument();
         expect(screen.getByTestId('year:2026;month:7')).toBeInTheDocument();
         expect(screen.getByTestId('year:2026;month:8')).toBeInTheDocument();
         expect(screen.queryByTestId('year:2026;month:9')).not.toBeInTheDocument();
 
-        await userEvent.click(screen.getAllByText('Vis flere måneder')[1]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Vis senere måneder' }));
 
         expect(screen.getByTestId('year:2026;month:9')).toBeInTheDocument();
         expect(screen.getByTestId('year:2026;month:10')).toBeInTheDocument();
         expect(screen.getByTestId('year:2026;month:11')).toBeInTheDocument();
         expect(screen.queryByTestId('year:2027;month:0')).not.toBeInTheDocument();
 
-        await userEvent.click(screen.getAllByText('Vis flere måneder')[1]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Vis senere måneder' }));
 
         expect(screen.getByTestId('year:2027;month:0')).toBeInTheDocument();
         expect(screen.getByTestId('year:2027;month:1')).toBeInTheDocument();
         expect(screen.getByTestId('year:2027;month:2')).toBeInTheDocument();
         expect(screen.queryByTestId('year:2027;month:3')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Vis senere måneder' })).toHaveFocus();
 
-        await userEvent.click(screen.getAllByText('Vis flere måneder')[1]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Vis senere måneder' }));
 
         expect(screen.getByTestId('year:2027;month:3')).toBeInTheDocument();
 
         expect(screen.getByText('Du viser maks antall måneder (3 år)')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Vis senere måneder' })).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'torsdag 1. april 2027, Uke 13' })).toHaveFocus();
     });
 
     it('skal vise perioder med aktivitetsfri kvote', async () => {

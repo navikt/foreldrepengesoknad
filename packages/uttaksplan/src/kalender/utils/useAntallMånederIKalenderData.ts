@@ -51,6 +51,8 @@ export const useAntallMånederIKalenderData = (
             monthDiff(dayjs(førsteMuligeDato), dayjs(førsteDatoIKalenderFørManueltLagtTil)) !== 0,
         kanLeggeTilFlereMånederPåSlutten: antallMånederLagtTilKalender < maksAntallEkstraMånederPåSlutten,
         sisteValgbareDato: sisteMuligeDato,
+        førsteMuligeDato,
+        maksAntallEkstraMånederPåSlutten,
     };
 };
 
