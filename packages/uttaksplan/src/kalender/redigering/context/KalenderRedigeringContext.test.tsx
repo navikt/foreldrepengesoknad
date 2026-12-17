@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import { BarnType } from '@navikt/fp-constants';
@@ -124,14 +124,14 @@ describe('KalenderRedigeringContext', () => {
 
         await user.click(screen.getByRole('button', { name: 'Utfør' }));
         await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Avbryt' }));
-        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
         expect(oppdaterUttaksplan).not.toHaveBeenCalled();
 
         await user.click(screen.getByRole('button', { name: 'Utfør' }));
         expect(oppdaterUttaksplan).not.toHaveBeenCalled();
         await user.click(within(screen.getByRole('dialog')).getByRole('button', { name: knapp }));
 
-        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
         expect(oppdaterUttaksplan).toHaveBeenCalledExactlyOnceWith(forventet);
         expect(etterUtført).toHaveBeenCalledTimes(1);
     });
@@ -190,7 +190,7 @@ describe('KalenderRedigeringContext', () => {
             );
         }
 
-        expect(screen.queryByRole('dialog')).not.toBeInTheDocument();
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
         expect(oppdaterUttaksplan).not.toHaveBeenCalled();
         expect(etterUtført).not.toHaveBeenCalled();
         expect(perioder).toEqual(original);

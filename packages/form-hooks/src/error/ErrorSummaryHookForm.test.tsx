@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useForm } from 'react-hook-form';
 
@@ -118,6 +118,7 @@ describe('<ErrorSummaryHookForm>', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Send' }));
         const [fornavnLenke] = await screen.findAllByRole('link', { name: 'Navn mangler' });
 
+        screen.getByRole('heading', { name: 'Du må rette opp i følgende feil:' }).focus();
         await userEvent.tab();
         expect(fornavnLenke).toHaveFocus();
         await userEvent.keyboard('{Enter}');
@@ -152,6 +153,9 @@ describe('<ErrorSummaryHookForm>', () => {
         const lenke = await screen.findByRole('link', { name: 'Vedlegg mangler' });
 
         expect(lenke).toHaveAttribute('href', `#${screen.getByRole('button', { name: 'Velg fil' }).id}`);
+        await waitFor(() =>
+            expect(screen.getByRole('heading', { name: 'Du må rette opp i følgende feil:' })).toHaveFocus(),
+        );
         await userEvent.click(lenke);
         expect(screen.getByRole('button', { name: 'Velg fil' })).toHaveFocus();
     });

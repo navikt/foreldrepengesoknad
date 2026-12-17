@@ -10,6 +10,7 @@ describe('<ProgressStepper>', () => {
         const onStepChange = vi.fn();
         render(<WithInteractiveSteps.Component onStepChange={onStepChange} />);
 
+        await userEvent.click(screen.getByRole('button', { name: /Vis alle steg/ }));
         const lenke = screen.getByRole('link', { name: /Steg 1/, hidden: true });
         expect(lenke).toHaveAttribute('href', '/steg-1');
         expect(screen.getByRole('link', { name: /Steg 2/, hidden: true })).toHaveAttribute('href', '/steg-2');
@@ -20,9 +21,10 @@ describe('<ProgressStepper>', () => {
         expect(globalThis.location.hash).toBe('');
     });
 
-    it('skal ikke gjøre nåværende eller fremtidige steg til lenker', () => {
+    it('skal ikke gjøre nåværende eller fremtidige steg til lenker', async () => {
         render(<WithInteractiveSteps.Component />);
 
+        await userEvent.click(screen.getByRole('button', { name: /Vis alle steg/ }));
         expect(screen.getAllByRole('link', { hidden: true })).toHaveLength(2);
         expect(screen.queryByRole('link', { name: /Steg 3/, hidden: true })).not.toBeInTheDocument();
         expect(screen.queryByRole('link', { name: /Steg 4/, hidden: true })).not.toBeInTheDocument();
@@ -31,10 +33,11 @@ describe('<ProgressStepper>', () => {
 
     it.each(['ctrlKey', 'metaKey', 'shiftKey', 'altKey'])(
         'skal la nettleseren åpne lenken ved klikk med %s uten å navigere i appen',
-        (tast) => {
+        async (tast) => {
             const onStepChange = vi.fn();
             render(<WithInteractiveSteps.Component onStepChange={onStepChange} />);
 
+            await userEvent.click(screen.getByRole('button', { name: /Vis alle steg/ }));
             let varHindret: boolean | undefined;
             const fangKlikk = (event: Event) => {
                 varHindret = event.defaultPrevented;
@@ -50,10 +53,11 @@ describe('<ProgressStepper>', () => {
         },
     );
 
-    it('skal navigere i appen ved Ctrl-klikk når navigerVedModifikatorklikk er satt', () => {
+    it('skal navigere i appen ved Ctrl-klikk når navigerVedModifikatorklikk er satt', async () => {
         const onStepChange = vi.fn();
         render(<WithInteractiveSteps.Component onStepChange={onStepChange} navigerVedModifikatorklikk />);
 
+        await userEvent.click(screen.getByRole('button', { name: /Vis alle steg/ }));
         const lenke = screen.getByRole('link', { name: /Steg 1/, hidden: true });
         expect(lenke).toHaveAttribute('href', '/steg-1');
 
