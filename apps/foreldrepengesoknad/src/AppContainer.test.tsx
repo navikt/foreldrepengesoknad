@@ -1,7 +1,7 @@
 import { focusManager } from '@tanstack/react-query';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { API_URLS } from 'api/fpApi';
+import { API_URLS, fpApi } from 'api/fpApi';
 import { mockHttp } from 'api/mockHttp';
 import { mellomlagretInfoOptions } from 'api/queries';
 import { SøknadRoutes } from 'appData/routes';
@@ -118,7 +118,7 @@ describe('<AppContainer>', () => {
             stories.MedMellomlagretSøknad.extend({
                 beforeEach: [
                     async ({ msw }) => {
-                        const lagret = await ky.get(API_URLS.mellomlagring).json<FpMellomlagretData>();
+                        const lagret = await fpApi.get('mellomlagring').json();
                         opprinneligPlan = lagret.UTTAKSPLAN;
                         msw.use(
                             mockHttp.get('saker', () => HttpResponse.json({ ...saker, foreldrepenger: [valgtSak] })),

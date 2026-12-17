@@ -117,7 +117,7 @@ const hentUttaksplan = async (data: FellesUttaksplanRequest_fpoversikt) => {
     return uttaksplan ? { ...uttaksplan, perioder: fjernAnnetGraderingsaktivitet(uttaksplan.perioder) } : null;
 };
 
-export const uttaksplanOptions = (data?: FellesUttaksplanRequest_fpoversikt) =>
+const lagUttaksplanOptions = (data?: FellesUttaksplanRequest_fpoversikt) =>
     queryOptions({
         queryKey: ['UTTAKSPLAN', data],
         queryFn: data ? () => hentUttaksplan(data) : skipToken,
@@ -125,13 +125,15 @@ export const uttaksplanOptions = (data?: FellesUttaksplanRequest_fpoversikt) =>
         throwOnError: true,
     });
 
+export const uttaksplanOptions = (data: FellesUttaksplanRequest_fpoversikt) => lagUttaksplanOptions(data);
+
 export const useUttaksplanOptions = () => {
     const annenForelder = useContextGetData(ContextDataType.ANNEN_FORELDER);
     const barn = useContextGetData(ContextDataType.OM_BARNET);
 
     const enabled = !!annenForelder && !!barn;
     return queryOptions({
-        ...uttaksplanOptions(enabled ? getUttaksplanParam(annenForelder, barn) : undefined),
+        ...lagUttaksplanOptions(enabled ? getUttaksplanParam(annenForelder, barn) : undefined),
         enabled,
     });
 };
