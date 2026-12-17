@@ -50,6 +50,46 @@ describe('<ArbeidsforholdOgInntektPanel>', () => {
         expect(screen.getByText('Hvilken type inntekt har du hatt?')).toBeInTheDocument();
     });
 
+    it('skal vise feil i veiviseren uten å gå til neste steg når bruker trykker Enter med manglende opplysninger', async () => {
+        const saveOnNext = vi.fn();
+        render(<ForForeldrepenger.Component saveOnNext={saveOnNext} />);
+
+        await screen.findAllByText('Arbeidsforhold og inntekt');
+        await userEvent.click(screen.getByRole('button', { name: 'Legg til inntekt' }));
+        await userEvent.click(screen.getByRole('radio', { name: /fisker eller mannskap/ }));
+        await userEvent.click(screen.getByRole('button', { name: 'Fortsett' }));
+        await userEvent.click(screen.getByRole('radio', { name: 'Lott' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Fortsett' }));
+        const virksomhetsnavn = screen.getByRole('textbox', { name: /Hva heter virksomheten/ });
+        await userEvent.type(virksomhetsnavn, 'Fiskebåten{Enter}');
+
+        expect(saveOnNext).not.toHaveBeenCalled();
+        expect(screen.getByRole('link', { name: 'Du må oppgi en startdato.' })).toBeVisible();
+        expect(screen.queryByText(/Fullfør eller avbryt «Legg til inntektskilde»/)).not.toBeInTheDocument();
+        expect(virksomhetsnavn).toHaveValue('Fiskebåten');
+    });
+
+    it('skal ikke gå til neste steg når wizarden for andre inntekter ikke er fullført', async () => {
+        const saveOnNext = vi.fn();
+        render(<ForForeldrepenger.Component saveOnNext={saveOnNext} />);
+
+        await screen.findAllByText('Arbeidsforhold og inntekt');
+        await userEvent.click(screen.getByRole('button', { name: 'Legg til inntekt' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Neste steg' }));
+
+        expect(saveOnNext).not.toHaveBeenCalled();
+        const feilmelding = /Fullfør eller avbryt «Legg til inntektskilde»/;
+        expect(screen.getAllByText(feilmelding)).toHaveLength(2);
+
+        await userEvent.click(screen.getByRole('button', { name: 'Avbryt' }));
+
+        expect(screen.queryByText(feilmelding)).not.toBeInTheDocument();
+
+        await userEvent.click(screen.getByRole('button', { name: 'Neste steg' }));
+
+        expect(saveOnNext).toHaveBeenCalledTimes(1);
+    });
+
     it('skal vise definisjoner av arbeidsforhold og inntekt i et lukket kort', async () => {
         render(<ForForeldrepenger.Component />);
 

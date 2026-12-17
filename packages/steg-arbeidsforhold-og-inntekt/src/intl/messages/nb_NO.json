@@ -112,6 +112,7 @@
     "SelvstendigNæring.ManglerOpplysninger": "Vi trenger flere opplysninger om næringen din. Dette svarer du på i neste steg.",
     "LeggTilAndreInntekterWizard.tittel": "Legg til inntektskilde",
     "LeggTilAndreInntekterWizard.velgInntektstype.legend": "Hvilken type inntekt har du hatt?",
+    "LeggTilAndreInntekterWizard.velgInntektstype.påkrevd": "Velg hvilken type inntekt du har hatt.",
     "LeggTilAndreInntekterWizard.velgInntektstype.description": "Oppgi kun aktiv inntekt de siste 10 månedene",
     "LeggTilAndreInntekterWizard.egenNæring.label": "Jeg har jobbet i selskap med delt ansvar (DA) eller i ektefelles virksomhet (ENK)",
     "LeggTilAndreInntekterWizard.fisker.label": "Jeg er fisker eller mannskap på båt",
@@ -143,8 +144,10 @@
     "LeggTilAndreInntekterWizard.egenBåt.label": "Fiske med egen båt",
     "LeggTilAndreInntekterWizard.egenBåt.content": "Hvis du er fisker med egen båt, er du selvstendig næringsdrivende. Spørsmålene du får i søknaden er tilpasset din situasjon og du får veiledning og informasjon underveis. Du kan bare legge inn én virksomhet. Vi henter all personinntekt fra næring når du er selvstendig næringsdrivende. Det gjør vi også fra virksomheter som ikke er registrert her.",
     "LeggTilAndreInntekterWizard.annenInntektForm.legend": "Hvilken annen type pensjonsgivende inntekt har du hatt de siste 10 månedene?",
+    "LeggTilAndreInntekterWizard.annenInntektForm.påkrevd": "Velg hvilken annen type pensjonsgivende inntekt du har hatt.",
     "LeggTilAndreInntekterWizard.jobbIUtlandet.label": "Jobb i utlandet",
     "LeggTilAndreInntekterWizard.næringIUtlandet.label": "Næring i utlandet",
     "LeggTilAndreInntekterWizard.etterlønn.label": "Etterlønn eller sluttvederlag",
-    "LeggTilAndreInntekterWizard.førstegangstjeneste.label": "Førstegangstjeneste"
+    "LeggTilAndreInntekterWizard.førstegangstjeneste.label": "Førstegangstjeneste",
+    "ArbeidsforholdOgInntektPanel.wizardIkkeFullført": "Fullfør eller avbryt «Legg til inntektskilde» før du går videre."
 }

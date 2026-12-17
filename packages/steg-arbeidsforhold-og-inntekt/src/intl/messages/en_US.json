@@ -112,6 +112,7 @@
     "SelvstendigNæring.ManglerOpplysninger": "We need more information about your business. You will answer this in the next step.",
     "LeggTilAndreInntekterWizard.tittel": "Add income source",
     "LeggTilAndreInntekterWizard.velgInntektstype.legend": "What type of income have you had?",
+    "LeggTilAndreInntekterWizard.velgInntektstype.påkrevd": "Select the type of income you have had.",
     "LeggTilAndreInntekterWizard.velgInntektstype.description": "State only active income for the last 10 months",
     "LeggTilAndreInntekterWizard.egenNæring.label": "I have worked in a general partnership with shared liability (DA) or in my spouse's sole proprietorship (ENK)",
     "LeggTilAndreInntekterWizard.fisker.label": "I am a fisher or crew member on a boat",
@@ -143,8 +144,10 @@
     "LeggTilAndreInntekterWizard.egenBåt.label": "Fishing with your own boat",
     "LeggTilAndreInntekterWizard.egenBåt.content": "If you are a fisher with your own boat, you are self-employed. The questions you are asked in the application are adapted to your situation, and you will receive guidance and information along the way. You can only add one business. We collect all personal income from self-employment when you are self-employed. This also applies to businesses that are not registered here.",
     "LeggTilAndreInntekterWizard.annenInntektForm.legend": "What other type of pensionable income have you had in the last 10 months?",
+    "LeggTilAndreInntekterWizard.annenInntektForm.påkrevd": "Select the other type of pensionable income you have had.",
     "LeggTilAndreInntekterWizard.jobbIUtlandet.label": "Work abroad",
     "LeggTilAndreInntekterWizard.næringIUtlandet.label": "Business abroad",
     "LeggTilAndreInntekterWizard.etterlønn.label": "Severance pay",
-    "LeggTilAndreInntekterWizard.førstegangstjeneste.label": "Compulsory national service"
+    "LeggTilAndreInntekterWizard.førstegangstjeneste.label": "Compulsory national service",
+    "ArbeidsforholdOgInntektPanel.wizardIkkeFullført": "Complete or cancel “Add income source” before continuing."
 }
