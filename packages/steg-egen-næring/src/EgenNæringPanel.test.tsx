@@ -206,7 +206,9 @@ describe('<Arbeid som selvstendig næringsdrivende>', () => {
         expect(screen.getAllByText('Du må oppgi navnet på virksomheten din')[0]).toBeInTheDocument();
         expect(screen.getAllByText('Du må oppgi en startdato.')[0]).toBeInTheDocument();
         expect(screen.getAllByText('Du må oppgi om virksomheten din er pågående.')[0]).toBeInTheDocument();
-        expect(screen.getAllByText('Du må oppgi næringsresultat de siste 12 månedene.')[0]).toBeInTheDocument();
+        expect(
+            screen.getAllByText('Du må oppgi personinntekten fra næringen de siste 12 månedene.')[0],
+        ).toBeInTheDocument();
         expect(
             screen.getAllByText('Du må oppgi om du har begynt å jobbe i løpet av de 3 siste ferdigliknede årene.')[0],
         ).toBeInTheDocument();
@@ -236,7 +238,7 @@ describe('<Arbeid som selvstendig næringsdrivende>', () => {
         await userEvent.click(screen.getAllByText('Ja')[0]!);
 
         const næringsresultatInput = screen.getByLabelText(
-            'Hva var personinntekt fra næring før skatt de siste 12 månedene?',
+            'Hva var personinntekten fra næringen før skatt de siste 12 månedene?',
         );
         await userEvent.type(næringsresultatInput, '1000');
 
@@ -246,7 +248,9 @@ describe('<Arbeid som selvstendig næringsdrivende>', () => {
         await userEvent.click(screen.getByText('Neste steg'));
 
         expect(screen.queryByText('Du må oppgi organisasjonsnummer.')).not.toBeInTheDocument();
-        expect(screen.queryByText('Du må oppgi næringsresultat de siste 12 månedene.')).not.toBeInTheDocument();
+        expect(
+            screen.queryByText('Du må oppgi personinntekten fra næringen de siste 12 månedene.'),
+        ).not.toBeInTheDocument();
 
         expect(saveOnNext).toHaveBeenCalledTimes(1);
         expect(saveOnNext).toHaveBeenNthCalledWith(1, {
@@ -274,7 +278,8 @@ describe('<Arbeid som selvstendig næringsdrivende>', () => {
             await userEvent.tab();
 
             expect(
-                screen.queryByLabelText('Hva var personinntekt fra næring før skatt de siste 12 månedene?') !== null,
+                screen.queryByLabelText('Hva var personinntekten fra næringen før skatt de siste 12 månedene?') !==
+                    null,
             ).toBe(spørOmNæringsresultat);
             expect(
                 screen.queryByText(
@@ -358,7 +363,7 @@ describe('<Arbeid som selvstendig næringsdrivende>', () => {
         ).toBeInTheDocument();
         await userEvent.click(screen.getAllByText('Ja')[1]!);
 
-        const inntektInput = screen.getByLabelText('Hva var næringsinntekten din etter endringen?');
+        const inntektInput = screen.getByLabelText('Hva var personinntekten fra næringen etter endringen?');
         await userEvent.type(inntektInput, '123.45');
 
         await userEvent.click(screen.getByText('Neste steg'));

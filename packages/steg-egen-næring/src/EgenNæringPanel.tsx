@@ -401,6 +401,9 @@ export const EgenNæringForm = ({
                             <BodyShort>
                                 <FormattedMessage id="egenNæring.næringsinntekt.info.del2" />
                             </BodyShort>
+                            <BodyShort>
+                                <FormattedMessage id="egenNæring.næringsinntekt.info.del3" />
+                            </BodyShort>
                         </VStack>
                     </ReadMore>
                     <RhfRadioGroup
@@ -411,14 +414,9 @@ export const EgenNæringForm = ({
                             <ReadMore
                                 header={intl.formatMessage({ id: 'egenNæring.blittYrkesaktivSiste3År.info.tittel' })}
                             >
-                                <VStack gap="space-24">
-                                    <BodyShort>
-                                        <FormattedMessage id="egenNæring.blittYrkesaktivSiste3År.info.del1" />
-                                    </BodyShort>
-                                    <BodyShort>
-                                        <FormattedMessage id="egenNæring.blittYrkesaktivSiste3År.info.del2" />
-                                    </BodyShort>
-                                </VStack>
+                                <BodyShort>
+                                    <FormattedMessage id="egenNæring.blittYrkesaktivSiste3År.info.del1" />
+                                </BodyShort>
                             </ReadMore>
                         }
                         validate={[
