@@ -1,8 +1,8 @@
-import { API_URLS } from 'api/queries';
+import { mockHttp } from 'api/mockHttp';
 import { Action, ContextDataType, FpDataContext } from 'appData/FpDataContext';
 import { SøknadRoutes } from 'appData/routes';
 import dayjs from 'dayjs';
-import { HttpResponse, delay, http } from 'msw';
+import { HttpResponse, delay } from 'msw';
 import { ComponentProps } from 'react';
 import { MemoryRouter } from 'react-router';
 import { action } from 'storybook/actions';
@@ -139,12 +139,10 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
 
     beforeEach({ msw }) {
         msw.use(
-            http.post(
-                API_URLS.sendVedlegg,
-                () =>
-                    new HttpResponse(JSON.stringify('uuid-test'), {
-                        status: 200,
-                    }),
+            mockHttp.post('sendVedlegg', () =>
+                HttpResponse.json('uuid-test', {
+                    status: 200,
+                }),
             ),
         );
     },
@@ -324,12 +322,7 @@ export const FarSøkerMorJobberMerEnn75ProsentMåIkkeDokumentereArbeid = meta.st
     },
 
     beforeEach({ msw }) {
-        msw.use(
-            http.post(
-                API_URLS.trengerDokumentereMorsArbeid,
-                () => new HttpResponse(JSON.stringify(false), { status: 200 }),
-            ),
-        );
+        msw.use(mockHttp.post('trengerDokumentereMorsArbeid', () => HttpResponse.json(false, { status: 200 })));
     },
 });
 
@@ -374,12 +367,7 @@ export const FarSøkerMorJobberMindreEnn75ProsentMåDokumentereArbeid = meta.sto
     },
 
     beforeEach({ msw }) {
-        msw.use(
-            http.post(
-                API_URLS.trengerDokumentereMorsArbeid,
-                () => new HttpResponse(JSON.stringify(true), { status: 200 }),
-            ),
-        );
+        msw.use(mockHttp.post('trengerDokumentereMorsArbeid', () => HttpResponse.json(true, { status: 200 })));
     },
 });
 
@@ -387,13 +375,10 @@ export const MorsArbeidMedTregOpplasting = meta.story({
     args: FarSøkerMorJobberMindreEnn75ProsentMåDokumentereArbeid.input.args,
     beforeEach({ msw }) {
         msw.use(
-            http.post(
-                API_URLS.trengerDokumentereMorsArbeid,
-                () => new HttpResponse(JSON.stringify(true), { status: 200 }),
-            ),
-            http.post(API_URLS.sendVedlegg, async () => {
+            mockHttp.post('trengerDokumentereMorsArbeid', () => HttpResponse.json(true, { status: 200 })),
+            mockHttp.post('sendVedlegg', async () => {
                 await delay(1000);
-                return new HttpResponse(JSON.stringify('uuid-test'), { status: 200 });
+                return HttpResponse.json('uuid-test', { status: 200 });
             }),
         );
     },
@@ -428,7 +413,7 @@ export const FarSøkerMorMåIkkeDokumentereArbeidMåDokumenterUtdanning = meta.s
 
     beforeEach({ msw }) {
         msw.use(
-            http.post(API_URLS.trengerDokumentereMorsArbeid, () => {
+            mockHttp.post('trengerDokumentereMorsArbeid', () => {
                 return HttpResponse.json(true);
             }),
         );
@@ -475,12 +460,7 @@ export const BareFarHarRettSøkerMorJobberMerEnn75ProsentMåIkkeDokumentereArbei
     },
 
     beforeEach({ msw }) {
-        msw.use(
-            http.post(
-                API_URLS.trengerDokumentereMorsArbeid,
-                () => new HttpResponse(JSON.stringify(false), { status: 200 }),
-            ),
-        );
+        msw.use(mockHttp.post('trengerDokumentereMorsArbeid', () => HttpResponse.json(false, { status: 200 })));
     },
 });
 
@@ -509,12 +489,7 @@ export const FarTarUtFedrekvoteEtterFødselUtenSamtidigMåDokumentereMorsSykdomE
     },
 
     beforeEach({ msw }) {
-        msw.use(
-            http.post(
-                API_URLS.trengerDokumentereMorsArbeid,
-                () => new HttpResponse(JSON.stringify(false), { status: 200 }),
-            ),
-        );
+        msw.use(mockHttp.post('trengerDokumentereMorsArbeid', () => HttpResponse.json(false, { status: 200 })));
     },
 });
 
