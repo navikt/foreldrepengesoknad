@@ -29,6 +29,7 @@ export default mergeConfig(createSharedConfigWithCrossorgin(setupFileDirName), {
             styles: path.resolve(import.meta.dirname, './src/styles'),
             types: path.resolve(import.meta.dirname, './src/types/'),
             appData: path.resolve(import.meta.dirname, './src/app-data/'),
+            api: path.resolve(import.meta.dirname, './src/api/'),
         },
     },
 });

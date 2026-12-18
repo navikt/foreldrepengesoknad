@@ -1,33 +1,20 @@
 import { queryOptions } from '@tanstack/react-query';
-import { EsMellomlagretData } from 'appData/useEsMellomlagring';
-import ky, { type ResponsePromise } from 'ky';
+import { type EsResponsePromise, esApi } from 'api/esApi';
 
-import { EsPersonopplysningerDto_fpoversikt, ForsendelseStatus } from '@navikt/fp-types';
-
-const urlPrefiks = import.meta.env.BASE_URL;
+import { ForsendelseStatus } from '@navikt/fp-types';
 
 /**
 Backend returnerer null for Optional.orElse(null), som JAX-RS oversetter til 204 No Content
 */
-const jsonEllerNull = async <T>(responsePromise: ResponsePromise) => {
+const jsonEllerNull = async <T>(responsePromise: EsResponsePromise<T>) => {
     const response = await responsePromise;
-    return response.status === 204 ? null : response.json<T>();
+    return response.status === 204 ? null : response.json();
 };
-
-export const API_URLS = {
-    personInfo: `${urlPrefiks}/fpoversikt/api/personopplysninger/engangsstonad`,
-    erOppdatert: `${urlPrefiks}/fpoversikt/api/saker/erOppdatert`,
-    mellomlagring: `${urlPrefiks}/fpsoknad/api/storage/ENGANGSSTONAD`,
-    status: `${urlPrefiks}/fpsoknad/api/soknad/status`,
-    sendSøknad: `${urlPrefiks}/fpsoknad/api/soknad/engangsstonad`,
-    sendVedlegg: `${urlPrefiks}/fpsoknad/api/storage/ENGANGSSTONAD/vedlegg`,
-    hentVedlegg: (uuid: string) => `${urlPrefiks}/fpsoknad/api/storage/ENGANGSSTONAD/vedlegg/${uuid}`,
-} as const;
 
 export const personOptions = () =>
     queryOptions({
         queryKey: ['PERSONINFO'],
-        queryFn: () => ky.get(API_URLS.personInfo).json<EsPersonopplysningerDto_fpoversikt>(),
+        queryFn: () => esApi.get('personInfo').json(),
         staleTime: Infinity,
         refetchOnWindowFocus: 'always',
     });
@@ -35,7 +22,7 @@ export const personOptions = () =>
 export const mellomlagretInfoOptions = () =>
     queryOptions({
         queryKey: ['MELLOMLAGRET_INFO'],
-        queryFn: () => jsonEllerNull<EsMellomlagretData>(ky.get(API_URLS.mellomlagring)),
+        queryFn: () => jsonEllerNull(esApi.get('mellomlagring')),
         select: (data) => data ?? undefined,
         staleTime: Infinity,
         refetchOnWindowFocus: 'always',
@@ -45,9 +32,9 @@ export const statusOptions = () =>
     queryOptions({
         queryKey: ['STATUS'],
         queryFn: async () => {
-            const status = await ky.get(API_URLS.status).json<ForsendelseStatus>();
+            const status = await esApi.get('status').json();
             if (status.saksnummer !== undefined) {
-                const erOppdatert = await ky.get(API_URLS.erOppdatert).json<boolean>();
+                const erOppdatert = await esApi.get('erOppdatert').json();
                 if (erOppdatert) {
                     return status;
                 }

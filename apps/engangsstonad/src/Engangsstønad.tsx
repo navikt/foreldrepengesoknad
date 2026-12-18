@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
+import { esApi } from 'api/esApi';
 import { EsDataContext } from 'appData/EsDataContext';
-import { API_URLS, mellomlagretInfoOptions, personOptions } from 'appData/queries';
+import { mellomlagretInfoOptions, personOptions } from 'appData/queries';
 import { VERSJON_MELLOMLAGRING } from 'appData/useEsMellomlagring';
-import ky from 'ky';
 import { useIntl } from 'react-intl';
 
 import { erUmyndigFeil } from '@navikt/fp-app-shell';
@@ -14,7 +14,7 @@ import { ApiErrorHandler, EngangsstønadRoutes } from './EngangsstønadRoutes';
 
 export const slettMellomlagringOgLastSidePåNytt = async () => {
     try {
-        await ky.delete(API_URLS.mellomlagring);
+        await esApi.delete('mellomlagring');
     } catch {
         // Vi bryr oss ikke om feil her. Logges bare i backend
     }

@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
-import { API_URLS } from 'appData/queries';
-import ky, { HTTPError } from 'ky';
+import { esApi } from 'api/esApi';
+import { HTTPError } from 'ky';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -72,7 +72,7 @@ export const useEsMellomlagring = (
     const [seq, setSeq] = useState(0);
 
     const { mutate: slettMellomlagring } = useMutation({
-        mutationFn: () => ky.delete(API_URLS.mellomlagring),
+        mutationFn: () => esApi.delete('mellomlagring'),
     });
 
     useEffect(() => {
@@ -98,8 +98,7 @@ export const useEsMellomlagring = (
                         personinfo,
                         ...state,
                     } satisfies EsMellomlagretData;
-                    await ky.post(API_URLS.mellomlagring, {
-                        json: data,
+                    await esApi.post('mellomlagring', data, {
                         ...(medRetry && {
                             retry: {
                                 limit: 2,
