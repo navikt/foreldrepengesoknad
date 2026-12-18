@@ -11,7 +11,7 @@ import { Uttaksdagen } from '@navikt/fp-utils';
 
 import { UttaksplanDataProvider } from '../context/UttaksplanDataContext';
 import messages from '../intl/messages/nb_NO.json';
-import { LeggTilEllerEndrePeriodeFormFormValues } from './LeggTilEllerEndrePeriodeFellesForm';
+import { LeggTilEllerEndrePeriodeFormFormValues } from '../types/LeggTilEllerEndrePeriodeFormFormValues';
 import {
     kanMisteDagerVedEndringTilFerie,
     kanMisteDagerVedFerieIUke7EtterTermin,
