@@ -1051,6 +1051,32 @@ export const MorSøkerOgFarHarEøsPeriode = meta.story({
     },
 });
 
+export const MorSøkerSamtidigMedFarsEøsPeriode = meta.story({
+    args: {
+        perioder: [
+            {
+                fom: '2024-04-04',
+                tom: '2024-04-18',
+                søker: { kontoType: 'MØDREKVOTE', forelder: 'MOR', flerbarnsdager: false },
+                annenPartEøs: { kontoType: 'FEDREKVOTE', trekkdager: 10 },
+            },
+        ] satisfies UttakPeriodeDto[],
+        barn: {
+            type: BarnType.FØDT,
+            fødselsdatoer: ['2024-04-04'],
+            antallBarn: 1,
+        },
+        foreldreInfo: {
+            rettighetType: 'BEGGE_RETT',
+            søker: 'MOR',
+            navnPåForeldre: { mor: 'Hanne', farMedmor: 'Hans' },
+            erMedmorDelAvSøknaden: false,
+        },
+        harAktivitetskravIPeriodeUtenUttak: false,
+        erEndringssøknad: false,
+    },
+});
+
 export const FarSøkerOgMorHarEøsPeriode = meta.story({
     args: {
         perioder: [
