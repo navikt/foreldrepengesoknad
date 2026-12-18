@@ -9,6 +9,11 @@ const config: KnipConfig = {
         'packages/constants/src/attachmentType.ts': ['enumMembers'],
         'packages/constants/src/skjemanummer.ts': ['enumMembers'],
     },
+    workspaces: {
+        'packages/uttaksplan': {
+            entry: ['vitest.stryker.config.ts'],
+        },
+    },
     ignoreDependencies: [
         'lint-staged'
     ]

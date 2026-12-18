@@ -22,3 +22,5 @@ index-decorated.html
 mellomlagretdata.json
 fpoversikt-swagger.json
 fpsoknad-swagger.json
+.stryker-tmp
+**/reports/mutation
