@@ -3,10 +3,16 @@ import userEvent from '@testing-library/user-event';
 import dayjs from 'dayjs';
 
 import { DDMMYYYY_DATE_FORMAT } from '@navikt/fp-constants';
+import { loggUmamiEvent } from '@navikt/fp-observability';
 import { decompressFromUrl } from '@navikt/fp-utils';
 
 import { endreFordelingMedSlider } from '../vitest/testHelpers';
 import * as stories from './Planlegger.stories';
+
+vi.mock('@navikt/fp-observability', async (importOriginal) => ({
+    ...(await importOriginal<typeof import('@navikt/fp-observability')>()),
+    loggUmamiEvent: vi.fn(),
+}));
 
 const {
     DefaultMockaStønadskvoterOgSatser,
@@ -18,6 +24,51 @@ const {
 } = stories;
 
 describe('<Planlegger>', () => {
+    beforeEach(() => {
+        vi.mocked(loggUmamiEvent).mockClear();
+    });
+
+    it('skal måle åpning med en gyldig plan fra lenke uten å sende planinnhold', async () => {
+        await MedGammelLenkeMedNavn.run();
+
+        await waitFor(() =>
+            expect(loggUmamiEvent).toHaveBeenCalledWith({
+                origin: 'planlegger',
+                eventName: 'planlegger åpnet',
+                eventData: { fraLenke: true },
+            }),
+        );
+        expect(loggUmamiEvent).toHaveBeenCalledTimes(1);
+    });
+
+    it('skal måle åpning uten plan, men ikke telle intern navigasjon som ny åpning', async () => {
+        await MedLenkeUtenData.run();
+
+        await waitFor(() =>
+            expect(loggUmamiEvent).toHaveBeenCalledWith({
+                origin: 'planlegger',
+                eventName: 'planlegger åpnet',
+                eventData: { fraLenke: false },
+            }),
+        );
+        await userEvent.click(screen.getByText('Start'));
+        await waitFor(() => expect(screen.getAllByText('Hvem planlegger?')).toHaveLength(2));
+        expect(loggUmamiEvent).toHaveBeenCalledTimes(1);
+    });
+
+    it('skal ikke regne en ugyldig lenke som en gjenopprettet plan', async () => {
+        await MedUgyldigLenke.run();
+
+        await waitFor(() =>
+            expect(loggUmamiEvent).toHaveBeenCalledWith({
+                origin: 'planlegger',
+                eventName: 'planlegger åpnet',
+                eventData: { fraLenke: false },
+            }),
+        );
+        expect(loggUmamiEvent).toHaveBeenCalledTimes(1);
+    });
+
     it('skal vise navn fra gammel lenke, men fjerne dem fra lenken', async () => {
         await MedGammelLenkeMedNavn.run();
 
