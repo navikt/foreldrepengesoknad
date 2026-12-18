@@ -208,7 +208,6 @@
     "kalender.avbryt": "Avbryt",
     "kalender.lastNedFeilet": "Vi klarte ikke å lage kalenderen. Prøv igjen.",
     "kalender.antallKolonner": "Velg antall kolonner",
-    "kalender.skjermleser.familiehendelse": "{familiehendelsenavn} den {dato}",
     "kalender.skjermleser.periode": "{periodeNavn} fra den {fraDato} til den {tilDato}",
     "kalender.barnehageplass": "Barnehageplass",
     "kalender.avslagFratrekkPleiepenger": "Fratrekk for pleiepenger",

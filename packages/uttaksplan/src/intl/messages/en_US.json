@@ -205,7 +205,6 @@
     "kalender.lastNed": "Download",
     "kalender.avbryt": "Cancel",
     "kalender.lastNedFeilet": "We could not create the calendar. Please try again.",
-    "kalender.skjermleser.familiehendelse": "{familiehendelsenavn} on {dato}",
     "kalender.skjermleser.periode": "{periodeNavn} from the {fraDato} until the {tilDato}",
     "kalender.barnehageplass": "Kindergarten",
     "kalender.utsettelse.label": "{erSokersPeriode, select, true {You} other {{navnAnnenPart}}} has postponed the use of parental benefits",

@@ -12,6 +12,8 @@ const {
     MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering,
     FarSøkerMedSamtidigUttakMorUtsettelseMorOgGradering,
     MorSøkerMedGradertMødrekvote,
+    FødselOgBarnehagestartIMødrekvoten,
+    FødselUtenforPerioder,
     MorAvslåttPeriodeUtenTapteDager,
     FarSøkerMedTapteDagerOgFerie,
     MorSøkerMedFlereUtsettelser,
@@ -1153,6 +1155,52 @@ describe('UttaksplanKalender', () => {
         ).toHaveAccessibleName(expect.stringContaining(varseltekst));
         expect(within(januar).getByTestId('day:7;dayColor:GREENSTRIPED;with-icon')).toHaveAccessibleName(
             expect.stringContaining(varseltekst),
+        );
+    });
+
+    it('skal lese opp hele perioden på dagene rundt fødsel og barnehagestart', () => {
+        render(<FødselOgBarnehagestartIMødrekvoten.Component />);
+
+        const periodetekst = 'Perioden til Hanne. Mødrekvote fra den 1. april 2024 til den 28. juni 2024';
+        const april = screen.getByTestId('year:2024;month:3');
+        const mai = screen.getByTestId('year:2024;month:4');
+
+        expect(within(april).getByTestId('day:9;dayColor:BLUE')).toHaveAccessibleName(
+            expect.stringContaining(periodetekst),
+        );
+        expect(within(april).getByTestId('day:11;dayColor:BLUE')).toHaveAccessibleName(
+            expect.stringContaining(periodetekst),
+        );
+        expect(within(mai).getByTestId('day:14;dayColor:BLUE')).toHaveAccessibleName(
+            expect.stringContaining(periodetekst),
+        );
+        expect(within(mai).getByTestId('day:16;dayColor:BLUE')).toHaveAccessibleName(
+            expect.stringContaining(periodetekst),
+        );
+    });
+
+    it('skal lese opp hendelsen og perioden på fødselsdagen og barnehagestarten, uten å gjenta datoen', () => {
+        render(<FødselOgBarnehagestartIMødrekvoten.Component />);
+
+        const periodetekst = 'Perioden til Hanne. Mødrekvote fra den 1. april 2024 til den 28. juni 2024';
+        const april = screen.getByTestId('year:2024;month:3');
+        const mai = screen.getByTestId('year:2024;month:4');
+
+        expect(within(april).getByTestId('day:10;dayColor:BLUE;with-icon')).toHaveAccessibleName(
+            expect.stringMatching(new RegExp(`^onsdag 10\\. april 2024, Fødsel\\. ${periodetekst}, Uke 15$`)),
+        );
+        expect(within(mai).getByTestId('day:15;dayColor:BLUE;with-icon')).toHaveAccessibleName(
+            expect.stringMatching(new RegExp(`^onsdag 15\\. mai 2024, Barnehageplass\\. ${periodetekst}, Uke 20$`)),
+        );
+    });
+
+    it('skal bare lese opp hendelsen når fødselen ikke ligger i en periode', () => {
+        render(<FødselUtenforPerioder.Component />);
+
+        const april = screen.getByTestId('year:2024;month:3');
+
+        expect(within(april).getByTestId(/^day:13;.*;with-icon$/)).toHaveAccessibleName(
+            'lørdag 13. april 2024, Fødsel, Uke 15, helg',
         );
     });
 

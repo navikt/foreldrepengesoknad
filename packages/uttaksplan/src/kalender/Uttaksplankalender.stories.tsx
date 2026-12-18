@@ -518,6 +518,56 @@ export const MorSøkerMedGradertMødrekvote = meta.story({
     },
 });
 
+export const FødselOgBarnehagestartIMødrekvoten = meta.story({
+    args: {
+        perioder: [
+            {
+                fom: '2024-04-01',
+                tom: '2024-06-28',
+                søker: { kontoType: 'MØDREKVOTE', forelder: 'MOR', flerbarnsdager: false },
+            },
+        ] satisfies UttakPeriodeDto[],
+        barn: {
+            type: BarnType.FØDT,
+            fødselsdatoer: ['2024-04-10'],
+            antallBarn: 1,
+        },
+        foreldreInfo: {
+            rettighetType: 'BEGGE_RETT',
+            søker: 'MOR',
+            navnPåForeldre: { mor: 'Hanne', farMedmor: 'Hans' },
+            erMedmorDelAvSøknaden: false,
+        },
+        harAktivitetskravIPeriodeUtenUttak: false,
+        barnehagestartdato: '2024-05-15',
+        erEndringssøknad: false,
+    },
+});
+
+export const FødselUtenforPerioder = meta.story({
+    args: {
+        ...FødselOgBarnehagestartIMødrekvoten.input.args,
+        perioder: [
+            {
+                fom: '2024-03-22',
+                tom: '2024-04-12',
+                søker: { kontoType: 'FORELDREPENGER_FØR_FØDSEL', forelder: 'MOR', flerbarnsdager: false },
+            },
+            {
+                fom: '2024-04-15',
+                tom: '2024-05-31',
+                søker: { kontoType: 'MØDREKVOTE', forelder: 'MOR', flerbarnsdager: false },
+            },
+        ] satisfies UttakPeriodeDto[],
+        barn: {
+            type: BarnType.FØDT,
+            fødselsdatoer: ['2024-04-13'],
+            antallBarn: 1,
+        },
+        barnehagestartdato: undefined,
+    },
+});
+
 export const KortPeriodeMedHelg = meta.story({
     args: {
         perioder: [

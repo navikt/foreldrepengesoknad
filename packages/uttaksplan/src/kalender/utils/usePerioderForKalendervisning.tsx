@@ -15,7 +15,7 @@ import {
     isFødtBarn,
 } from '@navikt/fp-types';
 import { CalendarPeriod, CalendarPeriodColor } from '@navikt/fp-ui';
-import { Tidsperioden, Uttaksdagen, formaterDatoUtenDag, getFamiliehendelsedato } from '@navikt/fp-utils';
+import { Tidsperioden, Uttaksdagen, formaterDatoUtenDag } from '@navikt/fp-utils';
 import { assertUnreachable } from '@navikt/fp-validation';
 
 import { useUttaksplanData } from '../../context/UttaksplanDataContext';
@@ -85,69 +85,41 @@ export const usePerioderForKalendervisning = (
             erFarOgFar,
         );
 
-        const perioderMedBarnehageOgFamiliehendelse = lagBarnehageOgfamiliehendelsePeriode(
-            intl,
-            barn,
-            color,
-            familiehendelsedato,
-            barnehagestartdato,
-            periode,
+        const srText = leggTilVarseltekst(
+            getKalenderSkjermlesertekstForPeriode(periode, navnPåForeldre, søker, intl),
             varsel,
+            intl,
         );
 
-        if (dayjs(familiehendelsedato).isBetween(periode.fom, periode.tom, 'day', '[]')) {
-            return [
-                ...acc,
-                ...perioderMedBarnehageOgFamiliehendelse,
-                ...splittPeriodeITo(
-                    periode,
-                    familiehendelsedato,
-                    color,
-                    navnPåForeldre,
-                    søker,
-                    intl,
-                    isUpdated,
-                    varsel,
-                ),
-            ];
-        }
+        const hendelsesdager = lagHendelsesdagerIPeriode(
+            periode,
+            barn,
+            familiehendelsedato,
+            barnehagestartdato,
+            color,
+            srText,
+            varsel,
+            intl,
+        );
 
-        if (
-            barnehagestartdato !== undefined &&
-            dayjs(barnehagestartdato).isBetween(periode.fom, periode.tom, 'day', '[]')
-        ) {
-            return [
-                ...acc,
-                ...perioderMedBarnehageOgFamiliehendelse,
-                ...splittPeriodeITo(
-                    periode,
-                    barnehagestartdato,
+        // Hendelsesdagene får egne ikoner, så perioden deles rundt dem. Alle delene leser likevel
+        // opp hele periodens fom/tom, fordi seende ser én sammenhengende periode.
+        const delperioder = splittPeriodeRundtDatoer(
+            periode,
+            hendelsesdager.map((h) => h.fom),
+        ).map(
+            ({ fom, tom }) =>
+                ({
+                    fom,
+                    tom,
                     color,
-                    navnPåForeldre,
-                    søker,
-                    intl,
+                    srText,
                     isUpdated,
-                    varsel,
-                ),
-            ];
-        }
+                    ...lagVarselikonProps(varsel),
+                }) satisfies CalendarPeriod,
+        );
 
-        return [
-            ...acc,
-            ...perioderMedBarnehageOgFamiliehendelse,
-            {
-                fom: periode.fom,
-                tom: periode.tom,
-                color,
-                srText: leggTilVarseltekst(
-                    getKalenderSkjermlesertekstForPeriode(periode, navnPåForeldre, søker, intl),
-                    varsel,
-                    intl,
-                ),
-                isUpdated,
-                ...lagVarselikonProps(varsel),
-            } satisfies CalendarPeriod,
-        ];
+        return [...acc, ...hendelsesdager, ...delperioder];
     }, []);
 
     if (!saksperioderInkludertTapteDager.some((p) => Tidsperioden.forPeriode(p).inneholderDato(familiehendelsedato))) {
@@ -165,25 +137,48 @@ export const usePerioderForKalendervisning = (
     return kalenderPerioder;
 };
 
-const lagBarnehageOgfamiliehendelsePeriode = (
-    intl: IntlShape,
+const lagHendelsesdagerIPeriode = (
+    periode: UttaksplanperiodeMedKunTapteDager,
     barn: Barn,
-    color: CalendarPeriodColor,
     familiehendelsedato: string,
-    barnehagedato?: string,
-    periode?: UttaksplanperiodeMedKunTapteDager,
-    varsel?: Varsel,
+    barnehagedato: string | undefined,
+    color: CalendarPeriodColor,
+    periodeSrText: string,
+    varsel: Varsel,
+    intl: IntlShape,
 ): CalendarPeriod[] => {
-    const perioder: CalendarPeriod[] = [];
-    if (barnehagedato !== undefined && (!periode || Tidsperioden.forPeriode(periode).inneholderDato(barnehagedato))) {
-        perioder.push(lagBarnehagedatoPeriode(barnehagedato, color, intl, varsel));
+    const tidsperiode = Tidsperioden.forPeriode(periode);
+    const hendelsesdager: CalendarPeriod[] = [];
+    if (tidsperiode.inneholderDato(familiehendelsedato)) {
+        hendelsesdager.push(lagFamiliehendelseDato(familiehendelsedato, color, barn, intl, periodeSrText, varsel));
     }
-
-    if (!periode || Tidsperioden.forPeriode(periode).inneholderDato(familiehendelsedato)) {
-        perioder.push(lagFamiliehendelseDato(familiehendelsedato, color, barn, intl, varsel));
+    if (
+        barnehagedato !== undefined &&
+        barnehagedato !== familiehendelsedato &&
+        tidsperiode.inneholderDato(barnehagedato)
+    ) {
+        hendelsesdager.push(lagBarnehagedatoPeriode(barnehagedato, color, intl, periodeSrText, varsel));
     }
+    return hendelsesdager.sort((a, b) => dayjs(a.fom).diff(dayjs(b.fom)));
+};
 
-    return perioder;
+const splittPeriodeRundtDatoer = (
+    periode: UttaksplanperiodeMedKunTapteDager,
+    sorterteDatoer: string[],
+): Array<{ fom: string; tom: string }> => {
+    const deler: Array<{ fom: string; tom: string }> = [];
+    let fom = periode.fom;
+    for (const dato of sorterteDatoer) {
+        const tom = Uttaksdagen.forrige(dato).getDato();
+        if (!dayjs(fom).isAfter(tom, 'day')) {
+            deler.push({ fom, tom });
+        }
+        fom = Uttaksdagen.neste(dato).getDato();
+    }
+    if (!dayjs(fom).isAfter(periode.tom, 'day')) {
+        deler.push({ fom, tom: periode.tom });
+    }
+    return deler;
 };
 
 export const getKalenderFargeForPeriode = (
@@ -259,15 +254,6 @@ const getFamiliehendelseKalendarLabelForSkjermleser = (barn: Barn, intl: IntlSha
             : intl.formatMessage({ id: 'kalender.termin' });
     }
     return intl.formatMessage({ id: 'kalender.adopsjon' });
-};
-
-const getSkjermlesertekstForFamiliehendelse = (barn: Barn, intl: IntlShape): string => {
-    const familiehendelsesdato = getFamiliehendelsedato(barn);
-    const familiehendelsenavn = getFamiliehendelseKalendarLabelForSkjermleser(barn, intl);
-    return intl.formatMessage(
-        { id: 'kalender.skjermleser.familiehendelse' },
-        { familiehendelsenavn, dato: formaterDatoUtenDag(familiehendelsesdato) },
-    );
 };
 
 const getKalenderSkjermlesertekstForPeriode = (
@@ -366,43 +352,6 @@ const leggTilGradering = (kvotetekst: string, visning: VisningsUttak, intl: Intl
     return intl.formatMessage({ id: 'kalender.srText.Gradert' }, { periodetype: kvotetekst, arbeidstidprosent });
 };
 
-const splittPeriodeITo = (
-    periode: UttaksplanperiodeMedKunTapteDager,
-    dato: string,
-    color: CalendarPeriodColor,
-    navnPåForeldre: NavnPåForeldre,
-    søker: BrukerRolleSak_fpoversikt,
-    intl: IntlShape,
-    isUpdated: boolean,
-    varsel: Varsel,
-): CalendarPeriod[] => {
-    const forrige = Uttaksdagen.forrige(dato).getDato();
-    const neste = Uttaksdagen.neste(dato).getDato();
-
-    const lagPeriode = (fom: string, tom: string): CalendarPeriod => ({
-        fom,
-        tom,
-        color,
-        srText: leggTilVarseltekst(
-            getKalenderSkjermlesertekstForPeriode({ ...periode, fom, tom }, navnPåForeldre, søker, intl),
-            varsel,
-            intl,
-        ),
-        isUpdated,
-        ...lagVarselikonProps(varsel),
-    });
-
-    if (dato === periode.fom) {
-        return [lagPeriode(neste, periode.tom)];
-    }
-
-    if (dato === periode.tom) {
-        return [lagPeriode(periode.fom, forrige)];
-    }
-
-    return [lagPeriode(periode.fom, forrige), lagPeriode(neste, periode.tom)];
-};
-
 type Varsel = {
     manglerMorsAktivitet: boolean;
     manglerGraderingsaktivitet: boolean;
@@ -466,18 +415,23 @@ const getAnnenPartsRolle = (søker: BrukerRolleSak_fpoversikt): BrukerRolleSak_f
 const getNavnForRolle = (forelder: BrukerRolleSak_fpoversikt, navnPåForeldre: NavnPåForeldre): string =>
     forelder === 'FAR_MEDMOR' ? navnPåForeldre.farMedmor : navnPåForeldre.mor;
 
+// Hendelsesdagen leser opp hendelsen og deretter perioden den ligger i. Dag.tsx leser allerede datoen.
+const medPeriodetekst = (hendelse: string, periodeSrText?: string): string =>
+    [hendelse, periodeSrText].filter(Boolean).join('. ');
+
 const lagFamiliehendelseDato = (
     familiehendelsedato: string,
     color: CalendarPeriodColor,
     barn: Barn,
     intl: IntlShape,
+    periodeSrText?: string,
     varsel?: Varsel,
 ): CalendarPeriod => {
     return {
         fom: familiehendelsedato,
         tom: familiehendelsedato,
         color,
-        srText: leggTilVarseltekst(getSkjermlesertekstForFamiliehendelse(barn, intl), varsel, intl),
+        srText: medPeriodetekst(getFamiliehendelseKalendarLabelForSkjermleser(barn, intl), periodeSrText),
         icon: <HeartFillIcon aria-hidden color="var(--ax-bg-brand-magenta-strong)" width={25} height={25} />,
         iconFull: true,
         cornerIcon: lagVarselikon(varsel),
@@ -488,13 +442,14 @@ const lagBarnehagedatoPeriode = (
     barnehagedato: string,
     color: CalendarPeriodColor,
     intl: IntlShape,
+    periodeSrText?: string,
     varsel?: Varsel,
 ): CalendarPeriod => {
     return {
         fom: barnehagedato,
         tom: barnehagedato,
         color,
-        srText: leggTilVarseltekst(intl.formatMessage({ id: 'kalender.barnehageplass' }), varsel, intl),
+        srText: medPeriodetekst(intl.formatMessage({ id: 'kalender.barnehageplass' }), periodeSrText),
         icon: <TeddyBearFillIcon aria-hidden color="var(--ax-brand-beige-800)" width={25} height={25} />,
         iconFull: true,
         cornerIcon: lagVarselikon(varsel),
