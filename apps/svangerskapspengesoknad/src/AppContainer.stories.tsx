@@ -1,10 +1,10 @@
-import { API_URLS } from 'appData/queries';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router';
 
 import { SvpPersonopplysningerDto_fpoversikt } from '@navikt/fp-types';
 
 import preview from '../.storybook/preview';
+import { mockHttp } from '../mock/mockHttp.ts';
 import { AppContainer } from './AppContainer';
 
 const defaultSøkerinfo = {
@@ -66,19 +66,12 @@ const defaultSøkerinfo = {
     ],
 } satisfies SvpPersonopplysningerDto_fpoversikt;
 
-const KVITTERING = {
-    mottattDato: '2019-02-19T13:40:45.115',
-    referanseId: '3959c880-83d2-4f01-b107-035fa7693758',
-    leveranseStatus: 'PÅ_VENT',
-    journalId: '439772941',
-};
-
 const HANDLERS = [
-    http.post(API_URLS.sendSøknad, () => HttpResponse.json(KVITTERING)),
-    http.post(API_URLS.sendVedlegg, () => new HttpResponse(JSON.stringify('uuid-test'), { status: 200 })),
-    http.post(API_URLS.mellomlagring, () => new HttpResponse(null, { status: 200 })),
-    http.get(API_URLS.mellomlagring, () => new HttpResponse(null, { status: 204 })),
-    http.delete(API_URLS.mellomlagring, () => new HttpResponse(null, { status: 200 })),
+    mockHttp.post('sendSøknad', () => new HttpResponse(null, { status: 200 })),
+    mockHttp.post('sendVedlegg', () => HttpResponse.json('uuid-test', { status: 200 })),
+    mockHttp.post('mellomlagring', () => new HttpResponse(null, { status: 200 })),
+    mockHttp.get('mellomlagring', () => new HttpResponse(null, { status: 204 })),
+    mockHttp.delete('mellomlagring', () => new HttpResponse(null, { status: 200 })),
 ];
 
 const meta = preview.meta({
@@ -96,7 +89,7 @@ export const VisAppKvinneMedArbeid = meta.story({
     beforeEach({ msw }) {
         msw.use(
             ...HANDLERS,
-            http.get(API_URLS.søkerInfo, () => HttpResponse.json(defaultSøkerinfo)),
+            mockHttp.get('søkerInfo', () => HttpResponse.json(defaultSøkerinfo)),
         );
     },
 });
@@ -104,9 +97,9 @@ export const VisAppKvinneMedArbeid = meta.story({
 export const MellomlagringFeiler = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.post(API_URLS.mellomlagring, () => new HttpResponse(null, { status: 500 })),
+            mockHttp.post('mellomlagring', () => new HttpResponse(null, { status: 500 })),
             ...HANDLERS,
-            http.get(API_URLS.søkerInfo, () => HttpResponse.json(defaultSøkerinfo)),
+            mockHttp.get('søkerInfo', () => HttpResponse.json(defaultSøkerinfo)),
         );
     },
 });
@@ -115,7 +108,7 @@ export const VisAppKvinneUtenArbeid = meta.story({
     beforeEach({ msw }) {
         msw.use(
             ...HANDLERS,
-            http.get(API_URLS.søkerInfo, () =>
+            mockHttp.get('søkerInfo', () =>
                 HttpResponse.json({
                     ...defaultSøkerinfo,
                     arbeidsforhold: [],
@@ -129,7 +122,7 @@ export const VisAppMann = meta.story({
     beforeEach({ msw }) {
         msw.use(
             ...HANDLERS,
-            http.get(API_URLS.søkerInfo, () =>
+            mockHttp.get('søkerInfo', () =>
                 HttpResponse.json({
                     ...defaultSøkerinfo,
                     kjønn: 'M',
@@ -143,7 +136,7 @@ export const VisAppUmyndig = meta.story({
     beforeEach({ msw }) {
         msw.use(
             ...HANDLERS,
-            http.get(API_URLS.søkerInfo, () =>
+            mockHttp.get('søkerInfo', () =>
                 HttpResponse.json({
                     ...defaultSøkerinfo,
                     kjønn: 'K',

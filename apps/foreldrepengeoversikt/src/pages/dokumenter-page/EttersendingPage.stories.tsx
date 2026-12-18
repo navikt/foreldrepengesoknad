@@ -1,11 +1,11 @@
-import { HttpResponse, http } from 'msw';
+import { HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { dokumenter } from 'storybookData/dokumenter/dokumenter';
 
 import { withQueryClient } from '@navikt/fp-utils-test';
 
 import preview from '../../../.storybook/preview';
-import { API_URLS } from '../../api/queries.ts';
+import { mockHttp } from '../../../mock/mockHttp.ts';
 import { OversiktRoutes } from './../../routes/routes';
 import { DokumenterPage } from './DokumenterPage';
 
@@ -26,6 +26,6 @@ const meta = preview.meta({
 
 export const Default = meta.story({
     beforeEach({ msw }) {
-        msw.use(http.get(API_URLS.dokumenter, () => HttpResponse.json(dokumenter)));
+        msw.use(mockHttp.get('dokumenter', () => HttpResponse.json(dokumenter)));
     },
 });

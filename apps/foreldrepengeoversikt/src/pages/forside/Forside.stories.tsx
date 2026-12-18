@@ -1,4 +1,4 @@
-import { HttpResponse, http } from 'msw';
+import { HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { manglendeVedlegg } from 'storybookData/manglendeVedlegg/manglendeVedlegg';
 import { saker } from 'storybookData/saker/saker';
@@ -9,7 +9,7 @@ import { OversiktPersonopplysningerDto_fpoversikt } from '@navikt/fp-types';
 import { withQueryClient } from '@navikt/fp-utils-test';
 
 import preview from '../../../.storybook/preview';
-import { API_URLS } from '../../api/queries.ts';
+import { mockHttp } from '../../../mock/mockHttp.ts';
 import { SakOppslag } from '../../types/SakOppslag';
 import { mapSakerDTOToSaker } from '../../utils/sakerUtils';
 import { Forside } from './Forside';
@@ -36,9 +36,9 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
 export const Default = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.saker, () => HttpResponse.json(saker)),
-            http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjeHendelserFP)),
-            http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json(manglendeVedlegg)),
+            mockHttp.get('saker', () => HttpResponse.json(saker)),
+            mockHttp.get('tidslinje', () => HttpResponse.json(tidslinjeHendelserFP)),
+            mockHttp.get('manglendeVedlegg', () => HttpResponse.json(manglendeVedlegg)),
         );
     },
 

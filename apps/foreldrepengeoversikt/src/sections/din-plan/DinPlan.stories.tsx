@@ -1,4 +1,4 @@
-import { HttpResponse, http } from 'msw';
+import { HttpResponse } from 'msw';
 import { saker } from 'storybookData/saker/saker';
 import { stønadskvoter1 } from 'storybookData/stønadskvoter/stønadskvoter1';
 import { stønadskvoter2 } from 'storybookData/stønadskvoter/stønadskvoter2';
@@ -8,7 +8,7 @@ import { FellesUttaksplanDto } from '@navikt/fp-types';
 import { withQueryClient } from '@navikt/fp-utils-test';
 
 import preview from '../../../.storybook/preview';
-import { API_URLS } from '../../api/queries.ts';
+import { mockHttp } from '../../../mock/mockHttp.ts';
 import { DinPlan } from './DinPlan';
 
 const meta = preview.meta({
@@ -27,8 +27,8 @@ const innvilget = {
 export const Default = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.post(API_URLS.konto, () => HttpResponse.json(stønadskvoter1)),
-            http.post(API_URLS.uttaksplan, () =>
+            mockHttp.post('konto', () => HttpResponse.json(stønadskvoter1)),
+            mockHttp.post('uttaksplan', () =>
                 HttpResponse.json({
                     annenPartRedigerbar: false,
                     antallBarn: 1,
@@ -100,8 +100,8 @@ export const Default = meta.story({
 export const FarSøker = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.post(API_URLS.konto, () => HttpResponse.json(stønadskvoter2)),
-            http.post(API_URLS.uttaksplan, () =>
+            mockHttp.post('konto', () => HttpResponse.json(stønadskvoter2)),
+            mockHttp.post('uttaksplan', () =>
                 HttpResponse.json({
                     annenPartRedigerbar: false,
                     antallBarn: 1,
@@ -232,8 +232,8 @@ export const MorOgFarOgFarGraderer = meta.story({
 
     beforeEach({ msw }) {
         msw.use(
-            http.post(API_URLS.konto, () => HttpResponse.json(stønadskvoter2)),
-            http.post(API_URLS.uttaksplan, () =>
+            mockHttp.post('konto', () => HttpResponse.json(stønadskvoter2)),
+            mockHttp.post('uttaksplan', () =>
                 HttpResponse.json({
                     annenPartRedigerbar: false,
                     antallBarn: 1,
@@ -372,8 +372,8 @@ export const MorMedFarSomHarTattOverMødrekvote = meta.story({
 
     beforeEach({ msw }) {
         msw.use(
-            http.post(API_URLS.konto, () => HttpResponse.json(stønadskvoter2)),
-            http.post(API_URLS.uttaksplan, () =>
+            mockHttp.post('konto', () => HttpResponse.json(stønadskvoter2)),
+            mockHttp.post('uttaksplan', () =>
                 HttpResponse.json({
                     annenPartRedigerbar: false,
                     antallBarn: 1,
@@ -440,8 +440,8 @@ export const MorMedFarSomHarTattOverMødrekvote = meta.story({
 export const FeilVedHentingAvKvoter = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.post(API_URLS.konto, () => new HttpResponse(null, { status: 500 })),
-            http.post(API_URLS.uttaksplan, () => HttpResponse.json(uttaksplan)),
+            mockHttp.post('konto', () => new HttpResponse(null, { status: 500 })),
+            mockHttp.post('uttaksplan', () => HttpResponse.json(uttaksplan)),
         );
     },
 

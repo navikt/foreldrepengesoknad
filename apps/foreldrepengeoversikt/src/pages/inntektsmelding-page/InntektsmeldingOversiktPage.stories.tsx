@@ -1,11 +1,11 @@
-import { HttpResponse, delay, http } from 'msw';
+import { HttpResponse, delay } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { utenRefusjon } from 'storybookData/inntektsmeldinger/utenRefusjon';
 
 import { withQueryClient } from '@navikt/fp-utils-test';
 
 import preview from '../../../.storybook/preview';
-import { API_URLS } from '../../api/queries.ts';
+import { mockHttp } from '../../../mock/mockHttp.ts';
 import { OversiktRoutes } from '../../routes/routes';
 import { InntektsmeldingOversiktPage } from './InntektsmeldingOversiktPage';
 
@@ -30,14 +30,14 @@ const meta = preview.meta({
 
 export const MedInntektsmeldinger = meta.story({
     beforeEach({ msw }) {
-        msw.use(http.get(API_URLS.inntektsmelding, () => HttpResponse.json(utenRefusjon)));
+        msw.use(mockHttp.get('inntektsmelding', () => HttpResponse.json(utenRefusjon)));
     },
 });
 
 export const Laster = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.inntektsmelding, async () => {
+            mockHttp.get('inntektsmelding', async () => {
                 await delay('infinite');
                 return HttpResponse.json(utenRefusjon);
             }),
@@ -47,6 +47,6 @@ export const Laster = meta.story({
 
 export const IngenAktiveInntektsmeldinger = meta.story({
     beforeEach({ msw }) {
-        msw.use(http.get(API_URLS.inntektsmelding, () => HttpResponse.json([])));
+        msw.use(mockHttp.get('inntektsmelding', () => HttpResponse.json([])));
     },
 });

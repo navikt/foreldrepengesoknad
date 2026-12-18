@@ -461,7 +461,7 @@ export const saker_FP_termin_innvilget = {
     ],
     engangsstønad: [],
     svangerskapspenger: [],
-};
+} satisfies Saker_fpoversikt;
 
 export const saker_FP_fødsel_tilbakekreving = {
     foreldrepenger: [

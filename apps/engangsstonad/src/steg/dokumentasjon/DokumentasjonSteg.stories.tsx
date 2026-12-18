@@ -1,7 +1,6 @@
 import { Action, ContextDataType, EsDataContext } from 'appData/EsDataContext';
 import { Path } from 'appData/paths';
-import { API_URLS } from 'appData/queries';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse } from 'msw';
 import { ComponentProps } from 'react';
 import { MemoryRouter } from 'react-router';
 import { action } from 'storybook/actions';
@@ -9,6 +8,7 @@ import { action } from 'storybook/actions';
 import { BarnDto } from '@navikt/fp-types';
 
 import preview from '../../../.storybook/preview';
+import { mockHttp } from '../../../mock/mockHttp.ts';
 import { DokumentasjonSteg } from './DokumentasjonSteg';
 
 const promiseAction = () => (): Promise<void> => {
@@ -43,15 +43,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
 
 export const Terminbekreftelse = meta.story({
     beforeEach({ msw }) {
-        msw.use(
-            http.post(
-                API_URLS.sendVedlegg,
-                () =>
-                    new HttpResponse(JSON.stringify('uuid-test'), {
-                        status: 200,
-                    }),
-            ),
-        );
+        msw.use(mockHttp.post('sendVedlegg', () => HttpResponse.json('uuid-test', { status: 200 })));
     },
 
     args: {
@@ -67,15 +59,7 @@ export const Terminbekreftelse = meta.story({
 
 export const Adopsjonsbekreftelse = meta.story({
     beforeEach({ msw }) {
-        msw.use(
-            http.post(
-                API_URLS.sendVedlegg,
-                () =>
-                    new HttpResponse(JSON.stringify('uuid-test'), {
-                        status: 200,
-                    }),
-            ),
-        );
+        msw.use(mockHttp.post('sendVedlegg', () => HttpResponse.json('uuid-test', { status: 200 })));
     },
 
     args: {
@@ -93,7 +77,7 @@ export const Adopsjonsbekreftelse = meta.story({
 
 export const FeilerOpplastinger = meta.story({
     beforeEach({ msw }) {
-        msw.use(http.post(API_URLS.sendVedlegg, () => new HttpResponse(null, { status: 400 })));
+        msw.use(mockHttp.post('sendVedlegg', () => new HttpResponse(null, { status: 400 })));
     },
 
     args: {
