@@ -303,6 +303,7 @@
     "UttaksplanKalender.Status.EnDagValgtEnkeltdager": "{dato} er valgt. Velg flere dager, eller trykk Tab for å endre.",
     "UttaksplanKalender.Status.PeriodeValgt": "{varighet} valgt, fra {fom} til {tom}. Trykk Tab for å endre.",
     "UttaksplanKalender.Status.DagerValgt": "{varighet} valgt. Trykk Tab for å endre.",
+    "UttaksplanKalender.Status.IngenDagerValgt": "Ingen dager er valgt. Velg en dag hvis du vil endre planen.",
     "UttaksplanHandlingKnapper.Tilbakestill": "Tilbakestill plan",
     "UttaksplanHandlingKnapper.FjernAlt": "Fjern alt",
     "UttaksplanHandlingKnapper.EndrePlanen": "Endre planen",
