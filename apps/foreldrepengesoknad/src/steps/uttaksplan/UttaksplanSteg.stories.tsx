@@ -1,4 +1,3 @@
-import { mockHttp } from 'api/mockHttp';
 import { Action, ContextDataType, FpDataContext, OpprinneligUttaksplan } from 'appData/FpDataContext';
 import { SøknadRoutes } from 'appData/routes';
 import { HttpResponse } from 'msw';
@@ -36,6 +35,7 @@ import {
 } from '@navikt/fp-utils-test';
 
 import preview from '../../../.storybook/preview';
+import { mockHttp } from '../../../mock/mockHttp.ts';
 import { UttaksplanSteg } from './UttaksplanSteg';
 
 const søkerInfoKvinne = {

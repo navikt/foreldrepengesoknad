@@ -2,7 +2,6 @@ import { focusManager } from '@tanstack/react-query';
 import { act, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { API_URLS, fpApi } from 'api/fpApi';
-import { mockHttp } from 'api/mockHttp';
 import { mellomlagretInfoOptions } from 'api/queries';
 import { SøknadRoutes } from 'appData/routes';
 import { FpMellomlagretData } from 'appData/useMellomlagreSøknad';
@@ -16,6 +15,7 @@ import { BarnType, DDMMYYYY_DATE_FORMAT } from '@navikt/fp-constants';
 import { FellesUttaksplanDto, FpSak_fpoversikt, UttakPeriodeDto } from '@navikt/fp-types';
 import { compressToUrl } from '@navikt/fp-utils';
 
+import { mockHttp } from '../mock/mockHttp.ts';
 import { AppContainer, queryClient } from './AppContainer';
 import * as stories from './AppContainer.stories';
 import messages from './intl/nb_NO.json';

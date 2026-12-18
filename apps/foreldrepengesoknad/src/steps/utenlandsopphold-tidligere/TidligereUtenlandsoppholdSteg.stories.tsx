@@ -1,4 +1,3 @@
-import { mockHttp } from 'api/mockHttp';
 import { Action, ContextDataType, FpDataContext } from 'appData/FpDataContext';
 import { SøknadRoutes } from 'appData/routes';
 import { HttpResponse } from 'msw';
@@ -10,6 +9,7 @@ import { Utenlandsopphold } from '@navikt/fp-types';
 import { withQueryClient } from '@navikt/fp-utils-test';
 
 import preview from '../../../.storybook/preview';
+import { mockHttp } from '../../../mock/mockHttp.ts';
 import { TidligereUtenlandsoppholdSteg } from './TidligereUtenlandsoppholdSteg';
 
 const promiseAction = () => () => {

@@ -1,4 +1,3 @@
-import { mockHttp } from 'api/mockHttp';
 import { Action, ContextDataType, FpDataContext } from 'appData/FpDataContext';
 import { SøknadRoutes } from 'appData/routes';
 import dayjs from 'dayjs';
@@ -21,6 +20,7 @@ import {
 import { withQueryClient } from '@navikt/fp-utils-test';
 
 import preview from '../../../.storybook/preview';
+import { mockHttp } from '../../../mock/mockHttp.ts';
 import { ManglendeVedlegg } from './ManglendeVedlegg';
 
 const promiseAction = () => () => {

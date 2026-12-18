@@ -1,5 +1,4 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { mockHttp } from 'api/mockHttp';
 import { Action, ContextDataType, FpDataContext } from 'appData/FpDataContext';
 import { SøknadRoutes } from 'appData/routes';
 import dayjs from 'dayjs';
@@ -29,6 +28,7 @@ import {
 } from '@navikt/fp-types';
 
 import preview from '../../../.storybook/preview';
+import { mockHttp } from '../../../mock/mockHttp.ts';
 import { OppsummeringSteg } from './OppsummeringSteg';
 
 const promiseAction = () => () => {

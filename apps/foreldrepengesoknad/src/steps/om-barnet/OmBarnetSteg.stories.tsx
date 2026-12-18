@@ -1,4 +1,3 @@
-import { mockHttp } from 'api/mockHttp';
 import { Action, AdopsjonFraPlanlegger, ContextDataType, FpDataContext } from 'appData/FpDataContext';
 import { SøknadRoutes } from 'appData/routes';
 import { HttpResponse } from 'msw';
@@ -14,6 +13,7 @@ import { Barn, FpPersonopplysningerDto_fpoversikt, SøkersituasjonFp } from '@na
 import { withQueryClient } from '@navikt/fp-utils-test';
 
 import preview from '../../../.storybook/preview';
+import { mockHttp } from '../../../mock/mockHttp.ts';
 import { OmBarnetSteg } from './OmBarnetSteg';
 
 const promiseAction = () => () => {

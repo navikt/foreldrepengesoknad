@@ -1,4 +1,3 @@
-import { mockHttp } from 'api/mockHttp';
 import { FpMellomlagretData } from 'appData/useMellomlagreSøknad';
 import { HttpResponse, RequestHandler, http } from 'msw';
 import { mellomlagretSøknad } from 'storybookData/mellomlagretSøknad';
@@ -11,6 +10,7 @@ import { type MockScenario, fpgrunndataHandlers, mellomlagringHandlers } from '@
 import { notEmpty } from '@navikt/fp-validation';
 
 import { API_URLS, urlPrefiks } from '../src/api/fpApi.ts';
+import { mockHttp } from './mockHttp.ts';
 
 export const lagHandlers = ({
     søkerinfo: personopplysninger,

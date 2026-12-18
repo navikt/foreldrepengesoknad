@@ -1,4 +1,3 @@
-import { mockHttp } from 'api/mockHttp';
 import { Action, ContextDataType, FpDataContext } from 'appData/FpDataContext';
 import { SøknadRoutes } from 'appData/routes';
 import { HttpResponse } from 'msw';
@@ -13,6 +12,7 @@ import { Barn, KontoBeregningDto, SøkersituasjonFp, UttakPeriodeDto } from '@na
 import { withQueryClient } from '@navikt/fp-utils-test';
 
 import preview from '../../../.storybook/preview';
+import { mockHttp } from '../../../mock/mockHttp.ts';
 import { PeriodeMedForeldrepengerSteg } from './PeriodeMedForeldrepengerSteg';
 
 const promiseAction = () => () => {

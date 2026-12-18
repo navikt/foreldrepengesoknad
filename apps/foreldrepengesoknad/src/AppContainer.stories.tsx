@@ -1,4 +1,3 @@
-import { mockHttp } from 'api/mockHttp';
 import { SøknadRoutes } from 'appData/routes';
 import { FpMellomlagretData } from 'appData/useMellomlagreSøknad';
 import { HttpResponse } from 'msw';
@@ -12,6 +11,7 @@ import { uttaksplanMedFarSomAnnenPart, uttaksplanMedMorSomAnnenPart } from 'stor
 import { FellesUttaksplanDto, FpPersonopplysningerDto_fpoversikt } from '@navikt/fp-types';
 
 import preview from '../.storybook/preview';
+import { mockHttp } from '../mock/mockHttp.ts';
 import { lagHandlers } from '../mock/scenarioer.ts';
 import { AppContainer } from './AppContainer';
 
