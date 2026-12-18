@@ -1,11 +1,11 @@
-import { API_URLS } from 'appData/queries';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse } from 'msw';
 import { StrictMode } from 'react';
 import { MemoryRouter } from 'react-router';
 
 import { KontoBeregningResultatDto } from '@navikt/fp-types';
 
 import preview from '../.storybook/preview';
+import { mockHttp } from '../mock/mockHttp';
 import { AppContainer } from './AppContainer';
 
 const STØNADSKVOTER = {
@@ -65,7 +65,7 @@ const meta = preview.meta({
 
     beforeEach({ msw }) {
         msw.use(
-            http.post(API_URLS.konto, async ({ request }) => {
+            mockHttp.post('konto', async ({ request }) => {
                 const body = await request.json();
                 const response = await fetch('https://fpgrunnlag.ekstern.dev.nav.no/fpgrunndata/api/konto', {
                     body: JSON.stringify(body),
@@ -99,6 +99,6 @@ export const DefaultMockaStønadskvoterOgSatser = meta.story({
     ...Default.input,
 
     beforeEach({ msw }) {
-        msw.use(http.post(API_URLS.konto, () => HttpResponse.json(STØNADSKVOTER)));
+        msw.use(mockHttp.post('konto', () => HttpResponse.json(STØNADSKVOTER)));
     },
 });

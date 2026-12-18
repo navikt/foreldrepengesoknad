@@ -1,7 +1,6 @@
 import { PlanleggerDataContext } from 'appData/PlanleggerDataContext';
-import { API_URLS } from 'appData/queries';
 import { PlanleggerRoutes } from 'appData/routes';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse } from 'msw';
 import { ComponentProps, StrictMode } from 'react';
 import { MemoryRouter, useLocation } from 'react-router';
 
@@ -11,6 +10,7 @@ import { compressToUrl } from '@navikt/fp-utils';
 import { withQueryClient } from '@navikt/fp-utils-test';
 
 import preview from '../.storybook/preview';
+import { mockHttp } from '../mock/mockHttp';
 import { PlanleggerDataFetcher, PlanleggerDataInit } from './Planlegger';
 
 const STØNADSKVOTER = {
@@ -71,7 +71,7 @@ const meta = preview.type<{ args: ComponentProps<typeof PlanleggerDataFetcher> }
 
     beforeEach({ msw }) {
         msw.use(
-            http.post(API_URLS.konto, async ({ request }) => {
+            mockHttp.post('konto', async ({ request }) => {
                 const body = await request.json();
                 const response = await fetch('https://fpgrunnlag.ekstern.dev.nav.no/fpgrunndata/api/konto', {
                     body: JSON.stringify(body),
@@ -111,7 +111,7 @@ export const DefaultMockaStønadskvoterOgSatser = meta.story({
     ...Default.input,
 
     beforeEach({ msw }) {
-        msw.use(http.post(API_URLS.konto, () => HttpResponse.json(STØNADSKVOTER)));
+        msw.use(mockHttp.post('konto', () => HttpResponse.json(STØNADSKVOTER)));
     },
 });
 
@@ -120,12 +120,8 @@ export const MedValidertKontoKall = meta.story({
 
     beforeEach({ msw }) {
         msw.use(
-            http.post(API_URLS.konto, async ({ request }) => {
-                const body = (await request.json()) as {
-                    fødselsdato?: string;
-                    termindato?: string;
-                    omsorgsovertakelseDato?: string;
-                };
+            mockHttp.post('konto', async ({ request }) => {
+                const body = await request.json();
                 if (!body.fødselsdato && !body.termindato && !body.omsorgsovertakelseDato) {
                     return new HttpResponse(null, { status: 500 });
                 }
@@ -180,7 +176,7 @@ export const FarFarMockaStønadskvoterOgSatser = meta.story({
 
     beforeEach({ msw }) {
         msw.use(
-            http.post(API_URLS.konto, () =>
+            mockHttp.post('konto', () =>
                 HttpResponse.json({
                     '100': {
                         kontoer: [
