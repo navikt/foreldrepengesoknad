@@ -1,4 +1,4 @@
-import { API_URLS } from 'appData/queries';
+import { API_URLS } from 'api/svpApi';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { getArbeidsgiverNavnForTilrettelegging } from 'utils/tilretteleggingUtils';
 

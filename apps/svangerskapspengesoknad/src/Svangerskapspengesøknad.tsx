@@ -1,8 +1,8 @@
 import { useQuery } from '@tanstack/react-query';
+import { svpApi } from 'api/svpApi';
 import { SvpDataContext } from 'appData/SvpDataContext';
-import { API_URLS, mellomlagretInfoOptions, søkerinfoOptions } from 'appData/queries';
+import { mellomlagretInfoOptions, søkerinfoOptions } from 'appData/queries';
 import { VERSJON_MELLOMLAGRING } from 'appData/useMellomlagreSøknad';
-import ky from 'ky';
 import { useIntl } from 'react-intl';
 
 import { erUmyndigFeil } from '@navikt/fp-app-shell';
@@ -17,7 +17,7 @@ import './styles/app.css';
 
 export const slettMellomlagringOgLastSidePåNytt = async () => {
     try {
-        await ky.delete(API_URLS.mellomlagring);
+        await svpApi.delete('mellomlagring');
     } catch {
         // Vi bryr oss ikke om feil her. Logges bare i backend
     }

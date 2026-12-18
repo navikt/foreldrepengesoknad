@@ -26,6 +26,7 @@ export default mergeConfig(createSharedConfigWithCrossorgin(setupFileDirName), {
     },
     resolve: {
         alias: {
+            api: path.resolve(import.meta.dirname, './src/api/'),
             appData: path.resolve(import.meta.dirname, './src/app-data'),
             types: path.resolve(import.meta.dirname, './src/types/'),
             utils: path.resolve(import.meta.dirname, './src/utils/'),

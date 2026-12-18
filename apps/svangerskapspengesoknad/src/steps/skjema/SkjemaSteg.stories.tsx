@@ -1,7 +1,6 @@
 import { Action, ContextDataType, SvpDataContext } from 'appData/SvpDataContext';
-import { API_URLS } from 'appData/queries';
 import { SøknadRoute, TILRETTELEGGING_PARAM, addTilretteleggingIdToRoute } from 'appData/routes';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse } from 'msw';
 import { ComponentProps } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { action } from 'storybook/actions';
@@ -18,6 +17,7 @@ import {
 } from '@navikt/fp-types';
 
 import preview from '../../../.storybook/preview';
+import { mockHttp } from '../../../mock/mockHttp.ts';
 import { SkjemaSteg } from './SkjemaSteg';
 
 const file1 = new File(['abc'.repeat(100_000)], 'Filnavn1.jpg');
@@ -103,15 +103,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
 
 export const SkalIkkeFeileOpplasting = meta.story({
     beforeEach({ msw }) {
-        msw.use(
-            http.post(
-                API_URLS.sendVedlegg,
-                () =>
-                    new HttpResponse(JSON.stringify('uuid-test'), {
-                        status: 200,
-                    }),
-            ),
-        );
+        msw.use(mockHttp.post('sendVedlegg', () => HttpResponse.json('uuid-test', { status: 200 })));
     },
 
     args: {
@@ -131,7 +123,7 @@ export const SkalIkkeFeileOpplasting = meta.story({
 
 export const SkalFeileOpplasting = meta.story({
     beforeEach({ msw }) {
-        msw.use(http.post(API_URLS.sendVedlegg, () => new HttpResponse(null, { status: 400 })));
+        msw.use(mockHttp.post('sendVedlegg', () => new HttpResponse(null, { status: 400 })));
     },
 
     args: SkalIkkeFeileOpplasting.input.args,

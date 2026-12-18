@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
-import { API_URLS } from 'appData/queries';
+import { svpApi } from 'api/svpApi';
 import { SøknadRoute } from 'appData/routes';
-import ky, { HTTPError } from 'ky';
+import { HTTPError } from 'ky';
 import { useMemo } from 'react';
 import { useIntl } from 'react-intl';
 import { useNavigate } from 'react-router';
@@ -20,7 +20,7 @@ export const useSendSøknad = (søkerinfo: SvpPersonopplysningerDto_fpoversikt) 
     const { initAbortSignal } = useAbortSignal();
 
     const { mutate: slettMellomlagring } = useMutation({
-        mutationFn: () => ky.delete(API_URLS.mellomlagring),
+        mutationFn: () => svpApi.delete('mellomlagring'),
     });
 
     const send = async () => {
@@ -29,10 +29,7 @@ export const useSendSøknad = (søkerinfo: SvpPersonopplysningerDto_fpoversikt) 
         const signal = initAbortSignal();
 
         try {
-            await ky.post(API_URLS.sendSøknad, {
-                json: søknadForInnsending,
-                signal,
-            });
+            await svpApi.post('sendSøknad', søknadForInnsending, { signal });
 
             slettMellomlagring();
             void navigate(SøknadRoute.KVITTERING);

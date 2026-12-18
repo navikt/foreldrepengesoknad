@@ -1,6 +1,5 @@
 import { useMutation } from '@tanstack/react-query';
-import { API_URLS } from 'appData/queries';
-import ky from 'ky';
+import { svpApi } from 'api/svpApi';
 import { useNavigate } from 'react-router';
 
 import { loggUmamiEvent } from '@navikt/fp-observability';
@@ -12,7 +11,7 @@ export const useAvbrytSøknad = (setHarGodkjentVilkår: (harGodkjentVilkår: boo
     const reset = useContextReset();
 
     const { mutate: slettMellomlagring } = useMutation({
-        mutationFn: () => ky.delete(API_URLS.mellomlagring),
+        mutationFn: () => svpApi.delete('mellomlagring'),
     });
 
     const avbrytSøknadHandler = () => {

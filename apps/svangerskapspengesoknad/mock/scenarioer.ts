@@ -1,15 +1,15 @@
 import { HttpResponse, type RequestHandler, http } from 'msw';
 import { ingenSaker } from 'storybookData/saker/saker';
 
-import { ForsendelseStatus, SvpPersonopplysningerDto_fpoversikt } from '@navikt/fp-types';
+import { SvpPersonopplysningerDto_fpoversikt } from '@navikt/fp-types';
 import { type MockScenario, mellomlagringHandlers } from '@navikt/fp-utils-test/mock';
 
+import { API_URLS } from '../src/api/svpApi.ts';
 import { ContextDataType } from '../src/app-data/SvpDataContext.tsx';
-import { API_URLS } from '../src/app-data/queries.ts';
 import { SøknadRoute } from '../src/app-data/routes.ts';
 import { SvpMellomlagretData, VERSJON_MELLOMLAGRING } from '../src/app-data/useMellomlagreSøknad.ts';
-import kvittering from './data/kvittering.json' with { type: 'json' };
 import søkerinfoData from './data/sokerinfo.json' with { type: 'json' };
+import { mockHttp } from './mockHttp.ts';
 
 const søkerinfo = {
     ...søkerinfoData,
@@ -47,17 +47,16 @@ const lagHandlers = (
     personopplysninger: SvpPersonopplysningerDto_fpoversikt,
     mellomlagretStartdata?: SvpMellomlagretData,
 ): RequestHandler[] => [
-    http.get(API_URLS.søkerInfo, () => HttpResponse.json(personopplysninger)),
-    http.get(API_URLS.saker, () => HttpResponse.json(ingenSaker)),
-    http.get(API_URLS.erOppdatert, () => HttpResponse.json(true)),
-    http.get(API_URLS.status, () =>
-        HttpResponse.json({ status: 'ENDELIG', saksnummer: '352011080' } satisfies ForsendelseStatus),
-    ),
-    http.post(API_URLS.sendSøknad, () => HttpResponse.json(kvittering)),
+    mockHttp.get('søkerInfo', () => HttpResponse.json(personopplysninger)),
+    mockHttp.get('saker', () => HttpResponse.json(ingenSaker)),
+    mockHttp.get('erOppdatert', () => HttpResponse.json(true)),
+    mockHttp.get('status', () => HttpResponse.json({ status: 'ENDELIG', saksnummer: '352011080' })),
+    mockHttp.post('sendSøknad', () => new HttpResponse(null, { status: 200 })),
     ...mellomlagringHandlers(API_URLS.mellomlagring, mellomlagretStartdata),
-    http.post(API_URLS.sendVedlegg, () => HttpResponse.json(crypto.randomUUID(), { status: 201 })),
-    http.delete(`${API_URLS.sendVedlegg}/:uuid`, () => new HttpResponse(null, { status: 204 })),
-    http.get(`${API_URLS.sendVedlegg}/:uuid`, () => HttpResponse.arrayBuffer(new ArrayBuffer(0))),
+    mockHttp.post('sendVedlegg', () => HttpResponse.json(crypto.randomUUID(), { status: 201 })),
+    // Vedleggs-URL-en er parametrisert og står derfor utenfor SvpApi.
+    http.delete(API_URLS.hentVedlegg(':uuid'), () => new HttpResponse(null, { status: 204 })),
+    http.get(API_URLS.hentVedlegg(':uuid'), () => HttpResponse.arrayBuffer(new ArrayBuffer(0))),
 ];
 
 export const scenarioer = {
