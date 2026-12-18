@@ -1,4 +1,4 @@
-import { API_URLS } from 'api/fpApi';
+import { API_URLS } from 'api/queries';
 import React, { useEffect } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { IntlShape } from 'react-intl';

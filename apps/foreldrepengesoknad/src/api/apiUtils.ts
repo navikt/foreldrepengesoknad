@@ -135,25 +135,19 @@ const cleanAnnenforelder = (annenForelder: AnnenForelder | undefined): AnnenFore
         : { type: 'norsk', ...baseData };
 };
 
-type Innsending =
-    | { endepunkt: 'sendSøknad'; søknad: ForeldrepengesøknadDto }
-    | { endepunkt: 'endreSøknad'; søknad: EndringssøknadForeldrepengerDto };
-
 export const getSøknadsdataForInnsending = (
     erEndringssøknad: boolean,
     hentData: <TYPE extends ContextDataType>(key: TYPE) => ContextDataMap[TYPE],
     søkerinfo: FpPersonopplysningerDto_fpoversikt,
     foreldrepengerSaker: FpSak_fpoversikt[],
-): Innsending => {
+): ForeldrepengesøknadDto | EndringssøknadForeldrepengerDto => {
     const valgtEksisterendeSaksnr = hentData(ContextDataType.VALGT_EKSISTERENDE_SAKSNR);
 
     if (erEndringssøknad && foreldrepengerSaker.every((sak) => sak.saksnummer !== valgtEksisterendeSaksnr)) {
         throw new Error('Finner ikke valgt sak for endringssøknad');
     }
 
-    return erEndringssøknad
-        ? { endepunkt: 'endreSøknad', søknad: mapTilEndringssøknadDto(hentData, søkerinfo) }
-        : { endepunkt: 'sendSøknad', søknad: mapTilSøknadDto(hentData, søkerinfo) };
+    return erEndringssøknad ? mapTilEndringssøknadDto(hentData, søkerinfo) : mapTilSøknadDto(hentData, søkerinfo);
 };
 
 // Dobbelsikring mot at en plan som ikke er validert i uttaksplan-steget (f.eks. etter navigering med

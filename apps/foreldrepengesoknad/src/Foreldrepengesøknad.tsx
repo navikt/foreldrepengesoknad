@@ -1,10 +1,10 @@
 import { useQuery, useSuspenseQueries } from '@tanstack/react-query';
-import { fpApi } from 'api/fpApi';
-import { mellomlagretInfoOptions, sakerOptions, søkerinfoOptions, useUttaksplanOptions } from 'api/queries';
+import { API_URLS, mellomlagretInfoOptions, sakerOptions, søkerinfoOptions, useUttaksplanOptions } from 'api/queries';
 import { ContextDataMap, ContextDataType, FpDataContext } from 'appData/FpDataContext';
 import { SøknadRoutes } from 'appData/routes';
 import { FpMellomlagretData } from 'appData/useMellomlagreSøknad';
 import { usePlanleggerDataFromUrl } from 'appData/usePlanleggerDataFromUrl';
+import ky from 'ky';
 import { ReactNode, Suspense, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { shouldApplyStorage } from 'utils/mellomlagringUtils';
@@ -19,7 +19,7 @@ import { ForeldrepengesøknadRoutes } from './ForeldrepengesøknadRoutes';
 
 export const slettMellomlagringOgLastSidePåNytt = async () => {
     try {
-        await fpApi.delete('mellomlagring');
+        await ky.delete(API_URLS.mellomlagring);
     } catch {
         // Vi bryr oss ikke om feil her. Logges bare i backend
     }

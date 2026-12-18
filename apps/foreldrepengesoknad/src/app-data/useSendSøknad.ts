@@ -1,8 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 import { getSøknadsdataForInnsending, harSøknadenNødvendigeUttaksperioder } from 'api/apiUtils';
-import { fpApi } from 'api/fpApi';
+import { API_URLS } from 'api/queries';
 import { SøknadRoutes } from 'appData/routes';
-import { HTTPError } from 'ky';
+import ky, { HTTPError } from 'ky';
 import { IntlShape, useIntl } from 'react-intl';
 import { useNavigate } from 'react-router';
 
@@ -25,7 +25,7 @@ export const useSendSøknad = (
     const { initAbortSignal } = useAbortSignal();
 
     const { mutate: slettMellomlagring } = useMutation({
-        mutationFn: () => fpApi.delete('mellomlagring'),
+        mutationFn: () => ky.delete(API_URLS.mellomlagring),
     });
 
     const fullførInnsending = (): SendSøknadResultat => {
@@ -35,10 +35,10 @@ export const useSendSøknad = (
     };
 
     const send = async (): Promise<SendSøknadResultat> => {
-        const innsending = getSøknadsdataForInnsending(erEndringssøknad, hentData, søkerinfo, foreldrepengerSaker);
+        const cleanedSøknad = getSøknadsdataForInnsending(erEndringssøknad, hentData, søkerinfo, foreldrepengerSaker);
 
         const helePlanen = hentData(ContextDataType.UTTAKSPLAN) ?? [];
-        if (!harSøknadenNødvendigeUttaksperioder(innsending.søknad, erEndringssøknad, helePlanen)) {
+        if (!harSøknadenNødvendigeUttaksperioder(cleanedSøknad, erEndringssøknad, helePlanen)) {
             captureMessage(
                 `Stoppet innsending av ${erEndringssøknad ? 'endringssøknad' : 'søknad'} uten nødvendige uttaksperioder`,
             );
@@ -48,10 +48,12 @@ export const useSendSøknad = (
         const abortSignal = initAbortSignal();
 
         try {
-            const options = { signal: abortSignal, timeout: 120 * 1000 };
-            await (innsending.endepunkt === 'endreSøknad'
-                ? fpApi.post('endreSøknad', innsending.søknad, options)
-                : fpApi.post('sendSøknad', innsending.søknad, options));
+            const url = erEndringssøknad ? API_URLS.endreSøknad : API_URLS.sendSøknad;
+            await ky.post(url, {
+                json: cleanedSøknad,
+                signal: abortSignal,
+                timeout: 120 * 1000,
+            });
             return fullførInnsending();
         } catch (error: unknown) {
             return håndterInnsendingsfeil(error, abortSignal, intl, fullførInnsending);

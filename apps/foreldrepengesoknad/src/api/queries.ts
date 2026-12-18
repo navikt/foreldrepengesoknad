@@ -1,33 +1,56 @@
-import { queryOptions, skipToken, useQuery } from '@tanstack/react-query';
-import { type FpResponsePromise, fpApi } from 'api/fpApi';
+import { queryOptions, useQuery } from '@tanstack/react-query';
 import { getStønadskvoteParams } from 'api/getStønadskvoteParams';
 import { ContextDataType, useContextGetData } from 'appData/FpDataContext';
+import { FpMellomlagretData } from 'appData/useMellomlagreSøknad';
+import ky, { type ResponsePromise } from 'ky';
 import { getUttaksplanParam } from 'utils/annenForelderUtils';
 import { fjernAnnetGraderingsaktivitet, fjernAnnetGraderingsaktivitetFraMellomlagring } from 'utils/mellomlagringUtils';
 
 import {
+    FellesUttaksplanDto,
     FellesUttaksplanRequest_fpoversikt,
     ForsendelseStatus,
+    FpPersonopplysningerDto_fpoversikt,
     KontoBeregningGrunnlagDto,
+    KontoBeregningResultatDto,
     MorArbeidRequest_fpoversikt,
+    Saker_fpoversikt,
 } from '@navikt/fp-types';
 import { notEmpty } from '@navikt/fp-validation';
+
+export const urlPrefiks = import.meta.env.BASE_URL;
 
 /**
 Backend returnerer null for Optional.orElse(null), som JAX-RS oversetter til 204 No Content
 */
-const jsonEllerNull = async <T>(responsePromise: FpResponsePromise<T>) => {
+const jsonEllerNull = async <T>(responsePromise: ResponsePromise) => {
     const response = await responsePromise;
-    return response.status === 204 ? null : response.json();
+    return response.status === 204 ? null : response.json<T>();
 };
+
+export const API_URLS = {
+    søkerInfo: `${urlPrefiks}/fpoversikt/api/personopplysninger/foreldrepenger`,
+    saker: `${urlPrefiks}/fpoversikt/api/saker`,
+    uttaksplan: `${urlPrefiks}/fpoversikt/api/uttaksplan`,
+    konto: `${urlPrefiks}/fpgrunndata/api/konto`,
+    trengerDokumentereMorsArbeid: `${urlPrefiks}/fpoversikt/api/arbeid/morDokumentasjon`,
+    erOppdatert: `${urlPrefiks}/fpoversikt/api/saker/erOppdatert`,
+
+    mellomlagring: `${urlPrefiks}/fpsoknad/api/storage/FORELDREPENGER`,
+    status: `${urlPrefiks}/fpsoknad/api/soknad/status`,
+    sendSøknad: `${urlPrefiks}/fpsoknad/api/soknad/foreldrepenger`,
+    endreSøknad: `${urlPrefiks}/fpsoknad/api/soknad/foreldrepenger/endre`,
+    sendVedlegg: `${urlPrefiks}/fpsoknad/api/storage/FORELDREPENGER/vedlegg`,
+    hentVedlegg: (uuid: string) => `${urlPrefiks}/fpsoknad/api/storage/FORELDREPENGER/vedlegg/${uuid}`,
+} as const;
 
 export const statusOptions = () =>
     queryOptions({
         queryKey: ['STATUS'],
         queryFn: async () => {
-            const status = await fpApi.get('status').json();
+            const status = await ky.get(API_URLS.status).json<ForsendelseStatus>();
             if (status.saksnummer !== undefined) {
-                const erOppdatert = await fpApi.get('erOppdatert').json();
+                const erOppdatert = await ky.get(API_URLS.erOppdatert).json<boolean>();
                 if (erOppdatert) {
                     return status;
                 }
@@ -43,7 +66,7 @@ export const statusOptions = () =>
 export const sakerOptions = () =>
     queryOptions({
         queryKey: ['SAKER'],
-        queryFn: () => fpApi.get('saker').json(),
+        queryFn: () => ky.get(API_URLS.saker).json<Saker_fpoversikt>(),
         staleTime: Infinity,
         refetchOnWindowFocus: 'always',
     });
@@ -51,14 +74,14 @@ export const sakerOptions = () =>
 export const søkerinfoOptions = () =>
     queryOptions({
         queryKey: ['SØKERINFO'],
-        queryFn: () => fpApi.get('søkerInfo', { timeout: 30_000 }).json(),
+        queryFn: () => ky.get(API_URLS.søkerInfo, { timeout: 30_000 }).json<FpPersonopplysningerDto_fpoversikt>(),
         staleTime: Infinity,
         refetchOnWindowFocus: 'always',
     });
 
 // Konverteringa ligg i queryFn (ikkje select), slik at ho òg gjeld for queryClient.fetchQuery.
 const hentMellomlagretData = async () => {
-    const data = await jsonEllerNull(fpApi.get('mellomlagring'));
+    const data = await jsonEllerNull<FpMellomlagretData>(ky.get(API_URLS.mellomlagring));
     return data ? fjernAnnetGraderingsaktivitetFraMellomlagring(data) : null;
 };
 
@@ -74,7 +97,7 @@ export const mellomlagretInfoOptions = () =>
 const tilgjengeligeStønadskvoterOptions = (data: KontoBeregningGrunnlagDto) =>
     queryOptions({
         queryKey: ['TILGJENGELIGE_STONADSKVOTER', data],
-        queryFn: () => fpApi.post('konto', data).json(),
+        queryFn: () => ky.post(API_URLS.konto, { json: data }).json<KontoBeregningResultatDto>(),
         staleTime: Infinity,
         refetchOnWindowFocus: 'always',
     });
@@ -83,7 +106,7 @@ export const trengerDokumentereMorsArbeidOptions = (data: MorArbeidRequest_fpove
     queryOptions({
         queryKey: ['TRENGER_DOKUMENTERER_MORS_ARBEID', data],
         enabled: (data.perioder?.length ?? 0) > 0,
-        queryFn: () => fpApi.post('trengerDokumentereMorsArbeid', data).json(),
+        queryFn: () => ky.post(API_URLS.trengerDokumentereMorsArbeid, { json: data }).json<boolean>(),
     });
 
 export const useStønadsKontoerOptions = () => {
@@ -111,20 +134,18 @@ export const useStønadsKontoerOptions = () => {
 };
 
 // Konverteringa ligg i queryFn (ikkje select), slik at ho òg gjeld for queryClient.fetchQuery (t.d. useStartSøknad).
-const hentUttaksplan = async (data: FellesUttaksplanRequest_fpoversikt) => {
-    const uttaksplan = await jsonEllerNull(fpApi.post('uttaksplan', data));
+const hentUttaksplan = async (data?: FellesUttaksplanRequest_fpoversikt) => {
+    const uttaksplan = await jsonEllerNull<FellesUttaksplanDto>(ky.post(API_URLS.uttaksplan, { json: data }));
     return uttaksplan ? { ...uttaksplan, perioder: fjernAnnetGraderingsaktivitet(uttaksplan.perioder) } : null;
 };
 
-const lagUttaksplanOptions = (data?: FellesUttaksplanRequest_fpoversikt) =>
+export const uttaksplanOptions = (data?: FellesUttaksplanRequest_fpoversikt) =>
     queryOptions({
         queryKey: ['UTTAKSPLAN', data],
-        queryFn: data ? () => hentUttaksplan(data) : skipToken,
+        queryFn: () => hentUttaksplan(data),
         select: (uttaksplan) => uttaksplan ?? undefined,
         throwOnError: true,
     });
-
-export const uttaksplanOptions = (data: FellesUttaksplanRequest_fpoversikt) => lagUttaksplanOptions(data);
 
 export const useUttaksplanOptions = () => {
     const annenForelder = useContextGetData(ContextDataType.ANNEN_FORELDER);
@@ -132,7 +153,7 @@ export const useUttaksplanOptions = () => {
 
     const enabled = !!annenForelder && !!barn;
     return queryOptions({
-        ...lagUttaksplanOptions(enabled ? getUttaksplanParam(annenForelder, barn) : undefined),
+        ...uttaksplanOptions(enabled ? getUttaksplanParam(annenForelder, barn) : undefined),
         enabled,
     });
 };
