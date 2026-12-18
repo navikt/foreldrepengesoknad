@@ -145,6 +145,26 @@ describe('ikkeDeltUttak - Fødsel - Mor', () => {
         expect(forslag[1]!.tom).toEqual('2022-11-18');
     });
 
+    it('skal bruke foreldrepenger før de tre siste ukene før fødsel når mor starter tidligere enn tre uker før', () => {
+        const forslag = ikkeDeltUttak({
+            situasjon: 'fødsel',
+            famDato,
+            erFarEllerMedmor: false,
+            tilgjengeligeStønadskvoter: [foreldrepenger, foreldrepengerFørFødsel],
+            startdato: '2022-07-11',
+            erMorUfør: false,
+            bareFarMedmorHarRett: false,
+            erAleneOmOmsorg: false,
+            farOgFar: false,
+        });
+
+        expect(forslag.map((p) => [p.fom, p.tom, p.søker!.kontoType])).toEqual([
+            ['2022-07-11', '2022-07-15', 'FORELDREPENGER'],
+            ['2022-07-18', '2022-08-05', 'FORELDREPENGER_FØR_FØDSEL'],
+            ['2022-08-08', '2022-11-11', 'FORELDREPENGER'],
+        ]);
+    });
+
     it('skal bruke valgt startdato (annen dato) etter fødsel uten FPFF-periode', () => {
         const valgtStartdato = '2022-08-22';
         const forslag = ikkeDeltUttak({

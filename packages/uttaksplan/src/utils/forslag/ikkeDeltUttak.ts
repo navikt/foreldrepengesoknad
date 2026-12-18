@@ -151,10 +151,30 @@ const ikkeDeltUttakFødselMor = ({
     const starterFørFødsel = dayjs(valgtStartdato).isBefore(førsteUttaksdagEtterFødsel, 'd');
 
     const perioder: UttakPeriodeDto[] = [];
+    let tidligeForeldrepengedager = 0;
 
     if (foreldrePengerFørFødselKonto !== undefined && starterFørFødsel) {
+        const dagerFørFødsel = Uttaksdagen.denne(valgtStartdato).getUttaksdagerFremTilDato(førsteUttaksdagEtterFødsel);
+        const dagerMedForeldrepengerFørFødsel = Math.min(foreldrePengerFørFødselKonto.dager, dagerFørFødsel);
+        tidligeForeldrepengedager = dagerFørFødsel - dagerMedForeldrepengerFørFødsel;
+
+        if (tidligeForeldrepengedager > 0) {
+            const tidligPeriode = getTidsperiodeString(valgtStartdato, tidligeForeldrepengedager);
+            perioder.push({
+                fom: tidligPeriode.fom,
+                tom: tidligPeriode.tom,
+                søker: {
+                    forelder: 'MOR',
+                    kontoType: 'FORELDREPENGER',
+                    flerbarnsdager: false,
+                },
+            });
+        }
+
         const periodeFørFødsel: UttakPeriodeDto = {
-            fom: valgtStartdato,
+            fom: Uttaksdagen.denne(førsteUttaksdagEtterFødsel).getDatoAntallUttaksdagerTidligere(
+                dagerMedForeldrepengerFørFødsel,
+            ),
             tom: Uttaksdagen.forrige(førsteUttaksdagEtterFødsel).getDato(),
             søker: {
                 forelder: 'MOR',
@@ -167,7 +187,10 @@ const ikkeDeltUttakFødselMor = ({
     }
 
     const foreldrepengerFom = starterFørFødsel ? førsteUttaksdagEtterFødsel : valgtStartdato;
-    const antallDagerIForeldrepenger = getTidsperiodeString(foreldrepengerFom, foreldrepengerKonto.dager);
+    const antallDagerIForeldrepenger = getTidsperiodeString(
+        foreldrepengerFom,
+        foreldrepengerKonto.dager - tidligeForeldrepengedager,
+    );
 
     const foreldrepengerPeriode: UttakPeriodeDto = {
         fom: antallDagerIForeldrepenger.fom,
