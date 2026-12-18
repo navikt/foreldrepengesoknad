@@ -1,8 +1,7 @@
 import { queryOptions, skipToken, useQuery } from '@tanstack/react-query';
-import { fpApi } from 'api/fpApi';
+import { type FpResponsePromise, fpApi } from 'api/fpApi';
 import { getStønadskvoteParams } from 'api/getStønadskvoteParams';
 import { ContextDataType, useContextGetData } from 'appData/FpDataContext';
-import { type ResponsePromise } from 'ky';
 import { getUttaksplanParam } from 'utils/annenForelderUtils';
 import { fjernAnnetGraderingsaktivitet, fjernAnnetGraderingsaktivitetFraMellomlagring } from 'utils/mellomlagringUtils';
 
@@ -17,7 +16,7 @@ import { notEmpty } from '@navikt/fp-validation';
 /**
 Backend returnerer null for Optional.orElse(null), som JAX-RS oversetter til 204 No Content
 */
-const jsonEllerNull = async <T>(responsePromise: ResponsePromise<T>) => {
+const jsonEllerNull = async <T>(responsePromise: FpResponsePromise<T>) => {
     const response = await responsePromise;
     return response.status === 204 ? null : response.json();
 };

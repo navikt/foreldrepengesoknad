@@ -62,13 +62,20 @@ type ResponseBody<N extends keyof FpApi, M extends Metode> =
 
 type KyOptions = Omit<Options, 'json' | 'body' | 'method'>;
 
+// Skjuler kys generiske .json<J>(), slik at kallet ikke kan overstyre responstypen til endepunktet.
+type FpResponse<T> = Omit<Response, 'json'> & { json: () => Promise<T> };
+export type FpResponsePromise<T> = Promise<FpResponse<T>> & { json: () => Promise<T> };
+
 const urls: Record<keyof FpApi, string> = API_URLS;
 
 export const fpApi = {
-    get: <N extends NavnMed<'GET'>>(navn: N, options?: KyOptions) =>
+    get: <N extends NavnMed<'GET'>>(navn: N, options?: KyOptions): FpResponsePromise<ResponseBody<N, 'GET'>> =>
         ky.get<ResponseBody<N, 'GET'>>(urls[navn], options),
-    post: <N extends NavnMed<'POST'>>(navn: N, json: RequestBody<N, 'POST'>, options?: KyOptions) =>
-        ky.post<ResponseBody<N, 'POST'>>(urls[navn], { ...options, json }),
-    delete: <N extends NavnMed<'DELETE'>>(navn: N, options?: KyOptions) =>
+    post: <N extends NavnMed<'POST'>>(
+        navn: N,
+        json: RequestBody<N, 'POST'>,
+        options?: KyOptions,
+    ): FpResponsePromise<ResponseBody<N, 'POST'>> => ky.post<ResponseBody<N, 'POST'>>(urls[navn], { ...options, json }),
+    delete: <N extends NavnMed<'DELETE'>>(navn: N, options?: KyOptions): FpResponsePromise<ResponseBody<N, 'DELETE'>> =>
         ky.delete<ResponseBody<N, 'DELETE'>>(urls[navn], options),
 };

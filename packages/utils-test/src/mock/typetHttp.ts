@@ -10,7 +10,7 @@ type NavnMed<K extends ApiKontrakt, M extends Metode> = {
 }[keyof K];
 
 type RequestType<E> = E extends { request: infer R extends DefaultBodyType } ? R : DefaultBodyType;
-type ResponseType<E> = E extends { response: infer R extends DefaultBodyType } ? R : undefined;
+type ResponseType<E> = E extends { response: infer R extends DefaultBodyType } ? R : null;
 
 type Resolver<E> = HttpResponseResolver<PathParams, RequestType<E>, ResponseType<E>>;
 
