@@ -38,6 +38,7 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
     const [erRedigeringAktiv, setErRedigeringAktiv] = useState(false);
     const [isRangeSelection, setIsRangeSelection] = useState(true);
     const [valgtePerioder, setValgtePerioder] = useState<CalendarPeriod[]>([]);
+    const [sisteEndringVarDagvalg, setSisteEndringVarDagvalg] = useState(false);
     const [endredePerioder, setEndredePerioder] = useState<Array<{ fom: string; tom: string }>>([]);
 
     const scrollAbortRef = useRef<AbortController | null>(null);
@@ -76,8 +77,19 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
                 return forrige.length === 0 && neste.length === 0 ? forrige : neste;
             });
             setEndredePerioder((forrige) => (forrige.length === 0 ? forrige : []));
+            setSisteEndringVarDagvalg(false);
         },
         [],
+    );
+
+    // Bare dagvalg i kalenderen skal gi «Ingen dager er valgt». Radioknapper, panelet og
+    // «Stopp redigering» gir selv tydelig tilbakemelding, og en ekstra melding ville kollidert.
+    const velgDagerIKalender = useCallback<React.Dispatch<React.SetStateAction<CalendarPeriod[]>>>(
+        (perioder) => {
+            setRedigeringAktivOgValgtePerioder(perioder);
+            setSisteEndringVarDagvalg(true);
+        },
+        [setRedigeringAktivOgValgtePerioder],
     );
 
     const { perioder } = useUttaksplanData();
@@ -130,6 +142,7 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
                             onClick={() => {
                                 setErRedigeringAktiv((prev) => !prev);
                                 setValgtePerioder([]);
+                                setSisteEndringVarDagvalg(false);
                             }}
                         >
                             {erRedigeringAktiv ? (
@@ -231,13 +244,18 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
                                     <FormattedMessage id="UttaksplanKalender.Tastaturinstruksjon" />
                                 </div>
                                 <output aria-live="polite" className="sr-only">
-                                    {lagStatusForValgteDager(valgtePerioder, isRangeSelection, intl)}
+                                    {lagStatusForValgteDager(
+                                        valgtePerioder,
+                                        isRangeSelection,
+                                        sisteEndringVarDagvalg,
+                                        intl,
+                                    )}
                                 </output>
                             </>
                         )}
                         <Calendar
                             periods={perioderForKalendervisning.concat(valgtePerioder).sort(sortPeriods)}
-                            setSelectedPeriods={readOnly ? undefined : setRedigeringAktivOgValgtePerioder}
+                            setSelectedPeriods={readOnly ? undefined : velgDagerIKalender}
                             gridAriaDescribedby={readOnly ? undefined : tastaturinstruksjonId}
                             nrOfColumns={2}
                             isRangeSelection={isRangeSelection}
@@ -315,12 +333,17 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
 
 const sortPeriods = (a: CalendarPeriod, b: CalendarPeriod) => dayjs(a.fom).diff(dayjs(b.fom));
 
-const lagStatusForValgteDager = (valgtePerioder: CalendarPeriod[], isRangeSelection: boolean, intl: IntlShape) => {
+const lagStatusForValgteDager = (
+    valgtePerioder: CalendarPeriod[],
+    isRangeSelection: boolean,
+    sisteEndringVarDagvalg: boolean,
+    intl: IntlShape,
+) => {
     const perioder = slåSammenTilstøtendePerioder(valgtePerioder);
     const antallDager = finnAntallDager(perioder);
 
     if (antallDager === 0) {
-        return '';
+        return sisteEndringVarDagvalg ? intl.formatMessage({ id: 'UttaksplanKalender.Status.IngenDagerValgt' }) : '';
     }
     if (antallDager === 1) {
         const dato = formaterDatoUtenDag(perioder[0]!.fom);

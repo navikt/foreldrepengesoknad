@@ -34,6 +34,8 @@ const {
     SkalIkkeMarkereAvslåttePerioderMedVarselOmMorsAktivitet,
 } = stories;
 
+const INGEN_DAGER_VALGT = 'Ingen dager er valgt. Velg en dag hvis du vil endre planen.';
+
 const historiskKalenderArgs = {
     erEndringssøknad: true,
     barn: { type: BarnType.FØDT as const, fødselsdatoer: ['2026-06-01'], antallBarn: 1 },
@@ -145,6 +147,45 @@ describe('UttaksplanKalender', () => {
             screen.getByText('3 dager valgt, fra 10. april 2024 til 12. april 2024. Trykk Tab for å endre.'),
         ).toBeInTheDocument();
         expect(screen.getByRole('region', { name: 'Hva vil du endre til?' })).toBeInTheDocument();
+    });
+
+    it('skal lese opp at ingen dager er valgt når brukeren fjerner siste valgte dag i kalenderen', async () => {
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component />);
+
+        const april = screen.getByTestId('year:2024;month:3');
+        await userEvent.click(within(april).getByTestId('day:10;dayColor:BLUE'));
+        await userEvent.click(within(april).getByTestId('day:10;dayColor:DARKBLUE'));
+
+        expect(screen.getByRole('status')).toHaveTextContent(INGEN_DAGER_VALGT);
+
+        await userEvent.click(screen.getByText('Enkeltdager'));
+        await userEvent.click(within(april).getByTestId('day:15;dayColor:BLUE'));
+        await userEvent.click(within(april).getByTestId('day:15;dayColor:DARKBLUE'));
+
+        expect(screen.getByRole('status')).toHaveTextContent(INGEN_DAGER_VALGT);
+    });
+
+    it('skal ikke lese opp at ingen dager er valgt ved første visning, bytte av modus, stopp av redigering eller fjerning i panelet', async () => {
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component />);
+
+        expect(screen.queryByText(INGEN_DAGER_VALGT)).not.toBeInTheDocument();
+
+        const april = screen.getByTestId('year:2024;month:3');
+        await userEvent.click(within(april).getByTestId('day:10;dayColor:BLUE'));
+        await userEvent.click(screen.getByText('Enkeltdager'));
+
+        expect(screen.getByRole('status')).toBeEmptyDOMElement();
+
+        await userEvent.click(within(april).getByTestId('day:10;dayColor:BLUE'));
+        await userEvent.click(screen.getByRole('button', { name: 'Stopp redigering' }));
+
+        expect(screen.getByRole('status')).toBeEmptyDOMElement();
+
+        await userEvent.click(within(april).getByTestId('day:10;dayColor:BLUE'));
+        await userEvent.click(screen.getAllByRole('button', { name: /^1 dag valgt/ })[0]!);
+
+        expect(within(april).getByTestId('day:10;dayColor:BLUE')).toBeInTheDocument();
+        expect(screen.getByRole('status')).toBeEmptyDOMElement();
     });
 
     it('skal beholde periodeteksten og sette aria-selected på valgte dager', async () => {
