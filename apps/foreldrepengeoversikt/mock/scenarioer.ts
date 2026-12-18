@@ -16,7 +16,7 @@ import { Saker_fpoversikt, TidslinjeHendelseDto_fpoversikt } from '@navikt/fp-ty
 import type { MockScenario } from '@navikt/fp-utils-test/mock';
 import { notEmpty } from '@navikt/fp-validation';
 
-import { API_URLS } from '../src/api/oversiktApi.ts';
+import { API_URLS, urlPrefiks } from '../src/api/queries.ts';
 import { mockHttp } from './mockHttp.ts';
 
 const saksnummerFra = (request: Request) => new URL(request.url).searchParams.get('saksnummer') ?? '';
@@ -44,7 +44,7 @@ export const lagHandlers = ({
     mockHttp.post('lastOppESVedlegg', () => HttpResponse.json(crypto.randomUUID(), { status: 201 })),
     mockHttp.post('lastOppSVPVedlegg', () => HttpResponse.json(crypto.randomUUID(), { status: 201 })),
     // Dokument- og vedleggs-URL-ene er parametrisert og står derfor utenfor OversiktApi.
-    http.get(API_URLS.dokument, () => HttpResponse.arrayBuffer(new ArrayBuffer(0))),
+    http.get(`${urlPrefiks}/fpoversikt/api/dokument`, () => HttpResponse.arrayBuffer(new ArrayBuffer(0))),
     http.delete(`${API_URLS.lastOppFPVedlegg}/:id`, () => new HttpResponse(null, { status: 204 })),
     http.delete(`${API_URLS.lastOppESVedlegg}/:id`, () => new HttpResponse(null, { status: 204 })),
     http.delete(`${API_URLS.lastOppSVPVedlegg}/:id`, () => new HttpResponse(null, { status: 204 })),

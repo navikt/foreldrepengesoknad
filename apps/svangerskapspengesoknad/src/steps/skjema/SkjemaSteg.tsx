@@ -1,5 +1,5 @@
-import { API_URLS } from 'api/svpApi';
 import { ContextDataType, useContextGetData, useContextSaveData } from 'appData/SvpDataContext';
+import { API_URLS } from 'appData/queries';
 import { RouteParams } from 'appData/routes';
 import { useStepConfig } from 'appData/useStepConfig';
 import { useSvpNavigator } from 'appData/useSvpNavigator';

@@ -4,7 +4,6 @@
         "jsx": "react-jsx",
         "paths": {
             "appData/*": ["./src/app-data/*"],
-            "api/*": ["./src/api/*"],
             "types/*": ["./src/types/*"],
             "utils/*": ["./src/utils/*"],
             "storybookData/*": ["./.storybook/storybook-data/*"]

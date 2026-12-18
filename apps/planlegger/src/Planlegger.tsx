@@ -1,5 +1,7 @@
-import { skipToken, useQuery } from '@tanstack/react-query';
+import { useQuery } from '@tanstack/react-query';
 import { ContextDataType, PlanleggerDataContext, useContextGetData } from 'appData/PlanleggerDataContext';
+import { API_URLS } from 'appData/queries';
+import ky from 'ky';
 import { useEffect, useMemo } from 'react';
 import { useIntl } from 'react-intl';
 import { Navigate, useLocation, useNavigate } from 'react-router';
@@ -10,11 +12,10 @@ import { HvemHarRett, harMorRett, utledHvemSomHarRett } from 'utils/hvemHarRettU
 import { harNavnIPlanleggerdata, lagPlanleggerdataTilUrl, lesPlanleggerdataFraUrl } from 'utils/planleggerdataUtils';
 
 import { DEFAULT_SATSER } from '@navikt/fp-constants';
-import { KontoBeregningGrunnlagDto, KontoBeregningResultatDto, OmBarnetPlanlegger } from '@navikt/fp-types';
+import { KontoBeregningResultatDto, OmBarnetPlanlegger } from '@navikt/fp-types';
 import { SidetittelProvider, SimpleErrorPage } from '@navikt/fp-ui';
 
 import { PlanleggerRouter } from './PlanleggerRouter';
-import { planleggerApi } from './api/planleggerApi';
 
 const finnBrukerRolle = (hvemPlanlegger: HvemPlanlegger, hvemHarRett: HvemHarRett) => {
     return harMorRett(hvemHarRett, hvemPlanlegger) ? 'MOR' : 'FAR';
@@ -36,13 +37,7 @@ const finnRettighetstype = (hvemPlanlegger: HvemPlanlegger, hvemHarRett: HvemHar
     return 'BARE_SØKER_RETT';
 };
 
-const harGyldigDato = (omBarnet?: OmBarnetPlanlegger): boolean =>
-    !!omBarnet &&
-    ((erBarnetFødt(omBarnet) && !!omBarnet.fødselsdato) ||
-        (erBarnetUFødt(omBarnet) && !!omBarnet.termindato) ||
-        (erBarnetAdoptert(omBarnet) && !!omBarnet.overtakelsesdato));
-
-const lagKontoBeregningGrunnlag = ({
+const getStønadskvoter = ({
     omBarnet,
     arbeidssituasjon,
     hvemPlanlegger,
@@ -50,34 +45,42 @@ const lagKontoBeregningGrunnlag = ({
     omBarnet?: OmBarnetPlanlegger;
     arbeidssituasjon?: Arbeidssituasjon;
     hvemPlanlegger?: HvemPlanlegger;
-}): KontoBeregningGrunnlagDto | undefined => {
+}) => {
     const hvemHarRett = arbeidssituasjon ? utledHvemSomHarRett(arbeidssituasjon) : undefined;
 
-    if (!omBarnet || !hvemPlanlegger || !hvemHarRett || hvemHarRett === 'ingenHarRett' || !harGyldigDato(omBarnet)) {
-        return undefined;
-    }
-
-    return {
-        rettighetstype: finnRettighetstype(hvemPlanlegger, hvemHarRett, omBarnet),
-        brukerrolle: finnBrukerRolle(hvemPlanlegger, hvemHarRett),
-        antallBarn: Number(omBarnet.antallBarn),
-        fødselsdato: erBarnetFødt(omBarnet) ? omBarnet.fødselsdato : undefined,
-        termindato: erBarnetUFødt(omBarnet) ? omBarnet.termindato : undefined,
-        omsorgsovertakelseDato: erBarnetAdoptert(omBarnet) ? omBarnet.overtakelsesdato : undefined,
+    const params = {
+        rettighetstype:
+            hvemPlanlegger && hvemHarRett && omBarnet
+                ? finnRettighetstype(hvemPlanlegger, hvemHarRett, omBarnet)
+                : undefined,
+        brukerrolle: hvemPlanlegger && hvemHarRett ? finnBrukerRolle(hvemPlanlegger, hvemHarRett) : undefined,
+        antallBarn: omBarnet?.antallBarn,
+        fødselsdato: omBarnet && erBarnetFødt(omBarnet) ? omBarnet.fødselsdato : undefined,
+        termindato: omBarnet && erBarnetUFødt(omBarnet) ? omBarnet.termindato : undefined,
+        omsorgsovertakelseDato: omBarnet && erBarnetAdoptert(omBarnet) ? omBarnet.overtakelsesdato : undefined,
         morHarUføretrygd: arbeidssituasjon?.status === Arbeidsstatus.UFØR,
     };
+
+    return ky.post(API_URLS.konto, { json: params }).json<KontoBeregningResultatDto>();
 };
+
+const harGyldigDato = (omBarnet?: OmBarnetPlanlegger): boolean =>
+    !!omBarnet &&
+    ((erBarnetFødt(omBarnet) && !!omBarnet.fødselsdato) ||
+        (erBarnetUFødt(omBarnet) && !!omBarnet.termindato) ||
+        (erBarnetAdoptert(omBarnet) && !!omBarnet.overtakelsesdato));
 
 export const PlanleggerDataFetcher = () => {
     const omBarnet = useContextGetData(ContextDataType.OM_BARNET);
     const arbeidssituasjon = useContextGetData(ContextDataType.ARBEIDSSITUASJON);
     const hvemPlanlegger = useContextGetData(ContextDataType.HVEM_PLANLEGGER);
 
-    const kontoBeregningGrunnlag = lagKontoBeregningGrunnlag({ omBarnet, arbeidssituasjon, hvemPlanlegger });
+    const hvemHarRett = arbeidssituasjon ? utledHvemSomHarRett(arbeidssituasjon) : undefined;
 
     const stønadskvoterData = useQuery({
         queryKey: ['KVOTER', omBarnet, arbeidssituasjon, hvemPlanlegger],
-        queryFn: kontoBeregningGrunnlag ? () => planleggerApi.post('konto', kontoBeregningGrunnlag).json() : skipToken,
+        queryFn: () => getStønadskvoter({ omBarnet, arbeidssituasjon, hvemPlanlegger }),
+        enabled: hvemHarRett !== undefined && hvemHarRett !== 'ingenHarRett' && harGyldigDato(omBarnet),
         select: (data: KontoBeregningResultatDto): KontoBeregningResultatDto => {
             // TODO (TOR) Dette bør ligga i backend. Verkar pussig å henta kontoar for far-og-far, og så modifisera det her
 

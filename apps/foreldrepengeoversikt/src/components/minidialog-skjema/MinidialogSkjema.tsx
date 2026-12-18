@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import ky from 'ky';
 import { FormEvent, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Link as RouterLink } from 'react-router';
@@ -23,8 +24,7 @@ import { Attachment, EttersendelseDto, TilbakekrevingUttalelseOppgave_fpoversikt
 import { formatDate, replaceInvisibleCharsWithSpace } from '@navikt/fp-utils';
 import { notEmpty } from '@navikt/fp-validation';
 
-import { API_URLS, oversiktApi } from '../../api/oversiktApi.ts';
-import { søkerInfoOptions } from '../../api/queries.ts';
+import { API_URLS, søkerInfoOptions } from '../../api/queries.ts';
 import { isAttachmentWithError } from '../../utils/attachmentUtils.ts';
 import { validateFritekstFelt } from '../../utils/validationUtils';
 import { ScrollToTop } from '../scroll-to-top/ScrollToTop';
@@ -81,7 +81,7 @@ export const MinidialogSkjema = ({
         queryKey: ['minidialog'],
         queryFn: () => {
             setFetchCounter((prev) => prev + 1);
-            return oversiktApi.get('minidialog').json();
+            return ky.get(API_URLS.minidialog).json<TilbakekrevingUttalelseOppgave_fpoversikt[]>();
         },
         refetchInterval: (query) => {
             const data = query.state.data;

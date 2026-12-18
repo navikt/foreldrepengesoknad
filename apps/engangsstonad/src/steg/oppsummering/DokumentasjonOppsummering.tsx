@@ -1,5 +1,5 @@
-import { API_URLS } from 'api/esApi';
 import { Path } from 'appData/paths';
+import { API_URLS } from 'appData/queries';
 import { FormattedMessage } from 'react-intl';
 import { Dokumentasjon, TerminDokumentasjon, Vedlegg, erTerminDokumentasjon } from 'types/Dokumentasjon';
 

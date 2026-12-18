@@ -1,7 +1,7 @@
 import { useMutation } from '@tanstack/react-query';
-import { esApi } from 'api/esApi';
 import { Path } from 'appData/paths';
-import { HTTPError } from 'ky';
+import { API_URLS } from 'appData/queries';
+import ky, { HTTPError } from 'ky';
 import { useMemo } from 'react';
 import { useIntl } from 'react-intl';
 import { useNavigate } from 'react-router';
@@ -52,9 +52,12 @@ export const useEsSendSøknad = (personinfo: EsPersonopplysningerDto_fpoversikt)
         const signal = initAbortSignal();
 
         try {
-            await esApi.post('sendSøknad', søknad, { signal });
+            await ky.post(API_URLS.sendSøknad, {
+                json: søknad,
+                signal,
+            });
 
-            void esApi.delete('mellomlagring');
+            void ky.delete(API_URLS.mellomlagring);
             void navigate(Path.KVITTERING);
         } catch (error: unknown) {
             if (error instanceof HTTPError) {

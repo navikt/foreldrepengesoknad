@@ -24,8 +24,8 @@ import { Attachment, EttersendelseDto, Ytelse } from '@navikt/fp-types';
 import { useSidetittel } from '@navikt/fp-ui';
 import { notEmpty } from '@navikt/fp-validation';
 
-import { API_URLS } from '../../api/oversiktApi.ts';
 import {
+    API_URLS,
     hentDokumenterOptions,
     hentManglendeVedleggOptions,
     hentSakerOptions,

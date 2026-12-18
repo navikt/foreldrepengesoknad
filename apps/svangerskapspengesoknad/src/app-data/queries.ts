@@ -1,20 +1,35 @@
 import { queryOptions } from '@tanstack/react-query';
-import { type SvpResponsePromise, svpApi } from 'api/svpApi';
+import { SvpMellomlagretData } from 'appData/useMellomlagreSøknad';
+import ky, { type ResponsePromise } from 'ky';
 
-import { ForsendelseStatus } from '@navikt/fp-types';
+import { ForsendelseStatus, Saker_fpoversikt, SvpPersonopplysningerDto_fpoversikt } from '@navikt/fp-types';
+
+const urlPrefiks = import.meta.env.BASE_URL;
 
 /**
 Backend returnerer null for Optional.orElse(null), som JAX-RS oversetter til 204 No Content
 */
-const jsonEllerNull = async <T>(responsePromise: SvpResponsePromise<T>) => {
+const jsonEllerNull = async <T>(responsePromise: ResponsePromise) => {
     const response = await responsePromise;
-    return response.status === 204 ? null : response.json();
+    return response.status === 204 ? null : response.json<T>();
 };
+
+export const API_URLS = {
+    søkerInfo: `${urlPrefiks}/fpoversikt/api/personopplysninger/svangerskapspenger`,
+    saker: `${urlPrefiks}/fpoversikt/api/saker`,
+    erOppdatert: `${urlPrefiks}/fpoversikt/api/saker/erOppdatert`,
+
+    status: `${urlPrefiks}/fpsoknad/api/soknad/status`,
+    mellomlagring: `${urlPrefiks}/fpsoknad/api/storage/SVANGERSKAPSPENGER`,
+    sendSøknad: `${urlPrefiks}/fpsoknad/api/soknad/svangerskapspenger`,
+    sendVedlegg: `${urlPrefiks}/fpsoknad/api/storage/SVANGERSKAPSPENGER/vedlegg`,
+    hentVedlegg: (uuid: string) => `${urlPrefiks}/fpsoknad/api/storage/SVANGERSKAPSPENGER/vedlegg/${uuid}`,
+} as const;
 
 export const sakerOptions = () =>
     queryOptions({
         queryKey: ['SAKER'],
-        queryFn: () => svpApi.get('saker').json(),
+        queryFn: () => ky.get(API_URLS.saker).json<Saker_fpoversikt>(),
         staleTime: Infinity,
         refetchOnWindowFocus: 'always',
     });
@@ -22,7 +37,7 @@ export const sakerOptions = () =>
 export const søkerinfoOptions = () =>
     queryOptions({
         queryKey: ['SØKERINFO'],
-        queryFn: () => svpApi.get('søkerInfo', { timeout: 30_000 }).json(),
+        queryFn: () => ky.get(API_URLS.søkerInfo, { timeout: 30_000 }).json<SvpPersonopplysningerDto_fpoversikt>(),
         staleTime: Infinity,
         refetchOnWindowFocus: 'always',
     });
@@ -30,7 +45,7 @@ export const søkerinfoOptions = () =>
 export const mellomlagretInfoOptions = () =>
     queryOptions({
         queryKey: ['MELLOMLAGRET_INFO'],
-        queryFn: () => jsonEllerNull(svpApi.get('mellomlagring')),
+        queryFn: () => jsonEllerNull<SvpMellomlagretData>(ky.get(API_URLS.mellomlagring)),
         select: (data) => data ?? undefined,
         staleTime: Infinity,
         refetchOnWindowFocus: 'always',
@@ -40,9 +55,9 @@ export const statusOptions = () =>
     queryOptions({
         queryKey: ['STATUS'],
         queryFn: async () => {
-            const status = await svpApi.get('status').json();
+            const status = await ky.get(API_URLS.status).json<ForsendelseStatus>();
             if (status.saksnummer !== undefined) {
-                const erOppdatert = await svpApi.get('erOppdatert').json();
+                const erOppdatert = await ky.get(API_URLS.erOppdatert).json<boolean>();
                 if (erOppdatert) {
                     return status;
                 }

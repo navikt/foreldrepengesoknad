@@ -5,8 +5,7 @@
         "paths": {
             "styles/*": ["./src/styles/*"],
             "types/*": ["./src/types/*"],
-            "appData/*": ["./src/app-data/*"],
-            "api/*": ["./src/api/*"]
+            "appData/*": ["./src/app-data/*"]
         },
         "types": ["@testing-library/jest-dom/vitest", "vitest/globals", "vite/client"]
     },

@@ -1,6 +1,6 @@
 import { useMutation } from '@tanstack/react-query';
-import { svpApi } from 'api/svpApi';
-import { HTTPError } from 'ky';
+import { API_URLS } from 'appData/queries';
+import ky, { HTTPError } from 'ky';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 
@@ -75,7 +75,7 @@ export const useMellomlagreSøknad = (
     const [seq, setSeq] = useState(0);
 
     const { mutate: slettMellomlagring } = useMutation({
-        mutationFn: () => svpApi.delete('mellomlagring'),
+        mutationFn: () => ky.delete(API_URLS.mellomlagring),
     });
 
     useEffect(() => {
@@ -101,7 +101,8 @@ export const useMellomlagreSøknad = (
                         søkerInfo,
                         ...state,
                     } satisfies SvpMellomlagretData;
-                    await svpApi.post('mellomlagring', data, {
+                    await ky.post(API_URLS.mellomlagring, {
+                        json: data,
                         ...(medRetry && {
                             retry: {
                                 limit: 2,

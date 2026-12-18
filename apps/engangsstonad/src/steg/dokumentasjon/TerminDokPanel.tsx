@@ -1,4 +1,4 @@
-import { API_URLS } from 'api/esApi';
+import { API_URLS } from 'appData/queries';
 import dayjs from 'dayjs';
 import minMax from 'dayjs/plugin/minMax';
 import { useFormContext } from 'react-hook-form';

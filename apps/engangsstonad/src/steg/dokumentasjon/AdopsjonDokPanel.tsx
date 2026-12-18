@@ -1,4 +1,4 @@
-import { API_URLS } from 'api/esApi';
+import { API_URLS } from 'appData/queries';
 import { FormattedMessage, useIntl } from 'react-intl';
 
 import { AttachmentType, Skjemanummer } from '@navikt/fp-constants';

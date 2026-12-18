@@ -1,5 +1,10 @@
+import type { KontoBeregningGrunnlagDto, KontoBeregningResultatDto } from '@navikt/fp-types';
 import { lagTypetHttp } from '@navikt/fp-utils-test/mock';
 
-import { API_URLS, type PlanleggerApi } from '../src/api/planleggerApi.ts';
+import { API_URLS } from '../src/app-data/queries.ts';
 
-export const mockHttp = lagTypetHttp<PlanleggerApi>(API_URLS);
+type KontoApi = {
+    konto: { POST: { request: KontoBeregningGrunnlagDto; response: KontoBeregningResultatDto } };
+};
+
+export const mockHttp = lagTypetHttp<KontoApi>(API_URLS);

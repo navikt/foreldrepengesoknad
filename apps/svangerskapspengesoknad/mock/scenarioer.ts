@@ -4,8 +4,8 @@ import { ingenSaker } from 'storybookData/saker/saker';
 import { SvpPersonopplysningerDto_fpoversikt } from '@navikt/fp-types';
 import { type MockScenario, mellomlagringHandlers } from '@navikt/fp-utils-test/mock';
 
-import { API_URLS } from '../src/api/svpApi.ts';
 import { ContextDataType } from '../src/app-data/SvpDataContext.tsx';
+import { API_URLS } from '../src/app-data/queries.ts';
 import { SøknadRoute } from '../src/app-data/routes.ts';
 import { SvpMellomlagretData, VERSJON_MELLOMLAGRING } from '../src/app-data/useMellomlagreSøknad.ts';
 import søkerinfoData from './data/sokerinfo.json' with { type: 'json' };

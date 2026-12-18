@@ -3,9 +3,9 @@ import { HttpResponse, type RequestHandler, http } from 'msw';
 import { EsPersonopplysningerDto_fpoversikt } from '@navikt/fp-types';
 import { type MockScenario, mellomlagringHandlers } from '@navikt/fp-utils-test/mock';
 
-import { API_URLS } from '../src/api/esApi.ts';
 import { ContextDataType } from '../src/app-data/EsDataContext.tsx';
 import { Path } from '../src/app-data/paths.ts';
+import { API_URLS } from '../src/app-data/queries.ts';
 import { EsMellomlagretData, VERSJON_MELLOMLAGRING } from '../src/app-data/useEsMellomlagring.ts';
 import { mockHttp } from './mockHttp.ts';
 
