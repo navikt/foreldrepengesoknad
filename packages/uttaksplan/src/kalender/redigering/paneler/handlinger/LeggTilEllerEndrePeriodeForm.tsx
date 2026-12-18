@@ -12,7 +12,6 @@ import type { BrukerRolleSak_fpoversikt, UttakPeriodeDto } from '@navikt/fp-type
 import { useUttaksplanData } from '../../../../context/UttaksplanDataContext';
 import {
     LeggTilEllerEndrePeriodeFellesForm,
-    LeggTilEllerEndrePeriodeFormFormValues,
     beholdLåstAnnenPartsSamtidigeUttak,
     lagDefaultValuesForValgtePerioder,
     lagDefaultValuesLeggTilEllerEndrePeriodeFellesForm,
@@ -22,6 +21,7 @@ import { LeggTilPeriodeForskyvEllerErstattPanel } from '../../../../felles/forsk
 import { useVisForskyvEllerErstattPanel } from '../../../../felles/forskyvEllerErstatt/useVisForskyvEllerErstattPanel';
 import { useSubmitFeilmelding } from '../../../../felles/uttaksplanValidatorer';
 import { useKanKunErstatte, useLeggTilEndreSkjemaInfoAlerts } from '../../../../regler/alert/informasjonsAlertHooks';
+import { LeggTilEllerEndrePeriodeFormFormValues } from '../../../../types/LeggTilEllerEndrePeriodeFormFormValues';
 import { useAlleUttakPerioderInklTapteDager } from '../../../../utils/lagHullPerioder';
 import { erDetEksisterendePerioderEtterValgtePerioder, finnUttakForForelder } from '../../../../utils/periodeUtils';
 import { useKalenderRedigeringContext } from '../../context/KalenderRedigeringContext';

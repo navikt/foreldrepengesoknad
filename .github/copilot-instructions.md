@@ -124,6 +124,29 @@ LIGHTGREEN) and special-day markers (barnehage, helg) are static. When you:
 - **Add a new period type** — add a new `beregnEntry()` call with a mock period
   in the relevant område array.
 
+## Architecture rules (dependency-cruiser)
+
+`pnpm run depcruise` checks import boundaries; CI runs it in
+`valider-pull-request.yml`. The rules live in `.dependency-cruiser.cjs`, and
+`scripts/depcruise.mjs` cruises each workspace with its own `tsconfig.json`,
+because the apps' `paths` aliases (e.g. `types/*`) collide.
+
+- **error** `app-ikke-til-annen-app` — an app never imports from another app.
+  Move shared code to `packages/`.
+- **error** `pakke-ikke-til-app` — `packages/`, `server` and
+  `server-uinnlogget` never import from `apps/`.
+- **error** `ingen-sykel-mellom-pakker` — no circular imports across workspaces.
+- **warn** `ingen-sykel-i-pakke` — circular imports inside one workspace
+  (existing ones are reported, not blocking).
+- **error** `ingen-testbibliotek-i-prodkode` — no `msw`, Storybook, Vitest,
+  Testing Library, Playwright, jsdom or mockdate outside `*.test.*`,
+  `*.stories.*`, `mock/`, `.storybook/`, `vitest/` and `*.config.*`.
+- **error** `ingen-utils-test-i-prodkode` — `@navikt/fp-utils-test` only via
+  dynamic `import()` behind `import.meta.env.MODE === 'mock'`.
+- **error** `regler-ikke-til-ui` — `packages/uttaksplan/src/regler/` never
+  imports from `felles/`, `liste/` or `kalender/` (except
+  `felles/uttaksplanValidatorer.tsx`). Put shared types in `src/types/`.
+
 ## Guidelines for code changes
 
 - Use Norwegian domain terminology where appropriate (søknad, uttaksplan,

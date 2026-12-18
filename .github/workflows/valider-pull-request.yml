@@ -37,6 +37,9 @@ jobs:
       - name: Typesjekk (tsc)
         run: pnpm run tsc
 
+      - name: Arkitekturregler (dependency-cruiser)
+        run: pnpm run depcruise
+
       - name: Server tests
         working-directory: server
         run: pnpm test
