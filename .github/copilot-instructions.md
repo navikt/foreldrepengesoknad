@@ -134,3 +134,33 @@ LIGHTGREEN) and special-day markers (barnehage, helg) are static. When you:
   decorator, see the `lokal-kjoring` skill) or via Vite mode against the dev
   environment (see README)
 - Types are generated from the backend with `pnpm generate` or `pnpm generate:local`
+
+## Property-based tests (fast-check)
+
+Use fast-check when you change or add pure domain logic with many input
+combinations: date and day calculations, quotas, period operations and plan
+proposals (e.g. `UttakPeriodeBuilder.ts`, `kvoteBeregning.ts`).
+
+- Put properties in `*.property.test.ts` next to the example tests.
+- A property must be a domain rule or an independent model of the result. Never
+  re-implement the function under test.
+- Generators must only produce valid plans: weekdays, realistic date ranges and
+  account types (kontotyper) that are valid for the situation. Invalid input
+  gives false findings.
+- Prove each property can fail by introducing a temporary bug in the
+  production code, then revert it.
+- When a property fails, report the counterexample and seed. Do not weaken the
+  property, and do not change production code without the user's approval.
+
+## Mutation testing (Stryker)
+
+`packages/uttaksplan` has Stryker set up for selected files (`mutate` in
+`stryker.config.mjs`). It is not part of CI.
+
+- After changing tests or code in those files, run `pnpm test:mutation` in
+  `packages/uttaksplan` and report the score before and after. The score must
+  not drop.
+- For surviving mutants, state whether each is a real gap in the tests or an
+  equivalent mutant (no observable change).
+- To measure more files, add them to `mutate` and their tests to
+  `vitest.stryker.config.ts`.
