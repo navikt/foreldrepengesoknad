@@ -317,7 +317,7 @@ describe('<LeggTilAndreInntekterWizard>', () => {
             }),
         );
         await userEvent.type(
-            screen.getByLabelText('Hva var personinntekt fra næring før skatt de siste 12 månedene?'),
+            screen.getByLabelText('Hva var personinntekten fra næringen før skatt de siste 12 månedene?'),
             '1000',
         );
         await userEvent.click(
@@ -378,7 +378,7 @@ describe('<LeggTilAndreInntekterWizard>', () => {
             }),
         );
         await userEvent.type(
-            screen.getByLabelText('Hva var personinntekt fra næring før skatt de siste 12 månedene?'),
+            screen.getByLabelText('Hva var personinntekten fra næringen før skatt de siste 12 månedene?'),
             '1000',
         );
         await userEvent.click(

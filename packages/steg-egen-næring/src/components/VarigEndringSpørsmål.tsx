@@ -2,7 +2,7 @@ import dayjs from 'dayjs';
 import { useFormContext } from 'react-hook-form';
 import { FormattedMessage, useIntl } from 'react-intl';
 
-import { BodyShort, Radio, ReadMore } from '@navikt/ds-react';
+import { BodyShort, Link, Radio, ReadMore } from '@navikt/ds-react';
 
 import { DATE_4_YEARS_AGO } from '@navikt/fp-constants';
 import { RhfDatepicker, RhfRadioGroup, RhfTextField, RhfTextarea } from '@navikt/fp-form-hooks';
@@ -68,7 +68,14 @@ export const VarigEndringSpørsmål = ({ egenNæringFom, egenNæringTom, varigEn
                 header={intl.formatMessage({ id: 'egenNæring.egenNæringHattVarigEndringDeSiste4Årene.info.åpneLabel' })}
             >
                 <BodyShort>
-                    <FormattedMessage id="egenNæring.egenNæringHattVarigEndringDeSiste4Årene.info" />
+                    <FormattedMessage
+                        id="egenNæring.egenNæringHattVarigEndringDeSiste4Årene.info"
+                        values={{
+                            lenke: (tekst) => (
+                                <Link href="https://www.nav.no/foreldrepenger#naringsdrivende">{tekst}</Link>
+                            ),
+                        }}
+                    />
                 </BodyShort>
             </ReadMore>
             {varigEndring && (
