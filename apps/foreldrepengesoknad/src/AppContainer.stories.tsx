@@ -1,7 +1,6 @@
-import { API_URLS } from 'api/queries';
 import { SøknadRoutes } from 'appData/routes';
 import { FpMellomlagretData } from 'appData/useMellomlagreSøknad';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router';
 import { mellomlagretEndringssøknad, mellomlagretSøknad } from 'storybookData/mellomlagretSøknad';
 import { saker } from 'storybookData/saker';
@@ -12,14 +11,15 @@ import { uttaksplanMedFarSomAnnenPart, uttaksplanMedMorSomAnnenPart } from 'stor
 import { FellesUttaksplanDto, FpPersonopplysningerDto_fpoversikt } from '@navikt/fp-types';
 
 import preview from '../.storybook/preview';
+import { mockHttp } from '../mock/mockHttp.ts';
 import { lagHandlers } from '../mock/scenarioer.ts';
 import { AppContainer } from './AppContainer';
 
 const lagStoryHandlers = (personopplysninger: FpPersonopplysningerDto_fpoversikt, uttaksplan: FellesUttaksplanDto) => [
-    http.post(API_URLS.konto, () => HttpResponse.json({ 80: stønadskvoter, 100: stønadskvoter })),
-    http.get(API_URLS.mellomlagring, () => new HttpResponse(null, { status: 204 })),
-    http.post(API_URLS.mellomlagring, () => new HttpResponse(null, { status: 200 })),
-    http.delete(API_URLS.mellomlagring, () => new HttpResponse(null, { status: 200 })),
+    mockHttp.post('konto', () => HttpResponse.json({ 80: stønadskvoter, 100: stønadskvoter })),
+    mockHttp.get('mellomlagring', () => new HttpResponse(null, { status: 204 })),
+    mockHttp.post('mellomlagring', () => new HttpResponse(null, { status: 200 })),
+    mockHttp.delete('mellomlagring', () => new HttpResponse(null, { status: 200 })),
     ...lagHandlers({ søkerinfo: personopplysninger, saker, uttaksplan }),
 ];
 
@@ -49,13 +49,13 @@ export const SøkerErKvinne = meta.story({
 
 export const MedMellomlagretSøknad = meta.story({
     beforeEach({ msw }) {
-        msw.use(http.get(API_URLS.mellomlagring, () => HttpResponse.json(mellomlagretSøknad)));
+        msw.use(mockHttp.get('mellomlagring', () => HttpResponse.json(mellomlagretSøknad)));
     },
 });
 
 export const MedMellomlagretEndringssøknad = meta.story({
     beforeEach({ msw }) {
-        msw.use(http.get(API_URLS.mellomlagring, () => HttpResponse.json(mellomlagretEndringssøknad)));
+        msw.use(mockHttp.get('mellomlagring', () => HttpResponse.json(mellomlagretEndringssøknad)));
     },
 });
 
@@ -72,7 +72,7 @@ const fellesUttaksplanUtenPerioder = {
 export const MedMellomlagretSøknadPåAnnenForelder = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.mellomlagring, () =>
+            mockHttp.get('mellomlagring', () =>
                 HttpResponse.json({
                     ...mellomlagretSøknad,
                     APP_ROUTE: SøknadRoutes.ANNEN_FORELDER,
@@ -90,7 +90,7 @@ export const MedMellomlagretSøknadPåAnnenForelder = meta.story({
                     fellesUttaksplan: fellesUttaksplanUtenPerioder,
                 } satisfies FpMellomlagretData),
             ),
-            http.post(API_URLS.uttaksplan, () => HttpResponse.json(fellesUttaksplanUtenPerioder)),
+            mockHttp.post('uttaksplan', () => HttpResponse.json(fellesUttaksplanUtenPerioder)),
         );
     },
 });
@@ -98,7 +98,7 @@ export const MedMellomlagretSøknadPåAnnenForelder = meta.story({
 export const MedUtdatertEndringssøknad = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.mellomlagring, () =>
+            mockHttp.get('mellomlagring', () =>
                 HttpResponse.json({
                     ...mellomlagretEndringssøknad,
                     søkerInfo: { ...søkerinfo, erGift: true },

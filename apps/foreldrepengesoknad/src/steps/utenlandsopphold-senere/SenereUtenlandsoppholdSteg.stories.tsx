@@ -1,7 +1,6 @@
-import { API_URLS } from 'api/queries';
 import { Action, ContextDataType, FpDataContext } from 'appData/FpDataContext';
 import { SøknadRoutes } from 'appData/routes';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse } from 'msw';
 import { ComponentProps } from 'react';
 import { MemoryRouter } from 'react-router';
 import { action } from 'storybook/actions';
@@ -10,6 +9,7 @@ import { Utenlandsopphold } from '@navikt/fp-types';
 import { withQueryClient } from '@navikt/fp-utils-test';
 
 import preview from '../../../.storybook/preview';
+import { mockHttp } from '../../../mock/mockHttp.ts';
 import { SenereUtenlandsoppholdSteg } from './SenereUtenlandsoppholdSteg';
 
 const promiseAction = () => () => {
@@ -34,8 +34,8 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
 
     beforeEach({ msw }) {
         msw.use(
-            http.post(
-                API_URLS.mellomlagring,
+            mockHttp.post(
+                'mellomlagring',
 
                 () => new HttpResponse(null, { status: 200 }),
             ),

@@ -1,9 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { API_URLS } from 'api/queries';
 import { Action, ContextDataType, FpDataContext } from 'appData/FpDataContext';
 import { SøknadRoutes } from 'appData/routes';
 import dayjs from 'dayjs';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse } from 'msw';
 import { ComponentProps } from 'react';
 import { MemoryRouter } from 'react-router';
 import { action } from 'storybook/actions';
@@ -29,6 +28,7 @@ import {
 } from '@navikt/fp-types';
 
 import preview from '../../../.storybook/preview';
+import { mockHttp } from '../../../mock/mockHttp.ts';
 import { OppsummeringSteg } from './OppsummeringSteg';
 
 const promiseAction = () => () => {
@@ -317,9 +317,9 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
 
     beforeEach({ msw }) {
         msw.use(
-            http.post(API_URLS.mellomlagring, () => new HttpResponse(null, { status: 200 })),
-            http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
-            http.post(API_URLS.konto, () =>
+            mockHttp.post('mellomlagring', () => new HttpResponse(null, { status: 200 })),
+            mockHttp.post('uttaksplan', () => new HttpResponse(null, { status: 204 })),
+            mockHttp.post('konto', () =>
                 HttpResponse.json({
                     '80': STØNADSKONTO_80,
                     '100': STØNADSKONTO_100,
@@ -580,8 +580,8 @@ export const FarMedMorSomHarVedtak = meta.story({
 
     beforeEach({ msw }) {
         msw.use(
-            http.post(API_URLS.mellomlagring, () => new HttpResponse(null, { status: 200 })),
-            http.post(API_URLS.uttaksplan, () => HttpResponse.json(annenPartVedtak)),
+            mockHttp.post('mellomlagring', () => new HttpResponse(null, { status: 200 })),
+            mockHttp.post('uttaksplan', () => HttpResponse.json(annenPartVedtak)),
         );
     },
 });
@@ -989,12 +989,7 @@ export const FarSøkerMorMåIkkeDokumentereArbeid = meta.story({
     },
 
     beforeEach({ msw }) {
-        msw.use(
-            http.post(
-                API_URLS.trengerDokumentereMorsArbeid,
-                () => new HttpResponse(JSON.stringify(false), { status: 200 }),
-            ),
-        );
+        msw.use(mockHttp.post('trengerDokumentereMorsArbeid', () => HttpResponse.json(false, { status: 200 })));
     },
 });
 
@@ -1039,12 +1034,7 @@ export const FarSøkerMorMåIkkeDokumentereArbeidMåDokumenterUtdanning = meta.s
     },
 
     beforeEach({ msw }) {
-        msw.use(
-            http.post(
-                API_URLS.trengerDokumentereMorsArbeid,
-                () => new HttpResponse(JSON.stringify(false), { status: 200 }),
-            ),
-        );
+        msw.use(mockHttp.post('trengerDokumentereMorsArbeid', () => HttpResponse.json(false, { status: 200 })));
     },
 });
 
@@ -1085,12 +1075,7 @@ export const FarSøkerMorMåDokumentereArbeid = meta.story({
     },
 
     beforeEach({ msw }) {
-        msw.use(
-            http.post(
-                API_URLS.trengerDokumentereMorsArbeid,
-                () => new HttpResponse(JSON.stringify(true), { status: 200 }),
-            ),
-        );
+        msw.use(mockHttp.post('trengerDokumentereMorsArbeid', () => HttpResponse.json(true, { status: 200 })));
     },
 });
 
@@ -1179,7 +1164,7 @@ export const FarErSøkerOgMorHarSøktUtenVedtak = meta.story({
     ...FarErSøkerMorSøkerSamtidigUttakIFellesperiodeKreverDokumentasjon.input,
     beforeEach({ msw }) {
         msw.use(
-            http.post(API_URLS.uttaksplan, () =>
+            mockHttp.post('uttaksplan', () =>
                 HttpResponse.json({
                     annenPartRedigerbar: false,
                     antallBarn: 1,
@@ -1415,7 +1400,7 @@ const EndringssøknadMedFarsPerioder = meta.story({
     },
     beforeEach({ msw }) {
         msw.use(
-            http.post(API_URLS.uttaksplan, () =>
+            mockHttp.post('uttaksplan', () =>
                 HttpResponse.json({
                     annenPartRedigerbar: true,
                     antallBarn: 1,

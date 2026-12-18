@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
-import { API_URLS, useUttaksplanOptions } from 'api/queries';
-import ky, { HTTPError } from 'ky';
+import { fpApi } from 'api/fpApi';
+import { useUttaksplanOptions } from 'api/queries';
+import { HTTPError } from 'ky';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { VERSJON_MELLOMLAGRING } from 'utils/mellomlagringUtils';
@@ -102,8 +103,7 @@ export const useMellomlagreSøknad = (
             } satisfies FpMellomlagretData;
 
             try {
-                await ky.post(API_URLS.mellomlagring, {
-                    json: data,
+                await fpApi.post('mellomlagring', data, {
                     headers: {
                         fnr: søkerInfo.fnr,
                     },
