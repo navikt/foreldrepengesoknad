@@ -1,7 +1,6 @@
-import { API_URLS } from 'api/queries';
 import { Action, ContextDataType, FpDataContext } from 'appData/FpDataContext';
 import { SøknadRoutes } from 'appData/routes';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse } from 'msw';
 import type { MswApi } from 'msw-storybook-addon/types';
 import { ComponentProps } from 'react';
 import { MemoryRouter } from 'react-router';
@@ -13,10 +12,8 @@ import { Barn, KontoBeregningDto, SøkersituasjonFp, UttakPeriodeDto } from '@na
 import { withQueryClient } from '@navikt/fp-utils-test';
 
 import preview from '../../../.storybook/preview';
+import { mockHttp } from '../../../mock/mockHttp.ts';
 import { PeriodeMedForeldrepengerSteg } from './PeriodeMedForeldrepengerSteg';
-
-const UTTAKSPLAN_URL = API_URLS.uttaksplan;
-const STØNADSKONTO_URL = API_URLS.konto;
 
 const promiseAction = () => () => {
     action('button-click')();
@@ -143,8 +140,8 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
 
 const mockUttaksplanOgKonto = ({ msw }: { msw: MswApi }) => {
     msw.use(
-        http.post(UTTAKSPLAN_URL, () => new HttpResponse(null, { status: 204 })),
-        http.post(STØNADSKONTO_URL, () =>
+        mockHttp.post('uttaksplan', () => new HttpResponse(null, { status: 204 })),
+        mockHttp.post('konto', () =>
             HttpResponse.json({
                 '80': STØNADSKONTO_80,
                 '100': STØNADSKONTO_100,
@@ -177,8 +174,8 @@ export const FarEllerMedmorAleneomsorgFødsel = meta.story({
 export const FarEllerMedmorFødselOgMorHarIkkeRett = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.post(UTTAKSPLAN_URL, () => new HttpResponse(null, { status: 204 })),
-            http.post(STØNADSKONTO_URL, () =>
+            mockHttp.post('uttaksplan', () => new HttpResponse(null, { status: 204 })),
+            mockHttp.post('konto', () =>
                 HttpResponse.json({
                     '80': {
                         ...STØNADSKONTO_80,
@@ -293,8 +290,8 @@ export const MorBeggeHarRettAdopsjonEtter1Juli2024 = MorFødselBeggeHarRettFøds
 export const MorSøkerAdopsjonMedAleneomsorg = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.post(UTTAKSPLAN_URL, () => new HttpResponse(null, { status: 204 })),
-            http.post(STØNADSKONTO_URL, () =>
+            mockHttp.post('uttaksplan', () => new HttpResponse(null, { status: 204 })),
+            mockHttp.post('konto', () =>
                 HttpResponse.json({
                     '100': {
                         ...STØNADSKONTO_100,
@@ -423,8 +420,8 @@ export const MorAleneomsorgFødsel = MorSøkerAdopsjonMedAleneomsorg.extend({
 export const MorFødselDeltUttakPrematurFødsel = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.post(UTTAKSPLAN_URL, () => new HttpResponse(null, { status: 204 })),
-            http.post(STØNADSKONTO_URL, () =>
+            mockHttp.post('uttaksplan', () => new HttpResponse(null, { status: 204 })),
+            mockHttp.post('konto', () =>
                 HttpResponse.json({
                     '100': {
                         ...STØNADSKONTO_100,
@@ -465,8 +462,8 @@ export const MorFødselDeltUttakPrematurFødsel = meta.story({
 export const MorAleneomsorgPrematurFødsel = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.post(UTTAKSPLAN_URL, () => new HttpResponse(null, { status: 204 })),
-            http.post(STØNADSKONTO_URL, () =>
+            mockHttp.post('uttaksplan', () => new HttpResponse(null, { status: 204 })),
+            mockHttp.post('konto', () =>
                 HttpResponse.json({
                     '100': {
                         ...STØNADSKONTO_100,
@@ -546,8 +543,8 @@ export const MorFødselDeltUttak = meta.story({
 export const MorFødselMedTvillingFlerbarnsuker = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.post(UTTAKSPLAN_URL, () => new HttpResponse(null, { status: 204 })),
-            http.post(STØNADSKONTO_URL, () =>
+            mockHttp.post('uttaksplan', () => new HttpResponse(null, { status: 204 })),
+            mockHttp.post('konto', () =>
                 HttpResponse.json({
                     '100': {
                         ...STØNADSKONTO_100,
@@ -623,8 +620,8 @@ export const MorFødselMedTvillingFlerbarnsuker = meta.story({
 export const MorFødselAleneomsorgMedTrillingFlerbarnsuker = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.post(UTTAKSPLAN_URL, () => new HttpResponse(null, { status: 204 })),
-            http.post(STØNADSKONTO_URL, () =>
+            mockHttp.post('uttaksplan', () => new HttpResponse(null, { status: 204 })),
+            mockHttp.post('konto', () =>
                 HttpResponse.json({
                     '100': {
                         ...STØNADSKONTO_100,
@@ -695,14 +692,15 @@ export const MorFødselAleneomsorgMedTrillingFlerbarnsuker = meta.story({
 export const FarEllerMedmorSøkerOgMorHarLagetUttaksplan = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.post(UTTAKSPLAN_URL, () =>
+            mockHttp.post('uttaksplan', () =>
                 HttpResponse.json({
+                    annenPartRedigerbar: false,
                     antallBarn: 1,
                     perioder: [uttaksperiode],
                     dekningsgrad: 'HUNDRE',
                 }),
             ),
-            http.post(STØNADSKONTO_URL, () =>
+            mockHttp.post('konto', () =>
                 HttpResponse.json({
                     '80': STØNADSKONTO_80,
                     '100': STØNADSKONTO_100,
@@ -736,8 +734,9 @@ export const FarEllerMedmorSøkerOgMorHarLagetUttaksplan = meta.story({
 export const FarEllerMedmorSøkerOgMorHarSøktUtenVedtak = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.post(UTTAKSPLAN_URL, () =>
+            mockHttp.post('uttaksplan', () =>
                 HttpResponse.json({
+                    annenPartRedigerbar: false,
                     antallBarn: 1,
                     perioder: [
                         {
@@ -749,7 +748,7 @@ export const FarEllerMedmorSøkerOgMorHarSøktUtenVedtak = meta.story({
                     dekningsgrad: 'HUNDRE',
                 }),
             ),
-            http.post(STØNADSKONTO_URL, () =>
+            mockHttp.post('konto', () =>
                 HttpResponse.json({
                     '80': STØNADSKONTO_80,
                     '100': STØNADSKONTO_100,
@@ -763,8 +762,9 @@ export const FarEllerMedmorSøkerOgMorHarSøktUtenVedtak = meta.story({
 export const FarEllerMedmorSøkerOgMorHarSøktUtenVedtak80 = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.post(UTTAKSPLAN_URL, () =>
+            mockHttp.post('uttaksplan', () =>
                 HttpResponse.json({
+                    annenPartRedigerbar: false,
                     antallBarn: 1,
                     perioder: [
                         {
@@ -776,7 +776,7 @@ export const FarEllerMedmorSøkerOgMorHarSøktUtenVedtak80 = meta.story({
                     dekningsgrad: 'ÅTTI',
                 }),
             ),
-            http.post(STØNADSKONTO_URL, () =>
+            mockHttp.post('konto', () =>
                 HttpResponse.json({
                     '80': STØNADSKONTO_80,
                     '100': STØNADSKONTO_100,
@@ -814,14 +814,15 @@ export const FarMedMorMedTermin1Juli2024 = meta.story({
 export const MorMedTermin1Juli2024OgFarsSøknad = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.post(UTTAKSPLAN_URL, () =>
+            mockHttp.post('uttaksplan', () =>
                 HttpResponse.json({
+                    annenPartRedigerbar: false,
                     antallBarn: 1,
                     perioder: [uttaksperiode],
                     dekningsgrad: 'ÅTTI',
                 }),
             ),
-            http.post(STØNADSKONTO_URL, () =>
+            mockHttp.post('konto', () =>
                 HttpResponse.json({
                     '80': STØNADSKONTO_80,
                     '100': STØNADSKONTO_100,
