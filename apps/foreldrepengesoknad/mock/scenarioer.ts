@@ -9,7 +9,7 @@ import { FellesUttaksplanDto, FpPersonopplysningerDto_fpoversikt, Saker_fpoversi
 import { type MockScenario, fpgrunndataHandlers, mellomlagringHandlers } from '@navikt/fp-utils-test/mock';
 import { notEmpty } from '@navikt/fp-validation';
 
-import { API_URLS, urlPrefiks } from '../src/api/fpApi.ts';
+import { API_URLS, urlPrefiks } from '../src/api/queries.ts';
 import { mockHttp } from './mockHttp.ts';
 
 export const lagHandlers = ({
