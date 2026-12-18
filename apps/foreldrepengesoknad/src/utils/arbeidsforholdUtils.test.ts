@@ -1,4 +1,15 @@
-import { getFørsteUttaksdag2UkerFørFødsel } from './arbeidsforholdUtils';
+import { EksternArbeidsforholdDto_fpoversikt } from '@navikt/fp-types';
+
+import { getAktiveArbeidsforhold, getFørsteUttaksdag2UkerFørFødsel } from './arbeidsforholdUtils';
+
+const lagArbeidsforhold = (fom: string, tom?: string): EksternArbeidsforholdDto_fpoversikt => ({
+    arbeidsgiverId: '123456789',
+    arbeidsgiverIdType: 'orgnr',
+    arbeidsgiverNavn: 'Arbeidsgiver AS',
+    stillingsprosent: 100,
+    fom,
+    tom,
+});
 
 describe('arbeidsforholdUtils', () => {
     describe('getFørsteUttaksdag2UkerFørFødsel', () => {
@@ -23,6 +34,38 @@ describe('arbeidsforholdUtils', () => {
 
         it('skal falle tilbake til to uker før fødsel når termindato mangler', () => {
             expect(getFørsteUttaksdag2UkerFørFødsel('2024-01-21', undefined)).toEqual('2024-01-08');
+        });
+    });
+
+    describe('getAktiveArbeidsforhold', () => {
+        // Mor: første uttaksdag tre uker før termin mandag 1. mars 2027 er mandag 8. februar.
+        const termindato = '2027-03-01';
+
+        it('skal ikke ta med arbeidsforhold som starter etter familiehendelsen', () => {
+            const framtidig = lagArbeidsforhold('2027-09-01');
+            const starterPåTermin = lagArbeidsforhold(termindato);
+
+            expect(getAktiveArbeidsforhold([framtidig, starterPåTermin], false, false, termindato, termindato)).toEqual(
+                [starterPåTermin],
+            );
+        });
+
+        it('skal ikke ta med arbeidsforhold som sluttet dagen før første mulige uttaksdag', () => {
+            const sluttetFør = lagArbeidsforhold('2020-01-01', '2027-02-07');
+            const sluttetPåFørsteUttaksdag = lagArbeidsforhold('2020-01-01', '2027-02-08');
+
+            expect(
+                getAktiveArbeidsforhold([sluttetFør, sluttetPåFørsteUttaksdag], false, false, termindato, termindato),
+            ).toEqual([sluttetPåFørsteUttaksdag]);
+        });
+
+        it('skal regne fra to uker før termin for far når barnet er født etter termin', () => {
+            const fødselsdato = '2027-03-15';
+            const sluttetMellomTerminOgFødselMinusToUker = lagArbeidsforhold('2020-01-01', '2027-02-20');
+
+            expect(
+                getAktiveArbeidsforhold([sluttetMellomTerminOgFødselMinusToUker], false, true, fødselsdato, termindato),
+            ).toEqual([sluttetMellomTerminOgFødselMinusToUker]);
         });
     });
 });

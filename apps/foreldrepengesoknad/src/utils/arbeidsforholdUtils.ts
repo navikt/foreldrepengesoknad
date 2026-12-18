@@ -40,6 +40,7 @@ const getFraDatoForAktiveArbeidsforhold = (
     erAdopsjon: boolean,
     erFarEllerMedmor: boolean,
     familiehendelsesdato: string | undefined,
+    termindato: string | undefined,
 ): string | undefined => {
     if (familiehendelsesdato === undefined) {
         return undefined;
@@ -48,7 +49,7 @@ const getFraDatoForAktiveArbeidsforhold = (
         return familiehendelsesdato;
     }
     if (erFarEllerMedmor) {
-        return getFørsteUttaksdag2UkerFørFødsel(familiehendelsesdato, undefined);
+        return getFørsteUttaksdag2UkerFørFødsel(familiehendelsesdato, termindato);
     }
     return getFørsteUttaksdagForeldrepengerFørFødsel(familiehendelsesdato);
 };
@@ -58,12 +59,16 @@ export const getAktiveArbeidsforhold = (
     erAdopsjon: boolean,
     erFarEllerMedmor: boolean,
     familiehendelsesdato?: string,
+    termindato?: string,
 ): EksternArbeidsforholdDto_fpoversikt[] => {
-    const fraDato = getFraDatoForAktiveArbeidsforhold(erAdopsjon, erFarEllerMedmor, familiehendelsesdato);
-    return arbeidsforhold.filter(
-        (a) =>
-            a.tom === undefined ||
-            a.tom === null ||
-            (fraDato !== undefined && dayjs(fraDato).isSameOrBefore(dayjs.utc(a.tom), 'days')),
-    );
+    const fraDato = getFraDatoForAktiveArbeidsforhold(erAdopsjon, erFarEllerMedmor, familiehendelsesdato, termindato);
+    return arbeidsforhold.filter((a) => {
+        const manglerSluttdato = a.tom === undefined || a.tom === null;
+        if (familiehendelsesdato === undefined || fraDato === undefined) {
+            return manglerSluttdato;
+        }
+        const harStartet = dayjs(familiehendelsesdato).isSameOrAfter(dayjs.utc(a.fom), 'days');
+        const harIkkeSluttet = manglerSluttdato || dayjs(fraDato).isSameOrBefore(dayjs.utc(a.tom), 'days');
+        return harStartet && harIkkeSluttet;
+    });
 };
