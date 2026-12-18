@@ -103,6 +103,14 @@ up automatically as long as you add them to the source array. When you:
   existing pattern (use `RegelkatalogSide`). Export a single array of rule
   constants from the source module and import it in the story.
 
+`regler/regelkatalog.test.tsx` enforces this. It renders each catalog story and
+fails if a rule exported from `regler/<kategori>/` (a rule constant, an array of
+rules, or a `lag…Regler`/`lag…Område` factory) is missing from the catalog, if
+the catalog shows a rule that is not exported, if an ID appears twice, or if a
+new `regler/` subdirectory has no catalog story. A new category must be added
+to `KATALOG_PER_KATEGORI` in that test. `valider()` runs exactly the areas from
+`lagValideringsområder`, which the validation catalog also shows.
+
 | Rule category | Source directory | Story file |
 |---------------|-----------------|------------|
 | Quota types (stønadskonto) | `regler/kvotetype/` | `Kvotetyperegler.stories.tsx` |
