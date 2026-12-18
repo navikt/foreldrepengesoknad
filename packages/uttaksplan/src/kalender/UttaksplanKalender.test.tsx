@@ -165,7 +165,7 @@ describe('UttaksplanKalender', () => {
         expect(screen.getByRole('status')).toHaveTextContent(INGEN_DAGER_VALGT);
     });
 
-    it('skal ikke lese opp at ingen dager er valgt ved første visning, bytte av modus eller stopp av redigering', async () => {
+    it('skal ikke lese opp at ingen dager er valgt ved første visning, bytte av modus, stopp av redigering eller fjerning i panelet', async () => {
         render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component />);
 
         expect(screen.queryByText(INGEN_DAGER_VALGT)).not.toBeInTheDocument();
@@ -179,6 +179,12 @@ describe('UttaksplanKalender', () => {
         await userEvent.click(within(april).getByTestId('day:10;dayColor:BLUE'));
         await userEvent.click(screen.getByRole('button', { name: 'Stopp redigering' }));
 
+        expect(screen.getByRole('status')).toBeEmptyDOMElement();
+
+        await userEvent.click(within(april).getByTestId('day:10;dayColor:BLUE'));
+        await userEvent.click(screen.getAllByRole('button', { name: /^1 dag valgt/ })[0]!);
+
+        expect(within(april).getByTestId('day:10;dayColor:BLUE')).toBeInTheDocument();
         expect(screen.getByRole('status')).toBeEmptyDOMElement();
     });
 
