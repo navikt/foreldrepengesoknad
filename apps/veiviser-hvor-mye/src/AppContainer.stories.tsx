@@ -1,11 +1,11 @@
-import { API_URLS } from 'appData/queries';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse } from 'msw';
 import { StrictMode } from 'react';
 import { MemoryRouter } from 'react-router';
 
 import type { KontoBeregningResultatDto } from '@navikt/fp-types';
 
 import preview from '../.storybook/preview';
+import { mockHttp } from '../mock/mockHttp.ts';
 import { AppContainer } from './AppContainer';
 
 const STØNADSKVOTER_FALLBACK = {
@@ -38,7 +38,7 @@ const STØNADSKVOTER_FALLBACK = {
 const KONTO_REQUEST_TIMEOUT_MS = 500;
 
 const createKontoHandler = () =>
-    http.post(API_URLS.konto, async ({ request }) => {
+    mockHttp.post('konto', async ({ request }) => {
         const body = await request.json();
         const abortController = new AbortController();
         const timeout = setTimeout(() => abortController.abort(), KONTO_REQUEST_TIMEOUT_MS);

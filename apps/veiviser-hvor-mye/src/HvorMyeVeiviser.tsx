@@ -4,14 +4,15 @@ import dayjs from 'dayjs';
 import { useIntl } from 'react-intl';
 
 import { DEFAULT_SATSER, ISO_DATE_FORMAT } from '@navikt/fp-constants';
+import type { KontoBeregningGrunnlagDto } from '@navikt/fp-types';
 import { SidetittelProvider, SimpleErrorPage, Spinner } from '@navikt/fp-ui';
 
 import { HvorMyeRouter } from './HvorMyeRouter';
 
-const STØNADSKONTO_PARAMS = {
+const STØNADSKONTO_PARAMS: KontoBeregningGrunnlagDto = {
     rettighetstype: 'BEGGE_RETT',
     brukerrolle: 'MOR',
-    antallBarn: '1',
+    antallBarn: 1,
     fødselsdato: dayjs().format(ISO_DATE_FORMAT),
     morHarUføretrygd: false,
 };
