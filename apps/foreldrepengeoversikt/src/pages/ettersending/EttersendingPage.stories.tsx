@@ -1,11 +1,11 @@
-import { HttpResponse, http } from 'msw';
+import { HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { søkerinfo } from 'storybookData/sokerinfo/sokerinfo.ts';
 
 import { withQueryClient } from '@navikt/fp-utils-test';
 
 import preview from '../../../.storybook/preview';
-import { API_URLS } from '../../api/queries.ts';
+import { mockHttp } from '../../../mock/mockHttp.ts';
 import { OversiktRoutes } from '../../routes/routes';
 import { SakOppslag } from '../../types/SakOppslag';
 import { EttersendingPage } from './EttersendingPage';
@@ -35,8 +35,8 @@ const meta = preview.type<{ args: QueryParamAwareEttersendingPage }>().meta({
 export const SkalIkkeFeileOpplasting = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.post(API_URLS.lastOppESVedlegg, () => {
-                return new HttpResponse(JSON.stringify('test-uuid'), { status: 200 });
+            mockHttp.post('lastOppESVedlegg', () => {
+                return HttpResponse.json('test-uuid', { status: 200 });
             }),
         );
     },
@@ -65,7 +65,7 @@ export const SkalIkkeFeileOpplasting = meta.story({
 export const SkalFeileOpplasting = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.post(API_URLS.lastOppESVedlegg, () => {
+            mockHttp.post('lastOppESVedlegg', () => {
                 return new HttpResponse(null, { status: 400 });
             }),
         );
@@ -77,9 +77,9 @@ export const SkalFeileOpplasting = meta.story({
 export const SkalSendeEttersending = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.post(API_URLS.lastOppESVedlegg, () => new HttpResponse(JSON.stringify('test-uuid'), { status: 200 })),
-            http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
-            http.post(API_URLS.ettersend, () => new HttpResponse(null, { status: 200 })),
+            mockHttp.post('lastOppESVedlegg', () => HttpResponse.json('test-uuid', { status: 200 })),
+            mockHttp.get('søkerInfo', () => HttpResponse.json(søkerinfo)),
+            mockHttp.post('ettersend', () => new HttpResponse(null, { status: 200 })),
         );
     },
 
@@ -89,9 +89,9 @@ export const SkalSendeEttersending = meta.story({
 export const SkalFeileInnsending = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.post(API_URLS.lastOppESVedlegg, () => new HttpResponse(JSON.stringify('test-uuid'), { status: 200 })),
-            http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
-            http.post(API_URLS.ettersend, () => new HttpResponse(null, { status: 400 })),
+            mockHttp.post('lastOppESVedlegg', () => HttpResponse.json('test-uuid', { status: 200 })),
+            mockHttp.get('søkerInfo', () => HttpResponse.json(søkerinfo)),
+            mockHttp.post('ettersend', () => new HttpResponse(null, { status: 400 })),
         );
     },
 

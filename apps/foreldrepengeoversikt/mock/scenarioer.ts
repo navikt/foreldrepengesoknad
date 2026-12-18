@@ -12,11 +12,12 @@ import {
 } from 'storybookData/tidslinjeHendelser/tidslinjeHendelser.ts';
 import { uttaksplan } from 'storybookData/uttaksplan/uttaksplan';
 
-import { KontoBeregningResultatDto, Saker_fpoversikt, TidslinjeHendelseDto_fpoversikt } from '@navikt/fp-types';
+import { Saker_fpoversikt, TidslinjeHendelseDto_fpoversikt } from '@navikt/fp-types';
 import type { MockScenario } from '@navikt/fp-utils-test/mock';
 import { notEmpty } from '@navikt/fp-validation';
 
-import { API_URLS, urlPrefiks } from '../src/api/queries.ts';
+import { API_URLS } from '../src/api/oversiktApi.ts';
+import { mockHttp } from './mockHttp.ts';
 
 const saksnummerFra = (request: Request) => new URL(request.url).searchParams.get('saksnummer') ?? '';
 
@@ -27,31 +28,23 @@ export const lagHandlers = ({
     saker: Saker_fpoversikt;
     tidslinjePerSak: Record<string, TidslinjeHendelseDto_fpoversikt[]>;
 }): RequestHandler[] => [
-    http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
-    http.get(`${API_URLS.saker}/erOppdatert`, () => HttpResponse.json(true)),
-    http.get(API_URLS.saker, () => HttpResponse.json(saker)),
-    http.get(API_URLS.minidialog, () => HttpResponse.json(miniDialog)),
-    http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json(manglendeVedlegg)),
-    http.post(API_URLS.uttaksplan, () => HttpResponse.json(uttaksplan)),
-    http.get(API_URLS.tidslinje, ({ request }) => HttpResponse.json(tidslinjePerSak[saksnummerFra(request)] ?? [])),
-    http.get(API_URLS.dokumenter, ({ request }) =>
+    mockHttp.get('søkerInfo', () => HttpResponse.json(søkerinfo)),
+    mockHttp.get('saker', () => HttpResponse.json(saker)),
+    mockHttp.get('minidialog', () => HttpResponse.json(miniDialog)),
+    mockHttp.get('manglendeVedlegg', () => HttpResponse.json(manglendeVedlegg)),
+    mockHttp.post('uttaksplan', () => HttpResponse.json(uttaksplan)),
+    mockHttp.get('tidslinje', ({ request }) => HttpResponse.json(tidslinjePerSak[saksnummerFra(request)] ?? [])),
+    mockHttp.get('dokumenter', ({ request }) =>
         HttpResponse.json(dokumenter.filter((dokument) => dokument.saksnummer === saksnummerFra(request))),
     ),
-    http.get(`${urlPrefiks}/fpoversikt/api/dokument`, () => HttpResponse.arrayBuffer(new ArrayBuffer(0))),
-    http.get(API_URLS.inntektsmelding, () => HttpResponse.json([])),
-    http.post(API_URLS.konto, () => HttpResponse.json(stønadskvoter1 satisfies KontoBeregningResultatDto)),
-    http.post(API_URLS.ettersend, () =>
-        HttpResponse.json({
-            saksNr: '123',
-            jornalId: '123',
-            leveranseStatus: 'SENDT_OG_FORSØKT_BEHANDLET_FPSAK',
-            mottattDato: '2019-01-01',
-            referanseId: '123',
-        }),
-    ),
-    http.post(API_URLS.lastOppFPVedlegg, () => HttpResponse.json(crypto.randomUUID(), { status: 201 })),
-    http.post(API_URLS.lastOppESVedlegg, () => HttpResponse.json(crypto.randomUUID(), { status: 201 })),
-    http.post(API_URLS.lastOppSVPVedlegg, () => HttpResponse.json(crypto.randomUUID(), { status: 201 })),
+    mockHttp.get('inntektsmelding', () => HttpResponse.json([])),
+    mockHttp.post('konto', () => HttpResponse.json(stønadskvoter1)),
+    mockHttp.post('ettersend', () => new HttpResponse(null, { status: 200 })),
+    mockHttp.post('lastOppFPVedlegg', () => HttpResponse.json(crypto.randomUUID(), { status: 201 })),
+    mockHttp.post('lastOppESVedlegg', () => HttpResponse.json(crypto.randomUUID(), { status: 201 })),
+    mockHttp.post('lastOppSVPVedlegg', () => HttpResponse.json(crypto.randomUUID(), { status: 201 })),
+    // Dokument- og vedleggs-URL-ene er parametrisert og står derfor utenfor OversiktApi.
+    http.get(API_URLS.dokument, () => HttpResponse.arrayBuffer(new ArrayBuffer(0))),
     http.delete(`${API_URLS.lastOppFPVedlegg}/:id`, () => new HttpResponse(null, { status: 204 })),
     http.delete(`${API_URLS.lastOppESVedlegg}/:id`, () => new HttpResponse(null, { status: 204 })),
     http.delete(`${API_URLS.lastOppSVPVedlegg}/:id`, () => new HttpResponse(null, { status: 204 })),

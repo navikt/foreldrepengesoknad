@@ -1,10 +1,10 @@
-import { HttpResponse, http } from 'msw';
+import { HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router';
 
 import { withQueryClient } from '@navikt/fp-utils-test';
 
 import preview from '../../../.storybook/preview';
-import { API_URLS } from '../../api/queries.ts';
+import { mockHttp } from '../../../mock/mockHttp.ts';
 import { Oppgaver } from './Oppgaver';
 
 const meta = preview.meta({
@@ -23,10 +23,10 @@ const meta = preview.meta({
 export const Default = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.minidialog, () =>
+            mockHttp.get('minidialog', () =>
                 HttpResponse.json([
                     {
-                        saksnr: '352011079',
+                        saksnummer: '352011079',
                         opprettet: '2023-02-09',
                     },
                 ]),
@@ -41,7 +41,7 @@ export const Default = meta.story({
 
 export const FeilIMinidialogApiKall = meta.story({
     beforeEach({ msw }) {
-        msw.use(http.get(API_URLS.minidialog, () => new HttpResponse(null, { status: 400 })));
+        msw.use(mockHttp.get('minidialog', () => new HttpResponse(null, { status: 400 })));
     },
 
     args: {

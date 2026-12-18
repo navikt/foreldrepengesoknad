@@ -36,7 +36,8 @@ import {
     getLenker,
 } from '@navikt/fp-utils';
 
-import { API_URLS, hentDokumenterOptions, hentInntektsmelding } from '../../api/queries';
+import { API_URLS } from '../../api/oversiktApi.ts';
+import { hentDokumenterOptions, hentInntektsmelding } from '../../api/queries';
 import { DinSakHeader } from '../../components/header/Header';
 import { useGetSelectedSak } from '../../hooks/useSelectedSak';
 import { PageRouteLayout } from '../../routes/ForeldrepengeoversiktRoutes';

@@ -1,4 +1,4 @@
-import { HttpResponse, http } from 'msw';
+import { HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router';
 import { action } from 'storybook/actions';
 import { søkerinfo } from 'storybookData/sokerinfo/sokerinfo.ts';
@@ -6,7 +6,7 @@ import { søkerinfo } from 'storybookData/sokerinfo/sokerinfo.ts';
 import { withQueryClient } from '@navikt/fp-utils-test';
 
 import preview from '../../../.storybook/preview';
-import { API_URLS } from '../../api/queries.ts';
+import { mockHttp } from '../../../mock/mockHttp.ts';
 import { MinidialogSkjema } from './MinidialogSkjema';
 
 const meta = preview.meta({
@@ -27,8 +27,8 @@ const meta = preview.meta({
 export const SkalIkkeFeileOpplasting = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.post(API_URLS.lastOppFPVedlegg, () => new HttpResponse(null, { status: 200 })),
-            http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
+            mockHttp.post('lastOppFPVedlegg', () => new HttpResponse(null, { status: 200 })),
+            mockHttp.get('søkerInfo', () => HttpResponse.json(søkerinfo)),
         );
     },
 
@@ -48,8 +48,8 @@ export const SkalIkkeFeileOpplasting = meta.story({
 export const SkalFeileOpplasting = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.post(API_URLS.lastOppFPVedlegg, () => new HttpResponse(null, { status: 400 })),
-            http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
+            mockHttp.post('lastOppFPVedlegg', () => new HttpResponse(null, { status: 400 })),
+            mockHttp.get('søkerInfo', () => HttpResponse.json(søkerinfo)),
         );
     },
 

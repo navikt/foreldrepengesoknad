@@ -1,4 +1,4 @@
-import { HttpResponse, http } from 'msw';
+import { HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import {
     saker_beregning_aap,
@@ -14,7 +14,7 @@ import {
 import { withQueryClient } from '@navikt/fp-utils-test';
 
 import preview from '../../../.storybook/preview';
-import { API_URLS } from '../../api/queries.ts';
+import { mockHttp } from '../../../mock/mockHttp.ts';
 import { OversiktRoutes } from '../../routes/routes.ts';
 import { BeregningPage } from './BeregningPage.tsx';
 
@@ -41,8 +41,8 @@ const meta = preview.meta({
 export const BeregningDirekteUtbetaling = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.saker, () => HttpResponse.json(saker_beregning_direkte_utbetaling)),
-            http.get(API_URLS.inntektsmelding, () => HttpResponse.json([])),
+            mockHttp.get('saker', () => HttpResponse.json(saker_beregning_direkte_utbetaling)),
+            mockHttp.get('inntektsmelding', () => HttpResponse.json([])),
         );
     },
 
@@ -54,8 +54,8 @@ export const BeregningDirekteUtbetaling = meta.story({
 export const BeregningDelvisRefusjon = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.saker, () => HttpResponse.json(saker_beregning_delvis_refusjon)),
-            http.get(API_URLS.inntektsmelding, () => HttpResponse.json([])),
+            mockHttp.get('saker', () => HttpResponse.json(saker_beregning_delvis_refusjon)),
+            mockHttp.get('inntektsmelding', () => HttpResponse.json([])),
         );
     },
 
@@ -67,8 +67,8 @@ export const BeregningDelvisRefusjon = meta.story({
 export const BeregningFullRefusjon = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.saker, () => HttpResponse.json(saker_beregning_full_refusjon)),
-            http.get(API_URLS.inntektsmelding, () => HttpResponse.json([])),
+            mockHttp.get('saker', () => HttpResponse.json(saker_beregning_full_refusjon)),
+            mockHttp.get('inntektsmelding', () => HttpResponse.json([])),
         );
     },
 
@@ -80,8 +80,8 @@ export const BeregningFullRefusjon = meta.story({
 export const BeregningSvpDirekteUtbetaling = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.saker, () => HttpResponse.json(saker_beregning_svp_direkte_utbetaling)),
-            http.get(API_URLS.inntektsmelding, () => HttpResponse.json([])),
+            mockHttp.get('saker', () => HttpResponse.json(saker_beregning_svp_direkte_utbetaling)),
+            mockHttp.get('inntektsmelding', () => HttpResponse.json([])),
         );
     },
 
@@ -93,8 +93,8 @@ export const BeregningSvpDirekteUtbetaling = meta.story({
 export const BeregningMedNaturalytelser = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.saker, () => HttpResponse.json(saker_beregning_direkte_utbetaling)),
-            http.get(API_URLS.inntektsmelding, () =>
+            mockHttp.get('saker', () => HttpResponse.json(saker_beregning_direkte_utbetaling)),
+            mockHttp.get('inntektsmelding', () =>
                 HttpResponse.json([
                     {
                         arbeidsgiverIdent: '992260475',
@@ -130,9 +130,9 @@ export const BeregningMedNaturalytelser = meta.story({
 export const BeregningDagpenger = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.saker, () => HttpResponse.json(saker_beregning_dagpenger)),
-            http.get(API_URLS.inntektsmelding, () => HttpResponse.json([])),
-            http.get(API_URLS.dokumenter, () =>
+            mockHttp.get('saker', () => HttpResponse.json(saker_beregning_dagpenger)),
+            mockHttp.get('inntektsmelding', () => HttpResponse.json([])),
+            mockHttp.get('dokumenter', () =>
                 HttpResponse.json([
                     {
                         dokumentId: 'dok-1',
@@ -155,9 +155,9 @@ export const BeregningDagpenger = meta.story({
 export const BeregningAAP = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.saker, () => HttpResponse.json(saker_beregning_aap)),
-            http.get(API_URLS.inntektsmelding, () => HttpResponse.json([])),
-            http.get(API_URLS.dokumenter, () =>
+            mockHttp.get('saker', () => HttpResponse.json(saker_beregning_aap)),
+            mockHttp.get('inntektsmelding', () => HttpResponse.json([])),
+            mockHttp.get('dokumenter', () =>
                 HttpResponse.json([
                     {
                         dokumentId: 'dok-2',
@@ -180,9 +180,9 @@ export const BeregningAAP = meta.story({
 export const BeregningKunYtelse = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.saker, () => HttpResponse.json(saker_beregning_kun_ytelse)),
-            http.get(API_URLS.inntektsmelding, () => HttpResponse.json([])),
-            http.get(API_URLS.dokumenter, () =>
+            mockHttp.get('saker', () => HttpResponse.json(saker_beregning_kun_ytelse)),
+            mockHttp.get('inntektsmelding', () => HttpResponse.json([])),
+            mockHttp.get('dokumenter', () =>
                 HttpResponse.json([
                     {
                         dokumentId: 'dok-3',
@@ -205,8 +205,8 @@ export const BeregningKunYtelse = meta.story({
 export const BeregningCrossYear = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.saker, () => HttpResponse.json(saker_beregning_cross_year)),
-            http.get(API_URLS.inntektsmelding, () => HttpResponse.json([])),
+            mockHttp.get('saker', () => HttpResponse.json(saker_beregning_cross_year)),
+            mockHttp.get('inntektsmelding', () => HttpResponse.json([])),
         );
     },
 

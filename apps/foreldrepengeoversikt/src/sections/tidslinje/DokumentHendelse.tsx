@@ -7,7 +7,8 @@ import { HStack, Link } from '@navikt/ds-react';
 
 import { Dokument_fpoversikt } from '@navikt/fp-types';
 
-import { API_URLS, hentInntektsmelding } from '../../api/queries.ts';
+import { API_URLS } from '../../api/oversiktApi.ts';
+import { hentInntektsmelding } from '../../api/queries.ts';
 import { DokumentTittel } from '../../components/dokument/DokumentTittel.tsx';
 import { OversiktRoutes } from '../../routes/routes';
 

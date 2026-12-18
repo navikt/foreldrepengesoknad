@@ -1,7 +1,7 @@
 import { bootstrapApp } from '@navikt/fp-app-shell';
 
 import { AppContainer } from './AppContainer';
-import { urlPrefiks } from './api/queries.ts';
+import { urlPrefiks } from './api/oversiktApi.ts';
 // Viktig at ds-css importeres før AppContainer. Det gjør at Aksel+tailwind sin css laster før vår i de tilfellene vi vil overskrive.
 import './index.css';
 
