@@ -26,6 +26,7 @@ type CustomEvents = {
     'skjema fortsett senere': undefined;
     'skjema avbrutt': undefined;
     'uttaksplan endret': { visning: 'kalender' | 'liste' };
+    'planlegger åpnet': { fraLenke: boolean };
 };
 
 type EventDataMap = StandardEvents & CustomEvents;
@@ -63,14 +64,16 @@ type UmamiEvent =
       }[keyof EventDataMap];
 
 export const loggUmamiEvent = ({ origin, eventName, eventData }: UmamiEvent) => {
-    if (import.meta.env.MODE === 'production') {
-        const analytics = typeof dekoratorenAnalytics === 'function' ? dekoratorenAnalytics : undefined;
-        if (analytics) {
-            void analytics({
-                origin,
-                eventName,
-                eventData: { ...eventData, seksjon: 'ytelse' },
-            });
-        }
+    if (import.meta.env.MODE !== 'production') {
+        return;
+    }
+
+    const analytics = typeof dekoratorenAnalytics === 'function' ? dekoratorenAnalytics : undefined;
+    if (analytics) {
+        void analytics({
+            origin,
+            eventName,
+            eventData: { ...eventData, seksjon: 'ytelse' },
+        });
     }
 };

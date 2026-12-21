@@ -2,7 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { ContextDataType, PlanleggerDataContext, useContextGetData } from 'appData/PlanleggerDataContext';
 import { API_URLS } from 'appData/queries';
 import ky from 'ky';
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useIntl } from 'react-intl';
 import { Navigate, useLocation, useNavigate } from 'react-router';
 import { Arbeidssituasjon, Arbeidsstatus } from 'types/Arbeidssituasjon';
@@ -12,6 +12,7 @@ import { HvemHarRett, harMorRett, utledHvemSomHarRett } from 'utils/hvemHarRettU
 import { harNavnIPlanleggerdata, lagPlanleggerdataTilUrl, lesPlanleggerdataFraUrl } from 'utils/planleggerdataUtils';
 
 import { DEFAULT_SATSER } from '@navikt/fp-constants';
+import { loggUmamiEvent } from '@navikt/fp-observability';
 import { KontoBeregningResultatDto, OmBarnetPlanlegger } from '@navikt/fp-types';
 import { SidetittelProvider, SimpleErrorPage } from '@navikt/fp-ui';
 
@@ -133,6 +134,15 @@ const PlanleggerDataInitContent = () => {
 
     const dataParam = new URLSearchParams(locations.search).get('data');
     const { data, lenkeErUgyldig } = useMemo(() => lesPlanleggerdataFraUrl(dataParam), [dataParam]);
+    const [fraLenke] = useState(() => data !== undefined && Object.keys(data).length > 0);
+
+    useEffect(() => {
+        loggUmamiEvent({
+            origin: 'planlegger',
+            eventName: 'planlegger åpnet',
+            eventData: { fraLenke },
+        });
+    }, [fraLenke]);
 
     const navigate = useNavigate();
     useEffect(() => {
