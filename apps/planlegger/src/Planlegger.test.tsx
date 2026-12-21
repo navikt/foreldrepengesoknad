@@ -8,11 +8,6 @@ import { decompressFromUrl } from '@navikt/fp-utils';
 import { endreFordelingMedSlider } from '../vitest/testHelpers';
 import * as stories from './Planlegger.stories';
 
-vi.mock('@navikt/fp-observability', async (importOriginal) => ({
-    ...(await importOriginal<typeof import('@navikt/fp-observability')>()),
-    loggUmamiEvent: vi.fn(),
-}));
-
 const {
     DefaultMockaStønadskvoterOgSatser,
     FarFarMockaStønadskvoterOgSatser,
