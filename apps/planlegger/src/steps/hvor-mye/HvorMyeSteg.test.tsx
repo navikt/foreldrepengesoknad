@@ -49,6 +49,15 @@ describe('<HvorMyeSteg>', () => {
         expect(await screen.findByText(/Ola vil få rundt/)).toBeInTheDocument();
     });
 
+    it('skal beregne dagsats når månedslønn har desimaler med komma', async () => {
+        render(<FarOgFarKunFar2HarRett.Component />);
+
+        const far2Lønn = await screen.findByLabelText('Hva tjener Ola ca. i måneden? (valgfritt)');
+        await userEvent.type(far2Lønn, '30000,50');
+
+        expect(await screen.findByText(/Ola vil få rundt 1\s385\skr per dag/)).toBeInTheDocument();
+    });
+
     it('skal vise infoboks om at man ikke har rett til foreldrepenger når årslønn er under 1/2 G', async () => {
         render(<AleneforsørgerMor.Component />);
 

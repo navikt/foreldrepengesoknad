@@ -2,6 +2,7 @@ import { SackKronerIcon } from '@navikt/aksel-icons';
 import { ContextDataType, useContextGetData } from 'appData/PlanleggerDataContext';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { getFornavnPåSøker1, getFornavnPåSøker2 } from 'utils/HvemPlanleggerUtils';
+import { tilMånedslønn } from 'utils/hvorMyeUtils';
 import { loggExpansionCardToggle } from 'utils/umamiUtils';
 
 import { ExpansionCard, HStack, VStack } from '@navikt/ds-react';
@@ -43,10 +44,18 @@ export const HvorMyeOppsummering = ({ satser }: Props) => {
                     <ExpansionCard.Content>
                         <VStack gap="space-8">
                             {hvorMye.lønnSøker1 !== undefined && fornavnSøker1 && (
-                                <HvorMyePanel satser={satser} fornavn={fornavnSøker1} lønnSøker={hvorMye.lønnSøker1} />
+                                <HvorMyePanel
+                                    satser={satser}
+                                    fornavn={fornavnSøker1}
+                                    lønnSøker={tilMånedslønn(hvorMye.lønnSøker1) ?? 0}
+                                />
                             )}
                             {hvorMye.lønnSøker2 !== undefined && fornavnSøker2 && (
-                                <HvorMyePanel satser={satser} fornavn={fornavnSøker2} lønnSøker={hvorMye.lønnSøker2} />
+                                <HvorMyePanel
+                                    satser={satser}
+                                    fornavn={fornavnSøker2}
+                                    lønnSøker={tilMånedslønn(hvorMye.lønnSøker2) ?? 0}
+                                />
                             )}
                         </VStack>
                     </ExpansionCard.Content>
