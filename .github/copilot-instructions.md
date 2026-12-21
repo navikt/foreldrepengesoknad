@@ -144,11 +144,15 @@ proposals (e.g. `UttakPeriodeBuilder.ts`, `kvoteBeregning.ts`).
 - Put properties in `*.property.test.ts` next to the example tests.
 - A property must be a domain rule or an independent model of the result. Never
   re-implement the function under test.
-- Generators must only produce valid plans: weekdays, realistic date ranges and
+- Main generators must only produce valid plans: realistic date ranges and
   account types (kontotyper) that are valid for the situation. Invalid input
   gives false findings.
+- Add separate edge-case generators for input the function accepts but that is
+  rare: zero or small quotas, and weekend dates. Assert only invariants that
+  must always hold, e.g. no period with `fom` after `tom`.
 - Prove each property can fail by introducing a temporary bug in the
-  production code, then revert it.
+  production code, then revert it. For files covered by Stryker, a mutant the
+  property kills is enough proof.
 - When a property fails, report the counterexample and seed. Do not weaken the
   property, and do not change production code without the user's approval.
 
@@ -158,8 +162,9 @@ proposals (e.g. `UttakPeriodeBuilder.ts`, `kvoteBeregning.ts`).
 `stryker.config.mjs`). It is not part of CI.
 
 - After changing tests or code in those files, run `pnpm test:mutation` in
-  `packages/uttaksplan` and report the score before and after. The score must
-  not drop.
+  `packages/uttaksplan` and report the score before and after. If the score drops, find out why and
+  explain it. fast-check runs with a fixed seed under Stryker, so runs are
+  comparable.
 - For surviving mutants, state whether each is a real gap in the tests or an
   equivalent mutant (no observable change).
 - To measure more files, add them to `mutate` and their tests to

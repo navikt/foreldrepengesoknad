@@ -11,7 +11,7 @@ const config: KnipConfig = {
     },
     workspaces: {
         'packages/uttaksplan': {
-            entry: ['vitest.stryker.config.ts'],
+            entry: ['vitest.stryker.config.ts', 'vitest.stryker.setup.ts'],
         },
     },
     ignoreDependencies: [

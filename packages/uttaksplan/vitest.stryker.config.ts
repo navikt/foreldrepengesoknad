@@ -5,6 +5,7 @@ export default defineConfig({
     test: {
         environment: 'jsdom',
         globals: true,
+        setupFiles: ['vitest.stryker.setup.ts'],
         include: [
             'src/utils/UttakPeriodeBuilder*.{spec,test}.ts',
             'src/utils/kvoteOppsummeringUtils.test.tsx',
