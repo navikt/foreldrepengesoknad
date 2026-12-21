@@ -10,6 +10,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { HvorMye } from 'types/HvorMye';
 import { erAlenesøker, getFornavnPåSøker1, getFornavnPåSøker2 } from 'utils/HvemPlanleggerUtils';
 import { utledHvemSomHarRett } from 'utils/hvemHarRettUtils';
+import { tilMånedslønn } from 'utils/hvorMyeUtils';
 import { finnSisteGrunnbeløp } from 'utils/satserUtils';
 
 import { BodyShort, Link, Spacer, VStack } from '@navikt/ds-react';
@@ -49,16 +50,10 @@ export const HvorMyeSteg = ({ satser }: Props) => {
 
     const formMethods = useForm<HvorMye>({ defaultValues: hvorMye });
 
-    const lønnSøker1 = formMethods.watch('lønnSøker1');
-    const lønnSøker2 = formMethods.watch('lønnSøker2');
+    const lønnSøker1 = tilMånedslønn(formMethods.watch('lønnSøker1'));
+    const lønnSøker2 = tilMånedslønn(formMethods.watch('lønnSøker2'));
 
-    const erValidLønn = (verdi: number | undefined): boolean => {
-        if (!verdi) {
-            return false;
-        }
-        const strVerdi = String(verdi);
-        return strVerdi.length >= 3 && /^\d+$/.test(strVerdi);
-    };
+    const erValidLønn = (lønn: number | undefined): lønn is number => lønn !== undefined && lønn >= 100;
 
     const lønnSøker1Valid = erValidLønn(lønnSøker1);
     const lønnSøker2Valid = erValidLønn(lønnSøker2);
@@ -66,8 +61,8 @@ export const HvorMyeSteg = ({ satser }: Props) => {
     const grunnbeløpet = finnSisteGrunnbeløp(satser);
     const minÅrslønn = Math.round(grunnbeløpet / 2);
 
-    const årslønnSøker1 = Number(lønnSøker1) * 12;
-    const årslønnSøker2 = Number(lønnSøker2) * 12;
+    const årslønnSøker1 = (lønnSøker1 ?? 0) * 12;
+    const årslønnSøker2 = (lønnSøker2 ?? 0) * 12;
     const harSøker1IkkeRettTilFp = årslønnSøker1 < minÅrslønn;
     const harSøker2IkkeRettTilFp = årslønnSøker2 < minÅrslønn;
 
@@ -111,7 +106,7 @@ export const HvorMyeSteg = ({ satser }: Props) => {
                             )}
                             {lønnFørstePanelValid && !harFørstePanelIkkeRettTilFp && (
                                 <Utbetaling
-                                    lønnSøker={Number(lønnFørstePanel)}
+                                    lønnSøker={lønnFørstePanel ?? 0}
                                     satser={satser}
                                     fornavn={fornavnFørstePanel ?? ''}
                                 />
@@ -139,11 +134,7 @@ export const HvorMyeSteg = ({ satser }: Props) => {
                                     <HarIkkeRettTilFpInfobox antattÅrslønn={årslønnSøker2} minÅrslønn={minÅrslønn} />
                                 )}
                                 {lønnSøker2Valid && !harSøker2IkkeRettTilFp && (
-                                    <Utbetaling
-                                        satser={satser}
-                                        lønnSøker={Number(lønnSøker2)}
-                                        fornavn={fornavnSøker2}
-                                    />
+                                    <Utbetaling satser={satser} lønnSøker={lønnSøker2} fornavn={fornavnSøker2} />
                                 )}
                             </VStack>
                         )}
