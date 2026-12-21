@@ -31,13 +31,12 @@ const tilDato = (virkedag: number) =>
         .add(virkedag % 5, 'day')
         .format('YYYY-MM-DD');
 
-const antallVirkedager = (periode: UttakPeriodeDto) => {
-    const dager = (dato: string) => {
-        const d = dayjs.utc(dato).diff(START, 'day');
-        return Math.floor(d / 7) * 5 + Math.min(d % 7, 5);
-    };
-    return dager(periode.tom) - dager(periode.fom) + 1;
+const virkedagIndeks = (dato: string) => {
+    const d = dayjs.utc(dato).diff(START, 'day');
+    return Math.floor(d / 7) * 5 + Math.min(d % 7, 5);
 };
+
+const antallVirkedager = (periode: UttakPeriodeDto) => virkedagIndeks(periode.tom) - virkedagIndeks(periode.fom) + 1;
 
 type Situasjon = {
     familiesituasjon: Familiesituasjon;
@@ -98,6 +97,19 @@ const kontoTyperForForelder = (
         : ['FEDREKVOTE', 'FELLESPERIODE'];
 };
 
+const resultatArb: fc.Arbitrary<NonNullable<UttakDto['resultat']>> = fc.record({
+    innvilget: fc.boolean(),
+    trekkerDager: fc.boolean(),
+    trekkerMinsterett: fc.boolean(),
+    årsak: fc.constantFrom(
+        'ANNET',
+        'AVSLAG_HULL_MELLOM_FORELDRENES_PERIODER',
+        'AVSLAG_FRATREKK_PLEIEPENGER',
+        'AVSLAG_UTSETTELSE_TILBAKE_I_TID',
+        'INNVILGET_UTTAK_AVSLÅTT_GRADERING_TILBAKE_I_TID' as const,
+    ),
+});
+
 const uttakArb = (
     situasjon: Situasjon,
     forelder: BrukerRolleSak_fpoversikt,
@@ -127,6 +139,8 @@ const uttakArb = (
                 fc.record({ gradering: fc.record({ arbeidstidprosent: fc.integer({ min: 10, max: 90 }) }) }),
                 fc.record({ samtidigUttak: fc.integer({ min: 10, max: 100 }) }),
                 fc.record({ utsettelseÅrsak: fc.constantFrom('FERIE', 'ARBEID' as const) }),
+                fc.record({ resultat: resultatArb }),
+                fc.record({ utsettelseÅrsak: fc.constantFrom('FERIE', 'ARBEID' as const), resultat: resultatArb }),
             ),
         )
         .map(([uttak, tillegg]) => ({ ...uttak, ...tillegg }));
@@ -193,6 +207,36 @@ const effektivKontoType = (uttak: UttakDto): KontoTypeUttak | undefined =>
     uttak.kontoType === 'FORELDREPENGER' && uttak.morsAktivitet === 'IKKE_OPPGITT'
         ? 'AKTIVITETSFRI_KVOTE'
         : uttak.kontoType;
+
+const FAMILIEHENDELSE_VIRKEDAG = virkedagIndeks(FAMILIEHENDELSEDATO);
+
+// Mors graderte dager fra tre uker før til seks uker etter fødsel trekkes som hele dager.
+const trekkTidelerModell = (periode: UttakPeriodeDto, uttak: UttakDto, familiesituasjon: Familiesituasjon) => {
+    const dager = antallVirkedager(periode);
+    const arbeidstidprosent = uttak.gradering?.arbeidstidprosent;
+    if (arbeidstidprosent !== undefined) {
+        const dagerIVindu =
+            familiesituasjon === 'fødsel' && uttak.forelder === 'MOR'
+                ? Math.max(
+                      0,
+                      Math.min(virkedagIndeks(periode.tom), FAMILIEHENDELSE_VIRKEDAG + 29) -
+                          Math.max(virkedagIndeks(periode.fom), FAMILIEHENDELSE_VIRKEDAG - 15) +
+                          1,
+                  )
+                : 0;
+        return dagerIVindu * 10 + Math.floor(((dager - dagerIVindu) * (100 - arbeidstidprosent)) / 10);
+    }
+    if (uttak.samtidigUttak !== undefined) {
+        return Math.floor((dager * uttak.samtidigUttak) / 10);
+    }
+    return dager * 10;
+};
+
+const trekkerDagerModell = (uttak: UttakDto) => {
+    const erUtsettelseUtenPleiepenger =
+        uttak.utsettelseÅrsak !== undefined && uttak.resultat?.årsak !== 'AVSLAG_FRATREKK_PLEIEPENGER';
+    return !erUtsettelseUtenPleiepenger && uttak.resultat?.trekkerDager !== false;
+};
 
 const fulltUttakModell = (plan: UttakPeriodeDto[]) => {
     const alleUttak = plan.flatMap((p) =>
@@ -442,16 +486,17 @@ describe('kvoteBeregning – egenskaper', () => {
             fc.property(scenarioArb(), ({ situasjon, plan }) => {
                 const { familiesituasjon, kontoer, søkerRolle } = situasjon;
                 const rader = finnDinPlanKvoteRader(plan, søkerRolle, kontoer, familiesituasjon, FAMILIEHENDELSEDATO);
-                const søkersTrekkdager = (konto: KontoDto) =>
-                    summerDagerForForelder(
-                        plan
-                            .filter((p) => p.søker?.utsettelseÅrsak === undefined)
-                            .map((p) => ({ ...p, annenPart: undefined })),
-                        søkerRolle,
-                        [konto],
-                        familiesituasjon,
-                        FAMILIEHENDELSEDATO,
-                    );
+                const søkersTrekkdager = (konto: KontoDto) => {
+                    const tideler = plan
+                        .filter(
+                            (p) =>
+                                p.søker?.forelder === søkerRolle &&
+                                effektivKontoType(p.søker) === konto.konto &&
+                                trekkerDagerModell(p.søker),
+                        )
+                        .reduce((sum, p) => sum + trekkTidelerModell(p, p.søker!, familiesituasjon), 0);
+                    return Math.floor(tideler / 10);
+                };
                 const forventet = rekkefølge
                     .map((kontoType) => kontoer.find((k) => k.konto === kontoType))
                     .filter((konto): konto is KontoDto => konto !== undefined && konto.dager > 0)
