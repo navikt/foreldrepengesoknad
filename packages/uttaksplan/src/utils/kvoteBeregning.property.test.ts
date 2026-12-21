@@ -322,6 +322,37 @@ describe('kvoteBeregning – egenskaper', () => {
         );
     });
 
+    it('rekkefølgen på kontoene påvirker ikke resultatet', () => {
+        fc.assert(
+            fc.property(
+                scenarioArb().chain((scenario) =>
+                    stokketArb(scenario.situasjon.kontoer).map((stokketKontoer) => ({ ...scenario, stokketKontoer })),
+                ),
+                ({ situasjon, plan, stokketKontoer }) => {
+                    const { familiesituasjon, søkerRolle } = situasjon;
+                    const beregn = (kontoer: KontoDto[]) => ({
+                        summert: summerDagerIPerioder(plan, kontoer, familiesituasjon, FAMILIEHENDELSEDATO),
+                        telling: tellDagerIUttaksPeriodene(
+                            plan,
+                            familiesituasjon,
+                            tilKvote(kontoer),
+                            FAMILIEHENDELSEDATO,
+                        ),
+                        kunEn: finnAntallDagerDerKunEnHarForeldrepenger(
+                            plan,
+                            familiesituasjon,
+                            tilKvote(kontoer),
+                            FAMILIEHENDELSEDATO,
+                        ),
+                        rader: finnDinPlanKvoteRader(plan, søkerRolle, kontoer, familiesituasjon, FAMILIEHENDELSEDATO),
+                    });
+
+                    expect(beregn(stokketKontoer)).toEqual(beregn(situasjon.kontoer));
+                },
+            ),
+        );
+    });
+
     it('tellDagerIUttaksPeriodene: brukte og ubrukte dager summerer til kvoten, og negative ubrukte dager er overtrekk', () => {
         fc.assert(
             fc.property(

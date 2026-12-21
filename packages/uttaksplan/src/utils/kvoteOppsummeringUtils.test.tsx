@@ -2,11 +2,16 @@ import { renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { BarnType } from '@navikt/fp-constants';
-import { KontoBeregningDto, UttakPeriodeDto } from '@navikt/fp-types';
+import { KontoBeregningDto, UttakDto, UttakPeriodeDto } from '@navikt/fp-types';
 
 import { UttaksplanDataProvider } from '../context/UttaksplanDataContext';
 import { ForeldreInfo } from '../types/ForeldreInfo';
-import { finnDinPlanKvoteRader, summerDagerIPerioder, tellDagerIUttaksPeriodene } from './kvoteBeregning';
+import {
+    filtrerBortUtsettelserOgAvslåttePerioderMenBeholdPleiepenger,
+    finnDinPlanKvoteRader,
+    summerDagerIPerioder,
+    tellDagerIUttaksPeriodene,
+} from './kvoteBeregning';
 import { useUbrukteDagerPerKontoKunEnHarRett } from './kvoteOppsummeringUtils';
 
 const FAMILIEHENDELSESDATO = '2024-04-01'; // Mandag
@@ -281,6 +286,68 @@ describe('useUbrukteDagerPerKontoKunEnHarRett – overtrekk når kun far/medmor 
 
         expect(result.current.ubrukteDagerMedAktivitetskrav).toBe(0);
         expect(result.current.overtrukketDagerMedAktivitetskrav).toBe(brukteDager - 20);
+    });
+});
+
+describe('filtrerBortUtsettelserOgAvslåttePerioderMenBeholdPleiepenger', () => {
+    const fratrekkForPleiepenger: NonNullable<UttakDto['resultat']> = {
+        innvilget: false,
+        trekkerDager: true,
+        trekkerMinsterett: false,
+        årsak: 'AVSLAG_FRATREKK_PLEIEPENGER',
+    };
+
+    it('skal beholde utsettelse med fratrekk for pleiepenger, men fjerne andre utsettelser', () => {
+        const periode: UttakPeriodeDto = {
+            fom: '2024-04-01',
+            tom: '2024-04-12',
+            søker: {
+                forelder: 'MOR',
+                kontoType: 'MØDREKVOTE',
+                utsettelseÅrsak: 'BARN_INNLAGT',
+                resultat: fratrekkForPleiepenger,
+                flerbarnsdager: false,
+            },
+            annenPart: { forelder: 'FAR_MEDMOR', utsettelseÅrsak: 'ARBEID', flerbarnsdager: false },
+        };
+
+        expect(filtrerBortUtsettelserOgAvslåttePerioderMenBeholdPleiepenger(periode)).toEqual({
+            ...periode,
+            annenPart: undefined,
+        });
+    });
+
+    it('skal beholde annen parts uttak og fjerne søkers utsettelse', () => {
+        const periode: UttakPeriodeDto = {
+            fom: '2024-04-01',
+            tom: '2024-04-12',
+            søker: { forelder: 'MOR', utsettelseÅrsak: 'ARBEID', flerbarnsdager: false },
+            annenPart: { forelder: 'FAR_MEDMOR', kontoType: 'FEDREKVOTE', samtidigUttak: 100, flerbarnsdager: false },
+        };
+
+        expect(filtrerBortUtsettelserOgAvslåttePerioderMenBeholdPleiepenger(periode)).toEqual({
+            ...periode,
+            søker: undefined,
+        });
+    });
+});
+
+describe('tellDagerIUttaksPeriodene – mors aktivitet ikke oppgitt', () => {
+    it('skal telle fellesperiode uten oppgitt aktivitet for mor som fellesperiode', () => {
+        const periode: UttakPeriodeDto = {
+            fom: '2024-08-19',
+            tom: '2024-08-30',
+            søker: {
+                forelder: 'FAR_MEDMOR',
+                kontoType: 'FELLESPERIODE',
+                morsAktivitet: 'IKKE_OPPGITT',
+                flerbarnsdager: false,
+            },
+        };
+
+        const resultat = tellDagerIUttaksPeriodene([periode], 'fødsel', KONTOER, FAMILIEHENDELSESDATO);
+
+        expect(resultat.dagerFellesBrukt).toBe(10);
     });
 });
 

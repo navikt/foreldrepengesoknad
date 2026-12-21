@@ -431,6 +431,14 @@ describe('UttakPeriodeBuilder.fjernUttakPerioder (Behold annen part)', () => {
 
         expect(builder.getUttakPerioder()).toEqual([]);
     });
+
+    it('skal fjerne for begge foreldre når det ikke er oppgitt om annen part skal beholdes', () => {
+        const builder = new UttakPeriodeBuilder([lagSamtidigUttakPeriode('2024-01-01', '2024-01-12')]);
+
+        builder.fjernUttakPerioder([{ fom: '2024-01-01', tom: '2024-01-12' }], false);
+
+        expect(builder.getUttakPerioder()).toEqual([]);
+    });
 });
 
 describe('UttakPeriodeBuilder.fjernUttakPerioder (Forskyv)', () => {
