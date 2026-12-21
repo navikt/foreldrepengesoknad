@@ -21,16 +21,16 @@
     },
     "dependencies": {
         "lint-staged": "17.7.0",
-        "turbo": "2.11.14"
+        "turbo": "2.11.17"
     },
     "devDependencies": {
         "@trivago/prettier-plugin-sort-imports": "6.0.3",
         "@types/node": "catalog:",
         "dependency-cruiser": "18.9.1",
-        "knip": "6.55.0",
-        "msw": "3.0.10",
-        "msw-storybook-addon": "3.0.3",
-        "prettier": "3.10.2",
+        "knip": "6.56.2",
+        "msw": "3.0.11",
+        "msw-storybook-addon": "3.0.4",
+        "prettier": "3.10.3",
         "typescript": "catalog:"
     },
     "lint-staged": {
