@@ -345,14 +345,21 @@ describe('ikkeDeltUttak – egenskaper', () => {
 });
 
 describe('ikkeDeltUttak – grensetilfeller for mor ved fødsel', () => {
-    const grensetilfelleArb = fc.record({
+    type Grensetilfelle = {
+        famDato: string;
+        foreldrepenger: number;
+        foreldrepengerFørFødsel: number;
+        startOffset: number;
+    };
+
+    const grensetilfelleArb: fc.Arbitrary<Grensetilfelle> = fc.record({
         famDato: famDatoArb,
         foreldrepenger: fc.integer({ min: 1, max: 60 }),
         foreldrepengerFørFødsel: fc.integer({ min: 0, max: 15 }),
         startOffset: fc.integer({ min: -90, max: 0 }),
     });
 
-    const lagPlan = (s: fc.RecordValue<typeof grensetilfelleArb>) =>
+    const lagPlan = (s: Grensetilfelle) =>
         ikkeDeltUttak({
             situasjon: 'fødsel',
             famDato: s.famDato,
