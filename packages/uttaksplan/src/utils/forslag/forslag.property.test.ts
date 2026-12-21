@@ -343,3 +343,47 @@ describe('ikkeDeltUttak – egenskaper', () => {
         );
     });
 });
+
+describe('ikkeDeltUttak – grensetilfeller for mor ved fødsel', () => {
+    const grensetilfelleArb = fc.record({
+        famDato: famDatoArb,
+        foreldrepenger: fc.integer({ min: 1, max: 60 }),
+        foreldrepengerFørFødsel: fc.integer({ min: 0, max: 15 }),
+        startOffset: fc.integer({ min: -90, max: 0 }),
+    });
+
+    const lagPlan = (s: fc.RecordValue<typeof grensetilfelleArb>) =>
+        ikkeDeltUttak({
+            situasjon: 'fødsel',
+            famDato: s.famDato,
+            erFarEllerMedmor: false,
+            tilgjengeligeStønadskvoter: [
+                konto('FORELDREPENGER', s.foreldrepenger),
+                konto('FORELDREPENGER_FØR_FØDSEL', s.foreldrepengerFørFødsel),
+            ],
+            erMorUfør: false,
+            bareFarMedmorHarRett: false,
+            erAleneOmOmsorg: false,
+            farOgFar: false,
+            startdato: dayjs.utc(s.famDato).add(s.startOffset, 'day').format('YYYY-MM-DD'),
+        });
+
+    it('lager bare gyldige perioder uten overlapp, og bruker hele foreldrepengekvoten', () => {
+        fc.assert(
+            fc.property(grensetilfelleArb, (s) => {
+                const plan = lagPlan(s);
+
+                for (const p of plan) {
+                    expect(erVirkedag(p.fom), `fom ${p.fom} er ikke en virkedag`).toBe(true);
+                    expect(erVirkedag(p.tom), `tom ${p.tom} er ikke en virkedag`).toBe(true);
+                    expect(p.fom <= p.tom, `fom ${p.fom} er etter tom ${p.tom}`).toBe(true);
+                }
+                for (let i = 1; i < plan.length; i++) {
+                    expect(plan[i]!.fom > plan[i - 1]!.tom, `overlapp før ${plan[i]!.fom}`).toBe(true);
+                }
+                expect(dagerPåKonto(plan, 'FORELDREPENGER')).toBe(s.foreldrepenger);
+                expect(dagerPåKonto(plan, 'FORELDREPENGER_FØR_FØDSEL')).toBeLessThanOrEqual(s.foreldrepengerFørFødsel);
+            }),
+        );
+    });
+});
