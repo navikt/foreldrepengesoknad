@@ -8,6 +8,9 @@ import { validateFødselsnummer } from './validationUtil';
 // Create the IntlProvider to retrieve context for wrapping around.
 const cache = createIntlCache();
 
+const GLYF = '\u{2F8A}';
+const ERSTATNINGSTEGN = '\u{FFFD}';
+
 const getIntlMock = () => {
     return createIntl(
         {
@@ -94,15 +97,15 @@ describe('getIllegalChars', () => {
         const result = getIllegalChars('¤Special !@#%^&*()`~<>');
         expect(result).toEqual('~<>');
     });
-    it('should return \u{2F8A} (glyphen) as invalid char', () => {
-        const result = getIllegalChars('\u{2F8A}Some text');
-        expect(result).toEqual('\u{2F8A}');
+    it(`should return ${GLYF} (glyphen) as invalid char`, () => {
+        const result = getIllegalChars(`${GLYF}Some text`);
+        expect(result).toEqual(GLYF);
     });
-    it('should return \u{FFFD} (replacement char) as invalid char', () => {
+    it(`should return ${ERSTATNINGSTEGN} (replacement char) as invalid char`, () => {
         const result = getIllegalChars(
-            'Albert Åberg og/å Prøysen beholder sine nordiske tegn, mens replacement character \u{FFFD}er ikke lov',
+            `Albert Åberg og/å Prøysen beholder sine nordiske tegn, mens replacement character ${ERSTATNINGSTEGN}er ikke lov`,
         );
-        expect(result).toEqual('\u{FFFD}');
+        expect(result).toEqual(ERSTATNINGSTEGN);
     });
     it('should return empty string if all input is valid', () => {
         const result = getIllegalChars('Lovlig input.');

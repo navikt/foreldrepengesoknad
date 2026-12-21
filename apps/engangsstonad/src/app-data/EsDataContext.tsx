@@ -40,7 +40,7 @@ interface Props {
     onDispatch?: (action: Action) => void;
 }
 
-export const EsDataContext = ({ children, initialState, onDispatch }: Props): JSX.Element => {
+export const EsDataContext = ({ children, initialState = defaultInitialState, onDispatch }: Props): JSX.Element => {
     const [state, dispatch] = useReducer((oldState: ContextDataMap, action: Action) => {
         switch (action.type) {
             case 'update': {
@@ -56,7 +56,7 @@ export const EsDataContext = ({ children, initialState, onDispatch }: Props): JS
                 throw new Error('Ugyldig type');
             }
         }
-    }, initialState || defaultInitialState);
+    }, initialState);
 
     const dispatchWrapper = useCallback(
         (a: Action) => {

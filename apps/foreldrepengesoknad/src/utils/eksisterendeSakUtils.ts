@@ -274,10 +274,7 @@ const getBarnFromValgteBarn = (valgteBarn: ValgtBarn): Barn => {
             antallBarn: valgteBarn.antallBarn,
             fødselsdatoer: sorterDatoEtterEldst(valgteBarn.fødselsdatoer),
             termindato: valgteBarn.termindato,
-            fnr:
-                valgteBarn.fnr !== undefined && valgteBarn.fnr.length > 0
-                    ? valgteBarn.fnr.filter((fnr) => !!fnr)
-                    : undefined,
+            fnr: valgteBarn.fnr !== undefined && valgteBarn.fnr.length > 0 ? valgteBarn.fnr.filter(Boolean) : undefined,
         };
     }
     return valgteBarn.termindato
@@ -292,7 +289,7 @@ const getBarnFromValgteBarn = (valgteBarn: ValgtBarn): Barn => {
               fødselsdatoer: valgteBarn.fødselsdatoer ? sorterDatoEtterEldst(valgteBarn.fødselsdatoer) : [],
               fnr:
                   valgteBarn.fnr !== undefined && valgteBarn.fnr.length > 0
-                      ? valgteBarn.fnr.filter((fnr) => !!fnr)
+                      ? valgteBarn.fnr.filter(Boolean)
                       : undefined,
           };
 };

@@ -90,7 +90,7 @@ interface Props {
     onDispatch?: (action: Action) => void;
 }
 
-export const FpDataContext = ({ children, initialState, onDispatch }: Props): JSX.Element => {
+export const FpDataContext = ({ children, initialState = defaultInitialState, onDispatch }: Props): JSX.Element => {
     const [state, dispatch] = useReducer((oldState: ContextDataMap, action: Action) => {
         switch (action.type) {
             case 'update': {
@@ -106,7 +106,7 @@ export const FpDataContext = ({ children, initialState, onDispatch }: Props): JS
                 throw new Error('Ukjent handling i søknadsdata-reduceren.');
             }
         }
-    }, initialState || defaultInitialState);
+    }, initialState);
 
     // onDispatch kjem frå stories/testar og er ofte ein ny closure per render. Held den i ein
     // ref slik at dispatch-funksjonen under er referansestabil – elles ville kvar render av
