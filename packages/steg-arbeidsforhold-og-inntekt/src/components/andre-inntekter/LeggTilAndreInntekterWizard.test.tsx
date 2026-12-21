@@ -37,14 +37,17 @@ describe('<LeggTilAndreInntekterWizard>', () => {
 
         expect(screen.queryByRole('button', { name: 'Tilbake' })).not.toBeInTheDocument();
         const neste = screen.getByRole('button', { name: 'Fortsett' });
-        expect(neste).toBeDisabled();
+        expect(neste).toBeEnabled();
+        await userEvent.click(neste);
+        expect(screen.getByText('Velg hvilken type inntekt du har hatt.')).toBeVisible();
+        expect(screen.getByRole('radio', { name: /ektefelles virksomhet/ })).toHaveFocus();
 
         await userEvent.click(screen.getByText('Jeg er fisker eller mannskap på båt'));
 
         expect(screen.getByText('Hvilken type inntekt har du hatt?')).toBeInTheDocument();
         expect(neste).toBeEnabled();
 
-        await userEvent.click(neste);
+        await userEvent.keyboard('{Enter}');
 
         expect(screen.getByText('Hvilken ordning har du som fisker eller mannskap?')).toBeInTheDocument();
         expect(screen.getByRole('button', { name: 'Tilbake' })).toBeInTheDocument();
@@ -125,6 +128,28 @@ describe('<LeggTilAndreInntekterWizard>', () => {
         expect(onSaveAndreInntekt).not.toHaveBeenCalled();
     });
 
+    it('skal kreve valg av annen inntekt og gå videre med Enter når en type er valgt', async () => {
+        const bruker = userEvent.setup();
+        renderWizard();
+
+        await bruker.click(screen.getByRole('button', { name: 'Legg til inntekt' }));
+        await bruker.click(screen.getByRole('radio', { name: /Annen pensjonsgivende inntekt/ }));
+        await bruker.click(screen.getByRole('button', { name: 'Fortsett' }));
+
+        const fortsett = screen.getByRole('button', { name: 'Fortsett' });
+        expect(fortsett).toBeEnabled();
+        await bruker.click(fortsett);
+        expect(screen.getByText('Velg hvilken annen type pensjonsgivende inntekt du har hatt.')).toBeVisible();
+        expect(screen.getByRole('radio', { name: 'Jobb i utlandet' })).toHaveFocus();
+
+        await bruker.click(screen.getByRole('radio', { name: 'Etterlønn eller sluttvederlag' }));
+        await bruker.keyboard('{Enter}');
+        expect(screen.getByLabelText('Perioden den gjelder fra')).toBeVisible();
+
+        await bruker.click(screen.getByRole('button', { name: 'Tilbake' }));
+        expect(screen.getByRole('radio', { name: 'Etterlønn eller sluttvederlag' })).toBeChecked();
+    });
+
     it('skal validere og lagre annen inntekt før wizarden avsluttes', async () => {
         const onSaveAndreInntekt = vi.fn();
         renderWizard({ onSaveAndreInntekt });
@@ -142,10 +167,11 @@ describe('<LeggTilAndreInntekterWizard>', () => {
         expect(screen.getAllByText('Du må oppgi perioden den gjelder fra').length).toBeGreaterThan(0);
 
         await userEvent.type(screen.getByLabelText('Perioden den gjelder fra'), '01.01.2024');
-        await userEvent.type(screen.getByLabelText('Til'), '31.01.2024');
+        const tilDato = screen.getByLabelText('Til');
+        await userEvent.type(tilDato, '31.01.2024');
         expect(screen.getByLabelText('Perioden den gjelder fra')).toHaveValue('01.01.2024');
         expect(screen.getByLabelText('Til')).toHaveValue('31.01.2024');
-        await userEvent.click(screen.getByRole('button', { name: 'Legg til' }));
+        await userEvent.keyboard('{Enter}');
 
         await waitFor(() =>
             expect(onSaveAndreInntekt).toHaveBeenCalledWith({
@@ -291,7 +317,7 @@ describe('<LeggTilAndreInntekterWizard>', () => {
             }),
         );
         await userEvent.type(
-            screen.getByLabelText('Hva var personinntekt fra næring før skatt de siste 12 månedene?'),
+            screen.getByLabelText('Hva var personinntekten fra næringen før skatt de siste 12 månedene?'),
             '1000',
         );
         await userEvent.click(
@@ -332,7 +358,7 @@ describe('<LeggTilAndreInntekterWizard>', () => {
         expect(screen.queryByRole('radio', { name: 'Førstegangstjeneste' })).not.toBeInTheDocument();
     });
 
-    it('skal lagre fisker som EGEN_NÆRING', async () => {
+    it('skal lagre fisker som EGEN_NÆRING når bruker trykker Enter', async () => {
         const onSaveEgenNæring = vi.fn();
         renderWizard({ onSaveEgenNæring });
 
@@ -352,7 +378,7 @@ describe('<LeggTilAndreInntekterWizard>', () => {
             }),
         );
         await userEvent.type(
-            screen.getByLabelText('Hva var personinntekt fra næring før skatt de siste 12 månedene?'),
+            screen.getByLabelText('Hva var personinntekten fra næringen før skatt de siste 12 månedene?'),
             '1000',
         );
         await userEvent.click(
@@ -362,11 +388,12 @@ describe('<LeggTilAndreInntekterWizard>', () => {
                 }),
             ).getByRole('radio', { name: 'Nei' }),
         );
-        await userEvent.click(screen.getByRole('button', { name: 'Legg til' }));
+        await userEvent.type(screen.getByRole('textbox', { name: /Hva heter virksomheten/ }), 'Fiskebåten{Enter}');
 
         expect(onSaveEgenNæring).toHaveBeenCalledWith(
             expect.objectContaining({
                 næringstype: 'FISKE',
+                navnPåNæringen: 'Fiskebåten',
                 fom: '2023-04-30',
                 næringsinntekt: '1000',
                 registrertINorge: true,

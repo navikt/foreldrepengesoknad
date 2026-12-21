@@ -10,6 +10,10 @@ import * as stories from './Uttaksplankalender.stories';
 
 const {
     MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering,
+    FarSøkerMedSamtidigUttakMorUtsettelseMorOgGradering,
+    MorSøkerMedGradertMødrekvote,
+    FødselOgBarnehagestartIMødrekvoten,
+    FødselUtenforPerioder,
     MorAvslåttPeriodeUtenTapteDager,
     FarSøkerMedTapteDagerOgFerie,
     MorSøkerMedFlereUtsettelser,
@@ -33,6 +37,8 @@ const {
     SkalViseAvslåttPeriodeKorrekt,
     SkalIkkeMarkereAvslåttePerioderMedVarselOmMorsAktivitet,
 } = stories;
+
+const INGEN_DAGER_VALGT = 'Ingen dager er valgt. Velg en dag hvis du vil endre planen.';
 
 const historiskKalenderArgs = {
     erEndringssøknad: true,
@@ -145,6 +151,45 @@ describe('UttaksplanKalender', () => {
             screen.getByText('3 dager valgt, fra 10. april 2024 til 12. april 2024. Trykk Tab for å endre.'),
         ).toBeInTheDocument();
         expect(screen.getByRole('region', { name: 'Hva vil du endre til?' })).toBeInTheDocument();
+    });
+
+    it('skal lese opp at ingen dager er valgt når brukeren fjerner siste valgte dag i kalenderen', async () => {
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component />);
+
+        const april = screen.getByTestId('year:2024;month:3');
+        await userEvent.click(within(april).getByTestId('day:10;dayColor:BLUE'));
+        await userEvent.click(within(april).getByTestId('day:10;dayColor:DARKBLUE'));
+
+        expect(screen.getByRole('status')).toHaveTextContent(INGEN_DAGER_VALGT);
+
+        await userEvent.click(screen.getByText('Enkeltdager'));
+        await userEvent.click(within(april).getByTestId('day:15;dayColor:BLUE'));
+        await userEvent.click(within(april).getByTestId('day:15;dayColor:DARKBLUE'));
+
+        expect(screen.getByRole('status')).toHaveTextContent(INGEN_DAGER_VALGT);
+    });
+
+    it('skal ikke lese opp at ingen dager er valgt ved første visning, bytte av modus, stopp av redigering eller fjerning i panelet', async () => {
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component />);
+
+        expect(screen.queryByText(INGEN_DAGER_VALGT)).not.toBeInTheDocument();
+
+        const april = screen.getByTestId('year:2024;month:3');
+        await userEvent.click(within(april).getByTestId('day:10;dayColor:BLUE'));
+        await userEvent.click(screen.getByText('Enkeltdager'));
+
+        expect(screen.getByRole('status')).toBeEmptyDOMElement();
+
+        await userEvent.click(within(april).getByTestId('day:10;dayColor:BLUE'));
+        await userEvent.click(screen.getByRole('button', { name: 'Stopp redigering' }));
+
+        expect(screen.getByRole('status')).toBeEmptyDOMElement();
+
+        await userEvent.click(within(april).getByTestId('day:10;dayColor:BLUE'));
+        await userEvent.click(screen.getAllByRole('button', { name: /^1 dag valgt/ })[0]!);
+
+        expect(within(april).getByTestId('day:10;dayColor:BLUE')).toBeInTheDocument();
+        expect(screen.getByRole('status')).toBeEmptyDOMElement();
     });
 
     it('skal beholde periodeteksten og sette aria-selected på valgte dager', async () => {
@@ -283,7 +328,7 @@ describe('UttaksplanKalender', () => {
 
         await userEvent.click(within(mars).getByText('29'));
 
-        await userEvent.click(screen.getAllByText('Vis flere måneder')[0]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Vis tidligere måneder' }));
 
         await userEvent.click(within(mars).getByText('29'));
 
@@ -320,7 +365,7 @@ describe('UttaksplanKalender', () => {
 
         await userEvent.click(screen.getByText('Enkeltdager'));
 
-        await userEvent.click(screen.getAllByText('Vis flere måneder')[0]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Vis tidligere måneder' }));
 
         const januar = screen.getByTestId('year:2024;month:0');
 
@@ -525,19 +570,21 @@ describe('UttaksplanKalender', () => {
         const mars = screen.getByTestId('year:2024;month:2');
         await userEvent.click(within(mars).getByTestId('day:18;dayColor:BLUE'));
 
-        expect(screen.getAllByText('Vis flere måneder')).toHaveLength(2);
+        expect(screen.getByRole('button', { name: 'Vis tidligere måneder' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Vis senere måneder' })).toBeInTheDocument();
 
         expect(screen.getByTestId('year:2024;month:2')).toBeInTheDocument();
         expect(screen.queryByTestId('year:2024;month:1')).not.toBeInTheDocument();
         expect(screen.queryByTestId('year:2024;month:0')).not.toBeInTheDocument();
 
-        await userEvent.click(screen.getAllByText('Vis flere måneder')[0]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Vis tidligere måneder' }));
 
         expect(screen.getByTestId('year:2024;month:1')).toBeInTheDocument();
         expect(screen.getByTestId('year:2024;month:0')).toBeInTheDocument();
 
-        // Kun den på slutten vises
-        expect(screen.getByText('Vis flere måneder')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Vis tidligere måneder' })).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Vis senere måneder' })).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'mandag 1. januar 2024, Uke 1' })).toHaveFocus();
     });
 
     it('skal ikke kunne legge til flere måneder på starten når en allerede viser maks antall måneder', async () => {
@@ -547,8 +594,8 @@ describe('UttaksplanKalender', () => {
 
         await userEvent.click(within(juli).getByTestId('day:3;dayColor:GREEN'));
 
-        // Kun den på slutten vises
-        expect(screen.getByText('Vis flere måneder')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Vis tidligere måneder' })).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Vis senere måneder' })).toBeInTheDocument();
 
         expect(screen.getByTestId('year:2024;month:2')).toBeInTheDocument();
         expect(screen.getByTestId('year:2024;month:1')).toBeInTheDocument();
@@ -565,74 +612,77 @@ describe('UttaksplanKalender', () => {
         expect(screen.getByTestId('year:2024;month:6')).toBeInTheDocument();
         expect(screen.queryByTestId('year:2025;month:0')).not.toBeInTheDocument();
 
-        await userEvent.click(screen.getAllByText('Vis flere måneder')[1]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Vis senere måneder' }));
 
         expect(screen.getByTestId('year:2025;month:0')).toBeInTheDocument();
         expect(screen.getByTestId('year:2025;month:1')).toBeInTheDocument();
         expect(screen.getByTestId('year:2025;month:2')).toBeInTheDocument();
         expect(screen.queryByTestId('year:2025;month:3')).not.toBeInTheDocument();
 
-        await userEvent.click(screen.getAllByText('Vis flere måneder')[1]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Vis senere måneder' }));
 
         expect(screen.getByTestId('year:2025;month:3')).toBeInTheDocument();
         expect(screen.getByTestId('year:2025;month:4')).toBeInTheDocument();
         expect(screen.getByTestId('year:2025;month:5')).toBeInTheDocument();
         expect(screen.queryByTestId('year:2025;month:6')).not.toBeInTheDocument();
 
-        await userEvent.click(screen.getAllByText('Vis flere måneder')[1]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Vis senere måneder' }));
 
         expect(screen.getByTestId('year:2025;month:6')).toBeInTheDocument();
         expect(screen.getByTestId('year:2025;month:7')).toBeInTheDocument();
         expect(screen.getByTestId('year:2025;month:8')).toBeInTheDocument();
         expect(screen.queryByTestId('year:2025;month:9')).not.toBeInTheDocument();
 
-        await userEvent.click(screen.getAllByText('Vis flere måneder')[1]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Vis senere måneder' }));
 
         expect(screen.getByTestId('year:2025;month:9')).toBeInTheDocument();
         expect(screen.getByTestId('year:2025;month:10')).toBeInTheDocument();
         expect(screen.getByTestId('year:2025;month:11')).toBeInTheDocument();
         expect(screen.queryByTestId('year:2026;month:0')).not.toBeInTheDocument();
 
-        await userEvent.click(screen.getAllByText('Vis flere måneder')[1]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Vis senere måneder' }));
 
         expect(screen.getByTestId('year:2026;month:0')).toBeInTheDocument();
         expect(screen.getByTestId('year:2026;month:1')).toBeInTheDocument();
         expect(screen.getByTestId('year:2026;month:2')).toBeInTheDocument();
         expect(screen.queryByTestId('year:2026;month:3')).not.toBeInTheDocument();
 
-        await userEvent.click(screen.getAllByText('Vis flere måneder')[1]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Vis senere måneder' }));
 
         expect(screen.getByTestId('year:2026;month:3')).toBeInTheDocument();
         expect(screen.getByTestId('year:2026;month:4')).toBeInTheDocument();
         expect(screen.getByTestId('year:2026;month:5')).toBeInTheDocument();
         expect(screen.queryByTestId('year:2026;month:6')).not.toBeInTheDocument();
 
-        await userEvent.click(screen.getAllByText('Vis flere måneder')[1]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Vis senere måneder' }));
 
         expect(screen.getByTestId('year:2026;month:6')).toBeInTheDocument();
         expect(screen.getByTestId('year:2026;month:7')).toBeInTheDocument();
         expect(screen.getByTestId('year:2026;month:8')).toBeInTheDocument();
         expect(screen.queryByTestId('year:2026;month:9')).not.toBeInTheDocument();
 
-        await userEvent.click(screen.getAllByText('Vis flere måneder')[1]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Vis senere måneder' }));
 
         expect(screen.getByTestId('year:2026;month:9')).toBeInTheDocument();
         expect(screen.getByTestId('year:2026;month:10')).toBeInTheDocument();
         expect(screen.getByTestId('year:2026;month:11')).toBeInTheDocument();
         expect(screen.queryByTestId('year:2027;month:0')).not.toBeInTheDocument();
 
-        await userEvent.click(screen.getAllByText('Vis flere måneder')[1]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Vis senere måneder' }));
 
         expect(screen.getByTestId('year:2027;month:0')).toBeInTheDocument();
         expect(screen.getByTestId('year:2027;month:1')).toBeInTheDocument();
         expect(screen.getByTestId('year:2027;month:2')).toBeInTheDocument();
         expect(screen.queryByTestId('year:2027;month:3')).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'Vis senere måneder' })).toHaveFocus();
 
-        await userEvent.click(screen.getAllByText('Vis flere måneder')[1]!);
+        await userEvent.click(screen.getByRole('button', { name: 'Vis senere måneder' }));
 
         expect(screen.getByTestId('year:2027;month:3')).toBeInTheDocument();
 
         expect(screen.getByText('Du viser maks antall måneder (3 år)')).toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Vis senere måneder' })).not.toBeInTheDocument();
+        expect(screen.getByRole('button', { name: 'torsdag 1. april 2027, Uke 13' })).toHaveFocus();
     });
 
     it('skal vise perioder med aktivitetsfri kvote', async () => {
@@ -1149,13 +1199,102 @@ describe('UttaksplanKalender', () => {
         );
     });
 
+    it('skal lese opp hele perioden på dagene rundt fødsel og barnehagestart', () => {
+        render(<FødselOgBarnehagestartIMødrekvoten.Component />);
+
+        const periodetekst = 'Perioden til Hanne. Mødrekvote fra den 1. april 2024 til den 28. juni 2024';
+        const april = screen.getByTestId('year:2024;month:3');
+        const mai = screen.getByTestId('year:2024;month:4');
+
+        expect(within(april).getByTestId('day:9;dayColor:BLUE')).toHaveAccessibleName(
+            expect.stringContaining(periodetekst),
+        );
+        expect(within(april).getByTestId('day:11;dayColor:BLUE')).toHaveAccessibleName(
+            expect.stringContaining(periodetekst),
+        );
+        expect(within(mai).getByTestId('day:14;dayColor:BLUE')).toHaveAccessibleName(
+            expect.stringContaining(periodetekst),
+        );
+        expect(within(mai).getByTestId('day:16;dayColor:BLUE')).toHaveAccessibleName(
+            expect.stringContaining(periodetekst),
+        );
+    });
+
+    it('skal lese opp hendelsen og perioden på fødselsdagen og barnehagestarten, uten å gjenta datoen', () => {
+        render(<FødselOgBarnehagestartIMødrekvoten.Component />);
+
+        const periodetekst = 'Perioden til Hanne. Mødrekvote fra den 1. april 2024 til den 28. juni 2024';
+        const april = screen.getByTestId('year:2024;month:3');
+        const mai = screen.getByTestId('year:2024;month:4');
+
+        expect(within(april).getByTestId('day:10;dayColor:BLUE;with-icon')).toHaveAccessibleName(
+            expect.stringMatching(new RegExp(`^onsdag 10\\. april 2024, Fødsel\\. ${periodetekst}, Uke 15$`)),
+        );
+        expect(within(mai).getByTestId('day:15;dayColor:BLUE;with-icon')).toHaveAccessibleName(
+            expect.stringMatching(new RegExp(`^onsdag 15\\. mai 2024, Barnehageplass\\. ${periodetekst}, Uke 20$`)),
+        );
+    });
+
+    it('skal bare lese opp hendelsen når fødselen ikke ligger i en periode', () => {
+        render(<FødselUtenforPerioder.Component />);
+
+        const april = screen.getByTestId('year:2024;month:3');
+
+        expect(within(april).getByTestId(/^day:13;.*;with-icon$/)).toHaveAccessibleName(
+            'lørdag 13. april 2024, Fødsel, Uke 15, helg',
+        );
+    });
+
+    it('skal lese opp gradering for mødrekvote, men ikke for ugradert mødrekvote', () => {
+        render(<MorSøkerMedGradertMødrekvote.Component />);
+
+        const april = screen.getByTestId('year:2024;month:3');
+
+        expect(within(april).getByTestId('day:24;dayColor:BLUESTRIPED')).toHaveAccessibleName(
+            expect.stringContaining('Perioden til Hanne. Mødrekvote, kombinert med 40 % jobb fra den'),
+        );
+        expect(within(april).getByTestId('day:10;dayColor:BLUE')).toHaveAccessibleName(
+            expect.stringContaining('Perioden til Hanne. Mødrekvote fra den'),
+        );
+    });
+
+    it('skal lese opp gradering for fedrekvote', () => {
+        render(<FarSøkerMedSamtidigUttakMorUtsettelseMorOgGradering.Component />);
+
+        const juni = screen.getByTestId('year:2024;month:5');
+
+        expect(within(juni).getByTestId('day:18;dayColor:GREENSTRIPED', { exact: false })).toHaveAccessibleName(
+            expect.stringContaining('Perioden til Hans. Fedrekvote, kombinert med 50 % jobb fra den'),
+        );
+    });
+
+    it('skal lese opp gradering for fellesperiode', () => {
+        render(<MorSøkerMedSamtidigUttakFarUtsettelseFarOgGradering.Component />);
+
+        const juni = screen.getByTestId('year:2024;month:5');
+
+        expect(within(juni).getByTestId('day:18;dayColor:BLUESTRIPED')).toHaveAccessibleName(
+            expect.stringContaining('Perioden til Hanne. Fellesperiode, kombinert med 50 % jobb fra den'),
+        );
+    });
+
+    it('skal lese opp at perioden til annen part er en EØS-periode', () => {
+        render(<MorSøkerOgFarHarEøsPeriode.Component />);
+
+        const juli = screen.getByTestId('year:2024;month:6');
+
+        expect(within(juli).getByTestId('day:10;dayColor:GREEN_WITH_BLACK_OUTLINE')).toHaveAccessibleName(
+            expect.stringContaining('EØS-perioden til Hans. Fedrekvote fra den'),
+        );
+    });
+
     it('skal lese opp mor som eier av EØS-perioden når far søker', () => {
         render(<FarSøkerOgMorHarEøsPeriode.Component />);
 
         const april = screen.getByTestId('year:2024;month:3');
         const eøsDag = within(april).getByTestId('day:10', { exact: false });
 
-        expect(eøsDag).toHaveAccessibleName(expect.stringContaining('Perioden til Hanne.'));
+        expect(eøsDag).toHaveAccessibleName(expect.stringContaining('EØS-perioden til Hanne.'));
         expect(eøsDag).not.toHaveAccessibleName(expect.stringContaining('Hans'));
     });
 

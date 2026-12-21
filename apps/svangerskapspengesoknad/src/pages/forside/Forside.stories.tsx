@@ -1,6 +1,5 @@
 import { Action, SvpDataContext } from 'appData/SvpDataContext';
-import { API_URLS } from 'appData/queries';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse } from 'msw';
 import { ComponentProps } from 'react';
 import { action } from 'storybook/actions';
 import { ingenSaker, saker } from 'storybookData/saker/saker';
@@ -8,6 +7,7 @@ import { ingenSaker, saker } from 'storybookData/saker/saker';
 import { withQueryClient } from '@navikt/fp-utils-test';
 
 import preview from '../../../.storybook/preview';
+import { mockHttp } from '../../../mock/mockHttp.ts';
 import { Forside } from './Forside';
 
 const promiseAction = () => () => {
@@ -40,7 +40,7 @@ export const Default = meta.story({
     },
 
     beforeEach({ msw }) {
-        msw.use(http.get(API_URLS.saker, () => HttpResponse.json(ingenSaker)));
+        msw.use(mockHttp.get('saker', () => HttpResponse.json(ingenSaker)));
     },
 });
 
@@ -52,6 +52,6 @@ export const MedEksisterendeSøknad = meta.story({
     },
 
     beforeEach({ msw }) {
-        msw.use(http.get(API_URLS.saker, () => HttpResponse.json(saker)));
+        msw.use(mockHttp.get('saker', () => HttpResponse.json(saker)));
     },
 });

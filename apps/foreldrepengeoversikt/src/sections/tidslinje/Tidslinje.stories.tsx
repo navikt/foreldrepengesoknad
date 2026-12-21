@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes, useParams } from 'react-router';
 import { manglendeVedlegg, manglendeVedlegg_FP } from 'storybookData/manglendeVedlegg/manglendeVedlegg';
 import {
@@ -39,7 +39,8 @@ import { FellesUttaksplanDto, OversiktBarnDto_fpoversikt, TidslinjeHendelseDto_f
 import { withMockDate, withQueryClient } from '@navikt/fp-utils-test';
 
 import preview from '../../../.storybook/preview';
-import { API_URLS, hentManglendeVedleggOptions, hentTidslinjehendelserOptions } from '../../api/queries.ts';
+import { mockHttp } from '../../../mock/mockHttp.ts';
+import { hentManglendeVedleggOptions, hentTidslinjehendelserOptions } from '../../api/queries.ts';
 import { useGetSelectedSak } from '../../hooks/useSelectedSak.ts';
 import { Tidslinje } from './Tidslinje.tsx';
 
@@ -110,10 +111,10 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
 export const FP = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
-            http.get(API_URLS.saker, () => HttpResponse.json(saker)),
-            http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjeHendelserFP)),
-            http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json(manglendeVedlegg)),
+            mockHttp.get('søkerInfo', () => HttpResponse.json(søkerinfo)),
+            mockHttp.get('saker', () => HttpResponse.json(saker)),
+            mockHttp.get('tidslinje', () => HttpResponse.json(tidslinjeHendelserFP)),
+            mockHttp.get('manglendeVedlegg', () => HttpResponse.json(manglendeVedlegg)),
         );
     },
 
@@ -127,10 +128,10 @@ export const FP = meta.story({
 export const FPAdopsjon = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
-            http.get(API_URLS.saker, () => HttpResponse.json(saker_FP_adopsjon)),
-            http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjeHendelser_FP_Adopsjon)),
-            http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json([])),
+            mockHttp.get('søkerInfo', () => HttpResponse.json(søkerinfo)),
+            mockHttp.get('saker', () => HttpResponse.json(saker_FP_adopsjon)),
+            mockHttp.get('tidslinje', () => HttpResponse.json(tidslinjeHendelser_FP_Adopsjon)),
+            mockHttp.get('manglendeVedlegg', () => HttpResponse.json([])),
         );
     },
 
@@ -143,9 +144,9 @@ export const FPAdopsjon = meta.story({
 export const FPEttersendingUtenTittel = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
-            http.get(API_URLS.saker, () => HttpResponse.json(saker_FP_adopsjon)),
-            http.get(API_URLS.tidslinje, () =>
+            mockHttp.get('søkerInfo', () => HttpResponse.json(søkerinfo)),
+            mockHttp.get('saker', () => HttpResponse.json(saker_FP_adopsjon)),
+            mockHttp.get('tidslinje', () =>
                 HttpResponse.json([
                     ...tidslinjeHendelser_FP_Adopsjon,
                     {
@@ -156,7 +157,7 @@ export const FPEttersendingUtenTittel = meta.story({
                     },
                 ] satisfies TidslinjeHendelseDto_fpoversikt[]),
             ),
-            http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json([])),
+            mockHttp.get('manglendeVedlegg', () => HttpResponse.json([])),
         );
     },
 
@@ -169,10 +170,10 @@ export const FPEttersendingUtenTittel = meta.story({
 export const FPTerminInnvilget = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
-            http.get(API_URLS.saker, () => HttpResponse.json(saker_FP_termin_innvilget)),
-            http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjeHendelser_FP_termin_innvilget)),
-            http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json([])),
+            mockHttp.get('søkerInfo', () => HttpResponse.json(søkerinfo)),
+            mockHttp.get('saker', () => HttpResponse.json(saker_FP_termin_innvilget)),
+            mockHttp.get('tidslinje', () => HttpResponse.json(tidslinjeHendelser_FP_termin_innvilget)),
+            mockHttp.get('manglendeVedlegg', () => HttpResponse.json([])),
         );
     },
 
@@ -185,10 +186,10 @@ export const FPTerminInnvilget = meta.story({
 export const FPMedTilbakekreving = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
-            http.get(API_URLS.saker, () => HttpResponse.json(saker_FP_fødsel_tilbakekreving)),
-            http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjeHendelser_FP_tilbakekreving)),
-            http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json([])),
+            mockHttp.get('søkerInfo', () => HttpResponse.json(søkerinfo)),
+            mockHttp.get('saker', () => HttpResponse.json(saker_FP_fødsel_tilbakekreving)),
+            mockHttp.get('tidslinje', () => HttpResponse.json(tidslinjeHendelser_FP_tilbakekreving)),
+            mockHttp.get('manglendeVedlegg', () => HttpResponse.json([])),
         );
     },
 
@@ -202,10 +203,10 @@ export const FPMedTilbakekreving = meta.story({
 export const FPEtterlysIM = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
-            http.get(API_URLS.saker, () => HttpResponse.json(saker_FP_etterlyst_IM)),
-            http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjeHendelser_FP_etterlys_IM)),
-            http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json([])),
+            mockHttp.get('søkerInfo', () => HttpResponse.json(søkerinfo)),
+            mockHttp.get('saker', () => HttpResponse.json(saker_FP_etterlyst_IM)),
+            mockHttp.get('tidslinje', () => HttpResponse.json(tidslinjeHendelser_FP_etterlys_IM)),
+            mockHttp.get('manglendeVedlegg', () => HttpResponse.json([])),
         );
     },
 
@@ -218,10 +219,10 @@ export const FPEtterlysIM = meta.story({
 export const FPForTidligSøknad = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
-            http.get(API_URLS.saker, () => HttpResponse.json(saker_FP_for_tidlig_søknad)),
-            http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjehendelser_FP_for_tidlig_søknad)),
-            http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json([])),
+            mockHttp.get('søkerInfo', () => HttpResponse.json(søkerinfo)),
+            mockHttp.get('saker', () => HttpResponse.json(saker_FP_for_tidlig_søknad)),
+            mockHttp.get('tidslinje', () => HttpResponse.json(tidslinjehendelser_FP_for_tidlig_søknad)),
+            mockHttp.get('manglendeVedlegg', () => HttpResponse.json([])),
         );
     },
 
@@ -235,10 +236,10 @@ export const FPForTidligSøknad = meta.story({
 export const FPManglerDokumentasjon = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
-            http.get(API_URLS.saker, () => HttpResponse.json(saker_FP_mangler_dokumentasjon)),
-            http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjehendelser_FP_mangler_dokumentasjon)),
-            http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json(manglendeVedlegg_FP)),
+            mockHttp.get('søkerInfo', () => HttpResponse.json(søkerinfo)),
+            mockHttp.get('saker', () => HttpResponse.json(saker_FP_mangler_dokumentasjon)),
+            mockHttp.get('tidslinje', () => HttpResponse.json(tidslinjehendelser_FP_mangler_dokumentasjon)),
+            mockHttp.get('manglendeVedlegg', () => HttpResponse.json(manglendeVedlegg_FP)),
         );
     },
 
@@ -251,10 +252,10 @@ export const FPManglerDokumentasjon = meta.story({
 export const FPNySøknad = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
-            http.get(API_URLS.saker, () => HttpResponse.json(saker_FP_ny_søknad)),
-            http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjehendelser_FP_ny_søknad)),
-            http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json(manglendeVedlegg_FP)),
+            mockHttp.get('søkerInfo', () => HttpResponse.json(søkerinfo)),
+            mockHttp.get('saker', () => HttpResponse.json(saker_FP_ny_søknad)),
+            mockHttp.get('tidslinje', () => HttpResponse.json(tidslinjehendelser_FP_ny_søknad)),
+            mockHttp.get('manglendeVedlegg', () => HttpResponse.json(manglendeVedlegg_FP)),
         );
     },
 
@@ -267,10 +268,10 @@ export const FPNySøknad = meta.story({
 export const SVPInnvilget = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
-            http.get(API_URLS.saker, () => HttpResponse.json(saker_SVP_innvilget)),
-            http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjehendelser_SVP_innvilget)),
-            http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json([])),
+            mockHttp.get('søkerInfo', () => HttpResponse.json(søkerinfo)),
+            mockHttp.get('saker', () => HttpResponse.json(saker_SVP_innvilget)),
+            mockHttp.get('tidslinje', () => HttpResponse.json(tidslinjehendelser_SVP_innvilget)),
+            mockHttp.get('manglendeVedlegg', () => HttpResponse.json([])),
         );
     },
 
@@ -283,10 +284,10 @@ export const SVPInnvilget = meta.story({
 export const SVPUnderBehandling = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
-            http.get(API_URLS.saker, () => HttpResponse.json(saker_SVP_under_behandling)),
-            http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjehendelser_SVP_under_behandling)),
-            http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json([])),
+            mockHttp.get('søkerInfo', () => HttpResponse.json(søkerinfo)),
+            mockHttp.get('saker', () => HttpResponse.json(saker_SVP_under_behandling)),
+            mockHttp.get('tidslinje', () => HttpResponse.json(tidslinjehendelser_SVP_under_behandling)),
+            mockHttp.get('manglendeVedlegg', () => HttpResponse.json([])),
         );
     },
 
@@ -299,10 +300,10 @@ export const SVPUnderBehandling = meta.story({
 export const ESAdopsjonInnvilget = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
-            http.get(API_URLS.saker, () => HttpResponse.json(saker_ES_adopsjon_innvilget)),
-            http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjehendelser_ES_adopsjon_innvilget)),
-            http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json([])),
+            mockHttp.get('søkerInfo', () => HttpResponse.json(søkerinfo)),
+            mockHttp.get('saker', () => HttpResponse.json(saker_ES_adopsjon_innvilget)),
+            mockHttp.get('tidslinje', () => HttpResponse.json(tidslinjehendelser_ES_adopsjon_innvilget)),
+            mockHttp.get('manglendeVedlegg', () => HttpResponse.json([])),
         );
     },
 
@@ -315,10 +316,10 @@ export const ESAdopsjonInnvilget = meta.story({
 export const ESAdopsjonAvslag = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
-            http.get(API_URLS.saker, () => HttpResponse.json(saker_ES_adopsjon_avslag)),
-            http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjehendelser_ES_adopsjon_avslag)),
-            http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json([])),
+            mockHttp.get('søkerInfo', () => HttpResponse.json(søkerinfo)),
+            mockHttp.get('saker', () => HttpResponse.json(saker_ES_adopsjon_avslag)),
+            mockHttp.get('tidslinje', () => HttpResponse.json(tidslinjehendelser_ES_adopsjon_avslag)),
+            mockHttp.get('manglendeVedlegg', () => HttpResponse.json([])),
         );
     },
 
@@ -331,10 +332,10 @@ export const ESAdopsjonAvslag = meta.story({
 export const ESUnderBehandling = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
-            http.get(API_URLS.saker, () => HttpResponse.json(saker_ES_under_behandling)),
-            http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjehendelser_ES_under_behandling)),
-            http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json([])),
+            mockHttp.get('søkerInfo', () => HttpResponse.json(søkerinfo)),
+            mockHttp.get('saker', () => HttpResponse.json(saker_ES_under_behandling)),
+            mockHttp.get('tidslinje', () => HttpResponse.json(tidslinjehendelser_ES_under_behandling)),
+            mockHttp.get('manglendeVedlegg', () => HttpResponse.json([])),
         );
     },
 

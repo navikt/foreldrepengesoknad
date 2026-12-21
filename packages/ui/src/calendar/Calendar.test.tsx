@@ -6,6 +6,7 @@ import { IntlProvider } from '../intl/IntlProvider';
 import nbMessages from '../intl/messages/nb_NO.json';
 import { Calendar } from './Calendar';
 import * as stories from './Calendar.stories';
+import { CalendarPeriod } from './types/CalendarPeriod';
 
 const { Default, IkkeVisUkenr, PeriodsThatSpanOverAYear } = stories;
 
@@ -31,6 +32,33 @@ describe('<Calendar>', () => {
         rerender(<Calendar periods={[]} firstDateInCalendar="2024-02-01" setSelectedPeriods={() => undefined} />);
 
         expect(document.body).toHaveFocus();
+    });
+
+    it('skal flytte fokus til første ukedag i måneden for hver ny forespørsel, og ikke ta fokus tilbake ved rerender', () => {
+        const kalender = (monthToMoveFocusTo?: { month: string }, periods: CalendarPeriod[] = []) => (
+            <Calendar
+                periods={periods}
+                firstDateInCalendar="2024-01-01"
+                lastDateInCalendar="2024-03-31"
+                setSelectedPeriods={() => undefined}
+                monthToMoveFocusTo={monthToMoveFocusTo}
+            />
+        );
+        const { rerender } = renderMedIntl(kalender());
+
+        const forespørsel = { month: '2024-03-15' };
+        rerender(kalender(forespørsel));
+
+        expect(screen.getByRole('button', { name: 'fredag 1. mars 2024, Uke 9' })).toHaveFocus();
+
+        screen.getByRole('button', { name: 'tirsdag 2. januar 2024, Uke 1' }).focus();
+        rerender(kalender(forespørsel, [{ fom: '2024-01-08', tom: '2024-01-12', color: 'BLUE' }]));
+
+        expect(screen.getByRole('button', { name: 'tirsdag 2. januar 2024, Uke 1' })).toHaveFocus();
+
+        rerender(kalender({ month: '2024-03-15' }));
+
+        expect(screen.getByRole('button', { name: 'fredag 1. mars 2024, Uke 9' })).toHaveFocus();
     });
 
     it('skal ikke flytte fokus inn i kalenderen i lesemodus', () => {

@@ -1,7 +1,6 @@
-import { API_URLS } from 'api/queries';
 import { Action, ContextDataType, FpDataContext } from 'appData/FpDataContext';
 import { SøknadRoutes } from 'appData/routes';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse } from 'msw';
 import { ComponentProps } from 'react';
 import { MemoryRouter } from 'react-router';
 import { action } from 'storybook/actions';
@@ -14,6 +13,7 @@ import { Barn, FpBarnDto_fpoversikt, FpPersonopplysningerDto_fpoversikt, Søkers
 import { withQueryClient } from '@navikt/fp-utils-test';
 
 import preview from '../../../.storybook/preview';
+import { mockHttp } from '../../../mock/mockHttp.ts';
 import { AnnenForelderSteg } from './AnnenForelderSteg';
 
 const promiseAction = () => () => {
@@ -75,8 +75,8 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     component: AnnenForelderSteg,
     decorators: [withQueryClient],
     beforeEach({ msw }) {
-        msw.use(http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })));
-        msw.use(http.get(API_URLS.saker, () => HttpResponse.json(saker)));
+        msw.use(mockHttp.post('uttaksplan', () => new HttpResponse(null, { status: 204 })));
+        msw.use(mockHttp.get('saker', () => HttpResponse.json(saker)));
     },
     render: ({
         søkersituasjon = {
@@ -302,7 +302,7 @@ export const FarFødtBarnMorHarVedtak = meta.story({
     args: farFødtBarnMorHarSøktArgs,
 
     beforeEach({ msw }) {
-        msw.use(http.post(API_URLS.uttaksplan, () => HttpResponse.json(annenPartVedtak)));
+        msw.use(mockHttp.post('uttaksplan', () => HttpResponse.json(annenPartVedtak)));
     },
 });
 
@@ -310,7 +310,7 @@ export const FarFødtBarnMorHarAvslåttVedtak = meta.story({
     args: farFødtBarnMorHarSøktArgs,
 
     beforeEach({ msw }) {
-        msw.use(http.post(API_URLS.uttaksplan, () => HttpResponse.json(avslåttAnnenPartVedtak)));
+        msw.use(mockHttp.post('uttaksplan', () => HttpResponse.json(avslåttAnnenPartVedtak)));
     },
 });
 
@@ -318,6 +318,6 @@ export const FarFødtBarnMorHarSøktUtenVedtak = meta.story({
     args: farFødtBarnMorHarSøktArgs,
 
     beforeEach({ msw }) {
-        msw.use(http.post(API_URLS.uttaksplan, () => HttpResponse.json(annenPartSøknad)));
+        msw.use(mockHttp.post('uttaksplan', () => HttpResponse.json(annenPartSøknad)));
     },
 });

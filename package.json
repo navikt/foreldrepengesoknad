@@ -13,6 +13,7 @@
         "tsc": "turbo run tsc",
         "tsc:watch": "tsc --noEmit --watch",
         "knip": "knip",
+        "depcruise": "node scripts/depcruise.mjs",
         "storybook-create-deploy-folder": "node scripts/create-storybook-index.mjs",
         "generate:local": "pnpm --filter @navikt/fp-types run generate:local",
         "generate": "pnpm --filter @navikt/fp-types run generate",
@@ -25,6 +26,7 @@
     "devDependencies": {
         "@trivago/prettier-plugin-sort-imports": "6.0.3",
         "@types/node": "catalog:",
+        "dependency-cruiser": "18.9.1",
         "knip": "6.55.0",
         "msw": "3.0.10",
         "msw-storybook-addon": "3.0.3",

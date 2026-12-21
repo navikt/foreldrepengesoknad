@@ -1,7 +1,6 @@
-import { API_URLS } from 'api/queries';
 import { Action, AdopsjonFraPlanlegger, ContextDataType, FpDataContext } from 'appData/FpDataContext';
 import { SøknadRoutes } from 'appData/routes';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse } from 'msw';
 import { ComponentProps } from 'react';
 import { MemoryRouter } from 'react-router';
 import { action } from 'storybook/actions';
@@ -14,6 +13,7 @@ import { Barn, FpPersonopplysningerDto_fpoversikt, SøkersituasjonFp } from '@na
 import { withQueryClient } from '@navikt/fp-utils-test';
 
 import preview from '../../../.storybook/preview';
+import { mockHttp } from '../../../mock/mockHttp.ts';
 import { OmBarnetSteg } from './OmBarnetSteg';
 
 const promiseAction = () => () => {
@@ -93,7 +93,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
     component: OmBarnetSteg,
     decorators: [withQueryClient],
     beforeEach({ msw }) {
-        msw.use(http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })));
+        msw.use(mockHttp.post('uttaksplan', () => new HttpResponse(null, { status: 204 })));
     },
     render: ({
         søkersituasjon = {
@@ -383,7 +383,7 @@ export const FarFødselMorHarVedtak = meta.story({
     },
 
     beforeEach({ msw }) {
-        msw.use(http.post(API_URLS.uttaksplan, () => HttpResponse.json(annenPartVedtak)));
+        msw.use(mockHttp.post('uttaksplan', () => HttpResponse.json(annenPartVedtak)));
     },
 });
 
@@ -391,7 +391,7 @@ export const RegistrertBarnMedTermindatoFraTidligereSøknad = meta.story({
     args: FarFødselMorHarVedtak.input.args,
     beforeEach({ msw }) {
         msw.use(
-            http.post(API_URLS.uttaksplan, () =>
+            mockHttp.post('uttaksplan', () =>
                 HttpResponse.json({
                     ...annenPartVedtak,
                     perioder: [

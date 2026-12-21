@@ -36,7 +36,7 @@ describe('<EgenNæringSteg>', () => {
         await userEvent.click(screen.getAllByText('Ja')[0]!);
 
         const næringsresultatInput = screen.getByLabelText(
-            'Hva var personinntekt fra næring før skatt de siste 12 månedene?',
+            'Hva var personinntekten fra næringen før skatt de siste 12 månedene?',
         );
         await userEvent.type(næringsresultatInput, '1000');
 
@@ -46,7 +46,9 @@ describe('<EgenNæringSteg>', () => {
         await userEvent.click(screen.getByText('Neste steg'));
 
         expect(screen.queryByText('Du må oppgi organisasjonsnummer.')).not.toBeInTheDocument();
-        expect(screen.queryByText('Du må oppgi næringsresultat de siste 12 månedene.')).not.toBeInTheDocument();
+        expect(
+            screen.queryByText('Du må oppgi personinntekten fra næringen de siste 12 månedene.'),
+        ).not.toBeInTheDocument();
 
         expect(gåTilNesteSide).toHaveBeenNthCalledWith(1, {
             data: {

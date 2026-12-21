@@ -6,19 +6,15 @@ import { SøknadRoutes } from 'appData/routes';
 import { FpMellomlagretData } from 'appData/useMellomlagreSøknad';
 import dayjs from 'dayjs';
 import ky from 'ky';
-import { HttpResponse, http } from 'msw';
+import { HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router';
 import { saker } from 'storybookData/saker';
 
 import { BarnType, DDMMYYYY_DATE_FORMAT } from '@navikt/fp-constants';
-import {
-    FellesUttaksplanDto,
-    FellesUttaksplanRequest_fpoversikt,
-    FpSak_fpoversikt,
-    UttakPeriodeDto,
-} from '@navikt/fp-types';
+import { FellesUttaksplanDto, FpSak_fpoversikt, UttakPeriodeDto } from '@navikt/fp-types';
 import { compressToUrl } from '@navikt/fp-utils';
 
+import { mockHttp } from '../mock/mockHttp.ts';
 import { AppContainer, queryClient } from './AppContainer';
 import * as stories from './AppContainer.stories';
 import messages from './intl/nb_NO.json';
@@ -62,11 +58,11 @@ const lagOppstartshistorie = (historie: Pick<typeof stories.SøkerErMann, 'exten
         beforeEach: [
             ({ msw }) => {
                 msw.use(
-                    http.post(API_URLS.mellomlagring, async ({ request }) => {
-                        lagreUtkast((await request.json()) as FpMellomlagretData);
+                    mockHttp.post('mellomlagring', async ({ request }) => {
+                        lagreUtkast(await request.json());
                         return new HttpResponse(null, { status: 200 });
                     }),
-                    http.delete(API_URLS.mellomlagring, () => {
+                    mockHttp.delete('mellomlagring', () => {
                         slettUtkast();
                         return new HttpResponse(null, { status: 200 });
                     }),
@@ -124,9 +120,9 @@ describe('<AppContainer>', () => {
                         const lagret = await ky.get(API_URLS.mellomlagring).json<FpMellomlagretData>();
                         opprinneligPlan = lagret.UTTAKSPLAN;
                         msw.use(
-                            http.get(API_URLS.saker, () => HttpResponse.json({ ...saker, foreldrepenger: [valgtSak] })),
-                            http.post(API_URLS.uttaksplan, () => HttpResponse.json(fellesPlan)),
-                            http.get(API_URLS.mellomlagring, () =>
+                            mockHttp.get('saker', () => HttpResponse.json({ ...saker, foreldrepenger: [valgtSak] })),
+                            mockHttp.post('uttaksplan', () => HttpResponse.json(fellesPlan)),
+                            mockHttp.get('mellomlagring', () =>
                                 HttpResponse.json({
                                     ...lagret,
                                     foreldrepengerSaker: [valgtSak],
@@ -260,7 +256,7 @@ describe('<AppContainer>', () => {
             stories.MedMellomlagretEndringssøknad.extend({
                 beforeEach: [
                     ({ msw }) => {
-                        msw.use(http.post(API_URLS.uttaksplan, response));
+                        msw.use(mockHttp.post('uttaksplan', response));
                     },
                 ],
             }),
@@ -281,7 +277,7 @@ describe('<AppContainer>', () => {
             stories.MedMellomlagretEndringssøknad.extend({
                 beforeEach: [
                     ({ msw }) => {
-                        msw.use(http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })));
+                        msw.use(mockHttp.post('uttaksplan', () => new HttpResponse(null, { status: 204 })));
                     },
                 ],
             }),
@@ -311,7 +307,7 @@ describe('<AppContainer>', () => {
     it('skal varsle skjermleser med alert når lagring feiler ved fortsett senere', async () => {
         const Historie = stories.MedMellomlagretSøknad.extend({
             beforeEach({ msw }) {
-                msw.use(http.post(API_URLS.mellomlagring, () => new HttpResponse(null, { status: 400 })));
+                msw.use(mockHttp.post('mellomlagring', () => new HttpResponse(null, { status: 400 })));
             },
         });
         await Historie.run();
@@ -377,7 +373,7 @@ describe('<AppContainer>', () => {
                 beforeEach: [
                     ({ msw }) => {
                         msw.use(
-                            http.post(API_URLS.uttaksplan, () => {
+                            mockHttp.post('uttaksplan', () => {
                                 return HttpResponse.json({
                                     antallBarn: returnerEndretPlan ? 2 : 1,
                                     dekningsgrad: 'ÅTTI',
@@ -420,9 +416,8 @@ describe('<AppContainer>', () => {
                 beforeEach: [
                     ({ msw }) => {
                         msw.use(
-                            http.post(API_URLS.uttaksplan, async ({ request }) => {
-                                const { annenPartFødselsnummer } =
-                                    (await request.json()) as FellesUttaksplanRequest_fpoversikt;
+                            mockHttp.post('uttaksplan', async ({ request }) => {
+                                const { annenPartFødselsnummer } = await request.json();
                                 return HttpResponse.json({
                                     antallBarn: annenPartFødselsnummer ? 1 : 2,
                                     dekningsgrad: 'ÅTTI',
@@ -430,7 +425,7 @@ describe('<AppContainer>', () => {
                                     perioder: [],
                                 } satisfies FellesUttaksplanDto);
                             }),
-                            http.get(API_URLS.mellomlagring, () => {
+                            mockHttp.get('mellomlagring', () => {
                                 if (!hentSisteLagredeUtkast) {
                                     return;
                                 }
@@ -755,7 +750,7 @@ describe('<AppContainer>', () => {
     it('skal fordele periodene fra planleggeren etter søkers forelder når far søker', async () => {
         const SøkerErMannMedPlanleggerData = stories.SøkerErMann.extend({
             beforeEach({ msw }) {
-                msw.use(http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })));
+                msw.use(mockHttp.post('uttaksplan', () => new HttpResponse(null, { status: 204 })));
             },
             render: () => (
                 <MemoryRouter initialEntries={[`/?planleggerData=${PLANLEGGER_DATA}`]}>

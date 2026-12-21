@@ -24,19 +24,7 @@ export { IntlProvider } from './src/intl/IntlProvider';
 export { Step } from './src/step/page-step/Step';
 export { useFokusVedNavigasjon } from './src/fokus/useFokusVedNavigasjon';
 export { SidetittelProvider, useSidetittel, useStegSidetittel } from './src/sidetittel/Sidetittel';
-export { StepFooter } from './src/step/page-step/step-footer/StepFooter';
 export { ProgressStepper, lagStegHref } from './src/step/progress-stepper/ProgressStepper';
-export { Card } from './src/card/Card';
-export type { CardProps } from './src/card/Card';
-export { CardIconCircle } from './src/card/CardIconCircle';
-export { CardEmptyIndicator } from './src/card/CardEmptyIndicator';
-export { CardBadge } from './src/card/CardBadge';
-export { CardChip } from './src/card/CardChip';
-export { CardLabel } from './src/card/CardLabel';
-export { CardDate } from './src/card/CardDate';
-export { CardBody } from './src/card/CardBody';
-export { CardActions } from './src/card/CardActions';
-export type { CardSize, CardTone, CardStateTone } from './src/card/types';
 export { Calendar } from './src/calendar/Calendar';
 export { CalendarLabel } from './src/calendar/label/CalendarLabel';
 export type { CalendarPeriodColor } from './src/calendar/types/CalendarPeriodColor';
@@ -52,14 +40,6 @@ export { FrontPage } from './src/veivisere/frontpage/FrontPage';
 export { RegisterdataUtdatert } from './src/registerdata-utdatert/RegisterdataUtdatert';
 export { Spinner } from './src/loaders/Spinner';
 export { Slider } from './src/slider/Slider';
-export { PeriodLabel } from './src/period-label/PeriodLabel';
 export { SamtykkePanel } from './src/samtykke-panel/SamtykkePanel';
 export { DekningsgradUtbetalingEksempel } from './src/dekningsgrad-utbetaling-eksempel/DekningsgradUtbetalingEksempel';
-export { KvoteProgresjonRing } from './src/kvote-progresjon-ring/KvoteProgresjonRing';
-export type {
-    KvoteProgresjonRingProps,
-    KvoteTone,
-    KvoteRingSize,
-    KvoteProgresjonRingSplitInfo,
-} from './src/kvote-progresjon-ring/KvoteProgresjonRing';
 export { InfoboksMedIkon } from './src/infoboks-med-ikon/InfoboksMedIkon';

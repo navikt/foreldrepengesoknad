@@ -25,8 +25,7 @@
     "ArbeidsforholdOgInntektPanel.Definisjoner.Ordinaer.Tittel": "Hva er et ordinært arbeidsforhold?",
     "ArbeidsforholdOgInntektPanel.Definisjoner.Ordinaer.Beskrivelse": "Du er arbeidstaker og mottar lønn fra en bedrift eller organisasjon. Du har en arbeidskontrakt og arbeidsgiveren din har registrert deg som ansatt i Arbeidsgiver- og arbeidstakerregisteret (AA-registeret). De aller fleste ansatte som mottar lønn fra en arbeidsgiver, er i et ordinært arbeidsforhold. <a>Se dine arbeidsforhold på Skatteetaten hvis du er usikker.</a>",
     "ArbeidsforholdOgInntektPanel.Definisjoner.Fisker.Tittel": "Er du fisker eller mannskap på båt?",
-    "ArbeidsforholdOgInntektPanel.Definisjoner.Fisker.Beskrivelse1": "Hvis du er fisker med lott eller har egen båt, skal arbeidsforholdet registreres som selvstendig næringsdrivende.",
-    "ArbeidsforholdOgInntektPanel.Definisjoner.Fisker.Beskrivelse2": "Om du er fisker eller mannskap med hyre, må arbeidsgiveren din registrere inntekten din i AA-reg.",
+    "ArbeidsforholdOgInntektPanel.Definisjoner.Fisker.Beskrivelse": "Hvis du ikke ser arbeidsforholdet eller næringen din nedenfor, legger du til inntekten din selv.",
     "ArbeidsforholdOgInntektPanel.Definisjoner.Annen.Tittel": "Har du hatt annen pensjonsgivende inntekt?",
     "ArbeidsforholdOgInntektPanel.Definisjoner.Annen.Beskrivelse": "Førstegangstjeneste, etterlønn, sluttpakke og inntekt fra utlandet kan påvirke hva du får i foreldrepenger. Disse har egne regler knyttet til seg. Du legger dette til i søknaden hvis du ikke ser den i oversikten.",
     "AndreInntektskilderStep.RadioButton.Utlandet": "Jobb i utlandet",
@@ -112,6 +111,7 @@
     "SelvstendigNæring.ManglerOpplysninger": "Vi trenger flere opplysninger om næringen din. Dette svarer du på i neste steg.",
     "LeggTilAndreInntekterWizard.tittel": "Legg til inntektskilde",
     "LeggTilAndreInntekterWizard.velgInntektstype.legend": "Hvilken type inntekt har du hatt?",
+    "LeggTilAndreInntekterWizard.velgInntektstype.påkrevd": "Velg hvilken type inntekt du har hatt.",
     "LeggTilAndreInntekterWizard.velgInntektstype.description": "Oppgi kun aktiv inntekt de siste 10 månedene",
     "LeggTilAndreInntekterWizard.egenNæring.label": "Jeg har jobbet i selskap med delt ansvar (DA) eller i ektefelles virksomhet (ENK)",
     "LeggTilAndreInntekterWizard.fisker.label": "Jeg er fisker eller mannskap på båt",
@@ -131,7 +131,7 @@
     "LeggTilAndreInntekterWizard.lott.label": "Inntekt fra lott",
     "LeggTilAndreInntekterWizard.duErSelvstendigNæringsdrivende.title": "Du er selvstendig næringsdrivende",
     "LeggTilAndreInntekterWizard.alleredeRegistrertNæring.title": "Du er allerede registrert som selvstendig næringsdrivende",
-    "LeggTilAndreInntekterWizard.alleredeRegistrertNæring.content": "Du er allerede registrert som selvstendig næringsdrivende, og du kan bare legge inn én virksomhet i søknaden. Vi henter all personinntekt fra næring når du er selvstendig næringsdrivende. Det gjør vi også for virksomheter som ikke er registrert i søknaden din. Vi tar kontakt med deg hvis vi trenger flere opplysninger.",
+    "LeggTilAndreInntekterWizard.alleredeRegistrertNæring.content": "Du er allerede registrert som selvstendig næringsdrivende, og du kan bare legge inn én virksomhet i søknaden. Vi samler all personinntekt fra næring fra Skatteetaten. Det gjør vi også for virksomheter som ikke er registrert i søknaden din. Vi tar kontakt med deg hvis vi trenger flere opplysninger.",
     "LeggTilAndreInntekterWizard.lott.content": "Lott regnes som næringsinntekt, fordi du får en andel av fangstverdien, og ikke fast lønn. Derfor behandles inntekten som selvstendig næringsdrivende, og vi trenger opplysninger om virksomheten din. Du kan bare legge inn én virksomhet. Vi henter all personinntekt fra næring når du er selvstendig næringsdrivende. Det gjør vi også fra virksomheter som ikke er registrert her.",
     "LeggTilAndreInntekterWizard.hyre.title": "Du må be arbeidsgiveren din sende inntektsmelding",
     "LeggTilAndreInntekterWizard.hyre.content1": "Når du har hyre (lønn) som fisker eller mannskap, regnes du som arbeidstaker. Hvis arbeidsforholdet ditt ikke vises i oversikten, betyr det at arbeidsgiveren din ikke har meldt deg inn som ansatt i Arbeidsgiver- og arbeidstakerregisteret (Aa-registeret). De er ikke pliktig til å melde deg som arbeidstaker når du er fisker eller mannskap.",
@@ -143,8 +143,10 @@
     "LeggTilAndreInntekterWizard.egenBåt.label": "Fiske med egen båt",
     "LeggTilAndreInntekterWizard.egenBåt.content": "Hvis du er fisker med egen båt, er du selvstendig næringsdrivende. Spørsmålene du får i søknaden er tilpasset din situasjon og du får veiledning og informasjon underveis. Du kan bare legge inn én virksomhet. Vi henter all personinntekt fra næring når du er selvstendig næringsdrivende. Det gjør vi også fra virksomheter som ikke er registrert her.",
     "LeggTilAndreInntekterWizard.annenInntektForm.legend": "Hvilken annen type pensjonsgivende inntekt har du hatt de siste 10 månedene?",
+    "LeggTilAndreInntekterWizard.annenInntektForm.påkrevd": "Velg hvilken annen type pensjonsgivende inntekt du har hatt.",
     "LeggTilAndreInntekterWizard.jobbIUtlandet.label": "Jobb i utlandet",
     "LeggTilAndreInntekterWizard.næringIUtlandet.label": "Næring i utlandet",
     "LeggTilAndreInntekterWizard.etterlønn.label": "Etterlønn eller sluttvederlag",
-    "LeggTilAndreInntekterWizard.førstegangstjeneste.label": "Førstegangstjeneste"
+    "LeggTilAndreInntekterWizard.førstegangstjeneste.label": "Førstegangstjeneste",
+    "ArbeidsforholdOgInntektPanel.wizardIkkeFullført": "Fullfør eller avbryt «Legg til inntektskilde» før du går videre."
 }

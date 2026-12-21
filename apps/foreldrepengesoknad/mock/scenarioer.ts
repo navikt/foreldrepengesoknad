@@ -1,27 +1,16 @@
+import { FpMellomlagretData } from 'appData/useMellomlagreSøknad';
 import { HttpResponse, RequestHandler, http } from 'msw';
 import { mellomlagretSøknad } from 'storybookData/mellomlagretSøknad';
 import { saker } from 'storybookData/saker';
 import { søkerinfo, søkerinfoKvinne } from 'storybookData/søkerinfo';
 import { uttaksplanMedMorSomAnnenPart } from 'storybookData/uttaksplan';
 
-import {
-    FellesUttaksplanDto,
-    FellesUttaksplanRequest_fpoversikt,
-    ForsendelseStatus,
-    FpPersonopplysningerDto_fpoversikt,
-    Saker_fpoversikt,
-} from '@navikt/fp-types';
+import { FellesUttaksplanDto, FpPersonopplysningerDto_fpoversikt, Saker_fpoversikt } from '@navikt/fp-types';
 import { type MockScenario, fpgrunndataHandlers, mellomlagringHandlers } from '@navikt/fp-utils-test/mock';
 import { notEmpty } from '@navikt/fp-validation';
 
 import { API_URLS, urlPrefiks } from '../src/api/queries.ts';
-
-const kvittering = {
-    mottattDato: '2019-02-20T20:39:42.757',
-    referanseId: 'bddfa0bb-e00c-4982-b0cc-4a09654803c2',
-    leveranseStatus: 'GOSYS',
-    journalId: '439775108',
-};
+import { mockHttp } from './mockHttp.ts';
 
 export const lagHandlers = ({
     søkerinfo: personopplysninger,
@@ -32,25 +21,26 @@ export const lagHandlers = ({
     saker: Saker_fpoversikt;
     uttaksplan?: FellesUttaksplanDto;
 }): RequestHandler[] => [
-    http.get(API_URLS.søkerInfo, () => HttpResponse.json(personopplysninger)),
-    http.get(API_URLS.erOppdatert, () => HttpResponse.json(true)),
-    http.get(API_URLS.saker, () => HttpResponse.json(søkersSaker)),
-    http.post(API_URLS.uttaksplan, async ({ request }) => {
-        const { annenPartFødselsnummer } = (await request.json()) as FellesUttaksplanRequest_fpoversikt;
+    mockHttp.get('søkerInfo', () => HttpResponse.json(personopplysninger)),
+    mockHttp.get('erOppdatert', () => HttpResponse.json(true)),
+    mockHttp.get('saker', () => HttpResponse.json(søkersSaker)),
+    mockHttp.post('uttaksplan', async ({ request }) => {
+        const { annenPartFødselsnummer } = await request.json();
         return annenPartFødselsnummer && uttaksplan
             ? HttpResponse.json(uttaksplan)
             : new HttpResponse(null, { status: 204 });
     }),
-    http.post(API_URLS.trengerDokumentereMorsArbeid, () => HttpResponse.json(false)),
-    http.get(API_URLS.status, () =>
+    mockHttp.post('trengerDokumentereMorsArbeid', () => HttpResponse.json(false)),
+    mockHttp.get('status', () =>
         HttpResponse.json({
             status: 'ENDELIG',
             saksnummer: notEmpty(saker.foreldrepenger[0]).saksnummer,
-        } satisfies ForsendelseStatus),
+        }),
     ),
-    http.post(API_URLS.sendSøknad, () => HttpResponse.json(kvittering)),
-    http.post(API_URLS.endreSøknad, () => HttpResponse.json(kvittering)),
-    http.post(API_URLS.sendVedlegg, () => HttpResponse.json(crypto.randomUUID(), { status: 201 })),
+    mockHttp.post('sendSøknad', () => new HttpResponse(null, { status: 200 })),
+    mockHttp.post('endreSøknad', () => new HttpResponse(null, { status: 200 })),
+    mockHttp.post('sendVedlegg', () => HttpResponse.json(crypto.randomUUID(), { status: 201 })),
+    // Vedleggs-URL-en er parametrisert og står derfor utenfor FpApi.
     http.delete(API_URLS.hentVedlegg(':uuid'), () => new HttpResponse(null, { status: 204 })),
     http.get(API_URLS.hentVedlegg(':uuid'), () => HttpResponse.arrayBuffer(new ArrayBuffer(0))),
 ];
@@ -120,7 +110,7 @@ const lagScenario = ({
     uttaksplan,
 }: {
     saker: Saker_fpoversikt;
-    mellomlagretData?: unknown;
+    mellomlagretData?: FpMellomlagretData;
     personopplysninger?: FpPersonopplysningerDto_fpoversikt;
     uttaksplan?: FellesUttaksplanDto;
 }): RequestHandler[] => [

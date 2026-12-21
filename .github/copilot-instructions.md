@@ -103,6 +103,14 @@ up automatically as long as you add them to the source array. When you:
   existing pattern (use `RegelkatalogSide`). Export a single array of rule
   constants from the source module and import it in the story.
 
+`regler/regelkatalog.test.tsx` enforces this. It renders each catalog story and
+fails if a rule exported from `regler/<kategori>/` (a rule constant, an array of
+rules, or a `lag…Regler`/`lag…Område` factory) is missing from the catalog, if
+the catalog shows a rule that is not exported, if an ID appears twice, or if a
+new `regler/` subdirectory has no catalog story. A new category must be added
+to `KATALOG_PER_KATEGORI` in that test. `valider()` runs exactly the areas from
+`lagValideringsområder`, which the validation catalog also shows.
+
 | Rule category | Source directory | Story file |
 |---------------|-----------------|------------|
 | Quota types (stønadskonto) | `regler/kvotetype/` | `Kvotetyperegler.stories.tsx` |
@@ -123,6 +131,29 @@ LIGHTGREEN) and special-day markers (barnehage, helg) are static. When you:
   `PeriodeListeHeaderUtils.tsx` — the catalog updates automatically.
 - **Add a new period type** — add a new `beregnEntry()` call with a mock period
   in the relevant område array.
+
+## Architecture rules (dependency-cruiser)
+
+`pnpm run depcruise` checks import boundaries; CI runs it in
+`valider-pull-request.yml`. The rules live in `.dependency-cruiser.cjs`, and
+`scripts/depcruise.mjs` cruises each workspace with its own `tsconfig.json`,
+because the apps' `paths` aliases (e.g. `types/*`) collide.
+
+- **error** `app-ikke-til-annen-app` — an app never imports from another app.
+  Move shared code to `packages/`.
+- **error** `pakke-ikke-til-app` — `packages/`, `server` and
+  `server-uinnlogget` never import from `apps/`.
+- **error** `ingen-sykel-mellom-pakker` — no circular imports across workspaces.
+- **warn** `ingen-sykel-i-pakke` — circular imports inside one workspace
+  (existing ones are reported, not blocking).
+- **error** `ingen-testbibliotek-i-prodkode` — no `msw`, Storybook, Vitest,
+  Testing Library, Playwright, jsdom or mockdate outside `*.test.*`,
+  `*.stories.*`, `mock/`, `.storybook/`, `vitest/` and `*.config.*`.
+- **error** `ingen-utils-test-i-prodkode` — `@navikt/fp-utils-test` only via
+  dynamic `import()` behind `import.meta.env.MODE === 'mock'`.
+- **error** `regler-ikke-til-ui` — `packages/uttaksplan/src/regler/` never
+  imports from `felles/`, `liste/` or `kalender/` (except
+  `felles/uttaksplanValidatorer.tsx`). Put shared types in `src/types/`.
 
 ## Guidelines for code changes
 

@@ -31,10 +31,14 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
 
     const [antallMånederLagtTilPåSluttenAvKalender, setAntallMånederLagtTilPåSluttenAvKalender] = useState(0);
     const [skalViseFørsteMuligeDatoIKalender, setSkalViseFørsteMuligeDatoIKalender] = useState(false);
+    // Knappen som ble klikket kan forsvinne når månedene er lagt til. Da flyttes fokus til
+    // første ukedag i den første nye måneden, slik at fokus ikke faller tilbake til body.
+    const [månedSomSkalFåFokus, setMånedSomSkalFåFokus] = useState<{ month: string }>();
 
     const [erRedigeringAktiv, setErRedigeringAktiv] = useState(false);
     const [isRangeSelection, setIsRangeSelection] = useState(true);
     const [valgtePerioder, setValgtePerioder] = useState<CalendarPeriod[]>([]);
+    const [sisteEndringVarDagvalg, setSisteEndringVarDagvalg] = useState(false);
     const [endredePerioder, setEndredePerioder] = useState<Array<{ fom: string; tom: string }>>([]);
 
     const scrollAbortRef = useRef<AbortController | null>(null);
@@ -73,8 +77,19 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
                 return forrige.length === 0 && neste.length === 0 ? forrige : neste;
             });
             setEndredePerioder((forrige) => (forrige.length === 0 ? forrige : []));
+            setSisteEndringVarDagvalg(false);
         },
         [],
+    );
+
+    // Bare dagvalg i kalenderen skal gi «Ingen dager er valgt». Radioknapper, panelet og
+    // «Stopp redigering» gir selv tydelig tilbakemelding, og en ekstra melding ville kollidert.
+    const velgDagerIKalender = useCallback<React.Dispatch<React.SetStateAction<CalendarPeriod[]>>>(
+        (perioder) => {
+            setRedigeringAktivOgValgtePerioder(perioder);
+            setSisteEndringVarDagvalg(true);
+        },
+        [setRedigeringAktivOgValgtePerioder],
     );
 
     const { perioder } = useUttaksplanData();
@@ -91,6 +106,8 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
         kanLeggeTilFlereMånederPåStarten,
         kanLeggeTilFlereMånederPåSlutten,
         sisteValgbareDato,
+        førsteMuligeDato,
+        maksAntallEkstraMånederPåSlutten,
     } = useAntallMånederIKalenderData(
         antallMånederLagtTilPåSluttenAvKalender,
         skalViseFørsteMuligeDatoIKalender,
@@ -125,6 +142,7 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
                             onClick={() => {
                                 setErRedigeringAktiv((prev) => !prev);
                                 setValgtePerioder([]);
+                                setSisteEndringVarDagvalg(false);
                             }}
                         >
                             {erRedigeringAktiv ? (
@@ -200,17 +218,20 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
                 )}
 
                 {/* På mobil er panelet sticky i bunnen, slik at det legger seg mellom kalenderen og
-                    «Vis flere måneder» når brukeren scroller ned, i stedet for å ligge over footeren. */}
+                    «Vis senere måneder» når brukeren scroller ned, i stedet for å ligge over footeren. */}
                 <div className="ax-md:grid ax-md:grid-cols-[minmax(0,1fr)_auto] flex flex-col">
                     {kanLeggeTilFlereMånederPåStarten && !erRedigeringInaktiv && (
                         <Button
-                            onClick={() => setSkalViseFørsteMuligeDatoIKalender(true)}
+                            onClick={() => {
+                                setMånedSomSkalFåFokus({ month: førsteMuligeDato });
+                                setSkalViseFørsteMuligeDatoIKalender(true);
+                            }}
                             type="button"
                             variant="secondary"
                             size="small"
                             className="ax-md:col-start-1 mb-4 w-full"
                         >
-                            <FormattedMessage id="UttaksplanKalender.LeggTilMåneder" />
+                            <FormattedMessage id="UttaksplanKalender.VisTidligereMåneder" />
                         </Button>
                     )}
                     <section
@@ -223,19 +244,25 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
                                     <FormattedMessage id="UttaksplanKalender.Tastaturinstruksjon" />
                                 </div>
                                 <output aria-live="polite" className="sr-only">
-                                    {lagStatusForValgteDager(valgtePerioder, isRangeSelection, intl)}
+                                    {lagStatusForValgteDager(
+                                        valgtePerioder,
+                                        isRangeSelection,
+                                        sisteEndringVarDagvalg,
+                                        intl,
+                                    )}
                                 </output>
                             </>
                         )}
                         <Calendar
                             periods={perioderForKalendervisning.concat(valgtePerioder).sort(sortPeriods)}
-                            setSelectedPeriods={readOnly ? undefined : setRedigeringAktivOgValgtePerioder}
+                            setSelectedPeriods={readOnly ? undefined : velgDagerIKalender}
                             gridAriaDescribedby={readOnly ? undefined : tastaturinstruksjonId}
                             nrOfColumns={2}
                             isRangeSelection={isRangeSelection}
                             firstDateInCalendar={førsteDatoIKalender}
                             lastDateInCalendar={sisteDatoIKalender}
                             lastSelectableDate={sisteValgbareDato}
+                            monthToMoveFocusTo={månedSomSkalFåFokus}
                         />
                     </section>
                     {!readOnly && !erRedigeringInaktiv && uttaksplanRedigering && scrollToKvoteOppsummering && (
@@ -269,13 +296,21 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
                     )}
                     {kanLeggeTilFlereMånederPåSlutten && !erRedigeringInaktiv && (
                         <Button
-                            onClick={() => setAntallMånederLagtTilPåSluttenAvKalender((value) => value + 3)}
+                            onClick={() => {
+                                const nyttAntall = antallMånederLagtTilPåSluttenAvKalender + 3;
+                                if (nyttAntall >= maksAntallEkstraMånederPåSlutten) {
+                                    setMånedSomSkalFåFokus({
+                                        month: dayjs(sisteDatoIKalender).add(1, 'month').toISOString(),
+                                    });
+                                }
+                                setAntallMånederLagtTilPåSluttenAvKalender(nyttAntall);
+                            }}
                             type="button"
                             variant="secondary"
                             size="small"
                             className="ax-md:col-start-1 mt-4 w-full"
                         >
-                            <FormattedMessage id="UttaksplanKalender.LeggTilMåneder" />
+                            <FormattedMessage id="UttaksplanKalender.VisSenereMåneder" />
                         </Button>
                     )}
                     {!kanLeggeTilFlereMånederPåSlutten && !erRedigeringInaktiv && (
@@ -298,12 +333,17 @@ export const UttaksplanKalender = ({ readOnly, barnehagestartdato, scrollToKvote
 
 const sortPeriods = (a: CalendarPeriod, b: CalendarPeriod) => dayjs(a.fom).diff(dayjs(b.fom));
 
-const lagStatusForValgteDager = (valgtePerioder: CalendarPeriod[], isRangeSelection: boolean, intl: IntlShape) => {
+const lagStatusForValgteDager = (
+    valgtePerioder: CalendarPeriod[],
+    isRangeSelection: boolean,
+    sisteEndringVarDagvalg: boolean,
+    intl: IntlShape,
+) => {
     const perioder = slåSammenTilstøtendePerioder(valgtePerioder);
     const antallDager = finnAntallDager(perioder);
 
     if (antallDager === 0) {
-        return '';
+        return sisteEndringVarDagvalg ? intl.formatMessage({ id: 'UttaksplanKalender.Status.IngenDagerValgt' }) : '';
     }
     if (antallDager === 1) {
         const dato = formaterDatoUtenDag(perioder[0]!.fom);

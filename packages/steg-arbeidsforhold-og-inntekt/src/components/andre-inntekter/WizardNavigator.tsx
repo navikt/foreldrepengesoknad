@@ -2,14 +2,15 @@ import { FormattedMessage, type IntlShape, useIntl } from 'react-intl';
 
 import { Button, HStack } from '@navikt/ds-react';
 
-interface Props {
+interface FellesProps {
     isLastStep: boolean;
     isNextDisabled?: boolean;
     isConfirmation?: boolean;
     onCancel: () => void;
-    onNext: () => void | Promise<void>;
     onBack?: () => void;
 }
+
+type Props = FellesProps & ({ submit: true; onNext?: never } | { submit?: false; onNext: () => void });
 
 export const WizardNavigator = ({
     isLastStep,
@@ -18,6 +19,7 @@ export const WizardNavigator = ({
     onCancel,
     onNext,
     onBack,
+    submit,
 }: Props) => {
     const intl = useIntl();
 
@@ -32,7 +34,7 @@ export const WizardNavigator = ({
                         <FormattedMessage id="WizardNavigator.Tilbake" />
                     </Button>
                 )}
-                <Button type="button" disabled={isNextDisabled} onClick={() => void onNext()}>
+                <Button type={submit ? 'submit' : 'button'} disabled={isNextDisabled} onClick={onNext}>
                     {getNextLabel(intl, isLastStep, isConfirmation)}
                 </Button>
             </HStack>

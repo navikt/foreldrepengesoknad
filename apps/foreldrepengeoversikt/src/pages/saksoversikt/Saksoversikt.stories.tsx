@@ -1,4 +1,4 @@
-import { HttpResponse, http } from 'msw';
+import { HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { dokumenter } from 'storybookData/dokumenter/dokumenter';
 import { manglendeVedlegg } from 'storybookData/manglendeVedlegg/manglendeVedlegg';
@@ -21,7 +21,7 @@ import { OversiktPersonopplysningerDto_fpoversikt, Saker_fpoversikt } from '@nav
 import { withQueryClient } from '@navikt/fp-utils-test';
 
 import preview from '../../../.storybook/preview';
-import { API_URLS } from '../../api/queries.ts';
+import { mockHttp } from '../../../mock/mockHttp.ts';
 import { OversiktRoutes } from '../../routes/routes';
 import { Saksoversikt } from './Saksoversikt';
 
@@ -49,12 +49,12 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
 export const Foreldrepenger = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.dokumenter, () => HttpResponse.json(dokumenter)),
-            http.get(API_URLS.saker, () => HttpResponse.json(saker)),
-            http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjeHendelserFP)),
-            http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json(manglendeVedlegg)),
-            http.post(API_URLS.uttaksplan, () => HttpResponse.json(uttaksplan)),
-            http.post(API_URLS.konto, () => HttpResponse.json(stønadskvoter1)),
+            mockHttp.get('dokumenter', () => HttpResponse.json(dokumenter)),
+            mockHttp.get('saker', () => HttpResponse.json(saker)),
+            mockHttp.get('tidslinje', () => HttpResponse.json(tidslinjeHendelserFP)),
+            mockHttp.get('manglendeVedlegg', () => HttpResponse.json(manglendeVedlegg)),
+            mockHttp.post('uttaksplan', () => HttpResponse.json(uttaksplan)),
+            mockHttp.post('konto', () => HttpResponse.json(stønadskvoter1)),
         );
     },
 
@@ -67,12 +67,12 @@ export const Foreldrepenger = meta.story({
 export const ForeldrepengerUtenUttaksplan = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.dokumenter, () => HttpResponse.json(dokumenter)),
-            http.get(API_URLS.saker, () => HttpResponse.json(saker)),
-            http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjeHendelserFP)),
-            http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json(manglendeVedlegg)),
-            http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
-            http.post(API_URLS.konto, () => new HttpResponse(null, { status: 500 })),
+            mockHttp.get('dokumenter', () => HttpResponse.json(dokumenter)),
+            mockHttp.get('saker', () => HttpResponse.json(saker)),
+            mockHttp.get('tidslinje', () => HttpResponse.json(tidslinjeHendelserFP)),
+            mockHttp.get('manglendeVedlegg', () => HttpResponse.json(manglendeVedlegg)),
+            mockHttp.post('uttaksplan', () => new HttpResponse(null, { status: 204 })),
+            mockHttp.post('konto', () => new HttpResponse(null, { status: 500 })),
         );
     },
 
@@ -85,12 +85,12 @@ export const ForeldrepengerUtenUttaksplan = meta.story({
 export const ForeldrepengerFeilVedHentingAvUttaksplan = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.dokumenter, () => HttpResponse.json(dokumenter)),
-            http.get(API_URLS.saker, () => HttpResponse.json(saker)),
-            http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjeHendelserFP)),
-            http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json(manglendeVedlegg)),
-            http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 500 })),
-            http.post(API_URLS.konto, () => HttpResponse.json(stønadskvoter1)),
+            mockHttp.get('dokumenter', () => HttpResponse.json(dokumenter)),
+            mockHttp.get('saker', () => HttpResponse.json(saker)),
+            mockHttp.get('tidslinje', () => HttpResponse.json(tidslinjeHendelserFP)),
+            mockHttp.get('manglendeVedlegg', () => HttpResponse.json(manglendeVedlegg)),
+            mockHttp.post('uttaksplan', () => new HttpResponse(null, { status: 500 })),
+            mockHttp.post('konto', () => HttpResponse.json(stønadskvoter1)),
         );
     },
 
@@ -103,12 +103,12 @@ export const ForeldrepengerFeilVedHentingAvUttaksplan = meta.story({
 export const ForeldrepengerFeilVedHentingAvTidslinje = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.dokumenter, () => HttpResponse.json(dokumenter)),
-            http.get(API_URLS.saker, () => HttpResponse.json(saker)),
-            http.get(API_URLS.tidslinje, () => new HttpResponse(null, { status: 500 })),
-            http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json(manglendeVedlegg)),
-            http.post(API_URLS.uttaksplan, () => HttpResponse.json(uttaksplan)),
-            http.post(API_URLS.konto, () => HttpResponse.json(stønadskvoter1)),
+            mockHttp.get('dokumenter', () => HttpResponse.json(dokumenter)),
+            mockHttp.get('saker', () => HttpResponse.json(saker)),
+            mockHttp.get('tidslinje', () => new HttpResponse(null, { status: 500 })),
+            mockHttp.get('manglendeVedlegg', () => HttpResponse.json(manglendeVedlegg)),
+            mockHttp.post('uttaksplan', () => HttpResponse.json(uttaksplan)),
+            mockHttp.post('konto', () => HttpResponse.json(stønadskvoter1)),
         );
     },
 
@@ -120,15 +120,21 @@ export const ForeldrepengerFeilVedHentingAvTidslinje = meta.story({
 
 export const ForeldrepengerTidslinjeFeilerFørsteGang = meta.story({
     beforeEach({ msw }) {
+        let erFørsteKall = true;
         msw.use(
-            http.get(API_URLS.dokumenter, () => HttpResponse.json(dokumenter)),
-            http.get(API_URLS.saker, () => HttpResponse.json(saker)),
-            // ky prøver 5xx-feil på nytt selv, så 400 sikrer at bare første kall feiler
-            http.get(API_URLS.tidslinje, () => new HttpResponse(null, { status: 400 }), { once: true }),
-            http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjeHendelserFP)),
-            http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json(manglendeVedlegg)),
-            http.post(API_URLS.uttaksplan, () => HttpResponse.json(uttaksplan)),
-            http.post(API_URLS.konto, () => HttpResponse.json(stønadskvoter1)),
+            mockHttp.get('dokumenter', () => HttpResponse.json(dokumenter)),
+            mockHttp.get('saker', () => HttpResponse.json(saker)),
+            mockHttp.get('tidslinje', () => {
+                // ky prøver 5xx-feil på nytt selv, så 400 sikrer at bare første kall feiler
+                if (erFørsteKall) {
+                    erFørsteKall = false;
+                    return new HttpResponse(null, { status: 400 });
+                }
+                return HttpResponse.json(tidslinjeHendelserFP);
+            }),
+            mockHttp.get('manglendeVedlegg', () => HttpResponse.json(manglendeVedlegg)),
+            mockHttp.post('uttaksplan', () => HttpResponse.json(uttaksplan)),
+            mockHttp.post('konto', () => HttpResponse.json(stønadskvoter1)),
         );
     },
 
@@ -141,12 +147,12 @@ export const ForeldrepengerTidslinjeFeilerFørsteGang = meta.story({
 export const ForeldrepengerFeilVedHentingAvManglendeVedlegg = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.dokumenter, () => HttpResponse.json(dokumenter)),
-            http.get(API_URLS.saker, () => HttpResponse.json(saker)),
-            http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjeHendelserFP)),
-            http.get(API_URLS.manglendeVedlegg, () => new HttpResponse(null, { status: 500 })),
-            http.post(API_URLS.uttaksplan, () => HttpResponse.json(uttaksplan)),
-            http.post(API_URLS.konto, () => HttpResponse.json(stønadskvoter1)),
+            mockHttp.get('dokumenter', () => HttpResponse.json(dokumenter)),
+            mockHttp.get('saker', () => HttpResponse.json(saker)),
+            mockHttp.get('tidslinje', () => HttpResponse.json(tidslinjeHendelserFP)),
+            mockHttp.get('manglendeVedlegg', () => new HttpResponse(null, { status: 500 })),
+            mockHttp.post('uttaksplan', () => HttpResponse.json(uttaksplan)),
+            mockHttp.post('konto', () => HttpResponse.json(stønadskvoter1)),
         );
     },
 
@@ -159,10 +165,10 @@ export const ForeldrepengerFeilVedHentingAvManglendeVedlegg = meta.story({
 export const UkjentSak = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.dokumenter, () => HttpResponse.json([])),
-            http.get(API_URLS.saker, () => HttpResponse.json(saker)),
-            http.get(API_URLS.tidslinje, () => HttpResponse.json([])),
-            http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json([])),
+            mockHttp.get('dokumenter', () => HttpResponse.json([])),
+            mockHttp.get('saker', () => HttpResponse.json(saker)),
+            mockHttp.get('tidslinje', () => HttpResponse.json([])),
+            mockHttp.get('manglendeVedlegg', () => HttpResponse.json([])),
         );
     },
 
@@ -173,7 +179,7 @@ export const UkjentSak = meta.story({
 });
 
 const lagEngangsstønadHandlers = (antallBarn: number) => [
-    http.get(API_URLS.saker, () =>
+    mockHttp.get('saker', () =>
         HttpResponse.json({
             foreldrepenger: [],
             engangsstønad: [
@@ -195,14 +201,14 @@ const lagEngangsstønadHandlers = (antallBarn: number) => [
             svangerskapspenger: [],
         } satisfies Saker_fpoversikt),
     ),
-    http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json()),
+    mockHttp.get('manglendeVedlegg', () => HttpResponse.json()),
 ];
 
 export const Engangsstønad = meta.story({
     beforeEach({ msw }) {
         msw.use(
             ...lagEngangsstønadHandlers(1),
-            http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjeHendelser_ES_førstegangssøknad)),
+            mockHttp.get('tidslinje', () => HttpResponse.json(tidslinjeHendelser_ES_førstegangssøknad)),
         );
     },
 
@@ -216,7 +222,7 @@ export const EngangsstønadTvillinger = meta.story({
     beforeEach({ msw }) {
         msw.use(
             ...lagEngangsstønadHandlers(2),
-            http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjeHendelser_ES_førstegangssøknad)),
+            mockHttp.get('tidslinje', () => HttpResponse.json(tidslinjeHendelser_ES_førstegangssøknad)),
         );
     },
 
@@ -224,23 +230,23 @@ export const EngangsstønadTvillinger = meta.story({
 });
 
 const svangerskapspengerHandlers = [
-    http.get(API_URLS.dokumenter, () => HttpResponse.json(dokumenter)),
-    http.get(API_URLS.saker, () =>
+    mockHttp.get('dokumenter', () => HttpResponse.json(dokumenter)),
+    mockHttp.get('saker', () =>
         HttpResponse.json({
             foreldrepenger: [],
             engangsstønad: [],
             svangerskapspenger: [SAK_1],
         }),
     ),
-    http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json(manglendeVedlegg)),
-    http.post(API_URLS.uttaksplan, () => HttpResponse.json(uttaksplan)),
+    mockHttp.get('manglendeVedlegg', () => HttpResponse.json(manglendeVedlegg)),
+    mockHttp.post('uttaksplan', () => HttpResponse.json(uttaksplan)),
 ];
 
 export const Svangerskapspenger = meta.story({
     beforeEach({ msw }) {
         msw.use(
             ...svangerskapspengerHandlers,
-            http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjeHendelserFP)),
+            mockHttp.get('tidslinje', () => HttpResponse.json(tidslinjeHendelserFP)),
         );
     },
 
@@ -253,12 +259,12 @@ export const Svangerskapspenger = meta.story({
 export const ForeldrepengerTestAvSkyraNyligInnsending = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.dokumenter, () => HttpResponse.json(dokumenter)),
-            http.get(API_URLS.saker, () => HttpResponse.json(saker)),
-            http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjeHendelser_FP_førstegangssøknad_nylig)),
-            http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json(manglendeVedlegg)),
-            http.post(API_URLS.uttaksplan, () => HttpResponse.json(uttaksplan)),
-            http.post(API_URLS.konto, () => HttpResponse.json(stønadskvoter1)),
+            mockHttp.get('dokumenter', () => HttpResponse.json(dokumenter)),
+            mockHttp.get('saker', () => HttpResponse.json(saker)),
+            mockHttp.get('tidslinje', () => HttpResponse.json(tidslinjeHendelser_FP_førstegangssøknad_nylig)),
+            mockHttp.get('manglendeVedlegg', () => HttpResponse.json(manglendeVedlegg)),
+            mockHttp.post('uttaksplan', () => HttpResponse.json(uttaksplan)),
+            mockHttp.post('konto', () => HttpResponse.json(stønadskvoter1)),
         );
     },
 
@@ -271,12 +277,12 @@ export const ForeldrepengerTestAvSkyraNyligInnsending = meta.story({
 export const ForeldrepengerTestAvSkyraGammelInnsending = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.dokumenter, () => HttpResponse.json(dokumenter)),
-            http.get(API_URLS.saker, () => HttpResponse.json(saker)),
-            http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjeHendelser_FP_førstegangssøknad_gammel)),
-            http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json(manglendeVedlegg)),
-            http.post(API_URLS.uttaksplan, () => HttpResponse.json(uttaksplan)),
-            http.post(API_URLS.konto, () => HttpResponse.json(stønadskvoter1)),
+            mockHttp.get('dokumenter', () => HttpResponse.json(dokumenter)),
+            mockHttp.get('saker', () => HttpResponse.json(saker)),
+            mockHttp.get('tidslinje', () => HttpResponse.json(tidslinjeHendelser_FP_førstegangssøknad_gammel)),
+            mockHttp.get('manglendeVedlegg', () => HttpResponse.json(manglendeVedlegg)),
+            mockHttp.post('uttaksplan', () => HttpResponse.json(uttaksplan)),
+            mockHttp.post('konto', () => HttpResponse.json(stønadskvoter1)),
         );
     },
 
@@ -289,12 +295,12 @@ export const ForeldrepengerTestAvSkyraGammelInnsending = meta.story({
 export const ForeldrepengerEndringssøknad = meta.story({
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.dokumenter, () => HttpResponse.json(dokumenter)),
-            http.get(API_URLS.saker, () => HttpResponse.json(saker)),
-            http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjeHendelser_FP_endringssøknad_nylig)),
-            http.get(API_URLS.manglendeVedlegg, () => HttpResponse.json(manglendeVedlegg)),
-            http.post(API_URLS.uttaksplan, () => HttpResponse.json(uttaksplan)),
-            http.post(API_URLS.konto, () => HttpResponse.json(stønadskvoter1)),
+            mockHttp.get('dokumenter', () => HttpResponse.json(dokumenter)),
+            mockHttp.get('saker', () => HttpResponse.json(saker)),
+            mockHttp.get('tidslinje', () => HttpResponse.json(tidslinjeHendelser_FP_endringssøknad_nylig)),
+            mockHttp.get('manglendeVedlegg', () => HttpResponse.json(manglendeVedlegg)),
+            mockHttp.post('uttaksplan', () => HttpResponse.json(uttaksplan)),
+            mockHttp.post('konto', () => HttpResponse.json(stønadskvoter1)),
         );
     },
 
@@ -308,7 +314,7 @@ export const EngangsstønadTestAvSkyraNyligInnsending = meta.story({
     beforeEach({ msw }) {
         msw.use(
             ...lagEngangsstønadHandlers(1),
-            http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjeHendelser_ES_førstegangssøknad_nylig)),
+            mockHttp.get('tidslinje', () => HttpResponse.json(tidslinjeHendelser_ES_førstegangssøknad_nylig)),
         );
     },
 
@@ -319,7 +325,7 @@ export const SvangerskapspengerTestAvSkyraNyligInnsending = meta.story({
     beforeEach({ msw }) {
         msw.use(
             ...svangerskapspengerHandlers,
-            http.get(API_URLS.tidslinje, () => HttpResponse.json(tidslinjeHendelser_SVP_førstegangssøknad_nylig)),
+            mockHttp.get('tidslinje', () => HttpResponse.json(tidslinjeHendelser_SVP_førstegangssøknad_nylig)),
         );
     },
 

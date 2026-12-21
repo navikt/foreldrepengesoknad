@@ -1,4 +1,4 @@
-import { HttpResponse, http } from 'msw';
+import { HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { endringFPSøknad, saker, sakerTidligFPSøknad, sakerVenterPåFpInntektsmelding } from 'storybookData/saker/saker';
 import { søkerinfo, søkerinfoUtenArbeidsforhold } from 'storybookData/sokerinfo/sokerinfo';
@@ -9,16 +9,16 @@ import { TidslinjeHendelseDto_fpoversikt } from '@navikt/fp-types';
 import { withQueryClient } from '@navikt/fp-utils-test';
 
 import preview from '../../../.storybook/preview';
-import { API_URLS } from '../../api/queries.ts';
+import { mockHttp } from '../../../mock/mockHttp.ts';
 import { OversiktRoutes } from '../../routes/routes.ts';
 import { BekreftelseSendtSøknad } from './BekreftelseSendtSøknad';
 
 const FP_SAKSNUMMER = '352011079';
 
 const defaultHandlers = [
-    http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
-    http.get(API_URLS.saker, () => HttpResponse.json(saker)),
-    http.post(API_URLS.uttaksplan, () => new HttpResponse(null, { status: 204 })),
+    mockHttp.get('søkerInfo', () => HttpResponse.json(søkerinfo)),
+    mockHttp.get('saker', () => HttpResponse.json(saker)),
+    mockHttp.post('uttaksplan', () => new HttpResponse(null, { status: 204 })),
 ];
 
 const meta = preview.type<{ args: { saksnummer?: string } }>().meta({
@@ -67,9 +67,9 @@ export const ForForeldrepengerForTidligSøknad = meta.story({
 
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
-            http.get(API_URLS.saker, () => HttpResponse.json(sakerTidligFPSøknad)),
-            http.post(API_URLS.uttaksplan, () => HttpResponse.json(uttaksplanUtenPerioder)),
+            mockHttp.get('søkerInfo', () => HttpResponse.json(søkerinfo)),
+            mockHttp.get('saker', () => HttpResponse.json(sakerTidligFPSøknad)),
+            mockHttp.post('uttaksplan', () => HttpResponse.json(uttaksplanUtenPerioder)),
         );
     },
 });
@@ -79,9 +79,9 @@ export const ForForeldrepengerVenterPåInntektsmelding = meta.story({
 
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
-            http.get(API_URLS.saker, () => HttpResponse.json(sakerVenterPåFpInntektsmelding)),
-            http.post(API_URLS.uttaksplan, () => HttpResponse.json(uttaksplanUtenPerioder)),
+            mockHttp.get('søkerInfo', () => HttpResponse.json(søkerinfo)),
+            mockHttp.get('saker', () => HttpResponse.json(sakerVenterPåFpInntektsmelding)),
+            mockHttp.post('uttaksplan', () => HttpResponse.json(uttaksplanUtenPerioder)),
         );
     },
 });
@@ -91,9 +91,9 @@ export const ForForeldrepengerEndringsøknad = meta.story({
 
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfo)),
-            http.get(API_URLS.saker, () => HttpResponse.json(endringFPSøknad)),
-            http.post(API_URLS.uttaksplan, () => HttpResponse.json(uttaksplan)),
+            mockHttp.get('søkerInfo', () => HttpResponse.json(søkerinfo)),
+            mockHttp.get('saker', () => HttpResponse.json(endringFPSøknad)),
+            mockHttp.post('uttaksplan', () => HttpResponse.json(uttaksplan)),
         );
     },
 });
@@ -106,8 +106,8 @@ export const ForForeldrepengerNårEnIkkeHarArbeidsforhold = meta.story({
 
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfoUtenArbeidsforhold)),
-            http.get(API_URLS.saker, () => HttpResponse.json(saker)),
+            mockHttp.get('søkerInfo', () => HttpResponse.json(søkerinfoUtenArbeidsforhold)),
+            mockHttp.get('saker', () => HttpResponse.json(saker)),
         );
     },
 });
@@ -198,8 +198,8 @@ export const ForSvangerskapspengerUtenArbeidsforhold = meta.story({
 
     beforeEach({ msw }) {
         msw.use(
-            http.get(API_URLS.søkerInfo, () => HttpResponse.json(søkerinfoUtenArbeidsforhold)),
-            http.get(API_URLS.saker, () => HttpResponse.json(saker)),
+            mockHttp.get('søkerInfo', () => HttpResponse.json(søkerinfoUtenArbeidsforhold)),
+            mockHttp.get('saker', () => HttpResponse.json(saker)),
         );
     },
 });

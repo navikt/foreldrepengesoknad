@@ -1,4 +1,4 @@
-import { HttpResponse, delay, http } from 'msw';
+import { HttpResponse, delay } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { enBortfaltNaturalytelse } from 'storybookData/inntektsmeldinger/enBortfaltNaturalytelse';
 import { flereBortfalteNaturalytelser } from 'storybookData/inntektsmeldinger/flereBortfalteNaturalytelser';
@@ -11,7 +11,7 @@ import { saker } from 'storybookData/saker/saker';
 import { withQueryClient } from '@navikt/fp-utils-test';
 
 import preview from '../../../.storybook/preview';
-import { API_URLS } from '../../api/queries.ts';
+import { mockHttp } from '../../../mock/mockHttp.ts';
 import { OversiktRoutes } from '../../routes/routes';
 import { InntektsmeldingPage } from './InntektsmeldingPage';
 
@@ -36,13 +36,13 @@ const meta = preview.meta({
     },
 });
 
-const HANDLERS = [http.get(API_URLS.saker, () => HttpResponse.json(saker))];
+const HANDLERS = [mockHttp.get('saker', () => HttpResponse.json(saker))];
 
 export const EnBortfaltNaturalytelse = meta.story({
     beforeEach({ msw }) {
         msw.use(
             ...HANDLERS,
-            http.get(API_URLS.inntektsmelding, () => HttpResponse.json(enBortfaltNaturalytelse)),
+            mockHttp.get('inntektsmelding', () => HttpResponse.json(enBortfaltNaturalytelse)),
         );
     },
     args: {
@@ -55,7 +55,7 @@ export const FlereBortfalteNaturalytelser = meta.story({
     beforeEach({ msw }) {
         msw.use(
             ...HANDLERS,
-            http.get(API_URLS.inntektsmelding, () => HttpResponse.json(flereBortfalteNaturalytelser)),
+            mockHttp.get('inntektsmelding', () => HttpResponse.json(flereBortfalteNaturalytelser)),
         );
     },
     args: {
@@ -68,7 +68,7 @@ export const UtenRefusjon = meta.story({
     beforeEach({ msw }) {
         msw.use(
             ...HANDLERS,
-            http.get(API_URLS.inntektsmelding, () => HttpResponse.json(utenRefusjon)),
+            mockHttp.get('inntektsmelding', () => HttpResponse.json(utenRefusjon)),
         );
     },
     args: {
@@ -81,7 +81,7 @@ export const DelvisRefusjon = meta.story({
     beforeEach({ msw }) {
         msw.use(
             ...HANDLERS,
-            http.get(API_URLS.inntektsmelding, () => HttpResponse.json(medDelvisRefusjon)),
+            mockHttp.get('inntektsmelding', () => HttpResponse.json(medDelvisRefusjon)),
         );
     },
     args: {
@@ -94,7 +94,7 @@ export const MedRefusjon = meta.story({
     beforeEach({ msw }) {
         msw.use(
             ...HANDLERS,
-            http.get(API_URLS.inntektsmelding, () => HttpResponse.json(medRefusjon)),
+            mockHttp.get('inntektsmelding', () => HttpResponse.json(medRefusjon)),
         );
     },
     args: {
@@ -107,7 +107,7 @@ export const Refusjonsperioder = meta.story({
     beforeEach({ msw }) {
         msw.use(
             ...HANDLERS,
-            http.get(API_URLS.inntektsmelding, () => HttpResponse.json(medRefusjonsPerioder)),
+            mockHttp.get('inntektsmelding', () => HttpResponse.json(medRefusjonsPerioder)),
         );
     },
     args: {
@@ -120,7 +120,7 @@ export const LasterInntektsmelding = meta.story({
     beforeEach({ msw }) {
         msw.use(
             ...HANDLERS,
-            http.get(API_URLS.inntektsmelding, async () => {
+            mockHttp.get('inntektsmelding', async () => {
                 await delay('infinite');
                 return HttpResponse.json([]);
             }),
@@ -136,7 +136,7 @@ export const InntektsmeldingLastesTregt = meta.story({
     beforeEach({ msw }) {
         msw.use(
             ...HANDLERS,
-            http.get(API_URLS.inntektsmelding, async () => {
+            mockHttp.get('inntektsmelding', async () => {
                 await delay(500);
                 return HttpResponse.json(utenRefusjon);
             }),
@@ -152,7 +152,7 @@ export const FeilVedHentingAvInntektsmelding = meta.story({
     beforeEach({ msw }) {
         msw.use(
             ...HANDLERS,
-            http.get(API_URLS.inntektsmelding, () => new HttpResponse(null, { status: 500 })),
+            mockHttp.get('inntektsmelding', () => new HttpResponse(null, { status: 500 })),
         );
     },
     args: {

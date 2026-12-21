@@ -1,11 +1,11 @@
-import { HttpResponse, http } from 'msw';
+import { HttpResponse } from 'msw';
 import { MemoryRouter, Route, Routes } from 'react-router';
 import { saker } from 'storybookData/saker/saker';
 
 import { withQueryClient } from '@navikt/fp-utils-test';
 
 import preview from '../../../.storybook/preview';
-import { API_URLS } from '../../api/queries.ts';
+import { mockHttp } from '../../../mock/mockHttp.ts';
 import { OversiktRoutes } from '../../routes/routes';
 import { Snarveier } from './Snarveier';
 
@@ -26,6 +26,6 @@ const meta = preview.meta({
 
 export const Default = meta.story({
     beforeEach({ msw }) {
-        msw.use(http.get(API_URLS.saker, () => HttpResponse.json(saker)));
+        msw.use(mockHttp.get('saker', () => HttpResponse.json(saker)));
     },
 });
