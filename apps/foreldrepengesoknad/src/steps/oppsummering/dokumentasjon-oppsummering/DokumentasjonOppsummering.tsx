@@ -137,9 +137,9 @@ export const DokumentasjonOppsummering = ({ onVilEndreSvar, navnPåForeldre }: P
     );
 };
 
-const skalViseVedlegg = (alleVedlegg: VedleggDataType): boolean => {
+const skalViseVedlegg = (alleVedlegg: VedleggDataType = {}): boolean => {
     // Sjekk om det er noen gyldige answers å vise
-    return Object.values(alleVedlegg ?? {})
+    return Object.values(alleVedlegg)
         .flat()
         .some((vedlegg) => vedlegg.innsendingsType !== 'AUTOMATISK');
 };

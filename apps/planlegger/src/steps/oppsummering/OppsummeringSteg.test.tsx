@@ -19,6 +19,8 @@ const {
     AleneforsørgerÅttiProsentFødselToBarn,
 } = stories;
 
+const HARDT_MELLOMROM = '\u{A0}';
+
 describe('<OppsummeringSteg>', () => {
     it('skal vise info der det er flere forsørgere og ingen har rett til foreldrepenger', async () => {
         render(<HarIkkeRett.Component />);
@@ -208,7 +210,7 @@ describe('<OppsummeringSteg>', () => {
         expect(screen.getByText('Barnet har termin 1. desember 2026.')).toBeInTheDocument();
         expect(screen.getByText(/Basert på at barnet blir født på termindato 1\. desember 2026/)).toBeInTheDocument();
     });
-    it('skal ikke vise info om barnehage –\u{A0}adopsjon', async () => {
+    it(`skal ikke vise info om barnehage –${HARDT_MELLOMROM}adopsjon`, async () => {
         render(<FarOgFarAdopsjonKunFar1HarRett.Component />);
 
         expect(await screen.findAllByText('Oppsummering')).toHaveLength(1);

@@ -322,13 +322,11 @@ const BeregningOppsummering = ({ sak }: { sak: Foreldrepengesak | Svangerskapspe
 
 const Forklaringer = ({
     sak,
-    grunnbeløpPåBeregning,
+    grunnbeløpPåBeregning: grunnbeløp = DEFAULT_SATSER.grunnbeløp[0]!.verdi,
 }: {
     sak: Foreldrepengesak | SvangerskapspengeSak;
     grunnbeløpPåBeregning?: number;
 }) => {
-    const grunnbeløp = grunnbeløpPåBeregning ?? DEFAULT_SATSER.grunnbeløp[0]!.verdi;
-
     return (
         <Accordion className="mt-4">
             <Accordion.Item>

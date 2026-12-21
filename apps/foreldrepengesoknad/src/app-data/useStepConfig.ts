@@ -92,9 +92,9 @@ const showFrilansOgEgenNæring = (
     return false;
 };
 
-const harManuelleVedlegg = (vedlegg: VedleggDataType | undefined): boolean =>
-    Object.values(vedlegg ?? {})
-        .flatMap((attachments) => attachments ?? [])
+const harManuelleVedlegg = (vedlegg: VedleggDataType = {}): boolean =>
+    Object.values(vedlegg)
+        .flatMap((attachments = []) => attachments)
         .some((attachment) => attachment.innsendingsType !== 'AUTOMATISK');
 
 const showManglendeDokumentasjonSteg = (

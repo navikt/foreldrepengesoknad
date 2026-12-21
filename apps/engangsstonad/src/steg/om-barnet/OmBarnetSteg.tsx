@@ -107,7 +107,7 @@ const mapBarnFraDtoTilForm = (barn: BarnDto): Partial<FormValues> => {
     const antallBarn = barn.antallBarn ?? 1;
     const base = {
         antallBarn: antallBarn > 2 ? 3 : antallBarn,
-        antallBarnDropDown: antallBarn > 2 ? antallBarn.toString() : undefined,
+        antallBarnDropDown: antallBarn > 2 ? String(antallBarn) : undefined,
     };
     if (barn.type === 'adopsjon') {
         return {

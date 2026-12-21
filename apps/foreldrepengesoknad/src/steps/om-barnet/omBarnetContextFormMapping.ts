@@ -137,7 +137,7 @@ export const mapOmBarnetFormDataToState = (
 const getAntallBarn = (erFlereEnnToBarn: boolean, barn: { antallBarn: number }): number =>
     erFlereEnnToBarn ? 3 : barn.antallBarn;
 const getAntallBarnSelect = (erFlereEnnToBarn: boolean, barn: { antallBarn: number }): string | undefined =>
-    erFlereEnnToBarn ? barn.antallBarn.toString() : undefined;
+    erFlereEnnToBarn ? String(barn.antallBarn) : undefined;
 
 // Sikrer at skjemaet aldri får et tomt fødselsdatoer-array som defaultValue. Et tomt array er
 // truthy i JS, så konsumenter som gjør `fødselsdatoer ? fødselsdatoer[0].dato : undefined`

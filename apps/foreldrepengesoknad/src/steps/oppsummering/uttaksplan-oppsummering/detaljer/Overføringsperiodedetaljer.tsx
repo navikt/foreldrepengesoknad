@@ -49,7 +49,7 @@ export const Overføringsperiodedetaljer = ({
             {uttak.gradering?.arbeidstidprosent && (
                 <Feltoppsummering
                     feltnavn={intl.formatMessage({ id: 'oppsummering.uttak.stillingsprosent' })}
-                    verdi={uttak.gradering.arbeidstidprosent.toString()}
+                    verdi={String(uttak.gradering.arbeidstidprosent)}
                 />
             )}
             {uttak.gradering?.aktivitet && erSøker && (

@@ -179,7 +179,7 @@ export const UttaksplanForm = ({
 
 const AutomatiskJusteringInfotekst = ({
     harSvartJaPåAutoJustering,
-    uttaksplan,
+    uttaksplan = [],
 }: {
     harSvartJaPåAutoJustering: boolean;
     uttaksplan: UttakPeriodeDto[];
@@ -190,7 +190,7 @@ const AutomatiskJusteringInfotekst = ({
 
     const uttaksdagPåEllerEtterTermin = termindato ? Uttaksdagen.denneEllerNeste(termindato).getDato() : undefined;
 
-    const perioderMedUttakRundtFødsel = finnPerioderRundtFødsel(uttaksplan ?? [], barn);
+    const perioderMedUttakRundtFødsel = finnPerioderRundtFødsel(uttaksplan, barn);
 
     const harSvartJaOgHarFlerePerioderInnen6Uker = harSvartJaPåAutoJustering && perioderMedUttakRundtFødsel.length > 1;
 

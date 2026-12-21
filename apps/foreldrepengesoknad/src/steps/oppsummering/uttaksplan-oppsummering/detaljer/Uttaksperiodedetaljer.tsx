@@ -64,7 +64,7 @@ export const Uttaksperiodedetaljer = ({
             {uttak.gradering?.arbeidstidprosent && (
                 <Feltoppsummering
                     feltnavn={intl.formatMessage({ id: 'oppsummering.uttak.stillingsprosent' })}
-                    verdi={uttak.gradering.arbeidstidprosent.toString()}
+                    verdi={String(uttak.gradering.arbeidstidprosent)}
                 />
             )}
 

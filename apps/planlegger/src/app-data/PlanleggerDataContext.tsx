@@ -40,7 +40,11 @@ interface Props {
     onDispatch?: (action: Action) => void;
 }
 
-export const PlanleggerDataContext = ({ children, initialState, onDispatch }: Props): JSX.Element => {
+export const PlanleggerDataContext = ({
+    children,
+    initialState = defaultInitialState,
+    onDispatch,
+}: Props): JSX.Element => {
     const [state, dispatch] = useReducer((oldState: ContextDataMap, action: Action) => {
         switch (action.type) {
             case 'update': {
@@ -56,7 +60,7 @@ export const PlanleggerDataContext = ({ children, initialState, onDispatch }: Pr
                 throw new Error('Ukjent handling i planleggerdata-reduceren.');
             }
         }
-    }, initialState || defaultInitialState);
+    }, initialState);
 
     const dispatchWrapper = useCallback(
         (a: Action) => {
