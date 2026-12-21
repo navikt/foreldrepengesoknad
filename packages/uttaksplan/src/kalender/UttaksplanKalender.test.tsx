@@ -22,6 +22,7 @@ const {
     MorOverførerFarsKvote,
     SamtidigUttak,
     MorSøkerOgFarHarEøsPeriode,
+    MorSøkerSamtidigMedFarsEøsPeriode,
     FarSøkerOgMorHarEøsPeriode,
     MarkerPeriodeNårFarHarFellesperiodeOgMorsAktivitetMåFyllesUt,
     MarkerFødselsdatoNårGraderingsaktivitetMangler,
@@ -1285,6 +1286,16 @@ describe('UttaksplanKalender', () => {
 
         expect(within(juli).getByTestId('day:10;dayColor:GREEN_WITH_BLACK_OUTLINE')).toHaveAccessibleName(
             expect.stringContaining('EØS-perioden til Hans. Fedrekvote fra den'),
+        );
+    });
+
+    it('skal lese opp EØS-perioden til annen part når søker har uttak i samme periode', () => {
+        render(<MorSøkerSamtidigMedFarsEøsPeriode.Component />);
+
+        const april = screen.getByTestId('year:2024;month:3');
+
+        expect(within(april).getByTestId('day:10;dayColor:GREEN_WITH_BLACK_OUTLINE')).toHaveAccessibleName(
+            expect.stringContaining('Perioden til Hanne. Mødrekvote. EØS-perioden til Hans. Fedrekvote fra den'),
         );
     });
 

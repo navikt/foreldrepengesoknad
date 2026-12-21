@@ -308,16 +308,28 @@ const getKalenderSkjermleserPeriodetekst = (
         return intl.formatMessage({ id: 'kalender.srText.SamtidigUttaksperiode' });
     }
 
+    // Fargen viser EØS når annen part har EØS-uttak i samme periode som søker, så teksten må også ha det med.
+    const eøsUttakSammeTid = visning?.type === 'UTTAK' && erPeriodeDto(periode) ? periode.annenPartEøs : undefined;
+    const medEøsUttakSammeTid = (tekst: string) => {
+        if (!eøsUttakSammeTid) {
+            return tekst;
+        }
+        const eøsPeriode = { fom: periode.fom, tom: periode.tom, annenPartEøs: eøsUttakSammeTid };
+        return `${tekst}. ${getKalenderSkjermleserPeriodetekst(eøsPeriode, navnPåForeldre, søker, intl)}`;
+    };
+
     if (visning?.uttak.kontoType) {
-        return medEier(leggTilGradering(getKvotetekst(visning, visning.uttak.kontoType, intl), visning, intl));
+        return medEøsUttakSammeTid(
+            medEier(leggTilGradering(getKvotetekst(visning, visning.uttak.kontoType, intl), visning, intl)),
+        );
     }
 
     // Ferie vises uten forelder, fordi ferie lagres på mor uansett hvem som legger den inn.
     if (erPeriodeDto(periode) && (periode.søker ?? periode.annenPart)?.utsettelseÅrsak === 'FERIE') {
-        return intl.formatMessage({ id: 'kalender.srText.LovbestemtFerie' });
+        return medEøsUttakSammeTid(intl.formatMessage({ id: 'kalender.srText.LovbestemtFerie' }));
     }
 
-    return medEier(intl.formatMessage({ id: 'kalender.srText.Utsettelse' }));
+    return medEøsUttakSammeTid(medEier(intl.formatMessage({ id: 'kalender.srText.Utsettelse' })));
 };
 
 const getKvotetekst = (
