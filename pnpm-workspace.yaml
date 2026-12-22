@@ -13,8 +13,8 @@ catalog:
   '@storybook/addon-a11y': 11.0.7
   '@storybook/addon-links': 11.0.7
   '@storybook/react-vite': 11.0.7
-  '@tanstack/react-query': 5.108.8
-  '@tanstack/react-query-devtools': 5.108.8
+  '@tanstack/react-query': 5.108.9
+  '@tanstack/react-query-devtools': 5.108.9
   '@testing-library/dom': 10.4.2
   '@testing-library/jest-dom': 8.0.0
   '@testing-library/react': 16.3.3
@@ -37,8 +37,8 @@ catalog:
   morgan: 1.12.1
   react: 19.3.1
   react-dom: 19.3.1
-  react-hook-form: 7.91.0
-  react-intl: 12.2.3
+  react-hook-form: 7.94.0
+  react-intl: 12.2.4
   react-router: 8.5.5
   storybook: 11.0.7
   storybook-react-intl: 11.1.0
