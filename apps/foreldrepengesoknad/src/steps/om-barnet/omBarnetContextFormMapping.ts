@@ -95,6 +95,7 @@ export const mapOmBarnetFormDataToState = (
             søkersituasjon.situasjon === 'adopsjon',
             isFarEllerMedmor(søkersituasjon.rolle),
             values.termindato,
+            values.termindato,
         );
         if (aktiveArbeidsforhold.length === 0) {
             return {
@@ -190,6 +191,7 @@ export const getOmBarnetInitialValues = ({
             arbeidsforhold,
             søkersituasjon.situasjon === 'adopsjon',
             isFarEllerMedmor(søkersituasjon.rolle),
+            barn.termindato,
             barn.termindato,
         );
         if (aktiveArbeidsforhold.length === 0) {

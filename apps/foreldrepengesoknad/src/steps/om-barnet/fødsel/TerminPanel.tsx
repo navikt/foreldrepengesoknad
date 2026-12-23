@@ -59,6 +59,7 @@ export const TerminPanel = ({ søkersituasjon, arbeidsforhold, søknadGjelderEtN
                   søkersituasjon.situasjon === 'adopsjon',
                   isFarEllerMedmor(søkersituasjon.rolle),
                   termindato,
+                  termindato,
               )
             : arbeidsforhold;
 
