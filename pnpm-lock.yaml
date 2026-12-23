@@ -255,8 +255,8 @@ catalogs:
       specifier: 19.3.1
       version: 19.3.1
     react-hook-form:
-      specifier: 7.91.0
-      version: 7.91.0
+      specifier: 7.94.0
+      version: 7.94.0
     react-intl:
       specifier: 12.2.3
       version: 12.2.3
@@ -399,7 +399,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       react-hook-form:
         specifier: 'catalog:'
-        version: 7.91.0(@types/react@19.3.4)(react@19.3.1)
+        version: 7.94.0(@types/react@19.3.4)(react@19.3.1)
       react-intl:
         specifier: 'catalog:'
         version: 12.2.3(@types/react@19.3.4)(react@19.3.1)
@@ -689,7 +689,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       react-hook-form:
         specifier: 'catalog:'
-        version: 7.91.0(@types/react@19.3.4)(react@19.3.1)
+        version: 7.94.0(@types/react@19.3.4)(react@19.3.1)
       react-intl:
         specifier: 'catalog:'
         version: 12.2.3(@types/react@19.3.4)(react@19.3.1)
@@ -822,7 +822,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       react-hook-form:
         specifier: 'catalog:'
-        version: 7.91.0(@types/react@19.3.4)(react@19.3.1)
+        version: 7.94.0(@types/react@19.3.4)(react@19.3.1)
       react-intl:
         specifier: 'catalog:'
         version: 12.2.3(@types/react@19.3.4)(react@19.3.1)
@@ -970,7 +970,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       react-hook-form:
         specifier: 'catalog:'
-        version: 7.91.0(@types/react@19.3.4)(react@19.3.1)
+        version: 7.94.0(@types/react@19.3.4)(react@19.3.1)
       react-intl:
         specifier: 'catalog:'
         version: 12.2.3(@types/react@19.3.4)(react@19.3.1)
@@ -1085,7 +1085,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       react-hook-form:
         specifier: 'catalog:'
-        version: 7.91.0(@types/react@19.3.4)(react@19.3.1)
+        version: 7.94.0(@types/react@19.3.4)(react@19.3.1)
       react-intl:
         specifier: 'catalog:'
         version: 12.2.3(@types/react@19.3.4)(react@19.3.1)
@@ -1209,7 +1209,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       react-hook-form:
         specifier: 'catalog:'
-        version: 7.91.0(@types/react@19.3.4)(react@19.3.1)
+        version: 7.94.0(@types/react@19.3.4)(react@19.3.1)
       react-intl:
         specifier: 'catalog:'
         version: 12.2.3(@types/react@19.3.4)(react@19.3.1)
@@ -1570,7 +1570,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       react-hook-form:
         specifier: 'catalog:'
-        version: 7.91.0(@types/react@19.3.4)(react@19.3.1)
+        version: 7.94.0(@types/react@19.3.4)(react@19.3.1)
       react-intl:
         specifier: 'catalog:'
         version: 12.2.3(@types/react@19.3.4)(react@19.3.1)
@@ -1780,7 +1780,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       react-hook-form:
         specifier: 'catalog:'
-        version: 7.91.0(@types/react@19.3.4)(react@19.3.1)
+        version: 7.94.0(@types/react@19.3.4)(react@19.3.1)
       react-intl:
         specifier: 'catalog:'
         version: 12.2.3(@types/react@19.3.4)(react@19.3.1)
@@ -1886,7 +1886,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       react-hook-form:
         specifier: 'catalog:'
-        version: 7.91.0(@types/react@19.3.4)(react@19.3.1)
+        version: 7.94.0(@types/react@19.3.4)(react@19.3.1)
       react-intl:
         specifier: 'catalog:'
         version: 12.2.3(@types/react@19.3.4)(react@19.3.1)
@@ -1986,7 +1986,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       react-hook-form:
         specifier: 'catalog:'
-        version: 7.91.0(@types/react@19.3.4)(react@19.3.1)
+        version: 7.94.0(@types/react@19.3.4)(react@19.3.1)
       react-intl:
         specifier: 'catalog:'
         version: 12.2.3(@types/react@19.3.4)(react@19.3.1)
@@ -2277,7 +2277,7 @@ importers:
         version: 19.3.1(react@19.3.1)
       react-hook-form:
         specifier: 'catalog:'
-        version: 7.91.0(@types/react@19.3.4)(react@19.3.1)
+        version: 7.94.0(@types/react@19.3.4)(react@19.3.1)
       react-intl:
         specifier: 'catalog:'
         version: 12.2.3(@types/react@19.3.4)(react@19.3.1)
@@ -2645,7 +2645,7 @@ importers:
         version: 19.3.1
       react-hook-form:
         specifier: 'catalog:'
-        version: 7.91.0(@types/react@19.3.4)(react@19.3.1)
+        version: 7.94.0(@types/react@19.3.4)(react@19.3.1)
       react-intl:
         specifier: 'catalog:'
         version: 12.2.3(@types/react@19.3.4)(react@19.3.1)
@@ -6790,8 +6790,8 @@ packages:
     peerDependencies:
       react: ^19.3.1
 
-  react-hook-form@7.91.0:
-    resolution: {integrity: sha512-5BEBUnCBwa28AFXYTYmOaB/+CSpJ/+CWVASHEvIGUzFdHyUiPHeRhG7r5hOZ8nZi0yP7pbHdFNXO/p31EKTJFQ==}
+  react-hook-form@7.94.0:
+    resolution: {integrity: sha512-ebG11u+E3Lu652Gvm5aoX6UjUnbXttjXfdUWMPYnrw8qzEnYHvicgruSyX0ITOxhKABm6Mzaswbe568ZUzDvEA==}
     engines: {node: '>=18.0.0'}
     peerDependencies:
       '@types/react': 19.3.4
@@ -11361,7 +11361,7 @@ snapshots:
       react: 19.3.1
       scheduler: 0.28.0
 
-  react-hook-form@7.91.0(@types/react@19.3.4)(react@19.3.1):
+  react-hook-form@7.94.0(@types/react@19.3.4)(react@19.3.1):
     dependencies:
       react: 19.3.1
     optionalDependencies:
