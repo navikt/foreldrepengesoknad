@@ -20,7 +20,7 @@
         "clean": "pnpm -r run clean && rm -rf ./node_modules ./.turbo"
     },
     "dependencies": {
-        "lint-staged": "17.7.0",
+        "lint-staged": "17.7.1",
         "turbo": "2.11.17"
     },
     "devDependencies": {
@@ -28,7 +28,7 @@
         "@types/node": "catalog:",
         "dependency-cruiser": "18.9.1",
         "knip": "6.57.0",
-        "msw": "3.0.12",
+        "msw": "3.0.13",
         "msw-storybook-addon": "3.0.4",
         "prettier": "3.10.3",
         "typescript": "catalog:"
