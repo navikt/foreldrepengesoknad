@@ -25,7 +25,7 @@ const STØNADSKVOTER_FALLBACK = {
         kontoer: [
             { konto: 'MØDREKVOTE', dager: 95 },
             { konto: 'FEDREKVOTE', dager: 95 },
-            { konto: 'FELLESPERIODE', dager: 90 },
+            { konto: 'FELLESPERIODE', dager: 101 },
             { konto: 'FORELDREPENGER_FØR_FØDSEL', dager: 15 },
         ],
         minsteretter: {
