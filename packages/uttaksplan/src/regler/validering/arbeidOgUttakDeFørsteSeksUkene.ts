@@ -1,6 +1,6 @@
 import { IntlShape } from 'react-intl';
 
-import { LeggTilEllerEndrePeriodeFormFormValues } from '../../types/LeggTilEllerEndrePeriodeFormFormValues';
+import { LeggTilEllerEndrePeriodeFormFormValues } from '../../felles/LeggTilEllerEndrePeriodeFellesForm';
 import { UttaksperiodeValidatorer } from '../../utils/UttaksperiodeValidatorer';
 import { Periode, ValideringInput, Valideringsområde, Valideringsregel } from './types';
 
