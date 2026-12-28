@@ -601,9 +601,12 @@ describe('useFpSendSøknad', () => {
                 { wrapper: getWrapper() },
             );
 
-            let utfall: unknown;
-            await act(async () => {
-                utfall = await result.current.sendSøknad().catch((error: unknown) => error);
+            const utfall = await act(async (): Promise<unknown> => {
+                try {
+                    return await result.current.sendSøknad();
+                } catch (error) {
+                    return error;
+                }
             });
 
             const finnKall = (metode: string) =>
