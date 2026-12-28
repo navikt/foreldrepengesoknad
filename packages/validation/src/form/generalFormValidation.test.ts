@@ -62,6 +62,13 @@ describe('generalFormValidation', () => {
         it('returnerer unike ulovlige tegn', () => {
             expect(getIllegalChars('abc\u0000\u0000\u0007')).toBe('\u0000\u0007');
         });
+        it.each([
+            { beskrivelse: '~<>', tekst: '¤Special !@#%^&*()`~<>', forventet: '~<>' },
+            { beskrivelse: 'radikaltegn (U+2F8A)', tekst: '\u{2F8A}Vanlig tekst', forventet: '\u{2F8A}' },
+            { beskrivelse: 'erstatningstegn (U+FFFD)', tekst: 'Åberg \u{FFFD}er ikke lov', forventet: '\u{FFFD}' },
+        ])('returnerer $beskrivelse som ulovlig', ({ tekst, forventet }) => {
+            expect(getIllegalChars(tekst)).toBe(forventet);
+        });
     });
 
     describe('hasLegalChars', () => {
