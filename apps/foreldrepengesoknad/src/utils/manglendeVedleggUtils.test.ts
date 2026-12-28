@@ -93,6 +93,34 @@ describe('perioderSomKreverVedlegg - dokumentasjon av mors aktivitet', () => {
     });
 });
 
+describe('dokumentasjon for overføring av kvote', () => {
+    it.each([
+        ['MOR', 'SYKDOM_ANNEN_FORELDER', true],
+        ['MOR', 'INSTITUSJONSOPPHOLD_ANNEN_FORELDER', true],
+        ['MOR', 'ALENEOMSORG', false],
+        ['MOR', 'IKKE_RETT_ANNEN_FORELDER', false],
+        ['FAR_MEDMOR', 'SYKDOM_ANNEN_FORELDER', true],
+        ['FAR_MEDMOR', 'INSTITUSJONSOPPHOLD_ANNEN_FORELDER', true],
+        ['FAR_MEDMOR', 'ALENEOMSORG', true],
+        ['FAR_MEDMOR', 'IKKE_RETT_ANNEN_FORELDER', false],
+    ] as const)('%s med årsak %s krever dokumentasjon: %s', (forelder, overføringÅrsak, kreverDokumentasjon) => {
+        const periode: UttakPeriodeDto = {
+            fom: '2024-06-03',
+            tom: '2024-06-28',
+            søker: {
+                forelder,
+                kontoType: forelder === 'MOR' ? 'FEDREKVOTE' : 'MØDREKVOTE',
+                overføringÅrsak,
+                flerbarnsdager: false,
+            },
+        };
+
+        expect(
+            perioderSomKreverVedlegg([periode], forelder === 'FAR_MEDMOR', annenForelder, familiehendelsedato),
+        ).toEqual(kreverDokumentasjon ? [periode] : []);
+    });
+});
+
 describe('dokumentasjon for fedrekvote rundt fødsel', () => {
     it.each(['far', 'medmor'] as const)('%s skal ikke bes om dokumentasjon før termin', (rolle) => {
         const termindato = dayjs().add(1, 'week').format('YYYY-MM-DD');

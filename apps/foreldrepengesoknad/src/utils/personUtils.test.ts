@@ -98,40 +98,23 @@ describe('personUtils', () => {
         expect(getErFarOgFar('medmor', annenForelder)).toBe(false);
     });
 
-    it('skal returnere true når mor har aleneomsorg', () => {
-        const søkerErMor = true;
-        const søkerErAleneOmOmsorg = true;
-        const annenForelder = {
-            kanIkkeOppgis: true,
-        } as AnnenForelder;
+    it.each([
+        ['mor har aleneomsorg', true, true, false, true],
+        ['mor ikke kan oppgi annen forelder', true, false, true, true],
+        ['mor deler omsorgen med oppgitt forelder', true, false, false, false],
+        ['søker ikke er mor', false, true, true, false],
+    ])('getMorErAleneOmOmsorg når %s', (_beskrivelse, søkerErMor, søkerErAleneOmOmsorg, kanIkkeOppgis, forventet) => {
+        const annenForelder: AnnenForelder = kanIkkeOppgis
+            ? { kanIkkeOppgis }
+            : {
+                  kanIkkeOppgis,
+                  fornavn: 'Espen',
+                  etternavn: 'Utvikler',
+                  fnr: '1',
+                  erAleneOmOmsorg: søkerErAleneOmOmsorg,
+              };
 
-        const kjønn = getMorErAleneOmOmsorg(søkerErMor, søkerErAleneOmOmsorg, annenForelder);
-
-        expect(kjønn).toBe(true);
-    });
-
-    it('skal returnere false når søker ikke er mor', () => {
-        const søkerErMor = false;
-        const søkerErAleneOmOmsorg = true;
-        const annenForelder = {
-            kanIkkeOppgis: true,
-        } as AnnenForelder;
-
-        const kjønn = getMorErAleneOmOmsorg(søkerErMor, søkerErAleneOmOmsorg, annenForelder);
-
-        expect(kjønn).toBe(false);
-    });
-
-    it('skal returnere false når mor ikke har aleneomsorg og annen forelder ikke kan oppgis', () => {
-        const søkerErMor = true;
-        const søkerErAleneOmOmsorg = false;
-        const annenForelder = {
-            kanIkkeOppgis: false,
-        } as AnnenForelder;
-
-        const kjønn = getMorErAleneOmOmsorg(søkerErMor, søkerErAleneOmOmsorg, annenForelder);
-
-        expect(kjønn).toBe(false);
+        expect(getMorErAleneOmOmsorg(søkerErMor, søkerErAleneOmOmsorg, annenForelder)).toBe(forventet);
     });
 
     it('skal returnere navn på foreldre der far er søker', () => {
