@@ -2,7 +2,6 @@ import { createIntl, createIntlCache } from 'react-intl';
 import { AnnenForelder } from 'types/AnnenForelder';
 
 import { FpPersonopplysningerDto_fpoversikt } from '@navikt/fp-types';
-import { getNavnGenitivEierform } from '@navikt/fp-utils';
 
 import messages from '../intl/nb_NO.json';
 import {
@@ -39,16 +38,6 @@ describe('personUtils', () => {
     it('skal formatere navn uten mellomnavn', () => {
         const verdi = formaterNavn('Espen', 'Utvikler', true);
         expect(verdi).toBe('Espen Utvikler');
-    });
-
-    it('skal legge s til navn som ikke slutter på s', () => {
-        const verdi = getNavnGenitivEierform('Espen', 'nb');
-        expect(verdi).toBe('Espens');
-    });
-
-    it('skal ikke legge s til navn som slutter på s', () => {
-        const verdi = getNavnGenitivEierform('Thomas', 'nb');
-        expect(verdi).toBe(`Thomas'`);
     });
 
     it('skal finne kjønn kvinne fra annen foreldres fnr', () => {

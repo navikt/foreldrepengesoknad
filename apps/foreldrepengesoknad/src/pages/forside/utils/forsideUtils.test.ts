@@ -79,42 +79,75 @@ describe('forsideUtils - getSelectableBarnOptions', () => {
         const result = getSelectableBarnOptions([], [barnMerEnn3ÅrOg3Mnd]);
         expect(result.length).toBe(0);
     });
-    it('skal ikke vise barna fra pdl som er døde for mer enn 3 måneder siden', () => {
-        const result = getSelectableBarnOptions([], [barnMerEnn3ÅrOg3Mnd]);
-        expect(result.length).toBe(0);
+
+    describe('døde barn', () => {
+        const dødsdatoForMerEnn3MndSiden = dayjs().subtract(3, 'month').subtract(1, 'day').format('YYYY-MM-DD');
+        const dødsdatoForMindreEnn3MndSiden = dayjs().subtract(3, 'month').add(1, 'day').format('YYYY-MM-DD');
+        const dødfødtBarn = {
+            fødselsdato: dødsdatoForMerEnn3MndSiden,
+            dødsdato: dødsdatoForMerEnn3MndSiden,
+            fnr: '123456787',
+            kjønn: 'K',
+        } satisfies FpBarnDto_fpoversikt;
+        const sakForDødfødtBarn = {
+            ...sak,
+            familiehendelse: { ...sak.familiehendelse, fødselsdato: dødfødtBarn.fødselsdato },
+        } satisfies FpSak_fpoversikt;
+
+        it('skal vise barn som døde for mindre enn 3 måneder siden', () => {
+            const result = getSelectableBarnOptions([], [{ ...barnFraPDL, dødsdato: dødsdatoForMindreEnn3MndSiden }]);
+
+            expect(result).toHaveLength(1);
+            expect(result[0]!.alleBarnaLever).toBe(false);
+        });
+
+        it.each([
+            ['barn som døde', { ...barnFraPDL, dødsdato: dødsdatoForMerEnn3MndSiden }],
+            ['dødfødt barn', dødfødtBarn],
+        ])('skal ikke vise %s for mer enn 3 måneder siden når det ikke finnes sak', (_beskrivelse, barn) => {
+            expect(getSelectableBarnOptions([], [barn])).toHaveLength(0);
+        });
+
+        it.each([
+            ['barn som døde', sak, { ...barnFraPDL, dødsdato: dødsdatoForMerEnn3MndSiden }],
+            ['dødfødt barn', sakForDødfødtBarn, dødfødtBarn],
+        ])('skal vise %s for mer enn 3 måneder siden når det finnes sak', (_beskrivelse, sakForBarnet, barn) => {
+            const result = getSelectableBarnOptions([sakForBarnet], [barn]);
+
+            expect(result).toHaveLength(1);
+            expect(result[0]!.sak).toBe(sakForBarnet);
+            expect(result[0]!.fnr).toEqual([barn.fnr]);
+            expect(result[0]!.alleBarnaLever).toBe(false);
+        });
+
+        it('skal ikke vise tvillinger når en av dem døde for mer enn 3 måneder siden og det ikke finnes sak', () => {
+            const result = getSelectableBarnOptions(
+                [],
+                [barnFraPDL, { ...barnTvilling, dødsdato: dødsdatoForMerEnn3MndSiden }],
+            );
+
+            expect(result).toHaveLength(0);
+        });
+
+        it('skal vise tvillinger med sak selv om en av dem døde for mer enn 3 måneder siden', () => {
+            const result = getSelectableBarnOptions(
+                [{ ...sak, familiehendelse: { ...sak.familiehendelse, antallBarn: 2 } }],
+                [barnFraPDL, { ...barnTvilling, dødsdato: dødsdatoForMerEnn3MndSiden }],
+            );
+
+            expect(result).toHaveLength(1);
+            expect(result[0]!.fnr).toEqual([barnFraPDL.fnr, barnTvilling.fnr]);
+            expect(result[0]!.alleBarnaLever).toBe(false);
+        });
     });
-    it('skal ikke vise barna fra pdl som er dødfødte for mer enn 3 måneder siden', () => {
-        const result = getSelectableBarnOptions([], [barnMerEnn3ÅrOg3Mnd]);
-        expect(result.length).toBe(0);
+
+    it('skal bare skjule barnet som hører til den avsluttede saken', () => {
+        const result = getSelectableBarnOptions([{ ...sak, sakAvsluttet: true }], [barnFraPDL, barnFraPDL2]);
+
+        expect(result).toHaveLength(1);
+        expect(result[0]!.fnr).toEqual([barnFraPDL2.fnr]);
     });
-    it('skal  vise barna fra pdl som er døde for mer enn 3 måneder siden og har en sak', () => {
-        const result = getSelectableBarnOptions([], [barnMerEnn3ÅrOg3Mnd]);
-        expect(result.length).toBe(0);
-    });
-    it('skal  vise barna fra pdl som er dødfødte for mer enn 3 måneder siden og har en sak', () => {
-        const result = getSelectableBarnOptions([], [barnMerEnn3ÅrOg3Mnd]);
-        expect(result.length).toBe(0);
-    });
-    it('skal ikke vise tvillinger fra pdl hvis en er død for mer enn 3 måneder siden', () => {
-        const result = getSelectableBarnOptions([], [barnMerEnn3ÅrOg3Mnd]);
-        expect(result.length).toBe(0);
-    });
-    it('skal ikke vise tvillinger fra pdl hvis en dødfødte for mer enn 3 måneder siden', () => {
-        const result = getSelectableBarnOptions([], [barnMerEnn3ÅrOg3Mnd]);
-        expect(result.length).toBe(0);
-    });
-    it('skal vise tvillinger fra pdl hvis de har en sak og en er død for mer enn 3 måneder siden', () => {
-        const result = getSelectableBarnOptions([], [barnMerEnn3ÅrOg3Mnd]);
-        expect(result.length).toBe(0);
-    });
-    it('skal vise tvillinger fra pdl hvis de har en sak og en er dødfødt for mer enn 3 måneder siden', () => {
-        const result = getSelectableBarnOptions([], [barnMerEnn3ÅrOg3Mnd]);
-        expect(result.length).toBe(0);
-    });
-    it('skal ikke vise PDL barn som har avsluttet sak', () => {
-        const result = getSelectableBarnOptions([], [barnMerEnn3ÅrOg3Mnd]);
-        expect(result.length).toBe(0);
-    });
+
     it('skal ikke koble barn med annen registrert annen part til termin-sak', () => {
         const termindato = dayjs().subtract(2, 'month').format('YYYY-MM-DD');
         const terminSak = {
@@ -193,38 +226,36 @@ describe('forsideUtils - gruppering av PDL-barn', () => {
         annenPart: { fnr: '44444444444', navn: { fornavn: 'Mor', etternavn: 'To' } },
     } satisfies FpBarnDto_fpoversikt;
 
-    it.each(['termin', 'fødsel', 'uten sak'] as const)(
-        'skal holde barn med ulike mødre atskilt ved %s',
-        (sakstype) => {
-            const valgtSak = {
-                ...sak,
-                sakTilhørerMor: false,
-                forelder: 'FAR_MEDMOR',
-                barn: undefined,
-                annenPart: { fnr: barnA.annenPart.fnr },
-                familiehendelse:
-                    sakstype === 'termin'
-                        ? { termindato: fødselsdato, antallBarn: 1 }
-                        : { fødselsdato, antallBarn: 1 },
-            } satisfies FpSak_fpoversikt;
+    it.each(['termin', 'fødsel', 'uten sak'] as const)('skal holde barn med ulike mødre atskilt ved %s', (sakstype) => {
+        const valgtSak = {
+            ...sak,
+            sakTilhørerMor: false,
+            forelder: 'FAR_MEDMOR',
+            barn: undefined,
+            annenPart: { fnr: barnA.annenPart.fnr },
+            familiehendelse:
+                sakstype === 'termin' ? { termindato: fødselsdato, antallBarn: 1 } : { fødselsdato, antallBarn: 1 },
+        } satisfies FpSak_fpoversikt;
 
-            for (const registrerteBarn of [[barnA, barnB], [barnB, barnA]]) {
-                const result = getSelectableBarnOptions(sakstype === 'uten sak' ? [] : [valgtSak], registrerteBarn);
+        for (const registrerteBarn of [
+            [barnA, barnB],
+            [barnB, barnA],
+        ]) {
+            const result = getSelectableBarnOptions(sakstype === 'uten sak' ? [] : [valgtSak], registrerteBarn);
 
-                expect(result).toHaveLength(2);
-                expect(result.find((barn) => barn.fnr?.includes(barnA.fnr))).toMatchObject({
-                    fnr: [barnA.fnr],
-                    antallBarn: 1,
-                });
-                expect(result.find((barn) => barn.fnr?.includes(barnB.fnr))).toMatchObject({
-                    fnr: [barnB.fnr],
-                    antallBarn: 1,
-                    annenForelder: barnB.annenPart,
-                });
-                expect(result.find((barn) => barn.fnr?.includes(barnB.fnr))?.sak).toBeUndefined();
-            }
-        },
-    );
+            expect(result).toHaveLength(2);
+            expect(result.find((barn) => barn.fnr?.includes(barnA.fnr))).toMatchObject({
+                fnr: [barnA.fnr],
+                antallBarn: 1,
+            });
+            expect(result.find((barn) => barn.fnr?.includes(barnB.fnr))).toMatchObject({
+                fnr: [barnB.fnr],
+                antallBarn: 1,
+                annenForelder: barnB.annenPart,
+            });
+            expect(result.find((barn) => barn.fnr?.includes(barnB.fnr))?.sak).toBeUndefined();
+        }
+    });
 
     it('skal ikke gjenbruke barn fra en sak i et flerlingvalg selv om annen part er lik', () => {
         const valgtSak = {

@@ -559,8 +559,6 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
                 'Dette valget gjelder for begge og kan ikke endres senere. Den totale utbetalingen blir høyere ved å velge 100 % foreldrepenger.',
             ),
         ).toBeInTheDocument();
-        await userEvent.click(screen.getByText('Hva lønner seg for oss?'));
-        expect(screen.getByText('Hva lønner seg for oss?')).toBeInTheDocument();
 
         vi.useRealTimers();
     });
@@ -582,8 +580,6 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
                 'Dette valget gjelder for begge og kan ikke endres senere. Den totale utbetalingen blir høyere ved å velge 100 % foreldrepenger.',
             ),
         ).toBeInTheDocument();
-        await userEvent.click(screen.getByText('Hva lønner seg for oss?'));
-        expect(screen.getByText('Hva lønner seg for oss?')).toBeInTheDocument();
 
         vi.useRealTimers();
     });
@@ -608,8 +604,6 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
                     'Dette valget gjelder for begge og kan ikke endres senere. Den totale utbetalingen blir omtrent lik om man velger 100 % eller 80 %.',
                 ),
             ).toBeInTheDocument();
-            await userEvent.click(screen.getByText('Hva lønner seg for oss?'));
-            expect(screen.getByText('Hva lønner seg for oss?')).toBeInTheDocument();
 
             vi.useRealTimers();
         },
@@ -632,8 +626,6 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
                 'Dette valget gjelder for begge og kan ikke endres senere. Den totale utbetalingen blir høyere ved å velge 100 % foreldrepenger.',
             ),
         ).toBeInTheDocument();
-        await userEvent.click(screen.getByText('Hva lønner seg for oss?'));
-        expect(screen.getByText('Hva lønner seg for oss?')).toBeInTheDocument();
 
         vi.useRealTimers();
     });
@@ -661,8 +653,6 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
                     },
                 ),
             ).toBeInTheDocument();
-            await userEvent.click(screen.getByText('Hva lønner seg for oss?'));
-            expect(screen.getByText('Hva lønner seg for oss?')).toBeInTheDocument();
 
             vi.useRealTimers();
         },

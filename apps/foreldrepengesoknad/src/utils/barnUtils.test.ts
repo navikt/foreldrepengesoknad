@@ -29,11 +29,11 @@ describe('barnUtils', () => {
         expect(new Date(dato)).toEqual(new Date('2021-09-05'));
     });
 
-    it('skal returnere undefined når barn er adoptert', () => {
+    it('skal returnere adopsjonsdato når barn er adoptert', () => {
         const barn = {
             type: BarnType.ADOPTERT_STEBARN,
             antallBarn: 1,
-            fødselsdatoer: ['2021-01-01'],
+            fødselsdatoer: ['2020-05-05'],
             adopsjonsdato: '2021-01-01',
         } satisfies Barn;
 
@@ -42,29 +42,26 @@ describe('barnUtils', () => {
         expect(dato).toBe('2021-01-01');
     });
 
-    it('skal finne registrert barn når barn er født og er registrert fra før med samme fnr', () => {
-        const barn = {
-            type: BarnType.FØDT,
-            fødselsdatoer: ['2021-01-01'],
-            fnr: ['123'],
-            antallBarn: 1,
-        } satisfies Barn;
-        const registrerteBarn = [
-            {
-                fødselsdato: '2021-01-01',
-                fnr: '123',
-                kjønn: 'M',
-                navn: {
-                    fornavn: '',
-                    mellomnavn: undefined,
-                    etternavn: '',
-                },
-            },
-        ] satisfies FpBarnDto_fpoversikt[];
+    describe('kobling mot registrerte barn', () => {
+        const registrertBarn = {
+            fødselsdato: '2021-01-01',
+            fnr: '123',
+            kjønn: 'M',
+        } satisfies FpBarnDto_fpoversikt;
+        const annetRegistrertBarn = {
+            fødselsdato: '2017-01-01',
+            fnr: '456',
+            kjønn: 'K',
+        } satisfies FpBarnDto_fpoversikt;
 
-        const registrert = getRegistrerteBarnOmDeFinnes(barn, registrerteBarn);
+        it.each([
+            ['samme fnr selv om fødselsdatoen er ulik', { fødselsdatoer: ['2021-01-03'], fnr: ['123'] }],
+            ['samme fødselsdato når fnr mangler', { fødselsdatoer: ['2021-01-01'] }],
+        ])('skal finne registrert barn med %s', (_beskrivelse, identifikasjon) => {
+            const barn = { type: BarnType.FØDT, antallBarn: 1, ...identifikasjon } satisfies Barn;
 
-        expect(registrert).not.toBeUndefined();
+            expect(getRegistrerteBarnOmDeFinnes(barn, [annetRegistrertBarn, registrertBarn])).toEqual([registrertBarn]);
+        });
     });
 
     it('skal ikke finne registrert barn når barn er ufødt', () => {

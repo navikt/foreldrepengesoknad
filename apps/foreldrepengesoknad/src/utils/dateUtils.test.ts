@@ -153,12 +153,36 @@ describe('dateUtils', () => {
         ];
 
         const opprinneligPlanMedHull: UttakPeriodeDto[] = [
-            { fom: '2022-09-21', tom: '2022-10-11', søker: { flerbarnsdager: false, forelder: 'MOR', kontoType: 'MØDREKVOTE' } },
-            { fom: '2022-10-12', tom: '2022-12-13', søker: { flerbarnsdager: false, forelder: 'MOR', kontoType: 'FELLESPERIODE' } },
-            { fom: '2022-12-14', tom: '2022-12-27', søker: { flerbarnsdager: false, forelder: 'MOR', kontoType: 'MØDREKVOTE' } },
-            { fom: '2022-12-28', tom: '2023-01-30', søker: { flerbarnsdager: false, forelder: 'MOR', kontoType: 'FELLESPERIODE' } },
-            { fom: '2023-01-31', tom: '2023-02-20', søker: { flerbarnsdager: false, forelder: 'MOR', kontoType: 'MØDREKVOTE' } },
-            { fom: '2023-02-21', tom: '2023-02-27', søker: { flerbarnsdager: false, forelder: 'MOR', kontoType: 'FELLESPERIODE' } },
+            {
+                fom: '2022-09-21',
+                tom: '2022-10-11',
+                søker: { flerbarnsdager: false, forelder: 'MOR', kontoType: 'MØDREKVOTE' },
+            },
+            {
+                fom: '2022-10-12',
+                tom: '2022-12-13',
+                søker: { flerbarnsdager: false, forelder: 'MOR', kontoType: 'FELLESPERIODE' },
+            },
+            {
+                fom: '2022-12-14',
+                tom: '2022-12-27',
+                søker: { flerbarnsdager: false, forelder: 'MOR', kontoType: 'MØDREKVOTE' },
+            },
+            {
+                fom: '2022-12-28',
+                tom: '2023-01-30',
+                søker: { flerbarnsdager: false, forelder: 'MOR', kontoType: 'FELLESPERIODE' },
+            },
+            {
+                fom: '2023-01-31',
+                tom: '2023-02-20',
+                søker: { flerbarnsdager: false, forelder: 'MOR', kontoType: 'MØDREKVOTE' },
+            },
+            {
+                fom: '2023-02-21',
+                tom: '2023-02-27',
+                søker: { flerbarnsdager: false, forelder: 'MOR', kontoType: 'FELLESPERIODE' },
+            },
         ];
 
         it('Skal returnere undefined når planene er like og tomme', () => {
@@ -255,7 +279,7 @@ describe('dateUtils', () => {
             expect(endringstidspunkt).toEqual(opprinneligPlan[1]!.fom);
         });
 
-        it('Skal finne endringstidspunkt gitt at en gammel periode er slettet og erstattet med en annen periode', () => {
+        it('Skal finne endringstidspunkt gitt at en gammel periode er erstattet med en periode for den andre forelderen', () => {
             const endretPlan: UttakPeriodeDto[] = [
                 opprinneligPlan[0]!,
                 {
@@ -271,15 +295,7 @@ describe('dateUtils', () => {
         });
 
         it('Skal finne endringstidspunkt gitt at en gammel periode er slettet og skaper hull', () => {
-            const endretPlan: UttakPeriodeDto[] = [
-                opprinneligPlan[0]!,
-                {
-                    fom: opprinneligPlan[1]!.fom,
-                    tom: opprinneligPlan[1]!.tom,
-                    annenPart: { forelder: 'FAR_MEDMOR', kontoType: 'FEDREKVOTE', flerbarnsdager: false },
-                },
-                opprinneligPlan[2]!,
-            ];
+            const endretPlan: UttakPeriodeDto[] = [opprinneligPlan[0]!, opprinneligPlan[2]!];
 
             const endringstidspunkt = getEndringstidspunktNy(opprinneligPlan, endretPlan);
             expect(endringstidspunkt).toEqual(opprinneligPlan[1]!.fom);

@@ -16,6 +16,7 @@ const {
     FarMedUførMorUgift,
     FarMedUførMorUgiftMedTaptPeriode,
     FarMedMorSomHarRettIEØS,
+    FarMedMorSomHarOppholdsSegIEØSMenIkkeHarRettIEØS,
     FarMedMorSomHarRettINorge,
     MorMedAdoptertBarn,
     MorMedUtenlandsopphold,
@@ -98,7 +99,7 @@ describe('<Oppsummering>', () => {
         ).toBeInTheDocument();
     });
 
-    it('Skal vise informasjon om farskapserklæring', () => {
+    it('Skal vise informasjon om annen forelder som mor deler omsorgen med', () => {
         render(<MorMedAnnenForelderUgift.Component />);
 
         expect(screen.getAllByText('Den andre forelderen')).toHaveLength(2);
@@ -144,7 +145,7 @@ describe('<Oppsummering>', () => {
         ).toBeInTheDocument();
     });
 
-    it('Skal vise riktig informasjon om aleneomsorg og info om farskapserklæring', () => {
+    it('Skal vise riktig informasjon om aleneomsorg når far er søker', () => {
         render(<FarMedAleneOmsorg.Component />);
 
         expect(screen.getAllByText('Den andre forelderen')).toHaveLength(2);
@@ -160,6 +161,32 @@ describe('<Oppsummering>', () => {
                 'Nei',
             ),
         ).toBeInTheDocument();
+    });
+
+    describe('informasjon om farskapserklæring', () => {
+        it('skal vises til mor når barnet er ufødt og hun ikke er gift med faren', () => {
+            render(<MorMedAnnenForelderUgift.Component />);
+
+            expect(screen.getByText('Har du og far erklært farskap?')).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Her kan han erklære farskap digitalt.' })).toBeInTheDocument();
+        });
+
+        it('skal vises til far når barnet er ufødt og han ikke er gift', () => {
+            render(<FarMedAleneOmsorg.Component />);
+
+            expect(screen.getByText('Har du og mor erklært farskap?')).toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Her kan du erklære farskap digitalt.' })).toBeInTheDocument();
+        });
+
+        it.each([
+            ['søker er gift', { søkerInfo: { ...MorMedAnnenForelderUgift.composed.args.søkerInfo, erGift: true } }],
+            ['barnet er født', { barn: Default.composed.args.barn }],
+        ])('skal ikke vises til mor når %s', (_beskrivelse, avvik) => {
+            render(<MorMedAnnenForelderUgift.Component {...avvik} />);
+
+            expect(screen.getByText('Send søknaden')).toBeInTheDocument();
+            expect(screen.queryByText('Har du og far erklært farskap?')).not.toBeInTheDocument();
+        });
     });
 
     it('Skal vise informasjon om adoptert barn', async () => {
@@ -431,7 +458,7 @@ describe('<Oppsummering>', () => {
     });
 
     it('Skal vise informasjon om at mor har hatt opphold men ikke rett til foreldrepenger i EØS', async () => {
-        render(<FarMedMorSomHarRettIEØS.Component />);
+        render(<FarMedMorSomHarOppholdsSegIEØSMenIkkeHarRettIEØS.Component />);
 
         expect(await screen.findAllByText('Oppsummering')).toHaveLength(2);
 
@@ -465,7 +492,7 @@ describe('<Oppsummering>', () => {
                 denAndreForelderenDiv.getByText(
                     'Har den andre forelderen rett til pengestøtte i et annet EØS-land som tilsvarer foreldrepenger i Norge?',
                 ),
-            ).getByText('Ja'),
+            ).getByText('Nei'),
         ).toBeInTheDocument();
     });
 

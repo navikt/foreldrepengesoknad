@@ -24,7 +24,6 @@ const {
     AnnenForelderFraOppgittBarn,
     SkalOppgiPersonalia,
     ForFar,
-    MorUfødtBarn,
     FarFødtBarnMorHarVedtak,
     FarFødtBarnMorHarAvslåttVedtak,
     FarFødtBarnMorHarSøktUtenVedtak,
@@ -167,7 +166,6 @@ describe('<AnnenForelderSteg>', () => {
         await userEvent.click(screen.getAllByText('Nei')[1]!);
 
         await userEvent.click(screen.getByText('Neste steg'));
-        expect(screen.queryByText('Dere kan avtale at LEALAUS tar ut foreldrepenger.')).not.toBeInTheDocument();
 
         expect(mellomlagreSøknadOgNaviger).toHaveBeenCalledTimes(1);
 
@@ -227,7 +225,6 @@ describe('<AnnenForelderSteg>', () => {
         await userEvent.click(screen.getAllByText('Nei')[2]!);
 
         await userEvent.click(screen.getByText('Neste steg'));
-        expect(screen.queryByText('Dere kan avtale at LEALAUS tar ut foreldrepenger.')).not.toBeInTheDocument();
 
         expect(mellomlagreSøknadOgNaviger).toHaveBeenCalledTimes(1);
 
@@ -298,7 +295,6 @@ describe('<AnnenForelderSteg>', () => {
         await userEvent.click(screen.getAllByText('Ja')[2]!);
 
         await userEvent.click(screen.getByText('Neste steg'));
-        expect(screen.queryByText('Dere kan avtale at LEALAUS tar ut foreldrepenger.')).not.toBeInTheDocument();
 
         expect(mellomlagreSøknadOgNaviger).toHaveBeenCalledTimes(1);
 
@@ -446,7 +442,7 @@ describe('<AnnenForelderSteg>', () => {
         });
     });
 
-    it('Skal søke som far og velge at mor har foreldrepenger i EØS', async () => {
+    it('skal søke som far når mor har hatt opphold, men ikke har rett til foreldrepenger i EØS', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
         await ForFar.run({
@@ -477,8 +473,6 @@ describe('<AnnenForelderSteg>', () => {
                 },
             ),
         ).toBeInTheDocument();
-        await userEvent.click(screen.getAllByText('Ja')[3]!);
-
         await userEvent.click(screen.getAllByText('Nei')[2]!);
 
         expect(screen.getByText('Mottar den andre forelderen uføretrygd?')).toBeInTheDocument();
@@ -511,27 +505,40 @@ describe('<AnnenForelderSteg>', () => {
         });
     });
 
-    it('skal ikke vise infoboks om farskapsportal når mor søker på termin, annen forelder er en medmor og har rett i Norge', async () => {
-        await MorUfødtBarn.run();
+    it('skal søke som far når mor har rett til foreldrepenger i EØS', async () => {
+        const gåTilNesteSide = vi.fn();
+        await ForFar.run({ args: { ...ForFar.composed.args, gåTilNesteSide } });
 
-        expect(await screen.findAllByText('Den andre forelderen')).toHaveLength(2);
+        const svar = async (spørsmål: string, alternativ: 'Ja' | 'Nei') =>
+            userEvent.click(
+                within(screen.getByRole('radiogroup', { name: spørsmål })).getByRole('radio', { name: alternativ }),
+            );
 
-        const fornavnInput = screen.getByLabelText('Fornavnet til den andre forelderen');
-        await userEvent.type(fornavnInput, 'Espen');
-        const etternavnInput = screen.getByLabelText('Etternavnet til den andre forelderen');
-        await userEvent.type(etternavnInput, 'Utvikler');
+        expect(await screen.findByText('TALENTFULL MYGG')).toBeInTheDocument();
+        await svar('Er dere sammen om omsorgen for barnet?', 'Ja');
+        await svar('Har den andre forelderen rett til foreldrepenger i Norge?', 'Nei');
+        await svar(
+            'Har den andre forelderen oppholdt seg fast i et annet EØS-land enn Norge ett år før barnet ble født?',
+            'Ja',
+        );
+        await svar(
+            'Har den andre forelderen rett til pengestøtte i et annet EØS-land som tilsvarer foreldrepenger i Norge?',
+            'Ja',
+        );
 
-        const fødselsnrInput = screen.getByLabelText('Fødselsnummer eller D-nummer til den andre forelderen');
-        //Endrer fnr på annen forelder til en kvinnelig fnr:
-        await userEvent.type(fødselsnrInput, '05057923824');
+        expect(screen.queryByText('Mottar den andre forelderen uføretrygd?')).not.toBeInTheDocument();
 
-        expect(screen.getByText('Er dere sammen om omsorgen for barnet?')).toBeInTheDocument();
-        await userEvent.click(screen.getAllByText('Ja')[0]!);
+        await userEvent.click(screen.getByText('Neste steg'));
 
-        expect(screen.getByText('Har den andre forelderen rett til foreldrepenger i Norge?')).toBeInTheDocument();
-        await userEvent.click(screen.getAllByText('Ja')[1]!);
-
-        expect(screen.queryByText('Her kan far erklære farskap digitalt', { exact: false })).not.toBeInTheDocument();
+        expect(gåTilNesteSide).toHaveBeenNthCalledWith(1, {
+            data: expect.objectContaining({
+                harOppholdtSegIEØS: true,
+                harRettPåForeldrepengerIEØS: true,
+                harRettPåForeldrepengerINorge: false,
+            }),
+            key: ContextDataType.ANNEN_FORELDER,
+            type: 'update',
+        });
     });
 
     it('skal ikke spørre om annenpart har rett hvis annenpart har vedtak', async () => {

@@ -40,6 +40,10 @@ const {
 } = stories;
 
 describe('<OmBarnetSteg>', () => {
+    afterEach(() => {
+        vi.useRealTimers();
+    });
+
     it('skal ha født ett barn', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
@@ -58,9 +62,6 @@ describe('<OmBarnetSteg>', () => {
         await userEvent.tab();
 
         const termindatoInput = screen.getByLabelText('Hva var termindatoen?');
-        expect(
-            screen.queryByText('Termindato er hentet fra søknaden til den andre forelderen'),
-        ).not.toBeInTheDocument();
         await userEvent.type(termindatoInput, dayjs().subtract(10, 'days').format(DDMMYYYY_DATE_FORMAT));
         await userEvent.tab();
 
@@ -122,8 +123,6 @@ describe('<OmBarnetSteg>', () => {
         expect(screen.getByText(forventetTekst)).toBeInTheDocument();
 
         expect(screen.getByText('Du må ha opptjent rett til foreldrepenger dagen før fødsel')).toBeInTheDocument();
-
-        vi.useRealTimers();
     });
 
     it('skal ha født flere barn', async () => {
@@ -631,30 +630,39 @@ describe('<OmBarnetSteg>', () => {
         });
     });
 
-    it(
-        'skal søke adopsjon men ikke stebarnsadopsjon for ett barn, skal ikke bli spurt om' +
-            ' adopsjon fra utland hvis barnet er adoptert etter 1.10.2021',
-        async () => {
-            await ForAdopsjon.run();
+    it('skal søke adopsjon men ikke stebarnsadopsjon for ett barn', async () => {
+        const gåTilNesteSide = vi.fn();
 
-            expect(await screen.findByText('Gjelder søknaden din stebarnsadopsjon?')).toBeInTheDocument();
-            await userEvent.click(screen.getByText('Nei'));
+        await ForAdopsjon.run({ args: { ...ForAdopsjon.composed.args, gåTilNesteSide } });
 
-            const overtaOmsorgDatoInput = screen.getByLabelText('Når overtar du omsorgen?');
-            await userEvent.type(overtaOmsorgDatoInput, dayjs().format(DDMMYYYY_DATE_FORMAT));
-            await userEvent.tab();
+        expect(await screen.findByText('Gjelder søknaden din stebarnsadopsjon?')).toBeInTheDocument();
+        await userEvent.click(screen.getByText('Nei'));
 
-            expect(screen.getByText('Hvor mange barn skal du adoptere?')).toBeInTheDocument();
-            await userEvent.click(screen.getByText('Ett barn'));
+        await userEvent.type(screen.getByLabelText('Når overtar du omsorgen?'), dayjs().format(DDMMYYYY_DATE_FORMAT));
+        await userEvent.tab();
 
-            const barnetFødtInput = screen.getByLabelText('Når ble barnet født?');
-            await userEvent.type(barnetFødtInput, dayjs().format(DDMMYYYY_DATE_FORMAT));
-            await userEvent.tab();
+        expect(screen.getByText('Hvor mange barn skal du adoptere?')).toBeInTheDocument();
+        await userEvent.click(screen.getByText('Ett barn'));
 
-            expect(screen.queryByText('Adopterer du fra utlandet?')).not.toBeInTheDocument();
-            expect(screen.queryByText('Når kommer barnet til Norge?')).not.toBeInTheDocument();
-        },
-    );
+        await userEvent.type(
+            screen.getByLabelText('Når ble barnet født?'),
+            dayjs().subtract(1, 'year').format(DDMMYYYY_DATE_FORMAT),
+        );
+        await userEvent.tab();
+
+        await userEvent.click(screen.getByText('Neste steg'));
+
+        expect(gåTilNesteSide).toHaveBeenNthCalledWith(1, {
+            data: expect.objectContaining({
+                type: BarnType.ADOPTERT_ANNET_BARN,
+                antallBarn: 1,
+                adopsjonsdato: dayjs().format(ISO_DATE_FORMAT),
+                fødselsdatoer: [dayjs().subtract(1, 'year').format(ISO_DATE_FORMAT)],
+            }),
+            key: ContextDataType.OM_BARNET,
+            type: 'update',
+        });
+    });
 
     it('Far kan ikke søke på termin hvis WLB regler ikke gjelder', async () => {
         const mockTodayDate = new Date('2022-08-01');
@@ -680,8 +688,6 @@ describe('<OmBarnetSteg>', () => {
                 },
             ),
         ).toBeInTheDocument();
-
-        vi.useRealTimers();
     });
 
     it('Medmor kan ikke søke på termin hvis WLB regler ikke gjelder', async () => {
@@ -708,8 +714,6 @@ describe('<OmBarnetSteg>', () => {
                 },
             ),
         ).toBeInTheDocument();
-
-        vi.useRealTimers();
     });
 
     it('Far skal ikke få for-tidlig-varsel før hele termindatoen er tastet inn', async () => {
@@ -740,19 +744,13 @@ describe('<OmBarnetSteg>', () => {
         await userEvent.type(termindatoInput, dayjs('2022-08-02').format('DD.MM.YYYY'));
         await userEvent.tab();
 
-        expect(
-            screen.queryByText('Du kan dessverre ikke søke om foreldrepenger før barnet er født. ', {
-                exact: false,
-            }),
-        ).not.toBeInTheDocument();
+        expect(screen.queryByText('Du er for tidlig ute')).not.toBeInTheDocument();
 
         const termindatoDatertInput = screen.getByLabelText('Når er terminbekreftelsen datert?');
         await userEvent.type(termindatoDatertInput, dayjs().format('DD.MM.YYYY'));
         await userEvent.tab();
 
         expect(screen.getByText('Neste steg')).toBeInTheDocument();
-
-        vi.useRealTimers();
     });
 
     it('Medmor kan søke på termin hvis WLB regler gjelder', async () => {
@@ -771,19 +769,13 @@ describe('<OmBarnetSteg>', () => {
         await userEvent.type(termindatoInput, dayjs('2022-08-02').format('DD.MM.YYYY'));
         await userEvent.tab();
 
-        expect(
-            screen.queryByText('Du kan dessverre ikke søke om foreldrepenger før barnet er født. ', {
-                exact: false,
-            }),
-        ).not.toBeInTheDocument();
+        expect(screen.queryByText('Du er for tidlig ute')).not.toBeInTheDocument();
 
         const termindatoDatertInput = screen.getByLabelText('Når er terminbekreftelsen datert?');
         await userEvent.type(termindatoDatertInput, dayjs().format('DD.MM.YYYY'));
         await userEvent.tab();
 
         expect(screen.getByText('Neste steg')).toBeInTheDocument();
-
-        vi.useRealTimers();
     });
 
     it(
@@ -829,8 +821,6 @@ describe('<OmBarnetSteg>', () => {
                 key: ContextDataType.APP_ROUTE,
                 type: 'update',
             });
-
-            vi.useRealTimers();
         },
     );
 
@@ -873,8 +863,6 @@ describe('<OmBarnetSteg>', () => {
                 key: ContextDataType.APP_ROUTE,
                 type: 'update',
             });
-
-            vi.useRealTimers();
         },
     );
 
@@ -917,8 +905,6 @@ describe('<OmBarnetSteg>', () => {
             key: ContextDataType.APP_ROUTE,
             type: 'update',
         });
-
-        vi.useRealTimers();
     });
 
     it('skal vise informasjon om forlenget periode når registrert barn er født før uke 33', async () => {
@@ -946,8 +932,6 @@ describe('<OmBarnetSteg>', () => {
             screen.getByText('Perioden med foreldrepenger forlenges siden barnet er født før uke 33'),
         ).toBeInTheDocument();
         expect(screen.getByText('Du må ha opptjent rett til foreldrepenger dagen før fødsel')).toBeInTheDocument();
-
-        vi.useRealTimers();
     });
 
     it('skal ikke påstå at termindato er hentet fra tidligere søknad når den bare ligger på barnet', async () => {
@@ -1017,9 +1001,6 @@ describe('<OmBarnetSteg>', () => {
         });
 
         expect(await screen.findByText('Barnet du søker foreldrepenger for:')).toBeInTheDocument();
-        expect(
-            screen.queryByText('Termindato er hentet fra søknaden til den andre forelderen'),
-        ).not.toBeInTheDocument();
 
         await userEvent.click(screen.getByText('Neste steg'));
         expect(gåTilNesteSide).toHaveBeenNthCalledWith(

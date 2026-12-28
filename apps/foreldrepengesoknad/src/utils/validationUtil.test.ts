@@ -77,7 +77,7 @@ describe('validationUtil', () => {
 
         expect(resultat).toBeNull();
     });
-    it('skal ikke gi feilmelding når frn er utenlandsk og fnr inneholder ulovlige tegn', () => {
+    it('skal gi feilmelding når fnr er utenlandsk og inneholder ulovlige tegn', () => {
         const søkerFnr = '05510552883';
         const erUtenlandskFnr = true;
         const andrePartFnr = '887<>862024';
