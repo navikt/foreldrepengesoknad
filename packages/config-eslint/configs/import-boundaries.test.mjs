@@ -3,18 +3,27 @@ import assert from 'node:assert/strict';
 import { resolve } from 'node:path';
 import { test } from 'node:test';
 
-const appPath = resolve(import.meta.dirname, '../../../apps/foreldrepengesoknad');
-const eslint = new ESLint({ cwd: appPath });
-const importRules = new Set([
+const repoRoot = resolve(import.meta.dirname, '../../..');
+// ESLint laster eslint.config.mjs fra hvert workspace, slik at testen bruker de samme reglene som `pnpm run eslint`.
+const eslintByWorkspace = Object.fromEntries(
+    ['apps/foreldrepengesoknad', 'packages/uttaksplan', 'server', 'server-uinnlogget'].map((workspace) => [
+        workspace,
+        new ESLint({ cwd: resolve(repoRoot, workspace) }),
+    ]),
+);
+const pathZoneRule = 'import-x/no-restricted-paths';
+const checkedRuleIds = new Set([
     'import-x/no-relative-packages',
-    'import-x/no-restricted-paths',
+    pathZoneRule,
     'no-restricted-imports',
     'no-restricted-syntax',
 ]);
 
-const production = 'src/AppContainer.tsx';
-const bootstrap = 'src/bootstrap.tsx';
-const testFile = 'src/steps/uttaksplan/UttaksplanSteg.test.tsx';
+const production = 'apps/foreldrepengesoknad/src/AppContainer.tsx';
+const bootstrap = 'apps/foreldrepengesoknad/src/bootstrap.tsx';
+const testFile = 'apps/foreldrepengesoknad/src/steps/uttaksplan/UttaksplanSteg.test.tsx';
+const packageFile = 'packages/uttaksplan/src/KvoteOppsummering.tsx';
+const regler = 'packages/uttaksplan/src/regler/felt/utils.ts';
 const mockImports = `await import('@navikt/fp-utils-test/mock'); await import('../mock/scenarioer.ts');`;
 
 const forbidden = [
@@ -24,7 +33,13 @@ const forbidden = [
     [production, `import '../mock';`],
     [production, `import 'steps/uttaksplan/UttaksplanSteg.test';`],
     [production, `import './steps/uttaksplan/UttaksplanSteg.test';`],
-    [production, `import '../../planlegger/src/AppContainer';`],
+    [production, `import '../../planlegger/src/AppContainer';`, pathZoneRule],
+    [packageFile, `import '../../../apps/planlegger/src/AppContainer';`, pathZoneRule],
+    ['server/src/server.ts', `import '../../apps/planlegger/src/AppContainer';`, pathZoneRule],
+    ['server-uinnlogget/src/server.ts', `import '../../apps/planlegger/src/AppContainer';`, pathZoneRule],
+    [regler, `import '../../felles/TapteDagerForklaring';`, pathZoneRule],
+    [regler, `import '../../liste/UttaksplanListe';`, pathZoneRule],
+    [regler, `import '../../kalender/UttaksplanKalender';`, pathZoneRule],
     [production, `import '@navikt/fp-utils/src/foo';`],
     [production, `await import('msw');`],
     [production, `await import('@testing-library/react');`],
@@ -45,6 +60,8 @@ const forbidden = [
 ];
 
 const allowed = [
+    [packageFile, `import './felles/TapteDagerForklaring'; import './liste/UttaksplanListe';`],
+    [regler, `import '../../felles/uttaksplanValidatorer';`],
     [production, `import '@navikt/fp-utils'; import 'steps/uttaksplan/UttaksplanSteg';`],
     [production, `await import('./steps/uttaksplan/UttaksplanSteg');`],
     [testFile, `import 'vitest'; import 'storybookData/saker'; await import('msw');`],
@@ -52,14 +69,19 @@ const allowed = [
 ];
 
 async function findImportErrors(file, code) {
-    const [result] = await eslint.lintText(code, { filePath: resolve(appPath, file) });
+    const workspace = Object.keys(eslintByWorkspace).find((path) => file.startsWith(`${path}/`));
+    const [result] = await eslintByWorkspace[workspace].lintText(code, { filePath: resolve(repoRoot, file) });
     assert.equal(result.fatalErrorCount, 0, JSON.stringify(result.messages));
-    return result.messages.filter(({ ruleId }) => importRules.has(ruleId));
+    return result.messages.map(({ ruleId }) => ruleId).filter((ruleId) => checkedRuleIds.has(ruleId));
 }
 
-for (const [file, code] of forbidden) {
+for (const [file, code, expectedRuleId] of forbidden) {
     test(`stopper i ${file}: ${code}`, async () => {
-        assert.notEqual((await findImportErrors(file, code)).length, 0);
+        const errors = await findImportErrors(file, code);
+        assert.notEqual(errors.length, 0);
+        if (expectedRuleId) {
+            assert.ok(errors.includes(expectedRuleId), `Forventet ${expectedRuleId}, fikk ${errors.join(', ')}`);
+        }
     });
 }
 
