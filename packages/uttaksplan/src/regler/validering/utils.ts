@@ -1,4 +1,4 @@
-import { LeggTilEllerEndrePeriodeFormFormValues } from '../../felles/LeggTilEllerEndrePeriodeFellesForm';
+import { LeggTilEllerEndrePeriodeFormFormValues } from '../../types/LeggTilEllerEndrePeriodeFormFormValues';
 
 /**
  * Sjekker om alle felter som kreves for å vurdere samtidig-uttak-regler er fylt ut.

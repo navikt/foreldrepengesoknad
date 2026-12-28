@@ -1,7 +1,7 @@
 import { Familiesituasjon, UttakPeriodeDto } from '@navikt/fp-types';
 
-import { LeggTilEllerEndrePeriodeFormFormValues } from '../../felles/LeggTilEllerEndrePeriodeFellesForm';
 import { ForeldreInfo } from '../../types/ForeldreInfo';
+import { LeggTilEllerEndrePeriodeFormFormValues } from '../../types/LeggTilEllerEndrePeriodeFormFormValues';
 import { Periode } from '../types';
 
 export { type Periode } from '../types';

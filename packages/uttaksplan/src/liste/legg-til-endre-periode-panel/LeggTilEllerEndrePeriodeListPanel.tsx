@@ -15,7 +15,6 @@ import { useUttaksplanData } from '../../context/UttaksplanDataContext';
 import { useUttaksplanRedigering } from '../../context/UttaksplanRedigeringContext';
 import {
     LeggTilEllerEndrePeriodeFellesForm,
-    LeggTilEllerEndrePeriodeFormFormValues,
     beholdLåstAnnenPartsSamtidigeUttak,
     lagDefaultValuesLeggTilEllerEndrePeriodeFellesForm,
     mapFraFormValuesTilPeriodeDto,
@@ -32,6 +31,7 @@ import { useKanKunErstatte, useListePanelInfoAlerts } from '../../regler/alert/i
 import { lagHvaVilDuGjøreValidatorer } from '../../regler/felt/hvaVilDuGjøre';
 import { useGyldigeKvotetyper } from '../../regler/kvotetype/kvoteRegler';
 import { HvaVilDuGjøreValgSynlighet, useHvaVilDuGjøreValgSynlighet } from '../../regler/synlighet/hvaVilDuGjøreValg';
+import { LeggTilEllerEndrePeriodeFormFormValues } from '../../types/LeggTilEllerEndrePeriodeFormFormValues';
 import { Uttaksplanperiode, erPeriodeDto, erUttaksplanHull } from '../../types/UttaksplanPeriode';
 import { UttakPeriodeBuilder } from '../../utils/UttakPeriodeBuilder';
 import { erDetEksisterendePerioderEtterValgtePerioder } from '../../utils/periodeUtils';

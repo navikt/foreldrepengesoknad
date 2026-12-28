@@ -132,6 +132,26 @@ LIGHTGREEN) and special-day markers (barnehage, helg) are static. When you:
 - **Add a new period type** — add a new `beregnEntry()` call with a mock period
   in the relevant område array.
 
+## Import boundaries
+
+- Apps must not import from other apps. `packages/`, `server` and
+  `server-uinnlogget` must not import from `apps/`. Move shared code to
+  `packages/`.
+- Use package names for imports between workspaces, not relative paths.
+- Production code must not import test libraries, `@navikt/fp-utils-test`,
+  `.spec`, `.test` or `.stories` files, or files under `mock/`, `testdata/`,
+  `vitest/` or `.storybook/`. The exception is `apps/*/src/bootstrap.tsx`, which
+  loads mock mode with a dynamic `import()` behind
+  `import.meta.env.MODE === 'mock'`.
+- `packages/uttaksplan/src/regler/` must not import from `felles/`, `liste/` or
+  `kalender/`, except `felles/uttaksplanValidatorer.tsx`. Put shared types in
+  `src/types/`.
+
+Run `pnpm run eslint` to check the import boundaries. The rules live in
+[import-boundaries.mjs](../packages/config-eslint/configs/import-boundaries.mjs)
+and apply to the files each workspace's `eslint` script checks (`src/`, and
+`mock/` in the apps).
+
 ## Guidelines for code changes
 
 - Use Norwegian domain terminology where appropriate (søknad, uttaksplan,

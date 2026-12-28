@@ -11,8 +11,16 @@ import eslintPluginUnicorn from 'eslint-plugin-unicorn';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+import importBoundariesConfigs, {
+    publicApiPattern,
+    sourceExtensions,
+    sourceFilesGlob,
+} from './configs/import-boundaries.mjs';
+
 const OFF = 0;
 const ERROR = 2;
+
+const importExtensions = sourceExtensions.map((extension) => `.${extension}`);
 
 const IGNORED_UNICORN_RULES = {
     'unicorn/consistent-boolean-name': OFF,
@@ -42,9 +50,19 @@ export const unicornConfig = [
 
 export default [
     {
-        files: ['**/*.{js,mjs,cjs,ts,jsx,tsx}'],
+        files: [sourceFilesGlob],
         plugins: {
             vitest,
+        },
+        settings: {
+            'import-x/extensions': importExtensions,
+            'import-x/resolver': {
+                node: {
+                    extensions: importExtensions,
+                    extensionAlias: { '.js': ['.js', '.ts', '.tsx'], '.jsx': ['.jsx', '.tsx'] },
+                    preserveSymlinks: false,
+                },
+            },
         },
         languageOptions: { globals: globals.browser },
     },
@@ -122,18 +140,7 @@ export default [
             'no-unused-vars': OFF,
             '@typescript-eslint/no-unused-vars': [ERROR, { ignoreRestSiblings: true }],
             'no-duplicate-imports': ERROR,
-            'no-restricted-imports': [
-                ERROR,
-                {
-                    patterns: [
-                        {
-                            group: ['@navikt/fp-*/src', '@navikt/fp-*/src/**'],
-                            message:
-                                'Importer fra pakkens public API (f.eks. @navikt/fp-utils), ikke interne /src/-stier. Mangler eksporten? Legg den til i pakkens index.ts.',
-                        },
-                    ],
-                },
-            ],
+            'no-restricted-imports': [ERROR, { patterns: [publicApiPattern] }],
             '@typescript-eslint/array-type': [ERROR, { default: 'array-simple' }],
             '@typescript-eslint/ban-ts-comment': ERROR,
             'import-x/no-default-export': ERROR,
@@ -146,6 +153,7 @@ export default [
             '@typescript-eslint/no-explicit-any': OFF,
         },
     },
+    ...importBoundariesConfigs,
     {
         files: ['**/*.stories.tsx', 'eslint.config.mjs'],
         rules: {

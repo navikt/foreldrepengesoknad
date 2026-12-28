@@ -13,10 +13,8 @@ import type {
     BrukerRolleSak_fpoversikt,
     Gradering_fpoversikt,
     KontoTypeUttak,
-    MorsAktivitet,
     NavnPåForeldre,
     UttakDto,
-    UttakOverføringÅrsak_fpoversikt,
     UttakPeriodeDto,
 } from '@navikt/fp-types';
 import { getFloatFromString, getNavnGenitivEierform } from '@navikt/fp-utils';
@@ -28,6 +26,7 @@ import { useBlokkerendeAlert, useSkjemaKontekstuelleAlerts } from '../regler/ale
 import { useFeltSynlighet } from '../regler/synlighet/feltSynlighet';
 import { useForelderValgSynlighet } from '../regler/synlighet/forelderValg';
 import { ForelderValg } from '../regler/synlighet/types';
+import { LeggTilEllerEndrePeriodeFormFormValues } from '../types/LeggTilEllerEndrePeriodeFormFormValues';
 import { erSamtidigUttakMedSøker, getAktivitetskravTekst } from '../utils/periodeUtils';
 import { prosentValideringGradering, valideringSamtidigUttak } from './uttaksplanValidatorer';
 
@@ -266,22 +265,6 @@ const getOverføringsårsakIkkeRett = (
         );
     }
     return intl.formatMessage({ id: 'LeggTilEllerEndrePeriodeForm.Overføringsårsak.IkkeRett.FarMedmor' });
-};
-
-export type LeggTilEllerEndrePeriodeFormFormValues = {
-    forelder?: BrukerRolleSak_fpoversikt | 'BEGGE';
-    kontoTypeMor?: KontoTypeUttak;
-    kontoTypeFarMedmor?: KontoTypeUttak;
-    samtidigUttaksprosentMor?: string;
-    samtidigUttaksprosentFarMedmor?: string;
-    skalDuKombinereArbeidOgUttakMor?: boolean;
-    skalDuKombinereArbeidOgUttakFarMedmor?: boolean;
-    stillingsprosentMor?: string;
-    stillingsprosentFarMedmor?: string;
-    morsAktivitet?: MorsAktivitet;
-    overføringsårsak?: UttakOverføringÅrsak_fpoversikt;
-    hvorSkalDuJobbe?: string;
-    ønskerFlerbarnsdager?: boolean;
 };
 
 export const finnUnikeArbeidsgivere = <T extends { arbeidsgiverId: string }>(arbeidsforhold: T[] | undefined): T[] =>

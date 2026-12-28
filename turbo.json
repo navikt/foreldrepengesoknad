@@ -8,6 +8,7 @@
         "Dockerfile",
         ".prettierrc",
         "packages/config-eslint/eslint.config.mjs",
+        "packages/config-eslint/configs/import-boundaries.mjs",
         "packages/config-typescript/tsconfig.json",
         "packages/config-vite/vite.config.mjs"
     ],

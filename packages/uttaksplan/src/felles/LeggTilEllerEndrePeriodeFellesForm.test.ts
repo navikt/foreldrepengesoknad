@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 
 import { UttakPeriodeDto } from '@navikt/fp-types';
 
+import { LeggTilEllerEndrePeriodeFormFormValues } from '../types/LeggTilEllerEndrePeriodeFormFormValues';
 import { harPeriodeMedUkjentGraderingsaktivitet } from '../utils/periodeUtils';
 import {
-    LeggTilEllerEndrePeriodeFormFormValues,
     beholdLåstAnnenPartsSamtidigeUttak,
     finnUnikeArbeidsgivere,
     lagDefaultValuesForValgtePerioder,
