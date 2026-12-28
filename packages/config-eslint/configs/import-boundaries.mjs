@@ -92,10 +92,13 @@ const testCodePatterns = [
     '/testdata(?:/|$)',
 ].map((regex) => ({ regex, message: testCodeMessage }));
 
-const mockModeImport = createDynamicImportSelector(String.raw`^(?:@navikt/fp-utils-test/mock$|\.\./mock/)`);
+const mockModeImport = createDynamicImportSelector(
+    String.raw`^(?:@navikt/fp-utils-test/mock$|\.\./mock/scenarioer(?:\.ts)?$)`,
+);
 const mockModeBranch =
     'IfStatement[test.operator="==="][test.right.value="mock"][test.left.property.name="MODE"]' +
-    '[test.left.object.property.name="env"][test.left.object.object.type="MetaProperty"] > .consequent';
+    '[test.left.object.property.name="env"][test.left.object.object.type="MetaProperty"]' +
+    '[test.left.computed=false][test.left.object.computed=false] > .consequent';
 
 // ESLint erstatter hele regeloppsettet når en senere blokk setter samme regel. Bruk createImportRules()
 // også der, slik at public API-regelen følger med.

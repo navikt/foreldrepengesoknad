@@ -40,6 +40,8 @@ const forbidden = [
     [bootstrap, `if (import.meta.env.MODE !== 'mock') { ${mockImports} }`],
     [bootstrap, `if (import.meta.env.MODE === 'mock') {} else { ${mockImports} }`],
     [bootstrap, `if (import.meta.env.MODE === 'mock') { await import('msw'); }`],
+    [bootstrap, `if (import.meta.env.MODE === 'mock') { await import('../mock/finnesIkke.test.ts'); }`],
+    [bootstrap, `if (import.meta.env[MODE] === 'mock') { ${mockImports} }`],
 ];
 
 const allowed = [
