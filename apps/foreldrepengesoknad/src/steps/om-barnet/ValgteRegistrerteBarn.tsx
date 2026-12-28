@@ -82,7 +82,7 @@ export const ValgteRegistrerteBarn = ({
                     name="termindato"
                     control={control}
                     description={
-                        termindatoFraTidligereSøknad
+                        termindatoFraTidligereSøknad && termindato === termindatoFraTidligereSøknad
                             ? intl.formatMessage({ id: 'omBarnet.termindato.født.beskrivelse' })
                             : ''
                     }

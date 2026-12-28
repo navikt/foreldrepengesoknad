@@ -970,6 +970,32 @@ describe('<OmBarnetSteg>', () => {
         expect(screen.getByLabelText('Hva var termindatoen?')).toHaveValue('17.08.2022');
     });
 
+    it('skal bare vise kildetekst så lenge feltet har termindatoen fra den tidligere søknaden', async () => {
+        await RegistrertBarnMedTermindatoFraTidligereSøknad.run();
+
+        const termindatoInput = await screen.findByLabelText('Hva var termindatoen?');
+        expect(screen.getByText('Termindato er hentet fra en tidligere søknad')).toBeInTheDocument();
+
+        await userEvent.clear(termindatoInput);
+        await userEvent.type(termindatoInput, '10.08.2022');
+        expect(termindatoInput).toHaveValue('10.08.2022');
+        expect(screen.queryByText('Termindato er hentet fra en tidligere søknad')).not.toBeInTheDocument();
+
+        await userEvent.clear(termindatoInput);
+        await userEvent.type(termindatoInput, '17.08.2022');
+        expect(screen.getByText('Termindato er hentet fra en tidligere søknad')).toBeInTheDocument();
+    });
+
+    it('skal ikke vise kildetekst når søkeren har lagret en annen termindato enn den fra tidligere søknad', async () => {
+        const args = RegistrertBarnMedTermindatoFraTidligereSøknad.composed.args;
+        await RegistrertBarnMedTermindatoFraTidligereSøknad.run({
+            args: { ...args, barn: { ...(args.barn as FødtBarn), termindato: '2022-08-10' } },
+        });
+
+        expect(await screen.findByLabelText('Hva var termindatoen?')).toHaveValue('10.08.2022');
+        expect(screen.queryByText('Termindato er hentet fra en tidligere søknad')).not.toBeInTheDocument();
+    });
+
     it('Trillinger der en er død skal vises uten navn', async () => {
         await RegistrertBarnTrillingerDerEnErDød.run();
         expect(await screen.findByText('Barna du søker foreldrepenger for:')).toBeInTheDocument();
