@@ -1,4 +1,4 @@
-import { renderHook, waitFor } from '@testing-library/react';
+import { renderHook } from '@testing-library/react';
 import dayjs from 'dayjs';
 import { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router';
@@ -18,19 +18,15 @@ import { useStepData } from './useStepData';
 const MESSAGES_GROUPED_BY_LOCALE = {
     nb: nbMessages,
 };
+
+interface Planleggerdata {
+    barnet?: OmBarnetPlanlegger;
+    hvemPlanlegger?: HvemPlanlegger;
+    arbeidssituasjon?: Arbeidssituasjon;
+}
+
 const getWrapper =
-    (
-        route: PlanleggerRoutes,
-        {
-            barnet,
-            hvemPlanlegger,
-            arbeidssituasjon,
-        }: {
-            barnet?: OmBarnetPlanlegger;
-            hvemPlanlegger?: HvemPlanlegger;
-            arbeidssituasjon?: Arbeidssituasjon;
-        } = {},
-    ) =>
+    (route: PlanleggerRoutes, { barnet, hvemPlanlegger, arbeidssituasjon }: Planleggerdata = {}) =>
     ({ children }: { children: ReactNode }) => (
         <IntlProvider locale="nb" messagesGroupedByLocale={MESSAGES_GROUPED_BY_LOCALE}>
             <MemoryRouter initialEntries={[route]}>
@@ -47,263 +43,87 @@ const getWrapper =
         </IntlProvider>
     );
 
+const BARN_FØDT_I_DAG = {
+    antallBarn: '1',
+    erBarnetFødt: true,
+    erFødsel: true,
+    termindato: dayjs().format(ISO_DATE_FORMAT),
+    fødselsdato: dayjs().format(ISO_DATE_FORMAT),
+};
+const MOR_OG_FAR: HvemPlanlegger = {
+    type: HvemPlanleggerType.MOR_OG_FAR,
+    navnPåMor: 'Helga Utvikler',
+    navnPåFar: 'Espen Utvikler',
+};
+const BEGGE_JOBBER = { status: Arbeidsstatus.JOBBER, jobberAnnenPart: true };
+
+const hentStegIder = (data: Planleggerdata) => {
+    const { result } = renderHook(() => useStepData(), { wrapper: getWrapper(PlanleggerRoutes.OPPSUMMERING, data) });
+    return result.current.map((steg) => steg.id);
+};
+
 describe('useStepData', () => {
-    it('skal finne default-steg når ingen data er satt i context', async () => {
+    it('skal vise alle steg med tittel og lenke når ingen data er satt i context', () => {
         const { result } = renderHook(() => useStepData(), { wrapper: getWrapper(PlanleggerRoutes.OM_PLANLEGGEREN) });
 
-        await waitFor(() =>
-            expect(result.current).toEqual([
-                {
-                    id: '/hvem-planlegger',
-                    isSelected: false,
-                    label: 'Hvem planlegger?',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/om-barnet',
-                    isSelected: false,
-                    label: 'Barnet',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/barnehageplass',
-                    isSelected: false,
-                    label: 'Barnehageplass',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/arbeidssituasjon',
-                    isSelected: false,
-                    label: 'Arbeidssituasjon',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/hvor-mye',
-                    isSelected: false,
-                    label: 'Hvor mye',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/hvor-lenge',
-                    isSelected: false,
-                    label: 'Hvor lenge',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/fordeling',
-                    isSelected: false,
-                    label: 'Fordeling',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/planen-deres',
-                    isSelected: false,
-                    label: 'Planen',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/oppsummering',
-                    isSelected: false,
-                    label: 'Oppsummering',
-                    href: expect.any(String),
-                },
-            ]),
-        );
+        const href = expect.any(String);
+        expect(result.current).toEqual([
+            { id: '/hvem-planlegger', label: 'Hvem planlegger?', isSelected: false, href },
+            { id: '/om-barnet', label: 'Barnet', isSelected: false, href },
+            { id: '/barnehageplass', label: 'Barnehageplass', isSelected: false, href },
+            { id: '/arbeidssituasjon', label: 'Arbeidssituasjon', isSelected: false, href },
+            { id: '/hvor-mye', label: 'Hvor mye', isSelected: false, href },
+            { id: '/hvor-lenge', label: 'Hvor lenge', isSelected: false, href },
+            { id: '/fordeling', label: 'Fordeling', isSelected: false, href },
+            { id: '/planen-deres', label: 'Planen', isSelected: false, href },
+            { id: '/oppsummering', label: 'Oppsummering', isSelected: false, href },
+        ]);
     });
 
-    it('skal vise arbeidssituasjon-steg når barnet er oppgitt og fødselsdato er yngre enn tre år siden', async () => {
-        const barnet = {
-            antallBarn: '1',
-            erBarnetFødt: true,
-            erFødsel: true,
-            termindato: dayjs().format(ISO_DATE_FORMAT),
-            fødselsdato: dayjs().format(ISO_DATE_FORMAT),
-        };
+    it('skal markere bare steget brukeren står på som valgt', () => {
+        const { result } = renderHook(() => useStepData(), { wrapper: getWrapper(PlanleggerRoutes.OPPSUMMERING) });
 
-        const { result } = renderHook(() => useStepData(), {
-            wrapper: getWrapper(PlanleggerRoutes.OPPSUMMERING, { barnet }),
-        });
-
-        await waitFor(() =>
-            expect(result.current).toEqual([
-                {
-                    id: '/hvem-planlegger',
-                    isSelected: false,
-                    label: 'Hvem planlegger?',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/om-barnet',
-                    isSelected: false,
-                    label: 'Barnet',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/barnehageplass',
-                    isSelected: false,
-                    label: 'Barnehageplass',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/arbeidssituasjon',
-                    isSelected: false,
-                    label: 'Arbeidssituasjon',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/hvor-mye',
-                    isSelected: false,
-                    label: 'Hvor mye',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/hvor-lenge',
-                    isSelected: false,
-                    label: 'Hvor lenge',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/fordeling',
-                    isSelected: false,
-                    label: 'Fordeling',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/planen-deres',
-                    isSelected: false,
-                    label: 'Planen',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/oppsummering',
-                    isSelected: true,
-                    label: 'Oppsummering',
-                    href: expect.any(String),
-                },
-            ]),
-        );
+        const valgteSteg = result.current.filter((steg) => steg.isSelected);
+        expect(valgteSteg.map((steg) => steg.id)).toEqual(['/oppsummering']);
     });
 
-    it('skal ikke vise arbeidssituasjon-steg når barnet er oppgitt og barnet er eldre enn tre år', async () => {
-        const barnet = {
-            antallBarn: '1',
-            erBarnetFødt: true,
-            erFødsel: true,
-            termindato: '2020-02-02',
-            fødselsdato: '2020-02-02',
-        };
-
-        const { result } = renderHook(() => useStepData(), {
-            wrapper: getWrapper(PlanleggerRoutes.OPPSUMMERING, { barnet }),
-        });
-
-        await waitFor(() =>
-            expect(result.current).toEqual([
-                {
-                    id: '/hvem-planlegger',
-                    isSelected: false,
-                    label: 'Hvem planlegger?',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/om-barnet',
-                    isSelected: false,
-                    label: 'Barnet',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/oppsummering',
-                    isSelected: true,
-                    label: 'Oppsummering',
-                    href: expect.any(String),
-                },
-            ]),
-        );
+    it('skal vise arbeidssituasjon-steg når barnet er oppgitt og fødselsdato er yngre enn tre år siden', () => {
+        expect(hentStegIder({ barnet: BARN_FØDT_I_DAG })).toEqual([
+            '/hvem-planlegger',
+            '/om-barnet',
+            '/barnehageplass',
+            '/arbeidssituasjon',
+            '/hvor-mye',
+            '/hvor-lenge',
+            '/fordeling',
+            '/planen-deres',
+            '/oppsummering',
+        ]);
     });
 
-    it('skal vise stegene hvor-lenge, fordeling og planen-deres når begge foreldre har rett', async () => {
-        const barnet = {
-            antallBarn: '1',
-            erBarnetFødt: true,
-            erFødsel: true,
-            termindato: dayjs().format(ISO_DATE_FORMAT),
-            fødselsdato: dayjs().format(ISO_DATE_FORMAT),
-        };
-        const hvemPlanlegger = {
-            type: HvemPlanleggerType.MOR_OG_FAR,
-            navnPåMor: 'Helga Utvikler',
-            navnPåFar: 'Espen Utvikler',
-        };
-        const arbeidssituasjon = {
-            status: Arbeidsstatus.JOBBER,
-            jobberAnnenPart: true,
-        };
+    it('skal ikke vise arbeidssituasjon-steg når barnet er oppgitt og barnet er eldre enn tre år', () => {
+        const barnet = { ...BARN_FØDT_I_DAG, termindato: '2020-02-02', fødselsdato: '2020-02-02' };
 
-        const { result } = renderHook(() => useStepData(), {
-            wrapper: getWrapper(PlanleggerRoutes.OPPSUMMERING, { barnet, hvemPlanlegger, arbeidssituasjon }),
-        });
-
-        await waitFor(() =>
-            expect(result.current).toEqual([
-                {
-                    id: '/hvem-planlegger',
-                    isSelected: false,
-                    label: 'Hvem planlegger?',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/om-barnet',
-                    isSelected: false,
-                    label: 'Barnet',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/barnehageplass',
-                    isSelected: false,
-                    label: 'Barnehageplass',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/arbeidssituasjon',
-                    isSelected: false,
-                    label: 'Arbeidssituasjon',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/hvor-mye',
-                    isSelected: false,
-                    label: 'Hvor mye',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/hvor-lenge',
-                    isSelected: false,
-                    label: 'Hvor lenge',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/fordeling',
-                    isSelected: false,
-                    label: 'Fordeling',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/planen-deres',
-                    isSelected: false,
-                    label: 'Planen',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/oppsummering',
-                    isSelected: true,
-                    label: 'Oppsummering',
-                    href: expect.any(String),
-                },
-            ]),
-        );
+        expect(hentStegIder({ barnet })).toEqual(['/hvem-planlegger', '/om-barnet', '/oppsummering']);
     });
 
-    it('skal ikke vise barnehageplass-steg når barnet er adoptert', async () => {
+    it('skal vise stegene hvor-lenge, fordeling og planen-deres når begge foreldre har rett', () => {
+        expect(
+            hentStegIder({ barnet: BARN_FØDT_I_DAG, hvemPlanlegger: MOR_OG_FAR, arbeidssituasjon: BEGGE_JOBBER }),
+        ).toEqual([
+            '/hvem-planlegger',
+            '/om-barnet',
+            '/barnehageplass',
+            '/arbeidssituasjon',
+            '/hvor-mye',
+            '/hvor-lenge',
+            '/fordeling',
+            '/planen-deres',
+            '/oppsummering',
+        ]);
+    });
+
+    it('skal ikke vise barnehageplass-steg når barnet er adoptert', () => {
         const barnet = {
             antallBarn: '1',
             erBarnetFødt: true,
@@ -311,357 +131,79 @@ describe('useStepData', () => {
             overtakelsesdato: dayjs().format(ISO_DATE_FORMAT),
             fødselsdato: dayjs().format(ISO_DATE_FORMAT),
         };
-        const hvemPlanlegger = {
-            type: HvemPlanleggerType.MOR_OG_FAR,
-            navnPåMor: 'Helga Utvikler',
-            navnPåFar: 'Espen Utvikler',
-        };
-        const arbeidssituasjon = {
-            status: Arbeidsstatus.JOBBER,
-            jobberAnnenPart: true,
-        };
 
-        const { result } = renderHook(() => useStepData(), {
-            wrapper: getWrapper(PlanleggerRoutes.OPPSUMMERING, { barnet, hvemPlanlegger, arbeidssituasjon }),
-        });
-
-        await waitFor(() =>
-            expect(result.current).toEqual([
-                {
-                    id: '/hvem-planlegger',
-                    isSelected: false,
-                    label: 'Hvem planlegger?',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/om-barnet',
-                    isSelected: false,
-                    label: 'Barnet',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/arbeidssituasjon',
-                    isSelected: false,
-                    label: 'Arbeidssituasjon',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/hvor-mye',
-                    isSelected: false,
-                    label: 'Hvor mye',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/hvor-lenge',
-                    isSelected: false,
-                    label: 'Hvor lenge',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/fordeling',
-                    isSelected: false,
-                    label: 'Fordeling',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/planen-deres',
-                    isSelected: false,
-                    label: 'Planen',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/oppsummering',
-                    isSelected: true,
-                    label: 'Oppsummering',
-                    href: expect.any(String),
-                },
-            ]),
-        );
+        expect(hentStegIder({ barnet, hvemPlanlegger: MOR_OG_FAR, arbeidssituasjon: BEGGE_JOBBER })).toEqual([
+            '/hvem-planlegger',
+            '/om-barnet',
+            '/arbeidssituasjon',
+            '/hvor-mye',
+            '/hvor-lenge',
+            '/fordeling',
+            '/planen-deres',
+            '/oppsummering',
+        ]);
     });
 
-    it('skal ikke vise steget fordeling når kun en part har rett', async () => {
-        const barnet = {
-            antallBarn: '1',
-            erBarnetFødt: true,
-            erFødsel: true,
-            termindato: dayjs().format(ISO_DATE_FORMAT),
-            fødselsdato: dayjs().format(ISO_DATE_FORMAT),
-        };
-        const hvemPlanlegger = {
-            type: HvemPlanleggerType.MOR_OG_FAR,
-            navnPåMor: 'Helga Utvikler',
-            navnPåFar: 'Espen Utvikler',
-        };
-        const arbeidssituasjon = {
-            status: Arbeidsstatus.JOBBER,
-            jobberAnnenPart: false,
-        };
+    it('skal ikke vise steget fordeling når kun en part har rett', () => {
+        const arbeidssituasjon = { status: Arbeidsstatus.JOBBER, jobberAnnenPart: false };
 
-        const { result } = renderHook(() => useStepData(), {
-            wrapper: getWrapper(PlanleggerRoutes.OPPSUMMERING, { barnet, hvemPlanlegger, arbeidssituasjon }),
-        });
-
-        await waitFor(() =>
-            expect(result.current).toEqual([
-                {
-                    id: '/hvem-planlegger',
-                    isSelected: false,
-                    label: 'Hvem planlegger?',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/om-barnet',
-                    isSelected: false,
-                    label: 'Barnet',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/barnehageplass',
-                    isSelected: false,
-                    label: 'Barnehageplass',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/arbeidssituasjon',
-                    isSelected: false,
-                    label: 'Arbeidssituasjon',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/hvor-mye',
-                    isSelected: false,
-                    label: 'Hvor mye',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/hvor-lenge',
-                    isSelected: false,
-                    label: 'Hvor lenge',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/planen-deres',
-                    isSelected: false,
-                    label: 'Planen',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/oppsummering',
-                    isSelected: true,
-                    label: 'Oppsummering',
-                    href: expect.any(String),
-                },
-            ]),
-        );
+        expect(hentStegIder({ barnet: BARN_FØDT_I_DAG, hvemPlanlegger: MOR_OG_FAR, arbeidssituasjon })).toEqual([
+            '/hvem-planlegger',
+            '/om-barnet',
+            '/barnehageplass',
+            '/arbeidssituasjon',
+            '/hvor-mye',
+            '/hvor-lenge',
+            '/planen-deres',
+            '/oppsummering',
+        ]);
     });
 
-    it('skal ikke vise steget fordeling når alenesøker', async () => {
-        const barnet = {
-            antallBarn: '1',
-            erBarnetFødt: true,
-            erFødsel: true,
-            termindato: dayjs().format(ISO_DATE_FORMAT),
-            fødselsdato: dayjs().format(ISO_DATE_FORMAT),
-        };
-        const hvemPlanlegger = {
-            type: HvemPlanleggerType.MOR,
-            navnPåMor: 'Helga Utvikler',
-        };
-        const arbeidssituasjon = {
-            status: Arbeidsstatus.JOBBER,
-            jobberAnnenPart: undefined,
-        };
+    it('skal ikke vise steget fordeling når alenesøker', () => {
+        const hvemPlanlegger: HvemPlanlegger = { type: HvemPlanleggerType.MOR };
+        const arbeidssituasjon = { status: Arbeidsstatus.JOBBER, jobberAnnenPart: undefined };
 
-        const { result } = renderHook(() => useStepData(), {
-            wrapper: getWrapper(PlanleggerRoutes.OPPSUMMERING, { barnet, hvemPlanlegger, arbeidssituasjon }),
-        });
-
-        await waitFor(() =>
-            expect(result.current).toEqual([
-                {
-                    id: '/hvem-planlegger',
-                    isSelected: false,
-                    label: 'Hvem planlegger?',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/om-barnet',
-                    isSelected: false,
-                    label: 'Barnet',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/barnehageplass',
-                    isSelected: false,
-                    label: 'Barnehageplass',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/arbeidssituasjon',
-                    isSelected: false,
-                    label: 'Arbeidssituasjon',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/hvor-mye',
-                    isSelected: false,
-                    label: 'Hvor mye',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/hvor-lenge',
-                    isSelected: false,
-                    label: 'Hvor lenge',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/planen-deres',
-                    isSelected: false,
-                    label: 'Planen',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/oppsummering',
-                    isSelected: true,
-                    label: 'Oppsummering',
-                    href: expect.any(String),
-                },
-            ]),
-        );
+        expect(hentStegIder({ barnet: BARN_FØDT_I_DAG, hvemPlanlegger, arbeidssituasjon })).toEqual([
+            '/hvem-planlegger',
+            '/om-barnet',
+            '/barnehageplass',
+            '/arbeidssituasjon',
+            '/hvor-mye',
+            '/hvor-lenge',
+            '/planen-deres',
+            '/oppsummering',
+        ]);
     });
 
-    it('skal ikke vise steget fordeling ved fødsel for far og far', async () => {
-        const barnet = {
-            antallBarn: '1',
-            erBarnetFødt: true,
-            erFødsel: true,
-            termindato: dayjs().format(ISO_DATE_FORMAT),
-            fødselsdato: dayjs().format(ISO_DATE_FORMAT),
-        };
-        const hvemPlanlegger = {
+    it('skal ikke vise steget fordeling ved fødsel for far og far', () => {
+        const hvemPlanlegger: HvemPlanlegger = {
             type: HvemPlanleggerType.FAR_OG_FAR,
             navnPåFar: 'Anders Utvikler',
             navnPåMedfar: 'Espen Utvikler',
         };
-        const arbeidssituasjon = {
-            status: Arbeidsstatus.JOBBER,
-            jobberAnnenPart: true,
-        };
 
-        const { result } = renderHook(() => useStepData(), {
-            wrapper: getWrapper(PlanleggerRoutes.OPPSUMMERING, { barnet, hvemPlanlegger, arbeidssituasjon }),
-        });
-
-        await waitFor(() =>
-            expect(result.current).toEqual([
-                {
-                    id: '/hvem-planlegger',
-                    isSelected: false,
-                    label: 'Hvem planlegger?',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/om-barnet',
-                    isSelected: false,
-                    label: 'Barnet',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/barnehageplass',
-                    isSelected: false,
-                    label: 'Barnehageplass',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/arbeidssituasjon',
-                    isSelected: false,
-                    label: 'Arbeidssituasjon',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/hvor-mye',
-                    isSelected: false,
-                    label: 'Hvor mye',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/hvor-lenge',
-                    isSelected: false,
-                    label: 'Hvor lenge',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/planen-deres',
-                    isSelected: false,
-                    label: 'Planen',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/oppsummering',
-                    isSelected: true,
-                    label: 'Oppsummering',
-                    href: expect.any(String),
-                },
-            ]),
-        );
+        expect(hentStegIder({ barnet: BARN_FØDT_I_DAG, hvemPlanlegger, arbeidssituasjon: BEGGE_JOBBER })).toEqual([
+            '/hvem-planlegger',
+            '/om-barnet',
+            '/barnehageplass',
+            '/arbeidssituasjon',
+            '/hvor-mye',
+            '/hvor-lenge',
+            '/planen-deres',
+            '/oppsummering',
+        ]);
     });
 
-    it('skal ikke vise stegene hvor-lenge og planen-deres når ingen har rett', async () => {
-        const barnet = {
-            antallBarn: '1',
-            erBarnetFødt: true,
-            erFødsel: true,
-            termindato: dayjs().format(ISO_DATE_FORMAT),
-            fødselsdato: dayjs().format(ISO_DATE_FORMAT),
-        };
-        const hvemPlanlegger = {
-            type: HvemPlanleggerType.MOR_OG_FAR,
-            navnPåMor: 'Helga Utvikler',
-            navnPåFar: 'Espen Utvikler',
-        };
-        const arbeidssituasjon = {
-            status: Arbeidsstatus.UFØR,
-            jobberAnnenPart: false,
-        };
+    it('skal ikke vise stegene hvor-mye, hvor-lenge, fordeling og planen-deres når ingen har rett', () => {
+        const arbeidssituasjon = { status: Arbeidsstatus.UFØR, jobberAnnenPart: false };
 
-        const { result } = renderHook(() => useStepData(), {
-            wrapper: getWrapper(PlanleggerRoutes.OPPSUMMERING, { barnet, hvemPlanlegger, arbeidssituasjon }),
-        });
-
-        await waitFor(() =>
-            expect(result.current).toEqual([
-                {
-                    id: '/hvem-planlegger',
-                    isSelected: false,
-                    label: 'Hvem planlegger?',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/om-barnet',
-                    isSelected: false,
-                    label: 'Barnet',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/barnehageplass',
-                    isSelected: false,
-                    label: 'Barnehageplass',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/arbeidssituasjon',
-                    isSelected: false,
-                    label: 'Arbeidssituasjon',
-                    href: expect.any(String),
-                },
-                {
-                    id: '/oppsummering',
-                    isSelected: true,
-                    label: 'Oppsummering',
-                    href: expect.any(String),
-                },
-            ]),
-        );
+        expect(hentStegIder({ barnet: BARN_FØDT_I_DAG, hvemPlanlegger: MOR_OG_FAR, arbeidssituasjon })).toEqual([
+            '/hvem-planlegger',
+            '/om-barnet',
+            '/barnehageplass',
+            '/arbeidssituasjon',
+            '/oppsummering',
+        ]);
     });
 
     it('skal lage href med basename og planleggerdata uten navn i URL-en', () => {

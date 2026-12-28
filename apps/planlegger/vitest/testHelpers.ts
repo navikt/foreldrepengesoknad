@@ -1,5 +1,7 @@
-import { render } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+
+import { CalendarPeriodColor } from '@navikt/fp-ui';
 
 /**
  * Hjelpefunksjon for å endre fordeling med slider i tester
@@ -25,4 +27,23 @@ export const endreFordelingMedSlider = async (
         const key = diff >= 0 ? '{ArrowRight}' : '{ArrowLeft}';
         await userEvent.keyboard(key.repeat(steg));
     }
+};
+
+// Finner en måned i kalenderen med navnet brukeren ser, for eksempel 'Juli 2024'.
+export const hentMåned = (månedOgÅr: string) => within(screen.getByLabelText(månedOgÅr));
+
+export const antallDager = (måned: ReturnType<typeof hentMåned>, farge: CalendarPeriodColor) =>
+    måned.queryAllByTestId(new RegExp(`dayColor:${farge}(;|$)`)).length;
+
+// Ukene med fellesperiode over slideren, i rekkefølgen søker 1, søker 2.
+export const hentFordelingPåSlider = () =>
+    screen.getAllByRole('heading', { level: 4, name: / uker$/ }).map((overskrift) => overskrift.textContent);
+
+/**
+ * Når mor ikke har rett, skal planen bare foreslå foreldrepenger uten aktivitetskrav.
+ * Med aktivitetskrav måtte mors aktivitet vært oppgitt.
+ */
+export const forventKunPerioderUtenAktivitetskrav = () => {
+    expect(screen.getByText('Dine foreldrepenger uten aktivitetskrav')).toBeInTheDocument();
+    expect(screen.queryByText('Dine foreldrepenger med aktivitetskrav')).not.toBeInTheDocument();
 };
