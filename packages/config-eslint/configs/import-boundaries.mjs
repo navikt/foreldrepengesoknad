@@ -25,6 +25,7 @@ const testPackages = [
     'msw-storybook-addon',
     'storybook',
     'vitest',
+    'node:test',
     'jsdom',
     'mockdate',
     'playwright',
@@ -87,7 +88,7 @@ const publicApiPattern = {
 const testCodePatterns = [
     createPackagePattern(testPackages, testPackageScopes),
     // Sonene over ser ikke statisk import av mock/ i bootstrap.tsx, og løser ikke stialiasene i appene.
-    String.raw`^(?:storybookData|(?:\.{1,2}/)+mock)(?:/|$)`,
+    String.raw`^(?:storybookData|\.{1,2}/(?:.*/)?mock)(?:/|$)`,
     String.raw`\.(?:spec|test|stories)(?:\.(?:${sourceExtensions.join('|')}))?$`,
     '/testdata(?:/|$)',
 ].map((regex) => ({ regex, message: testCodeMessage }));
@@ -159,7 +160,8 @@ function createImportRules(patterns, dynamicImportException = '') {
 
 function createDynamicImportSelector(regex) {
     // Skråstrek avslutter regex i ESLint-selektorer.
-    return `ImportExpression[source.value=/${regex.replaceAll(/\\?\//g, String.raw`\u002F`)}/]`;
+    const selectorRegex = regex.replaceAll(/\\?\//g, String.raw`\u002F`);
+    return `ImportExpression[source.value=/${selectorRegex}/]`;
 }
 
 function createPackagePattern(packages, scopes) {
