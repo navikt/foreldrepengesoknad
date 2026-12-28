@@ -610,20 +610,24 @@ describe('useFpSendSøknad', () => {
             });
 
             const finnKall = (metode: string) =>
-                fetchMock.mock.calls.filter(([input]) => input instanceof Request && input.method === metode);
+                fetchMock.mock.calls
+                    .map(([input]) => input)
+                    .filter((input) => input instanceof Request)
+                    .filter((request) => request.method === metode)
+                    .map((request) => request.url);
 
             return { utfall, rute: result.current.rute, finnKall };
         };
 
         it.each([
-            ['søknad', false],
-            ['endringssøknad', true],
-        ])('skal gå til kvittering når %s allerede er mottatt (409)', async (_beskrivelse, erEndringssøknad) => {
+            ['søknad', false, API_URLS.sendSøknad],
+            ['endringssøknad', true, API_URLS.endreSøknad],
+        ])('skal gå til kvittering når %s allerede er mottatt (409)', async (_beskrivelse, erEndringssøknad, url) => {
             const { utfall, rute, finnKall } = await sendMedFeilsvar(409, undefined, erEndringssøknad);
 
             expect(utfall).toBe('SENDT');
             expect(rute).toBe(SøknadRoutes.KVITTERING);
-            expect(finnKall('POST')).toHaveLength(1);
+            expect(finnKall('POST')).toEqual([new URL(url, location.href).href]);
             expect(finnKall('DELETE')).toHaveLength(1);
         });
 

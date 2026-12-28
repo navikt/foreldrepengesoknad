@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/FpDataContext';
 import { SøknadRoutes } from 'appData/routes';
 import dayjs from 'dayjs';
+import { AnnenForelder } from 'types/AnnenForelder';
 import { vi } from 'vitest';
 
 import { BarnType, DDMMYYYY_DATE_FORMAT } from '@navikt/fp-constants';
@@ -181,6 +182,19 @@ describe('<Oppsummering>', () => {
         it.each([
             ['søker er gift', { søkerInfo: { ...MorMedAnnenForelderUgift.composed.args.søkerInfo, erGift: true } }],
             ['barnet er født', { barn: Default.composed.args.barn }],
+            [
+                'annen forelder er medmor',
+                {
+                    annenForelder: {
+                        kanIkkeOppgis: false,
+                        fornavn: 'Medmor',
+                        etternavn: 'Medmorsen',
+                        fnr: '00000000000',
+                        harRettPåForeldrepengerINorge: true,
+                        erAleneOmOmsorg: false,
+                    } satisfies AnnenForelder,
+                },
+            ],
         ])('skal ikke vises til mor når %s', (_beskrivelse, avvik) => {
             render(<MorMedAnnenForelderUgift.Component {...avvik} />);
 

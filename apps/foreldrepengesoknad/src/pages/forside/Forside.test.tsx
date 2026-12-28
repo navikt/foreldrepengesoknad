@@ -109,6 +109,11 @@ describe('<Forside>', () => {
         render(<HarOpprettetFPSakFødselMedBarnetIPDL.Component />);
 
         expect(await screen.findByText('Hvilket barn gjelder søknaden din?')).toBeInTheDocument();
+        expect(
+            screen.getByText(
+                'Jeg forstår at hvis jeg gir uriktige eller holder tilbake opplysninger kan det få konsekvenser for retten min til foreldrepenger.',
+            ),
+        ).toBeInTheDocument();
         expect(screen.queryByText('Du må bekrefte at du har lest og forstått dine plikter.')).not.toBeInTheDocument();
 
         await userEvent.click(screen.getByText('Evig Lykkelig født 06. desember 2022'));
