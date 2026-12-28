@@ -8,6 +8,7 @@ import {
     DelivisTilretteleggingPeriodeType,
     DelvisTilrettelegging,
     IngenTilrettelegging,
+    PeriodeMedVariasjon,
     TilOgMedDatoType,
 } from 'types/Tilrettelegging';
 
@@ -52,6 +53,7 @@ type StoryArgs = {
     valgteArbeidsforhold?: string[];
     valgtTilretteleggingId: string;
     tilrettelegginger?: Record<string, DelvisTilrettelegging | IngenTilrettelegging>;
+    tilretteleggingerPerioder?: Record<string, PeriodeMedVariasjon[]>;
 } & ComponentProps<typeof TilretteleggingSteg>;
 
 const meta = preview.type<{ args: StoryArgs }>().meta({
@@ -64,6 +66,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
         valgteArbeidsforhold,
         valgtTilretteleggingId,
         tilrettelegginger,
+        tilretteleggingerPerioder,
         ...rest
     }) => {
         return (
@@ -77,6 +80,7 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
                         [ContextDataType.EGEN_NÆRING]: egenNæring,
                         [ContextDataType.VALGTE_ARBEIDSFORHOLD]: valgteArbeidsforhold,
                         [ContextDataType.TILRETTELEGGINGER]: tilrettelegginger,
+                        [ContextDataType.TILRETTELEGGINGER_PERIODER]: tilretteleggingerPerioder,
                         [ContextDataType.ARBEIDSFORHOLD_OG_INNTEKT]: {
                             harHattArbeidIUtlandet: false,
                             harJobbetSomFrilans: !!frilans,

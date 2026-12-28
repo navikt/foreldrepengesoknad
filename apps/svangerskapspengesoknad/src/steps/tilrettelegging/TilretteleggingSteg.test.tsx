@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/SvpDataContext';
 import { SøknadRoute, addTilretteleggingIdToRoute } from 'appData/routes';
 import dayjs from 'dayjs';
+import { DelivisTilretteleggingPeriodeType, TilOgMedDatoType } from 'types/Tilrettelegging';
 
 import { ISO_DATE_FORMAT } from '@navikt/fp-constants';
 
@@ -22,8 +23,8 @@ describe('<TilretteleggingSteg>', () => {
 
         await user.click(screen.getByText('Neste steg'));
 
-        expect(screen.getAllByText('Du må oppgi startdatoen for behov for tilrettelegging.')[0]).toBeInTheDocument();
-        expect(screen.getAllByText('Du må oppgi hvor mye du kan jobbe.')[0]).toBeInTheDocument();
+        expect(screen.getAllByText('Du må oppgi startdatoen for behov for tilrettelegging.')).toHaveLength(2);
+        expect(screen.getAllByText('Du må oppgi hvor mye du kan jobbe.')).toHaveLength(2);
     });
 
     it('skal ikke vise feilmelding, alt er utfylt', async () => {
@@ -77,6 +78,80 @@ describe('<TilretteleggingSteg>', () => {
         expect(mellomlagreSøknadOgNaviger).toHaveBeenCalledOnce();
     });
 
+    it('lagrer «Jeg kan ikke jobbe» for valgt arbeidsforhold og går til ferie', async () => {
+        const gåTilNesteSide = vi.fn();
+
+        render(<ForArbeidsforhold.Component gåTilNesteSide={gåTilNesteSide} />);
+
+        const behovFomInput = await screen.findByLabelText(
+            'Fra hvilken dato har du behov for tilrettelegging eller omplassering?',
+        );
+        const behovFom = dayjs().format(ISO_DATE_FORMAT);
+        await user.type(behovFomInput, dayjs(behovFom).format('DD.MM.YYYY'));
+        await user.tab();
+        await user.click(screen.getByText('Jeg kan ikke jobbe'));
+        await user.click(screen.getByText('Frem til tre uker før termin'));
+        await user.click(screen.getByText('Neste steg'));
+
+        expect(gåTilNesteSide).toHaveBeenNthCalledWith(1, {
+            data: {
+                '990322244': {
+                    type: 'ingen',
+                    behovForTilretteleggingFom: behovFom,
+                    enPeriodeMedTilretteleggingFom: behovFom,
+                    enPeriodeMedTilretteleggingTomType: TilOgMedDatoType.SISTE_DAG_MED_SVP,
+                },
+            },
+            key: ContextDataType.TILRETTELEGGINGER,
+            type: 'update',
+        });
+        expect(gåTilNesteSide).toHaveBeenNthCalledWith(2, {
+            data: addTilretteleggingIdToRoute(SøknadRoute.FERIE, '990322244'),
+            key: ContextDataType.APP_ROUTE,
+            type: 'update',
+        });
+    });
+
+    it('fjerner bare valgte arbeidsforholds perioder når tilretteleggingen endres', async () => {
+        const gåTilNesteSide = vi.fn();
+        const behovFom = dayjs().format(ISO_DATE_FORMAT);
+        const beholdtePerioder = [
+            {
+                fom: '2026-01-01',
+                tomType: TilOgMedDatoType.SISTE_DAG_MED_SVP,
+                stillingsprosent: '50',
+            },
+        ];
+
+        render(
+            <ForArbeidsforhold.Component
+                gåTilNesteSide={gåTilNesteSide}
+                tilrettelegginger={{
+                    '990322244': {
+                        type: 'delvis',
+                        delvisTilretteleggingPeriodeType: DelivisTilretteleggingPeriodeType.VARIERTE_PERIODER,
+                        behovForTilretteleggingFom: behovFom,
+                    },
+                }}
+                tilretteleggingerPerioder={{
+                    '990322244': beholdtePerioder,
+                    '975326209': beholdtePerioder,
+                }}
+            />,
+        );
+
+        expect(await screen.findByText('Jeg kan ikke jobbe')).toBeInTheDocument();
+        await user.click(screen.getByText('Jeg kan ikke jobbe'));
+        await user.click(screen.getByText('Frem til tre uker før termin'));
+        await user.click(screen.getByText('Neste steg'));
+
+        expect(gåTilNesteSide).toHaveBeenNthCalledWith(2, {
+            data: { '975326209': beholdtePerioder },
+            key: ContextDataType.TILRETTELEGGINGER_PERIODER,
+            type: 'update',
+        });
+    });
+
     it('validering av for sen tilrettelegging', async () => {
         render(<ForArbeidsforhold.Component />);
 
@@ -92,21 +167,8 @@ describe('<TilretteleggingSteg>', () => {
         await user.click(screen.getByText('Neste steg'));
 
         expect(
-            screen.getAllByText('Startdatoen for behov for tilrettelegging må være mer enn 3 uker før termindato.')[0],
-        ).toBeInTheDocument();
-    });
-
-    it('redusert valgt', async () => {
-        render(<ForArbeidsforhold.Component />);
-
-        expect(await screen.findByText('Jeg kan jobbe redusert')).toBeInTheDocument();
-        await user.click(screen.getByText('Jeg kan jobbe redusert'));
-
-        await user.click(screen.getByText('Neste steg'));
-
-        expect(
-            screen.getByText('Skal du ha den samme stillingsprosenten gjennom hele svangerskapet?'),
-        ).toBeInTheDocument();
+            screen.getAllByText('Startdatoen for behov for tilrettelegging må være mer enn 3 uker før termindato.'),
+        ).toHaveLength(2);
     });
 
     it('spørsmål om fra-dato vises når man har valgt at man ikke kan jobbe', async () => {
@@ -128,23 +190,14 @@ describe('<TilretteleggingSteg>', () => {
         await user.click(screen.getByText('Neste steg'));
 
         expect(
-            screen.getAllByText(
-                'Du må oppgi om du skal ha den samme stillingsprosenten gjennom hele svangerskapet.',
-            )[0],
+            screen.getByText('Skal du ha den samme stillingsprosenten gjennom hele svangerskapet?'),
         ).toBeInTheDocument();
+        expect(
+            screen.getAllByText('Du må oppgi om du skal ha den samme stillingsprosenten gjennom hele svangerskapet.'),
+        ).toHaveLength(2);
     });
 
-    it('spørsmål om stillingsprosent skal vises når redusert arbeidstid og samme stillingsprosent er valgt', async () => {
-        render(<ForArbeidsforhold.Component />);
-        expect(await screen.findByText('Jeg kan jobbe redusert')).toBeInTheDocument();
-
-        await user.click(screen.getByText('Jeg kan jobbe redusert'));
-        await user.click(screen.getByText('Ja'));
-
-        expect(screen.getByText('Hvilken stillingsprosent skal du jobbe?')).toBeInTheDocument();
-    });
-
-    it('feilmelding ved ikke oppgitt stillingsprosent', async () => {
+    it('viser feil for manglende stillingsprosent og datoer', async () => {
         render(<ForArbeidsforhold.Component />);
 
         expect(await screen.findByText('Jeg kan jobbe redusert')).toBeInTheDocument();
@@ -152,10 +205,18 @@ describe('<TilretteleggingSteg>', () => {
         await user.click(screen.getByText('Jeg kan jobbe redusert'));
         await user.click(screen.getByText('Ja'));
         expect(screen.getByText('Hvilken stillingsprosent skal du jobbe?')).toBeInTheDocument();
+        expect(screen.getByText('Fra hvilken dato skal du jobbe redusert?')).toBeInTheDocument();
+        expect(screen.getByText('Frem til hvilken dato skal du jobbe redusert?')).toBeInTheDocument();
 
         await user.click(screen.getByText('Neste steg'));
 
-        expect(screen.getAllByText('Du må oppgi stillingsprosenten du skal jobbe.')[0]).toBeInTheDocument();
+        expect(screen.getAllByText('Du må oppgi stillingsprosenten du skal jobbe.')).toHaveLength(2);
+        expect(screen.getAllByText('Du må oppgi fra hvilken dato du skal jobbe redusert.')).toHaveLength(2);
+        expect(
+            screen.getAllByText(
+                'Du må oppgi om du skal jobbe redusert frem til tre uker før termin eller frem til en annen dato.',
+            ),
+        ).toHaveLength(2);
     });
     it('feilmelding ved stillingsprosent i feil format', async () => {
         render(<ForArbeidsforhold.Component />);
@@ -170,51 +231,7 @@ describe('<TilretteleggingSteg>', () => {
         await user.type(stillingsprosentInput, 'bla bla');
         await user.click(screen.getByText('Neste steg'));
 
-        expect(screen.getAllByText('Stillingsprosent må være et tall.')[0]).toBeInTheDocument();
-    });
-    it('feilmelding ved ikke oppgitt redusert fra-dato', async () => {
-        render(<ForArbeidsforhold.Component />);
-
-        expect(await screen.findByText('Jeg kan jobbe redusert')).toBeInTheDocument();
-
-        await user.click(screen.getByText('Jeg kan jobbe redusert'));
-        await user.click(screen.getByText('Ja'));
-        expect(screen.getByText('Fra hvilken dato skal du jobbe redusert?')).toBeInTheDocument();
-
-        await user.click(screen.getByText('Neste steg'));
-
-        expect(screen.getAllByText('Du må oppgi fra hvilken dato du skal jobbe redusert.')[0]).toBeInTheDocument();
-    });
-    it('feilmelding ved ikke oppgitt redusert til-dato', async () => {
-        render(<ForArbeidsforhold.Component />);
-
-        expect(await screen.findByText('Jeg kan jobbe redusert')).toBeInTheDocument();
-
-        await user.click(screen.getByText('Jeg kan jobbe redusert'));
-        await user.click(screen.getByText('Ja'));
-        expect(screen.getByText('Frem til hvilken dato skal du jobbe redusert?')).toBeInTheDocument();
-
-        await user.click(screen.getByText('Neste steg'));
-
-        expect(
-            screen.getAllByText(
-                'Du må oppgi om du skal jobbe redusert frem til tre uker før termin eller frem til en annen dato.',
-            )[0],
-        ).toBeInTheDocument();
-    });
-
-    it('redusert frem til en dato valgt', async () => {
-        render(<ForArbeidsforhold.Component />);
-
-        expect(await screen.findByText('Jeg kan jobbe redusert')).toBeInTheDocument();
-
-        await user.click(screen.getByText('Jeg kan jobbe redusert'));
-        await user.click(screen.getByText('Ja'));
-        expect(screen.getByText('Frem til hvilken dato skal du jobbe redusert?')).toBeInTheDocument();
-        await user.click(screen.getByText('Frem til en dato'));
-        await user.click(screen.getByText('Neste steg'));
-
-        expect(screen.getByText('Dato du skal tilbake til din opprinnelige stillingsprosent')).toBeInTheDocument();
+        expect(screen.getAllByText('Stillingsprosent må være et tall.')).toHaveLength(2);
     });
 
     it('validering av dato på feil format', async () => {
@@ -248,18 +265,18 @@ describe('<TilretteleggingSteg>', () => {
         expect(
             screen.getAllByText(
                 'Startdatoen for behov for tilrettelegging må være en gyldig dato på formatet dd.mm.åååå.',
-            )[0],
-        ).toBeInTheDocument();
+            ),
+        ).toHaveLength(2);
         expect(
             screen.getAllByText(
                 'Datoen du skal begynne å jobbe redusert må være en gyldig dato på formatet dd.mm.åååå.',
-            )[0],
-        ).toBeInTheDocument();
+            ),
+        ).toHaveLength(2);
         expect(
             screen.getAllByText(
                 'Datoen du skal tilbake til din opprinnelige stillingsprosent må være på formatet dd.mm.åååå.',
-            )[0],
-        ).toBeInTheDocument();
+            ),
+        ).toHaveLength(2);
     });
 
     it('fra-dato for redusert jobb blir forhåndsutfylt med datoen for behov for tilrettelegging', async () => {
@@ -318,28 +335,49 @@ describe('<TilretteleggingSteg>', () => {
 
         await user.click(screen.getByText('Neste steg'));
 
-        expect(screen.getAllByText('Du må oppgi fra hvilken dato du skal jobbe redusert.')[0]).toBeInTheDocument();
+        expect(screen.getAllByText('Du må oppgi fra hvilken dato du skal jobbe redusert.')).toHaveLength(2);
     });
 
-    it('forhåndsutfylt fra-dato kan endres av søkeren', async () => {
+    it('forhåndsutfylt fra-dato kan endres og lagres av søkeren', async () => {
         const gåTilNesteSide = vi.fn();
 
         render(<ForArbeidsforhold.Component gåTilNesteSide={gåTilNesteSide} />);
 
+        const behovFom = dayjs().format(ISO_DATE_FORMAT);
         const behovFomInput = await screen.findByLabelText(
             'Fra hvilken dato har du behov for tilrettelegging eller omplassering?',
         );
-        await user.type(behovFomInput, dayjs().format('DD.MM.YYYY'));
+        await user.type(behovFomInput, dayjs(behovFom).format('DD.MM.YYYY'));
         await user.tab();
 
         await user.click(screen.getByText('Jeg kan jobbe redusert'));
         await user.click(screen.getByText('Ja'));
 
+        const endretFraDato = dayjs().add(5, 'days');
         const fraDatoRedusertInput = screen.getByLabelText('Fra hvilken dato skal du jobbe redusert?');
         await user.clear(fraDatoRedusertInput);
-        await user.type(fraDatoRedusertInput, dayjs().add(5, 'days').format('DD.MM.YYYY'));
+        await user.type(fraDatoRedusertInput, endretFraDato.format('DD.MM.YYYY'));
         await user.tab();
 
-        expect(fraDatoRedusertInput).toHaveValue(dayjs().add(5, 'days').format('DD.MM.YYYY'));
+        expect(fraDatoRedusertInput).toHaveValue(endretFraDato.format('DD.MM.YYYY'));
+        const stillingsprosentInput = screen.getByLabelText('Hvilken stillingsprosent skal du jobbe?');
+        await user.type(stillingsprosentInput, '50');
+        await user.click(screen.getByText('Frem til tre uker før termin'));
+        await user.click(screen.getByText('Neste steg'));
+
+        expect(gåTilNesteSide).toHaveBeenCalledWith({
+            data: {
+                '990322244': {
+                    type: 'delvis',
+                    behovForTilretteleggingFom: behovFom,
+                    delvisTilretteleggingPeriodeType: DelivisTilretteleggingPeriodeType.SAMMME_PERIODE_FREM_TIL_TERMIN,
+                    enPeriodeMedTilretteleggingFom: endretFraDato.format(ISO_DATE_FORMAT),
+                    enPeriodeMedTilretteleggingStillingsprosent: '50',
+                    enPeriodeMedTilretteleggingTomType: TilOgMedDatoType.SISTE_DAG_MED_SVP,
+                },
+            },
+            key: ContextDataType.TILRETTELEGGINGER,
+            type: 'update',
+        });
     });
 });

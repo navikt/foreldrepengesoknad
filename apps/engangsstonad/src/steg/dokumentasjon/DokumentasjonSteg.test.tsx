@@ -41,8 +41,7 @@ describe('<DokumentasjonSteg>', () => {
 
         await userEvent.upload(fileInput, file);
 
-        // Vent til opplastinga er ferdig (pending = false) før vi går vidare, elles
-        // sender vi steget med eit uferdig vedlegg. Opplastinga er ekte async i browser-modus.
+        // Vent til opplastingen er ferdig før vi går videre, ellers sender vi steget med et uferdig vedlegg.
         await waitFor(() => expect(screen.queryByText('Laster opp...')).not.toBeInTheDocument());
 
         await userEvent.click(screen.getByText('Neste steg'));
@@ -91,15 +90,13 @@ describe('<DokumentasjonSteg>', () => {
 
         await userEvent.click(screen.getByText('Neste steg'));
 
-        await userEvent.click(screen.getByText('Neste steg'));
-
         expect(await screen.findByText('Du må laste opp bekreftelse på adopsjon')).toBeInTheDocument();
 
         const file = new File(['hello'], 'hello.png', { type: 'image/png' });
         const fileInput = screen.getByLabelText('Bekreftelse på adopsjon');
         await userEvent.upload(fileInput, file);
 
-        // Vent til opplastinga er ferdig (pending = false) før vi går vidare.
+        // Vent til opplastingen er ferdig før vi går videre.
         await waitFor(() => expect(screen.queryByText('Laster opp...')).not.toBeInTheDocument());
 
         await userEvent.click(screen.getByText('Neste steg'));
@@ -132,5 +129,37 @@ describe('<DokumentasjonSteg>', () => {
         });
 
         expect(mellomlagreOgNaviger).toHaveBeenCalledOnce();
+    });
+
+    it.each([
+        {
+            dato: '2023-05-29',
+            forventetFeil: true,
+        },
+        {
+            dato: '2023-05-30',
+            forventetFeil: false,
+        },
+    ])('skal validere terminbekreftelsesdato $dato mot grensen for uke 22', async ({ dato, forventetFeil }) => {
+        await Terminbekreftelse.run({
+            args: {
+                ...Terminbekreftelse.composed.args,
+                omBarnet: { type: 'termin', antallBarn: 1, termindato: '2023-10-06' },
+                mellomlagreOgNaviger: vi.fn(),
+            },
+        });
+        expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
+
+        const terminbekreftelse = screen.getByLabelText('Når fikk du terminbekreftelsen?');
+        await userEvent.type(terminbekreftelse, dayjs(dato).format(DDMMYYYY_DATE_FORMAT));
+        fireEvent.blur(terminbekreftelse);
+        await userEvent.click(screen.getByText('Neste steg'));
+
+        const datoFeilVist =
+            screen.queryAllByText('Terminbekreftelsen må vise at du er i 22. svangerskapsuke eller senere').length > 0;
+        const vedleggFeilVist = screen.queryAllByText('Du må laste opp bekreftelse på termindato').length > 0;
+
+        expect(datoFeilVist).toBe(forventetFeil);
+        expect(vedleggFeilVist).toBe(!forventetFeil);
     });
 });

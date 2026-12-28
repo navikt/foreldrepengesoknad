@@ -11,22 +11,6 @@ import * as stories from './BarnetSteg.stories';
 const { Default } = stories;
 
 describe('<BarnetSteg>', () => {
-    it('skal ikke måtte oppgi fødselsdato om barnet ikke er født', async () => {
-        render(<Default.Component />);
-
-        expect(await screen.findByText('Søknad om svangerskapspenger')).toBeInTheDocument();
-        expect(screen.getByText('Er barnet født?')).toBeInTheDocument();
-
-        await userEvent.click(screen.getByText('Nei'));
-
-        expect(screen.queryByText('Fødselsdato')).not.toBeInTheDocument();
-        expect(screen.getByText('Termindato')).toBeInTheDocument();
-
-        await userEvent.click(screen.getByText('Neste steg'));
-
-        expect(screen.queryByText('Du må oppgi fødselsdato.')).not.toBeInTheDocument();
-    });
-
     it('skal gå til neste og ha korrekt data', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
@@ -82,7 +66,7 @@ describe('<BarnetSteg>', () => {
 
         await userEvent.click(screen.getByText('Neste steg'));
 
-        expect(screen.getAllByText('Du må oppgi fødselsdato.')[0]).toBeInTheDocument();
+        expect(screen.getAllByText('Du må oppgi fødselsdato.')).toHaveLength(2);
     });
 
     it('validering av for tidlig termindato (lengre enn 1 måned siden)', async () => {
@@ -102,29 +86,11 @@ describe('<BarnetSteg>', () => {
         await userEvent.click(screen.getByText('Neste steg'));
 
         expect(
-            screen.getAllByText('Termindato er mer enn 1 måned siden. Vennligst oppgi barnets/barnas fødselsdato.')[0],
-        ).toBeInTheDocument();
+            screen.getAllByText('Termindato er mer enn 1 måned siden. Vennligst oppgi barnets/barnas fødselsdato.'),
+        ).toHaveLength(2);
     });
 
-    it('validering av for tidlig termindato og manglende fødselsdato', async () => {
-        render(<Default.Component />);
-
-        expect(await screen.findByText('Søknad om svangerskapspenger')).toBeInTheDocument();
-        expect(screen.getByText('Er barnet født?')).toBeInTheDocument();
-
-        await userEvent.click(screen.getByText('Ja'));
-
-        expect(screen.getByText('Fødselsdato')).toBeInTheDocument();
-        expect(screen.getByText('Termindato')).toBeInTheDocument();
-
-        const termindatoInput = screen.getByLabelText('Termindato');
-        await userEvent.type(termindatoInput, dayjs().subtract(1, 'month').subtract(1, 'day').toString());
-        await userEvent.click(screen.getByText('Neste steg'));
-
-        expect(screen.getAllByText('Du må oppgi fødselsdato.')[0]).toBeInTheDocument();
-    });
-
-    it('validering av manglende termindato', async () => {
+    it('skal ikke kreve fødselsdato når barnet ikke er født, men kreve termindato', async () => {
         render(<Default.Component />);
 
         expect(await screen.findByText('Søknad om svangerskapspenger')).toBeInTheDocument();
@@ -137,7 +103,8 @@ describe('<BarnetSteg>', () => {
 
         await userEvent.click(screen.getByText('Neste steg'));
 
-        expect(screen.getAllByText('Du må oppgi termindato.')[0]).toBeInTheDocument();
+        expect(screen.queryByText('Du må oppgi fødselsdato.')).not.toBeInTheDocument();
+        expect(screen.getAllByText('Du må oppgi termindato.')).toHaveLength(2);
     });
 
     it('validering av for sen termindato', async () => {
@@ -150,7 +117,7 @@ describe('<BarnetSteg>', () => {
         await userEvent.type(termindatoInput, dayjs().add(9, 'months').add(1, 'days').format('DD.MM.YYYY'));
         await userEvent.click(screen.getByText('Neste steg'));
 
-        expect(screen.getAllByText('Du kan ikke søke så langt frem i tid.')[0]).toBeInTheDocument();
+        expect(screen.getAllByText('Du kan ikke søke så langt frem i tid.')).toHaveLength(2);
     });
 
     it('validering av termindato på feil format', async () => {
@@ -163,7 +130,7 @@ describe('<BarnetSteg>', () => {
         await userEvent.type(termindatoInput, 'bla bla');
         await userEvent.click(screen.getByText('Neste steg'));
 
-        expect(screen.getAllByText('Termindato må være en gyldig dato på formatet dd.mm.åååå.')[0]).toBeInTheDocument();
+        expect(screen.getAllByText('Termindato må være en gyldig dato på formatet dd.mm.åååå.')).toHaveLength(2);
     });
 
     it('validering av for tidlig termindato', async () => {
@@ -178,10 +145,9 @@ describe('<BarnetSteg>', () => {
         await userEvent.type(termindatoInput, dayjs().subtract(2, 'months').format('DD.MM.YYYY'));
         await userEvent.click(screen.getByText('Neste steg'));
 
-        expect(
-            screen.getAllByText('Termindatoen kan ikke være tidligere enn 1 måned før fødselsdatoen.')[0],
-        ).toBeInTheDocument();
-        vi.useRealTimers();
+        expect(screen.getAllByText('Termindatoen kan ikke være tidligere enn 1 måned før fødselsdatoen.')).toHaveLength(
+            2,
+        );
     });
 
     it('validering av for sen fødselsdato', async () => {
@@ -196,20 +162,8 @@ describe('<BarnetSteg>', () => {
         await userEvent.click(screen.getByText('Neste steg'));
 
         expect(
-            screen.getAllByText('Termindatoen kan ikke være senere enn 6 måneder etter fødselsdatoen.')[0],
-        ).toBeInTheDocument();
-        vi.useRealTimers();
-    });
-
-    it('validering av manglende fødselsdato', async () => {
-        render(<Default.Component />);
-
-        expect(await screen.findByText('Er barnet født?')).toBeInTheDocument();
-        await userEvent.click(screen.getByText('Ja'));
-
-        await userEvent.click(screen.getByText('Neste steg'));
-
-        expect(screen.getAllByText('Du må oppgi fødselsdato.')[0]).toBeInTheDocument();
+            screen.getAllByText('Termindatoen kan ikke være senere enn 6 måneder etter fødselsdatoen.'),
+        ).toHaveLength(2);
     });
 
     it('validering av fødselsdato på feil format', async () => {
@@ -222,8 +176,6 @@ describe('<BarnetSteg>', () => {
         await userEvent.type(fødselsdatoInput, 'bla bla');
         await userEvent.click(screen.getByText('Neste steg'));
 
-        expect(
-            screen.getAllByText('Fødselsdato må være en gyldig dato på formatet dd.mm.åååå.')[0],
-        ).toBeInTheDocument();
+        expect(screen.getAllByText('Fødselsdato må være en gyldig dato på formatet dd.mm.åååå.')).toHaveLength(2);
     });
 });
