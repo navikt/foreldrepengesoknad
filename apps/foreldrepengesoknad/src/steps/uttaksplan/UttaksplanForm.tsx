@@ -5,7 +5,7 @@ import { ReactNode, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { getTermindato } from 'utils/barnUtils';
-import { getErSøkerFarEllerMedmor } from 'utils/personUtils';
+import { isFarEllerMedmor } from 'utils/isFarEllerMedmor';
 
 import { Alert, Radio, VStack } from '@navikt/ds-react';
 
@@ -83,7 +83,7 @@ export const UttaksplanForm = ({
 
     const harSvartJaPåAutoJustering = !!formMethods.watch('ønskerJustertUttakVedFødsel');
 
-    const erSøkerFarEllerMedmor = getErSøkerFarEllerMedmor(søkersituasjon.rolle);
+    const erSøkerFarEllerMedmor = isFarEllerMedmor(søkersituasjon.rolle);
 
     const erFødselssituasjonForFar = erSøkerFarEllerMedmor && søkersituasjon.situasjon === 'fødsel';
 

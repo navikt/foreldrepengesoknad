@@ -1,4 +1,3 @@
-import dayjs from 'dayjs';
 import { createIntl, createIntlCache } from 'react-intl';
 
 import { BarnType } from '@navikt/fp-constants';
@@ -843,60 +842,38 @@ describe('sorterDatoEtterEldst', () => {
     });
 });
 
-describe('1 juli 2024 regler', () => {
-    const barnTermin18Juni2024 = {
-        type: BarnType.UFØDT,
-        termindato: '2024-06-18',
-    } as Barn;
-    it('skal returnere at 1 juli 2024 regler gjelder i dev den 18. juni 2024 for barn med termin 18. juni 2024', () => {
-        vi.setSystemTime(dayjs('2024-06-18').toDate());
-        const dateToday = dayjs();
-        //Sjekk at dagens dato er riktig satt
-        expect(dateToday).toEqual(dayjs('2024-06-18'));
-        toggleUtils.isFeatureEnabled = vitest.fn(() => true);
-        expect(førsteJuli2024ReglerGjelder(barnTermin18Juni2024)).toEqual(true);
-        vi.useRealTimers();
+describe('førsteJuli2024ReglerGjelder', () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
     });
-    it('skal returnere at 1 juli 2024 regler ikke gjelder i dev den 17. juni 2024 for barn med termin 18. juni 2024', () => {
-        vi.setSystemTime(dayjs('2024-06-17').toDate());
-        const dateToday = dayjs();
-        expect(dateToday).toEqual(dayjs('2024-06-17'));
-        toggleUtils.isFeatureEnabled = vitest.fn(() => true);
-        expect(førsteJuli2024ReglerGjelder(barnTermin18Juni2024)).toEqual(false);
-        vi.useRealTimers();
-    });
-    const barnTermin01Juli2024 = {
-        type: BarnType.UFØDT,
-        termindato: '2024-07-01',
-    } as Barn;
-    it('skal returnere at 1 juli 2024 regler gjelder i prod 1. juli 2024 for barn med termin 1. juli 2024', () => {
-        vi.setSystemTime(dayjs('2024-07-01').toDate());
-        toggleUtils.isFeatureEnabled = vitest.fn(() => false);
-        const dateToday = dayjs();
-        expect(dateToday).toEqual(dayjs('2024-07-01'));
-        expect(førsteJuli2024ReglerGjelder(barnTermin01Juli2024)).toEqual(true);
-        vi.useRealTimers();
-    });
-    it('skal returnere at 1 juli 2024 regler ikke gjelder i prod 30. juni 2024  for barn med termin 1. juli 2024', () => {
-        vi.setSystemTime(dayjs('2024-06-30').toDate());
-        toggleUtils.isFeatureEnabled = vitest.fn(() => false);
-        const dateToday = dayjs();
-        expect(dateToday).toEqual(dayjs('2024-06-30'));
-        expect(førsteJuli2024ReglerGjelder(barnTermin01Juli2024)).toEqual(false);
-        vi.useRealTimers();
-    });
-    it('skal returnere at 1 juli 2024 ikke regler ikke gjelder i prod 01. juli 2024 for barn født før 1 juli 2024', () => {
-        const fødtBarn = {
-            type: BarnType.FØDT,
+
+    const ufødtBarn = { type: BarnType.UFØDT, antallBarn: 1, termindato: '2024-06-01' } satisfies Barn;
+    const lagFødtBarn = (fødselsdato: string) =>
+        ({ type: BarnType.FØDT, antallBarn: 1, fødselsdatoer: [fødselsdato], termindato: '2024-07-01' }) satisfies Barn;
+    const lagAdoptertBarn = (adopsjonsdato: string) =>
+        ({
+            type: BarnType.ADOPTERT_STEBARN,
             antallBarn: 1,
-            fødselsdatoer: ['2024-06-30'],
-            termindato: '2024-07-01',
-        } as Barn;
-        vi.setSystemTime(dayjs('2024-07-01').toDate());
-        const dateToday = dayjs();
-        expect(dateToday).toEqual(dayjs('2024-07-01'));
-        toggleUtils.isFeatureEnabled = vitest.fn(() => false);
-        expect(førsteJuli2024ReglerGjelder(fødtBarn)).toEqual(false);
-        vi.useRealTimers();
+            fødselsdatoer: ['2023-01-01'],
+            adopsjonsdato,
+        }) satisfies Barn;
+
+    it.each([
+        { beskrivelse: 'ufødt barn med termin før 1. juli', barn: ufødtBarn, forventet: true },
+        { beskrivelse: 'barn født 30. juni', barn: lagFødtBarn('2024-06-30'), forventet: false },
+        { beskrivelse: 'barn født 1. juli', barn: lagFødtBarn('2024-07-01'), forventet: true },
+        { beskrivelse: 'barn adoptert 30. juni', barn: lagAdoptertBarn('2024-06-30'), forventet: false },
+        { beskrivelse: 'barn adoptert 1. juli', barn: lagAdoptertBarn('2024-07-01'), forventet: true },
+    ])('skal returnere $forventet for $beskrivelse', ({ barn, forventet }) => {
+        vi.spyOn(toggleUtils, 'isFeatureEnabled').mockReturnValue(false);
+
+        expect(førsteJuli2024ReglerGjelder(barn)).toBe(forventet);
+    });
+
+    it('skal gjelde fra 18. juni når featuretoggelen er på', () => {
+        vi.spyOn(toggleUtils, 'isFeatureEnabled').mockReturnValue(true);
+
+        expect(førsteJuli2024ReglerGjelder(lagFødtBarn('2024-06-17'))).toBe(false);
+        expect(førsteJuli2024ReglerGjelder(lagFødtBarn('2024-06-18'))).toBe(true);
     });
 });

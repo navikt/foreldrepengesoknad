@@ -16,8 +16,6 @@ const {
     FarEllerMedmorSøkerOgMorHarLagetUttaksplan,
     FarEllerMedmorSøkerOgMorHarSøktUtenVedtak,
     FarEllerMedmorSøkerOgMorHarSøktUtenVedtak80,
-    FarMedMorMedTermin1Juli2024,
-    MorMedTermin1Juli2024OgFarsSøknad,
     MorFødselBeggeHarRettFødselFør1Juli2024,
     FarEllerMedmorFødselBeggeHarRettTerminFør1Juli2024,
     MorBeggeHarRettAdopsjonEtter1Juli2024,
@@ -451,210 +449,35 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
             ),
         ).toBeInTheDocument();
     });
-    it(
-        'skal vise informasjon om utvidet 80% dekningsgrad for far som søker første gang med barn med termin' +
-            ' etter 1 juli 2024 og søkedato før 1 juli 2024',
-        async () => {
-            vi.setSystemTime(new Date('2024-06-30'));
-            const gåTilNesteSide = vi.fn();
-            const mellomlagreSøknadOgNaviger = vi.fn();
-            await FarMedMorMedTermin1Juli2024.run({
-                args: {
-                    ...FarMedMorMedTermin1Juli2024.composed.args,
-                    gåTilNesteSide,
-                    mellomlagreSøknadOgNaviger,
-                },
-            });
 
-            expect(
-                await screen.findByRole('heading', {
-                    level: 3,
-                    name: 'Hvis barnet deres blir født etter 1. juli, vil dere få en lengre periode hvis dere velger 80 prosent foreldrepenger',
-                }),
-            ).toBeInTheDocument();
-            vi.useRealTimers();
-        },
-    );
-    it('skal ikke vise informasjon om utvidet 80% dekningsgrad for far som søker første gang hvis søkedato er etter 1 juli 2024', async () => {
-        vi.setSystemTime(new Date('2024-07-01'));
-        const gåTilNesteSide = vi.fn();
-        const mellomlagreSøknadOgNaviger = vi.fn();
-        await FarMedMorMedTermin1Juli2024.run({
-            args: {
-                ...FarMedMorMedTermin1Juli2024.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+    it('skal vise eksempel på utbetaling når søker åpner «Hva lønner seg for oss?»', async () => {
+        await FarEllerMedmorFødselBeggeHarRett.run();
 
-        expect(
-            screen.queryByText(
-                'Hvis barnet deres blir født etter 1. juli, vil dere få en lengre periode hvis dere velger 80 prosent foreldrepenger',
-            ),
-        ).not.toBeInTheDocument();
-        vi.useRealTimers();
+        const knapp = await screen.findByRole('button', { name: 'Hva lønner seg for oss?' });
+        expect(knapp).toHaveAttribute('aria-expanded', 'false');
+
+        await userEvent.click(knapp);
+
+        expect(knapp).toHaveAttribute('aria-expanded', 'true');
+        expect(screen.getByText(/Begge alternativene gir omtrent like mye penger totalt/)).toBeVisible();
     });
-    it(
-        'skal vise informasjon om utvidet 80% dekningsgrad for mor som søker etter far der far valgte 80% dekning for' +
-            ' et barn med termin etter 1 juli 2024 og søkedato før 1 juli 2024',
-        async () => {
-            vi.setSystemTime(new Date('2024-06-30'));
-            const gåTilNesteSide = vi.fn();
-            const mellomlagreSøknadOgNaviger = vi.fn();
-            await MorMedTermin1Juli2024OgFarsSøknad.run({
-                args: {
-                    ...MorMedTermin1Juli2024OgFarsSøknad.composed.args,
-                    gåTilNesteSide,
-                    mellomlagreSøknadOgNaviger,
-                },
-            });
 
-            expect(
-                await screen.findByRole('heading', {
-                    level: 4,
-                    name: 'Hvis barnet deres blir født etter 1. juli, vil dere få en lengre periode hvis dere velger 80 prosent foreldrepenger',
-                }),
-            ).toBeInTheDocument();
-            vi.useRealTimers();
-        },
-    );
-    it(
-        'skal ikke vise informasjon om utvidet 80% dekningsgrad for mor som søker etter far der far valgte 80% dekning' +
-            ' hvis søkedato er etter 1 juli 2024',
-        async () => {
-            vi.setSystemTime(new Date('2024-07-01'));
-            const gåTilNesteSide = vi.fn();
-            const mellomlagreSøknadOgNaviger = vi.fn();
-            await MorMedTermin1Juli2024OgFarsSøknad.run({
-                args: {
-                    ...MorMedTermin1Juli2024OgFarsSøknad.composed.args,
-                    gåTilNesteSide,
-                    mellomlagreSøknadOgNaviger,
-                },
-            });
+    it('skal vise at 100 % gir høyere utbetaling når barnet er født før 1. juli 2024', async () => {
+        await MorFødselBeggeHarRettFødselFør1Juli2024.run();
 
-            expect(
-                screen.queryByText(
-                    'Hvis barnet deres blir født etter 1. juli, vil dere få en lengre periode hvis dere velger 80 prosent foreldrepenger',
-                ),
-            ).not.toBeInTheDocument();
-            vi.useRealTimers();
-        },
-    );
-
-    it('Skal vise info om forskjell på 80 % og 100 % dekningsgrad for barn født før 1.juli 2024, hvis dato er før 1. juli 2024', async () => {
-        const gåTilNesteSide = vi.fn();
-        const mellomlagreSøknadOgNaviger = vi.fn();
-        vi.setSystemTime(new Date('2024-06-30'));
-        await MorFødselBeggeHarRettFødselFør1Juli2024.run({
-            args: {
-                ...MorFødselBeggeHarRettFødselFør1Juli2024.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
-        expect(await screen.findAllByText('Periode med foreldrepenger')).toHaveLength(2);
         expect(
-            screen.getByText(
-                'Dette valget gjelder for begge og kan ikke endres senere. Den totale utbetalingen blir høyere ved å velge 100 % foreldrepenger.',
-            ),
+            await screen.findByText(/Den totale utbetalingen blir høyere ved å velge 100 % foreldrepenger/),
         ).toBeInTheDocument();
-
-        vi.useRealTimers();
     });
 
-    it('Skal vise info om forskjell på 80 % og 100 % dekningsgrad for barn født før 1.juli 2024, hvis dato er etter 1. juli 2024', async () => {
-        const gåTilNesteSide = vi.fn();
-        const mellomlagreSøknadOgNaviger = vi.fn();
-        vi.setSystemTime(new Date('2024-07-01'));
-        await MorFødselBeggeHarRettFødselFør1Juli2024.run({
-            args: {
-                ...MorFødselBeggeHarRettFødselFør1Juli2024.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
-        expect(await screen.findAllByText('Periode med foreldrepenger')).toHaveLength(2);
+    it.each([
+        ['ufødt barn med termin før 1. juli 2024', FarEllerMedmorFødselBeggeHarRettTerminFør1Juli2024],
+        ['adopsjon fra 1. juli 2024', MorBeggeHarRettAdopsjonEtter1Juli2024],
+    ])('skal vise at utbetalingen blir omtrent lik ved %s', async (_beskrivelse, story) => {
+        await story.run();
+
         expect(
-            screen.getByText(
-                'Dette valget gjelder for begge og kan ikke endres senere. Den totale utbetalingen blir høyere ved å velge 100 % foreldrepenger.',
-            ),
+            await screen.findByText(/Den totale utbetalingen blir omtrent lik om man velger 100 % eller 80 %/),
         ).toBeInTheDocument();
-
-        vi.useRealTimers();
     });
-
-    it(
-        'Skal vise info om at det er lite forskjell på 80 % og 100 % dekningsgrad for barn med termin før 1.juli 2024,' +
-            ' hvis dato er etter 1. juli 2024',
-        async () => {
-            const gåTilNesteSide = vi.fn();
-            const mellomlagreSøknadOgNaviger = vi.fn();
-            vi.setSystemTime(new Date('2024-07-01'));
-            await FarEllerMedmorFødselBeggeHarRettTerminFør1Juli2024.run({
-                args: {
-                    ...FarEllerMedmorFødselBeggeHarRettTerminFør1Juli2024.composed.args,
-                    gåTilNesteSide,
-                    mellomlagreSøknadOgNaviger,
-                },
-            });
-            expect(await screen.findAllByText('Periode med foreldrepenger')).toHaveLength(2);
-            expect(
-                screen.getByText(
-                    'Dette valget gjelder for begge og kan ikke endres senere. Den totale utbetalingen blir omtrent lik om man velger 100 % eller 80 %.',
-                ),
-            ).toBeInTheDocument();
-
-            vi.useRealTimers();
-        },
-    );
-
-    it('Skal vise info om forskjell på 80 % og 100 % dekningsgrad for barn med adopsjonsdato etter 1.juli 2024, hvis dato er før 1. juli 2024', async () => {
-        const gåTilNesteSide = vi.fn();
-        const mellomlagreSøknadOgNaviger = vi.fn();
-        vi.setSystemTime(new Date('2024-06-30'));
-        await MorBeggeHarRettAdopsjonEtter1Juli2024.run({
-            args: {
-                ...MorBeggeHarRettAdopsjonEtter1Juli2024.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
-        expect(await screen.findAllByText('Periode med foreldrepenger')).toHaveLength(2);
-        expect(
-            screen.getByText(
-                'Dette valget gjelder for begge og kan ikke endres senere. Den totale utbetalingen blir høyere ved å velge 100 % foreldrepenger.',
-            ),
-        ).toBeInTheDocument();
-
-        vi.useRealTimers();
-    });
-
-    it(
-        'Skal vise info om at det er lite forskjell på 80 % og 100 % dekningsgrad for barn med adopsjonsdato' +
-            ' etter 1.juli 2024, hvis dato er etter 1. juli 2024.',
-        async () => {
-            const gåTilNesteSide = vi.fn();
-            const mellomlagreSøknadOgNaviger = vi.fn();
-            vi.setSystemTime(new Date('2024-07-01'));
-            await MorBeggeHarRettAdopsjonEtter1Juli2024.run({
-                args: {
-                    ...MorBeggeHarRettAdopsjonEtter1Juli2024.composed.args,
-                    gåTilNesteSide,
-                    mellomlagreSøknadOgNaviger,
-                },
-            });
-            expect(await screen.findAllByText('Periode med foreldrepenger')).toHaveLength(2);
-            expect(
-                screen.getByText(
-                    'Dette valget gjelder for begge og kan ikke endres senere. Den totale utbetalingen blir omtrent lik om man velger 100 % eller 80 %.',
-                    {
-                        exact: false,
-                    },
-                ),
-            ).toBeInTheDocument();
-
-            vi.useRealTimers();
-        },
-    );
 });

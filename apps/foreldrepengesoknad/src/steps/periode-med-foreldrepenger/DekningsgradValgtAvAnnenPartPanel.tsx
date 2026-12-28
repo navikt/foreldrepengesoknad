@@ -3,16 +3,13 @@ import { ContextDataType, useContextGetData, useContextSaveData } from 'appData/
 import { useResetUttaksplanData } from 'appData/useResetUttaksplanData';
 import { useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
-import { getVarighetString, getVis1Juli2024Info } from 'utils/dateUtils';
+import { getVarighetString } from 'utils/dateUtils';
 import { getAntallUkerFraStønadskvoter } from 'utils/stønadskvoterUtils';
 
 import { BodyShort, VStack } from '@navikt/ds-react';
 
 import { Dekningsgrad, KontoBeregningDto } from '@navikt/fp-types';
 import { Infobox, StepButtons } from '@navikt/fp-ui';
-import { notEmpty } from '@navikt/fp-validation';
-
-import { InfoOmUtvidet80ProsentPeriode } from './InfoOmUtvidet80ProsentPeriode';
 
 type Props = {
     goToPreviousDefaultStep: () => void;
@@ -36,8 +33,6 @@ export const DekningsgradValgtAvAnnenPartPanel = ({
     onAvsluttOgSlett,
 }: Props) => {
     const intl = useIntl();
-    const barn = notEmpty(useContextGetData(ContextDataType.OM_BARNET));
-    const annenForelder = notEmpty(useContextGetData(ContextDataType.ANNEN_FORELDER));
     const periodeMedForeldrepenger = useContextGetData(ContextDataType.PERIODE_MED_FORELDREPENGER);
     const oppdaterPeriodeMedForeldrepenger = useContextSaveData(ContextDataType.PERIODE_MED_FORELDREPENGER);
     const resetUttaksplanData = useResetUttaksplanData();
@@ -56,7 +51,6 @@ export const DekningsgradValgtAvAnnenPartPanel = ({
     };
 
     const uker = getAntallUkerFraStønadskvoter(valgtStønadskvote.kontoer);
-    const vis1Juli2024Info = getVis1Juli2024Info(barn, annenForelder) && dekningsgrad === '80';
     return (
         <VStack gap="space-40">
             <Infobox
@@ -89,11 +83,6 @@ export const DekningsgradValgtAvAnnenPartPanel = ({
                         />
                     )}
                 </BodyShort>
-                {vis1Juli2024Info && (
-                    <div style={{ paddingTop: '1.5rem' }}>
-                        <InfoOmUtvidet80ProsentPeriode headingLevel="4" />
-                    </div>
-                )}
             </Infobox>
             <StepButtons
                 onFortsettSenere={onFortsettSenere}

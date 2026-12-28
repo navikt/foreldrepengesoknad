@@ -3,8 +3,8 @@ import { AnnenForelder } from 'types/AnnenForelder';
 
 import { UttakPeriodeDto, VedtattResultat } from '@navikt/fp-types';
 
+import { isFarEllerMedmor } from './isFarEllerMedmor';
 import { finnPerioderSomInngårISøknaden, perioderSomKreverVedlegg } from './manglendeVedleggUtils';
-import { getErSøkerFarEllerMedmor } from './personUtils';
 
 const annenForelder = {
     fornavn: 'Far',
@@ -135,12 +135,7 @@ describe('dokumentasjon for fedrekvote rundt fødsel', () => {
             },
         };
 
-        const perioder = perioderSomKreverVedlegg(
-            [periode],
-            getErSøkerFarEllerMedmor(rolle),
-            annenForelder,
-            termindato,
-        );
+        const perioder = perioderSomKreverVedlegg([periode], isFarEllerMedmor(rolle), annenForelder, termindato);
 
         expect(perioder).toHaveLength(0);
     });
@@ -157,12 +152,7 @@ describe('dokumentasjon for fedrekvote rundt fødsel', () => {
             },
         };
 
-        const perioder = perioderSomKreverVedlegg(
-            [periode],
-            getErSøkerFarEllerMedmor(rolle),
-            annenForelder,
-            termindato,
-        );
+        const perioder = perioderSomKreverVedlegg([periode], isFarEllerMedmor(rolle), annenForelder, termindato);
 
         expect(perioder).toHaveLength(1);
     });

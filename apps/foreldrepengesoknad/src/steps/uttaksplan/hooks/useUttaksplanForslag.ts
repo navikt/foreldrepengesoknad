@@ -1,8 +1,9 @@
 import { ContextDataType, useContextGetData } from 'appData/FpDataContext';
 import { AnnenForelder, isAnnenForelderOppgitt } from 'types/AnnenForelder';
 import { getDatoForAleneomsorg, getErAleneOmOmsorg, getErMorUfør } from 'utils/annenForelderUtils';
+import { isFarEllerMedmor } from 'utils/isFarEllerMedmor';
 import { getStandardOppstartsdato } from 'utils/oppstartUtils';
-import { getErFarOgFar, getErSøkerFarEllerMedmor } from 'utils/personUtils';
+import { getErFarOgFar } from 'utils/personUtils';
 
 import {
     Barn,
@@ -287,7 +288,7 @@ export const useUttaksplanForslag = (
     const erDeltUttak =
         isAnnenForelderOppgitt(annenForelder) &&
         (annenForelder.harRettPåForeldrepengerINorge === true || annenForelder.harRettPåForeldrepengerIEØS === true);
-    const erSøkerFarEllerMedmor = getErSøkerFarEllerMedmor(søkersituasjon.rolle);
+    const erSøkerFarEllerMedmor = isFarEllerMedmor(søkersituasjon.rolle);
     if (
         tidligerePerioderLaster ||
         !valgtStønadskvote ||

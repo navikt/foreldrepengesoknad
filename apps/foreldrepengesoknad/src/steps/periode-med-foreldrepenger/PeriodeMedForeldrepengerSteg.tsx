@@ -1,4 +1,3 @@
-import { CalendarIcon } from '@navikt/aksel-icons';
 import { useQuery } from '@tanstack/react-query';
 import { useStønadsKontoerOptions, useUttaksplanOptions } from 'api/queries';
 import { ContextDataType, useContextGetData } from 'appData/FpDataContext';
@@ -7,18 +6,14 @@ import { useStepConfig } from 'appData/useStepConfig';
 import { useIntl } from 'react-intl';
 import { isAnnenForelderOppgitt } from 'types/AnnenForelder';
 import { finnAnnenPartsPlan, finnAnnenPartsVedtak } from 'utils/annenForelderUtils';
-import { getVis1Juli2024Info } from 'utils/dateUtils';
 import { getKjønnFromFnr } from 'utils/personUtils';
 
-import { Box, HStack } from '@navikt/ds-react';
-
 import { EksternArbeidsforholdDto_fpoversikt } from '@navikt/fp-types';
-import { IconCircleWrapper, SkjemaRotLayout, Spinner, Step } from '@navikt/fp-ui';
+import { SkjemaRotLayout, Spinner, Step } from '@navikt/fp-ui';
 import { notEmpty } from '@navikt/fp-validation';
 
 import { DekningsgradForm } from './DekningsgradForm';
 import { DekningsgradValgtAvAnnenPartPanel } from './DekningsgradValgtAvAnnenPartPanel';
-import { InfoOmUtvidet80ProsentPeriode } from './InfoOmUtvidet80ProsentPeriode';
 
 type Props = {
     arbeidsforhold: EksternArbeidsforholdDto_fpoversikt[];
@@ -57,23 +52,12 @@ export const PeriodeMedForeldrepengerSteg = ({
     }
 
     const visAnnenPartsValg = annenPartsVedtak !== undefined;
-    const vis1Juli2024Info = getVis1Juli2024Info(barn, annenForelder) && !annenPartsVedtak;
 
     return (
         <SkjemaRotLayout pageTitle={intl.formatMessage({ id: 'søknad.pageheading' })}>
             <Step steps={stepConfig} onStepChange={navigator.goToStep}>
                 {tilgjengeligeStønadskvoterQuery.data && (
                     <>
-                        {vis1Juli2024Info && (
-                            <Box padding="space-16" background="brand-blue-moderate" style={{ marginBottom: '2rem' }}>
-                                <HStack justify="space-between" align="start">
-                                    <InfoOmUtvidet80ProsentPeriode headingLevel="3" />
-                                    <IconCircleWrapper color="lightBlue" size="medium">
-                                        <CalendarIcon height={24} width={24} />
-                                    </IconCircleWrapper>
-                                </HStack>
-                            </Box>
-                        )}
                         {visAnnenPartsValg && isAnnenForelderOppgitt(annenForelder) && (
                             <DekningsgradValgtAvAnnenPartPanel
                                 onAvsluttOgSlett={avbrytSøknad}

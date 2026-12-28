@@ -10,7 +10,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { isAnnenForelderOppgitt } from 'types/AnnenForelder';
 import { getAktiveArbeidsforhold } from 'utils/arbeidsforholdUtils';
 import { isFarEllerMedmor } from 'utils/isFarEllerMedmor';
-import { getErFarOgFar, getErSøkerFarEllerMedmor, getKjønnFromFnr, getNavnPåForeldre } from 'utils/personUtils';
+import { getErFarOgFar, getKjønnFromFnr, getNavnPåForeldre } from 'utils/personUtils';
 
 import { Alert, BodyLong, Tabs } from '@navikt/ds-react';
 
@@ -125,7 +125,7 @@ export const UttaksplanSteg = ({
         ? !!annenForelder.harRettPåForeldrepengerINorge || !!annenForelder.harRettPåForeldrepengerIEØS
         : false;
 
-    const erSøkerFarEllerMedmor = getErSøkerFarEllerMedmor(søkersituasjon.rolle);
+    const erSøkerFarEllerMedmor = isFarEllerMedmor(søkersituasjon.rolle);
     const erFarOgFar = getErFarOgFar(søkersituasjon.rolle, annenForelder);
 
     const kvoteOppsummeringRef = useRef<HTMLDivElement>(null);

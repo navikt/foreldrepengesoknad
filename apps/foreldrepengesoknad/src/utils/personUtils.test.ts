@@ -4,14 +4,7 @@ import { AnnenForelder } from 'types/AnnenForelder';
 import { FpPersonopplysningerDto_fpoversikt } from '@navikt/fp-types';
 
 import messages from '../intl/nb_NO.json';
-import {
-    formaterNavn,
-    getErFarOgFar,
-    getErSøkerFarEllerMedmor,
-    getKjønnFromFnr,
-    getMorErAleneOmOmsorg,
-    getNavnPåForeldre,
-} from './personUtils';
+import { formaterNavn, getErFarOgFar, getKjønnFromFnr, getMorErAleneOmOmsorg, getNavnPåForeldre } from './personUtils';
 
 const cache = createIntlCache();
 
@@ -151,14 +144,5 @@ describe('personUtils', () => {
 
         expect(navnPåForeldre.mor).toBe('Olga');
         expect(navnPåForeldre.farMedmor).toBe('Espen');
-    });
-
-    it('should return true if SøkerRolle is FAR r MEDMOR', () => {
-        expect(getErSøkerFarEllerMedmor('far')).toBe(true);
-        expect(getErSøkerFarEllerMedmor('medmor')).toBe(true);
-    });
-
-    it('should return false if SøkerRolle is neither FAR, nor MEDMOR', () => {
-        expect(getErSøkerFarEllerMedmor('mor')).toBe(false);
     });
 });

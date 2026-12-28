@@ -8,7 +8,8 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { AnnenForelder, isAnnenForelderOppgitt } from 'types/AnnenForelder';
 import { getAktiveArbeidsforhold } from 'utils/arbeidsforholdUtils';
 import { getFamiliehendelsedato } from 'utils/barnUtils';
-import { getErSøkerFarEllerMedmor, getKjønnFromFnrString, getNavnPåForeldre } from 'utils/personUtils';
+import { isFarEllerMedmor } from 'utils/isFarEllerMedmor';
+import { getKjønnFromFnrString, getNavnPåForeldre } from 'utils/personUtils';
 
 import { Alert, Heading, Link } from '@navikt/ds-react';
 
@@ -94,7 +95,7 @@ export const OppsummeringSteg = (props: Props) => {
         }
     };
 
-    const søkerErFarEllerMedmor = getErSøkerFarEllerMedmor(søkersituasjon.rolle);
+    const søkerErFarEllerMedmor = isFarEllerMedmor(søkersituasjon.rolle);
     const aktiveArbeidsforhold = getAktiveArbeidsforhold(
         søkerInfo.arbeidsforhold,
         søkersituasjon.situasjon === 'adopsjon',
