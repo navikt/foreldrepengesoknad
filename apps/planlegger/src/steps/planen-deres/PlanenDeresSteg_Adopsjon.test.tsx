@@ -395,7 +395,7 @@ describe('<PlanenDeresSteg - adopsjon>', () => {
         expect(within(mai2025).getAllByTestId('dayColor:GREEN', { exact: false })).toHaveLength(17);
     });
 
-    it('skal vise korrekt data for fødsel - far og far søker - begge har rett', async () => {
+    it('skal vise korrekt data for adopsjon - far og far søker - begge har rett', async () => {
         render(<FarOgFarBeggeHarRett.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
@@ -432,7 +432,7 @@ describe('<PlanenDeresSteg - adopsjon>', () => {
         expect(within(mai2025).getAllByTestId('dayColor:GREEN', { exact: false })).toHaveLength(17);
     });
 
-    it('skal vise korrekt data for fødsel - far og far søker - kun far har rett', async () => {
+    it('skal vise korrekt data for adopsjon - far og far søker - kun far har rett', async () => {
         render(<FarOgFarKunFarHarRett.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
@@ -460,7 +460,7 @@ describe('<PlanenDeresSteg - adopsjon>', () => {
         expect(within(april2025).getAllByTestId('dayColor:GREENOUTLINE', { exact: false })).toHaveLength(9);
     });
 
-    it('skal vise korrekt data for fødsel - far og far søker - kun medfar har rett', async () => {
+    it('skal vise korrekt data for adopsjon - far og far søker - kun medfar har rett', async () => {
         render(<FarOgFarKunMedfarHarRett.Component />);
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();

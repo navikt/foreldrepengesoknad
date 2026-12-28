@@ -166,6 +166,7 @@ describe('<HvorLangPeriodePlanleggerSteg>', () => {
 
         expect(await screen.findAllByText('Hvor lenge')).toHaveLength(2);
         expect(screen.getByText('Når bare én av fedrene skal ha foreldrepenger')).toBeInTheDocument();
+        expect(screen.queryByText('Når bare far skal ha foreldrepenger')).not.toBeInTheDocument();
 
         await userEvent.click(screen.getByText('100 % utbetaling over 40 uker'));
 
@@ -189,7 +190,7 @@ describe('<HvorLangPeriodePlanleggerSteg>', () => {
         expect(navigateMock).toHaveBeenCalledWith(expect.stringMatching(PlanleggerRoutes.PLANEN_DERES));
     });
 
-    it('skal vise ikke informasjon om at bare én av fedrene har rett når det er fødsel', async () => {
+    it('skal ikke vise informasjon om at bare én av fedrene har rett når det er fødsel', async () => {
         const navigateMock = vi.fn();
         useNavigateMock.mockReturnValue(navigateMock);
 
@@ -227,13 +228,6 @@ describe('<HvorLangPeriodePlanleggerSteg>', () => {
         expect(await screen.findAllByText('Hvor lenge')).toHaveLength(2);
         expect(screen.getByText('Når bare far skal ha foreldrepenger')).toBeInTheDocument();
         expect(screen.queryByText('Når bare én av fedrene skal ha foreldrepenger')).not.toBeInTheDocument();
-    });
-
-    it('skal vise infoboks når kun en av fedrene skal ha foreldrepenger', async () => {
-        render(<FlereForsørgereFarOgFarKunFar1HarRettAdopsjon.Component />);
-        expect(await screen.findAllByText('Hvor lenge')).toHaveLength(2);
-        expect(screen.getByText('Når bare én av fedrene skal ha foreldrepenger')).toBeInTheDocument();
-        expect(screen.queryByText('Når bare far skal ha foreldrepenger')).not.toBeInTheDocument();
     });
 
     it('skal vise Forslag hvor lenge, omsorgsovertakelse tilbake i tid', async () => {

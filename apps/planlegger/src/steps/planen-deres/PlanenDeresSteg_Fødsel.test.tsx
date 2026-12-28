@@ -497,7 +497,7 @@ describe('<PlanenDeresSteg - fødsel>', () => {
         expect(screen.getByText('100 % i 49 uker').closest('button')?.getAttribute('aria-checked')).toBe('false');
         expect(screen.getByText('80 % i 61 uker + 1 dag').closest('button')?.getAttribute('aria-checked')).toBe('true');
 
-        // Verifiserer at slideren viser 0 uker for mor og 16 uker for far
+        // Verifiserer at slideren viser 0 uker for mor og 20 uker for far
         const sliderHeadings = screen.getAllByRole('heading', { level: 4 });
         expect(sliderHeadings.some((heading) => heading.textContent === '0 uker')).toBe(true);
         expect(sliderHeadings.some((heading) => heading.textContent === '20 uker')).toBe(true);

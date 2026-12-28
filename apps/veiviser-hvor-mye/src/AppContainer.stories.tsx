@@ -89,6 +89,6 @@ export const HvorMyeVeiviser = meta.story();
 
 export const HvorMyeVeiviserMockaStønadskvoterOgSatser = meta.story({
     beforeEach({ msw }) {
-        msw.use(createKontoHandler());
+        msw.use(mockHttp.post('konto', () => HttpResponse.json(STØNADSKVOTER_FALLBACK)));
     },
 });
