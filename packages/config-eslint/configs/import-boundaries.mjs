@@ -78,11 +78,28 @@ const mockModeZones = [
     { target: workspacePaths, from: mockGlob, message: testCodeMessage },
 ];
 
-export const publicApiPattern = {
-    group: ['@navikt/fp-*/src', '@navikt/fp-*/src/**'],
+const publicApiPattern = {
+    regex: '^@navikt/fp-[^/]+/src(?:/|$)',
     message:
         'Importer fra pakkens public API (f.eks. @navikt/fp-utils), ikke interne /src/-stier. Mangler eksporten? Legg den til i pakkens index.ts.',
 };
+
+const testCodePatterns = [
+    createPackagePattern(testPackages, testPackageScopes),
+    // Sonene over ser ikke statisk import av mock/ i bootstrap.tsx, og løser ikke stialiasene i appene.
+    String.raw`^(?:storybookData|(?:\.{1,2}/)+mock)(?:/|$)`,
+    String.raw`\.(?:spec|test|stories)(?:\.(?:${sourceExtensions.join('|')}))?$`,
+    '/testdata(?:/|$)',
+].map((regex) => ({ regex, message: testCodeMessage }));
+
+const mockModeImport = createDynamicImportSelector(String.raw`^(?:@navikt/fp-utils-test/mock$|\.\./mock/)`);
+const mockModeBranch =
+    'IfStatement[test.operator="==="][test.right.value="mock"][test.left.property.name="MODE"]' +
+    '[test.left.object.property.name="env"][test.left.object.object.type="MetaProperty"] > .consequent';
+
+// ESLint erstatter hele regeloppsettet når en senere blokk setter samme regel. Bruk createImportRules()
+// også der, slik at public API-regelen følger med.
+export const baseImportRules = createImportRules([publicApiPattern]);
 
 export default [
     {
@@ -104,22 +121,12 @@ export default [
                 'error',
                 { basePath: repoRoot, zones: [...architectureZones, testCodeZone, ...mockModeZones] },
             ],
-            'no-restricted-imports': [
-                'error',
-                {
-                    patterns: [
-                        publicApiPattern,
-                        { regex: createPackagePattern(testPackages, testPackageScopes), message: testCodeMessage },
-                        // Aliaset storybookData/ og statisk import av mock/ fanges ikke av sonene over.
-                        { regex: String.raw`^(?:storybookData|(?:\.{1,2}/)+mock)/`, message: testCodeMessage },
-                    ],
-                },
-            ],
+            ...createImportRules([publicApiPattern, ...testCodePatterns]),
         },
     },
     {
         // Mock-modus lastes med dynamisk import() bak import.meta.env.MODE, som Vite fjerner fra prodbygget.
-        // no-restricted-imports stopper fortsatt statisk import av de samme modulene.
+        // Statisk import, og dynamisk import utenfor if-grenen, er fortsatt forbudt.
         name: 'fp/mock-modus',
         basePath: repoRoot,
         files: ['apps/*/src/bootstrap.tsx'],
@@ -128,9 +135,29 @@ export default [
                 'error',
                 { basePath: repoRoot, zones: [...architectureZones, testCodeZone] },
             ],
+            ...createImportRules([publicApiPattern, ...testCodePatterns], `:not(${mockModeBranch} ${mockModeImport})`),
         },
     },
 ];
+
+function createImportRules(patterns, dynamicImportException = '') {
+    return {
+        'no-restricted-imports': ['error', { patterns }],
+        // no-restricted-imports sjekker ikke dynamisk import().
+        'no-restricted-syntax': [
+            'error',
+            ...patterns.map(({ regex, message }) => ({
+                selector: createDynamicImportSelector(regex) + dynamicImportException,
+                message,
+            })),
+        ],
+    };
+}
+
+function createDynamicImportSelector(regex) {
+    // Skråstrek avslutter regex i ESLint-selektorer.
+    return `ImportExpression[source.value=/${regex.replaceAll(/\\?\//g, String.raw`\u002F`)}/]`;
+}
 
 function createPackagePattern(packages, scopes) {
     const packageNames = packages.map((name) => RegExp.escape(name)).join('|');

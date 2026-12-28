@@ -141,8 +141,9 @@ LIGHTGREEN) and special-day markers (barnehage, helg) are static. When you:
 - Production code must not import test libraries, `@navikt/fp-utils-test`,
   `.spec`, `.test` or `.stories` files, or files under `mock/`, `testdata/`,
   `vitest/` or `.storybook/`. The exception is `apps/*/src/bootstrap.tsx`, which
-  loads mock mode with a dynamic `import()` behind
-  `import.meta.env.MODE === 'mock'`.
+  loads mock mode with a dynamic `import()` inside
+  `if (import.meta.env.MODE === 'mock')`. The rules check static imports and
+  dynamic imports with a string literal.
 - `packages/uttaksplan/src/regler/` must not import from `felles/`, `liste/` or
   `kalender/`, except `felles/uttaksplanValidatorer.tsx`. Put shared types in
   `src/types/`.
@@ -150,7 +151,8 @@ LIGHTGREEN) and special-day markers (barnehage, helg) are static. When you:
 Run `pnpm run eslint` to check the import boundaries. The rules live in
 [import-boundaries.mjs](../packages/config-eslint/configs/import-boundaries.mjs)
 and apply to the files each workspace's `eslint` script checks (`src/`, and
-`mock/` in the apps).
+`mock/` in the apps). When you change a rule, update
+[import-boundaries.test.mjs](../packages/config-eslint/configs/import-boundaries.test.mjs).
 
 ## Guidelines for code changes
 

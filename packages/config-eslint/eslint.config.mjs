@@ -12,7 +12,7 @@ import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
 import importBoundariesConfigs, {
-    publicApiPattern,
+    baseImportRules,
     sourceExtensions,
     sourceFilesGlob,
 } from './configs/import-boundaries.mjs';
@@ -140,7 +140,7 @@ export default [
             'no-unused-vars': OFF,
             '@typescript-eslint/no-unused-vars': [ERROR, { ignoreRestSiblings: true }],
             'no-duplicate-imports': ERROR,
-            'no-restricted-imports': [ERROR, { patterns: [publicApiPattern] }],
+            ...baseImportRules,
             '@typescript-eslint/array-type': [ERROR, { default: 'array-simple' }],
             '@typescript-eslint/ban-ts-comment': ERROR,
             'import-x/no-default-export': ERROR,

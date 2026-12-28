@@ -7,6 +7,7 @@
         "typescript": "catalog:"
     },
     "scripts": {
+        "test": "node --test",
         "tsc:watch": "tsc --noEmit --watch",
         "clean": "rm -rf ./dist ./node_modules ./.turbo"
     },
