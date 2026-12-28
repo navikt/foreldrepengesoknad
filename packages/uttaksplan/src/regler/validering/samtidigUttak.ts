@@ -2,7 +2,7 @@ import { IntlShape } from 'react-intl';
 
 import { getFloatFromString } from '@navikt/fp-utils';
 
-import { LeggTilEllerEndrePeriodeFormFormValues } from '../../felles/LeggTilEllerEndrePeriodeFellesForm';
+import { LeggTilEllerEndrePeriodeFormFormValues } from '../../types/LeggTilEllerEndrePeriodeFormFormValues';
 import { UttaksperiodeValidatorer } from '../../utils/UttaksperiodeValidatorer';
 import { ValideringInput, Valideringsområde, Valideringsregel } from './types';
 import { erUtfyltForSamtidigUttak } from './utils';
