@@ -184,7 +184,7 @@ export const OppsummeringSteg = (props: Props) => {
                 )}
                 <UttaksplanOppsummering
                     navnPåForeldre={navnPåForeldre}
-                    registrerteArbeidsforhold={aktiveArbeidsforhold}
+                    registrerteArbeidsforhold={søkerInfo.arbeidsforhold}
                     onVilEndreSvar={() => navigator.goToStep(SøknadRoutes.UTTAKSPLAN)}
                     erEndringssøknad={erEndringssøknad}
                 />

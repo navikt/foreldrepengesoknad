@@ -1,12 +1,37 @@
 import dayjs from 'dayjs';
+import { createIntl } from 'react-intl';
 
-import { KontoType, UttakPeriodeDto } from '@navikt/fp-types';
+import {
+    Aktivitet_fpoversikt,
+    EksternArbeidsforholdDto_fpoversikt,
+    KontoType,
+    UttakPeriodeDto,
+} from '@navikt/fp-types';
 
-import { harSøktOmForeldrepengerForSøknadsfristen } from './OppsummeringUtils';
+import nb from '../../../intl/nb_NO.json';
+import { getAktivitetTekst, harSøktOmForeldrepengerForSøknadsfristen } from './OppsummeringUtils';
 
 const DAGENS_DATO = dayjs('2026-12-14');
+const messages: Record<string, string> = nb;
+const intl = createIntl({ locale: 'nb', messages });
 
 const innvilget = { innvilget: true, trekkerDager: true, trekkerMinsterett: false, årsak: 'ANNET' } as const;
+
+const aktivitet = (overrides: Partial<Aktivitet_fpoversikt> = {}): Aktivitet_fpoversikt => ({
+    type: 'ORDINÆRT_ARBEID',
+    ...overrides,
+});
+
+const arbeidsforhold = (
+    overrides: Partial<EksternArbeidsforholdDto_fpoversikt> = {},
+): EksternArbeidsforholdDto_fpoversikt => ({
+    arbeidsgiverId: '123456789',
+    arbeidsgiverIdType: 'orgnr',
+    arbeidsgiverNavn: 'Bedrift AS',
+    fom: '2021-01-01',
+    stillingsprosent: 100,
+    ...overrides,
+});
 
 const mor = (fom: string, tom: string, kontoType: KontoType = 'FELLESPERIODE'): UttakPeriodeDto => ({
     fom,
@@ -17,6 +42,89 @@ const mor = (fom: string, tom: string, kontoType: KontoType = 'FELLESPERIODE'): 
 const vedtatt = (periode: UttakPeriodeDto): UttakPeriodeDto => ({
     ...periode,
     søker: { ...periode.søker!, resultat: innvilget },
+});
+
+describe('getAktivitetTekst', () => {
+    it('viser arbeidsgivernavn og organisasjonsnummer fra arbeidsforhold', () => {
+        expect(getAktivitetTekst(intl, aktivitet({ arbeidsgiver: { id: '123456789' } }), [arbeidsforhold()])).toBe(
+            'Jeg skal jobbe for Bedrift AS med organisasjonsnummer 123456789',
+        );
+    });
+
+    it.each<EksternArbeidsforholdDto_fpoversikt[] | undefined>([[], undefined])(
+        'bruker aktivitetens arbeidsgivernavn når arbeidsforhold mangler',
+        (forhold) => {
+            expect(
+                getAktivitetTekst(
+                    intl,
+                    aktivitet({
+                        arbeidsgiver: { id: '123456789' },
+                        arbeidsgiverNavn: 'Bedrift AS',
+                    }),
+                    forhold,
+                ),
+            ).toBe('Jeg skal jobbe for Bedrift AS med organisasjonsnummer 123456789');
+        },
+    );
+
+    it('viser organisasjonsnummer når arbeidsgivernavn mangler', () => {
+        expect(getAktivitetTekst(intl, aktivitet({ arbeidsgiver: { id: '123456789' } }), [])).toBe(
+            'Jeg skal jobbe for arbeidsgiver med organisasjonsnummer 123456789',
+        );
+    });
+
+    it('skjuler organisasjonsnummer for privat arbeidsgiver', () => {
+        expect(
+            getAktivitetTekst(
+                intl,
+                aktivitet({
+                    arbeidsgiver: { id: '123456789', type: 'PRIVAT' },
+                    arbeidsgiverNavn: 'Privat arbeidsgiver',
+                }),
+            ),
+        ).toBe('Jeg skal jobbe for Privat arbeidsgiver');
+    });
+
+    it('viser standardtekst uten id for privat arbeidsgiver når navn mangler', () => {
+        expect(
+            getAktivitetTekst(
+                intl,
+                aktivitet({
+                    arbeidsgiver: { id: '12345678901', type: 'PRIVAT' },
+                }),
+            ),
+        ).toBe('Jeg skal jobbe som arbeidstaker');
+    });
+
+    it('viser ikke ukjent id som organisasjonsnummer når den ikke er 9 siffer', () => {
+        expect(
+            getAktivitetTekst(
+                intl,
+                aktivitet({
+                    arbeidsgiver: { id: '12345678901' },
+                }),
+                [],
+            ),
+        ).toBe('Jeg skal jobbe som arbeidstaker');
+    });
+
+    it('skjuler organisasjonsnummer når arbeidsforholdets idtype ikke er orgnr', () => {
+        expect(
+            getAktivitetTekst(intl, aktivitet({ arbeidsgiver: { id: '123456789' } }), [
+                arbeidsforhold({ arbeidsgiverIdType: 'aktørId' }),
+            ]),
+        ).toBe('Jeg skal jobbe for Bedrift AS');
+    });
+
+    it('viser standardtekst når arbeidsgiver mangler', () => {
+        expect(getAktivitetTekst(intl, aktivitet())).toBe('Jeg skal jobbe som arbeidstaker');
+    });
+
+    it('viser standardtekst når arbeidsgiver-id er plassholderen', () => {
+        expect(getAktivitetTekst(intl, aktivitet({ arbeidsgiver: { id: 'ORDINÆRT_ARBEID' } }))).toBe(
+            'Jeg skal jobbe som arbeidstaker',
+        );
+    });
 });
 
 describe('harSøktOmForeldrepengerForSøknadsfristen', () => {
