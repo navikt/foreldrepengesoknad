@@ -151,7 +151,7 @@ describe('<AppContainer>', () => {
             }),
             route,
         );
-        await Historie.run();
+        await act(() => Historie.run());
         const tittel = route === SøknadRoutes.FORDELING ? 'Fordeling av foreldrepenger' : 'Din plan med foreldrepenger';
         expect(await screen.findAllByText(tittel)).toHaveLength(2);
         await userEvent.click(screen.getByText('Forrige steg'));
@@ -174,7 +174,7 @@ describe('<AppContainer>', () => {
         { navn: 'med utdaterte registerdata i utkastet', historie: stories.MedUtdatertEndringssøknad },
     ])('skal starte en isolert import $navn uten å endre utkastet før søknadsstart', async ({ historie }) => {
         const { Historie, lagreUtkast, slettUtkast } = lagOppstartshistorie(historie, importUrl);
-        await Historie.run();
+        await act(() => Historie.run());
 
         expect(await screen.findByText('Det planlagte barnet fra planleggeren')).toBeInTheDocument();
         expect(screen.getByRole('checkbox', { name: 'Jeg bekrefter at jeg har lest og forstått' })).not.toBeChecked();
@@ -227,7 +227,7 @@ describe('<AppContainer>', () => {
 
     it.each(['/', '/?planleggerData=ugyldig'])('skal gjenoppta lagret søknad uendret fra %s', async (url) => {
         const { Historie, lagreUtkast, slettUtkast } = lagOppstartshistorie(stories.MedMellomlagretSøknad, url);
-        await Historie.run();
+        await act(() => Historie.run());
 
         expect(await screen.findByDisplayValue('05.05.2025')).toBeInTheDocument();
         expect(screen.getByDisplayValue('02.05.2025')).toBeInTheDocument();
@@ -238,7 +238,7 @@ describe('<AppContainer>', () => {
 
     it.each(['/', '/?planleggerData=ugyldig'])('skal gjenoppta lagret endringssøknad fra %s', async (url) => {
         const { Historie, lagreUtkast, slettUtkast } = lagOppstartshistorie(stories.MedMellomlagretEndringssøknad, url);
-        await Historie.run();
+        await act(() => Historie.run());
 
         await waitFor(() => expect(screen.getAllByText('Din plan med foreldrepenger')).toHaveLength(2));
         await userEvent.click(screen.getByRole('tab', { name: 'Liste' }));
@@ -262,7 +262,7 @@ describe('<AppContainer>', () => {
             }),
             '/',
         );
-        await Historie.run();
+        await act(() => Historie.run());
 
         expect(
             await screen.findByText(messages['Foreldrepengesøknad.FeilVedHentingAvInformasjon'], { exact: false }),
@@ -283,7 +283,7 @@ describe('<AppContainer>', () => {
             }),
             '/',
         );
-        await Historie.run();
+        await act(() => Historie.run());
 
         expect(await screen.findByRole('tab', { name: 'Liste' })).toBeInTheDocument();
         await waitFor(() =>
@@ -296,7 +296,7 @@ describe('<AppContainer>', () => {
 
     it('skal fortsatt varsle om utdaterte registerdata uten importlenke', async () => {
         const { Historie, lagreUtkast, slettUtkast } = lagOppstartshistorie(stories.MedUtdatertEndringssøknad, '/');
-        await Historie.run();
+        await act(() => Historie.run());
 
         expect(await screen.findByText('Opplysninger er endret')).toBeInTheDocument();
         expect(screen.queryByText('Det planlagte barnet fra planleggeren')).not.toBeInTheDocument();
@@ -310,7 +310,7 @@ describe('<AppContainer>', () => {
                 msw.use(mockHttp.post('mellomlagring', () => new HttpResponse(null, { status: 400 })));
             },
         });
-        await Historie.run();
+        await act(() => Historie.run());
 
         await userEvent.click(await screen.findByRole('button', { name: 'Fortsett senere' }));
         await userEvent.click(screen.getByRole('button', { name: 'Ok' }));
@@ -326,7 +326,7 @@ describe('<AppContainer>', () => {
 
     it('skal forkaste importen og lagret saksinformasjon når brukeren velger et annet barn', async () => {
         const { Historie, lagreUtkast } = lagOppstartshistorie(stories.MedMellomlagretEndringssøknad, importUrl);
-        await Historie.run();
+        await act(() => Historie.run());
 
         await userEvent.click(await screen.findByText('Et annet barn'));
         await userEvent.click(screen.getByText('Jeg bekrefter at jeg har lest og forstått'));
@@ -352,7 +352,7 @@ describe('<AppContainer>', () => {
 
     it('skal gå videre fra den andre forelderen når uttaksplanen hentes på nytt etter gjenopptak', async () => {
         const { Historie } = lagOppstartshistorie(stories.MedMellomlagretSøknadPåAnnenForelder, '/');
-        await Historie.run();
+        await act(() => Historie.run());
 
         await waitFor(() => expect(screen.getAllByText('Den andre forelderen')).toHaveLength(2));
         expect(screen.getByText('Steg 5 av 9')).toBeInTheDocument();
@@ -387,7 +387,7 @@ describe('<AppContainer>', () => {
             }),
             '/',
         );
-        await Historie.run();
+        await act(() => Historie.run());
 
         await waitFor(() => expect(screen.getAllByText('Den andre forelderen')).toHaveLength(2));
 
@@ -438,7 +438,7 @@ describe('<AppContainer>', () => {
             }),
             '/',
         );
-        await Historie.run();
+        await act(() => Historie.run());
 
         await waitFor(() => expect(screen.getAllByText('Den andre forelderen')).toHaveLength(2));
 
@@ -465,7 +465,7 @@ describe('<AppContainer>', () => {
     });
 
     it('skal gå raskeste vei gjennom applikasjonen som far', async () => {
-        await SøkerErMann.run();
+        await act(() => SøkerErMann.run());
 
         expect(await screen.findByText('Søknad om foreldrepenger')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Et annet barn'));
@@ -540,7 +540,7 @@ describe('<AppContainer>', () => {
     });
 
     it('skal gå raskeste vei gjennom applikasjonen som mor', async () => {
-        await SøkerErKvinne.run();
+        await act(() => SøkerErKvinne.run());
 
         expect(await screen.findByText('Søknad om foreldrepenger')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Et annet barn'));
@@ -614,7 +614,7 @@ describe('<AppContainer>', () => {
         })}`;
         const { Historie } = lagOppstartshistorie(stories.SøkerErKvinne, adopsjonUrl);
 
-        await Historie.run();
+        await act(() => Historie.run());
 
         await userEvent.click(await screen.findByText('Det planlagte barnet fra planleggeren'));
         await userEvent.click(screen.getByText('Jeg bekrefter at jeg har lest og forstått'));
@@ -650,7 +650,7 @@ describe('<AppContainer>', () => {
             ),
         });
 
-        await SøkerErKvinneMedPlanleggerData.run();
+        await act(() => SøkerErKvinneMedPlanleggerData.run());
 
         // Front page - verify planned child option appears
         expect(await screen.findByText('Søknad om foreldrepenger')).toBeInTheDocument();
@@ -760,7 +760,7 @@ describe('<AppContainer>', () => {
         });
         const kyPost = vi.spyOn(ky, 'post');
 
-        await SøkerErMannMedPlanleggerData.run();
+        await act(() => SøkerErMannMedPlanleggerData.run());
 
         expect(await screen.findByText('Søknad om foreldrepenger')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Det planlagte barnet fra planleggeren'));

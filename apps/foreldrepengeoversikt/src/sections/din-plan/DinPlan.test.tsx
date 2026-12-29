@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import * as stories from './DinPlan.stories';
@@ -7,7 +7,7 @@ const { Default, FarSøker, MorMedFarSomHarTattOverMødrekvote, FeilVedHentingAv
 
 describe('<Default.Component>', () => {
     it('Skal vise liste med fire perioder', async () => {
-        await Default.run();
+        await act(() => Default.run());
 
         expect(await screen.findByText('Liste')).toBeInTheDocument();
         expect(screen.getByText('Endre planen')).toBeInTheDocument();
@@ -32,7 +32,7 @@ describe('<Default.Component>', () => {
     });
 
     it('Skal bytte til kalender', async () => {
-        await Default.run();
+        await act(() => Default.run());
 
         expect(await screen.findByText('Liste')).toBeInTheDocument();
 
@@ -45,7 +45,7 @@ describe('<Default.Component>', () => {
     });
 
     it('Skal sjekke at fars kalender er korrekt', async () => {
-        await FarSøker.run();
+        await act(() => FarSøker.run());
 
         expect(await screen.findByText('Liste')).toBeInTheDocument();
 
@@ -103,7 +103,7 @@ describe('<Default.Component>', () => {
 
 describe('<MorMedFarSomHarTattOverMødrekvote.Component>', () => {
     it('Skal vise at far har tatt over mødrekvoten – ikke tapte dager – i mors plan', async () => {
-        await MorMedFarSomHarTattOverMødrekvote.run();
+        await act(() => MorMedFarSomHarTattOverMødrekvote.run());
 
         expect(await screen.findByText('Liste')).toBeInTheDocument();
 
@@ -126,7 +126,7 @@ describe('<MorMedFarSomHarTattOverMødrekvote.Component>', () => {
 
 describe('<FeilVedHentingAvKvoter.Component>', () => {
     it('Skal vise feilmelding når henting av kvoter feiler', async () => {
-        await FeilVedHentingAvKvoter.run();
+        await act(() => FeilVedHentingAvKvoter.run());
 
         const varsel = await screen.findByRole('alert');
         expect(varsel).toHaveTextContent('Vi har problemer med å vise planen din akkurat nå.');

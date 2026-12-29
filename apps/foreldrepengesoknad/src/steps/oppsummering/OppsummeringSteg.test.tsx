@@ -1,4 +1,4 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/FpDataContext';
 import { SøknadRoutes } from 'appData/routes';
@@ -56,7 +56,7 @@ describe('<Oppsummering>', () => {
     it('Skal bekrefte vilkårene og sende inn søknad', async () => {
         const sendSøknad = vi.fn();
 
-        await Default.run({ args: { ...Default.composed.args, sendSøknad } });
+        await act(() => Default.run({ args: { ...Default.composed.args, sendSøknad } }));
 
         expect(screen.queryByText('Du må bekrefte at du har oppgitt riktige opplysninger')).not.toBeInTheDocument();
 
@@ -276,7 +276,7 @@ describe('<Oppsummering>', () => {
     });
 
     it('Skal vise informasjon om uttaksplan', async () => {
-        await FarMedUførMorUgift.run();
+        await act(() => FarMedUførMorUgift.run());
 
         const dinPlanDiv = getCardDiv(screen.getByText('Din plan'));
         await dinPlanDiv.findByText('3 uker av 10 uker med foreldrepenger uten aktivitetskrav');
@@ -308,7 +308,7 @@ describe('<Oppsummering>', () => {
     });
 
     it('Skal vise «Du har planlagt» med far sine egne perioder når far er søker og har aleneomsorg', async () => {
-        await FarMedAleneOmsorg.run();
+        await act(() => FarMedAleneOmsorg.run());
 
         const dinPlanDiv = getCardDiv(screen.getByText('Din plan'));
         await dinPlanDiv.findByText('3 uker av 10 uker med foreldrepenger uten aktivitetskrav');
@@ -323,7 +323,7 @@ describe('<Oppsummering>', () => {
     });
 
     it('Skal vise «Du har planlagt» med far sine egne perioder når mor har rett til foreldrepenger i EØS', async () => {
-        await FarMedMorSomHarRettIEØS.run();
+        await act(() => FarMedMorSomHarRettIEØS.run());
 
         const dinPlanDiv = getCardDiv(screen.getByText('Din plan'));
         await dinPlanDiv.findByText('6 uker og 4 dager av 15 uker av din kvote (fedrekvoten)');
@@ -353,9 +353,11 @@ describe('<Oppsummering>', () => {
 
     it('skal sende brukeren til planen når innsendingen stoppes fordi planen mangler perioder', async () => {
         const gåTilNesteSide = vi.fn();
-        await ManglerUttaksperioderVedInnsending.run({
-            args: { ...ManglerUttaksperioderVedInnsending.composed.args, gåTilNesteSide },
-        });
+        await act(() =>
+            ManglerUttaksperioderVedInnsending.run({
+                args: { ...ManglerUttaksperioderVedInnsending.composed.args, gåTilNesteSide },
+            }),
+        );
 
         await userEvent.click(
             screen.getByText(
@@ -404,7 +406,7 @@ describe('<Oppsummering>', () => {
     });
 
     it('Skal vise arbeid og stillingsprosent for gradert overføringsperiode', async () => {
-        await VisGradertOverføringsperiode.run();
+        await act(() => VisGradertOverføringsperiode.run());
 
         const dinPlanDiv = getCardDiv(screen.getByText('Din plan'));
 
@@ -461,7 +463,7 @@ describe('<Oppsummering>', () => {
     });
 
     it('Skal ikke vise spørsmål om annen forelder har rett hvis de har innvilget perioder fra vedtak', async () => {
-        await FarMedMorSomHarVedtak.run();
+        await act(() => FarMedMorSomHarVedtak.run());
 
         expect(screen.getAllByText('Den andre forelderen')).toHaveLength(2);
         await waitFor(() => {
@@ -588,7 +590,7 @@ describe('<Oppsummering>', () => {
     });
 
     it('Far er hovedsøker - Skal vise krav om dokumentasjon for mors arbeid når hun jobber mindre enn 75%', async () => {
-        await FarSøkerMorMåDokumentereArbeid.run();
+        await act(() => FarSøkerMorMåDokumentereArbeid.run());
 
         expect(await screen.findAllByText('Oppsummering')).toHaveLength(2);
 
@@ -609,7 +611,7 @@ describe('<Oppsummering>', () => {
     });
 
     it('Far er hovedsøker - Skal vise krav om dokumentasjon for mors arbeid når far ønsker samtidig uttak i fellesperioden', async () => {
-        await FarErSøkerMorSøkerSamtidigUttakIFellesperiodeKreverDokumentasjon.run();
+        await act(() => FarErSøkerMorSøkerSamtidigUttakIFellesperiodeKreverDokumentasjon.run());
 
         expect(await screen.findAllByText('Oppsummering')).toHaveLength(2);
 
@@ -634,7 +636,7 @@ describe('<Oppsummering>', () => {
     });
 
     it('Far er hovedsøker - Skal ikke vise advarsel om annen parts perioder når mor har søkt selv', async () => {
-        await FarErSøkerOgMorHarSøktUtenVedtak.run();
+        await act(() => FarErSøkerOgMorHarSøktUtenVedtak.run());
 
         expect(await screen.findByText('Periodene med foreldrepenger til den andre forelderen')).toBeInTheDocument();
         // Spørsmålet skjules først når uttaksplan-svaret med mors plan er kommet.
@@ -649,7 +651,7 @@ describe('<Oppsummering>', () => {
     });
 
     it('Skal vise advarsel når mor har lagt inn perioder for far i endringssøknaden', async () => {
-        await EndringssøknadMorHarLagtInnPerioderForFar.run();
+        await act(() => EndringssøknadMorHarLagtInnPerioderForFar.run());
 
         expect(await screen.findByText('Periodene med foreldrepenger til den andre forelderen')).toBeInTheDocument();
         expect(
@@ -658,7 +660,7 @@ describe('<Oppsummering>', () => {
     });
 
     it('Skal ikke vise advarsel når fars perioder i endringssøknaden bare er delt opp', async () => {
-        await EndringssøknadMedUendredePerioderForFar.run();
+        await act(() => EndringssøknadMedUendredePerioderForFar.run());
 
         expect(await screen.findByText('Periodene med foreldrepenger til den andre forelderen')).toBeInTheDocument();
         expect(
@@ -667,7 +669,7 @@ describe('<Oppsummering>', () => {
     });
 
     it('Skal informere om søknadsfristen når søkeren har søkt om foreldrepenger mer enn tre måneder tilbake i tid', async () => {
-        await Default.run();
+        await act(() => Default.run());
 
         expect(
             await screen.findByText(
@@ -677,14 +679,14 @@ describe('<Oppsummering>', () => {
     });
 
     it('Skal ikke informere om søknadsfristen når uttaket er innenfor fristen', async () => {
-        await MorSøkerInnenforSøknadsfristen.run();
+        await act(() => MorSøkerInnenforSøknadsfristen.run());
 
         expect(await screen.findByText('Dine perioder med foreldrepenger')).toBeInTheDocument();
         expect(screen.queryByText('Søknadsfristen er tre måneder.', { exact: false })).not.toBeInTheDocument();
     });
 
     it('Skal forklare at søkeren ikke har foreldrepenger fra endringsdatoen når de siste periodene er slettet', async () => {
-        await EndringssøknadMorHarSlettetSisteDelAvUttaket.run();
+        await act(() => EndringssøknadMorHarSlettetSisteDelAvUttaket.run());
 
         expect(
             await screen.findByText(
@@ -694,14 +696,14 @@ describe('<Oppsummering>', () => {
     });
 
     it('Skal ikke forklare opphør når søkeren ikke har endret sine egne perioder', async () => {
-        await EndringssøknadMedUendredePerioderForFar.run();
+        await act(() => EndringssøknadMedUendredePerioderForFar.run());
 
         expect(await screen.findByText('Periodene med foreldrepenger til den andre forelderen')).toBeInTheDocument();
         expect(screen.queryByText('Du har ikke lagt inn foreldrepenger', { exact: false })).not.toBeInTheDocument();
     });
 
     it('Far er hovedsøker - Skal ikke vise krav om dokumentasjon når mor jobber 75% eller mer', async () => {
-        await FarSøkerMorMåIkkeDokumentereArbeid.run();
+        await act(() => FarSøkerMorMåIkkeDokumentereArbeid.run());
 
         expect(await screen.findAllByText('Den andre forelderen')).toHaveLength(2);
 
@@ -722,7 +724,7 @@ describe('<Oppsummering>', () => {
     });
 
     it('Far er hovedsøker - Skal vise krav om dokumentasjon for utdanning men ikke for arbeid', async () => {
-        await FarSøkerMorMåIkkeDokumentereArbeidMåDokumenterUtdanning.run();
+        await act(() => FarSøkerMorMåIkkeDokumentereArbeidMåDokumenterUtdanning.run());
 
         expect(await screen.findAllByText('Oppsummering')).toHaveLength(2);
 

@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import dayjs from 'dayjs';
 
@@ -24,7 +24,7 @@ describe('<AppContainer>', () => {
     });
 
     it('skal sende brukeren ut av søknaden ved «Fortsett senere» når mellomlagringen går bra', async () => {
-        await SøkerErKvinne.run();
+        await act(() => SøkerErKvinne.run());
 
         await userEvent.click(await screen.findByText('Ja, jeg har forstått mine plikter.'));
         await userEvent.click(screen.getByText('Start søknaden'));

@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { getStønadskvoteParams } from 'api/getStønadskvoteParams';
 import { uttaksplanOptions } from 'api/queries';
@@ -60,17 +60,19 @@ it.each([
     ['2024-07-01', '2024-06-20', '4 uker og 2 dager før fødsel fra 30. mai 2024'],
     ['2024-06-30', '2024-07-14', '1 uke før fødsel fra 24. juni 2024'],
 ])('viser faktisk varighet før fødsel %s når termin er %s', async (fødselsdato, termindato, tekst) => {
-    await MorDeltUttakEttBarnTermin.run({
-        args: {
-            ...MorDeltUttakEttBarnTermin.composed.args,
-            barnet: {
-                type: BarnType.FØDT,
-                fødselsdatoer: [fødselsdato],
-                termindato,
-                antallBarn: 1,
+    await act(() =>
+        MorDeltUttakEttBarnTermin.run({
+            args: {
+                ...MorDeltUttakEttBarnTermin.composed.args,
+                barnet: {
+                    type: BarnType.FØDT,
+                    fødselsdatoer: [fødselsdato],
+                    termindato,
+                    antallBarn: 1,
+                },
             },
-        },
-    });
+        }),
+    );
     const oppstartsvalg = await screen.findByRole('radio', { name: tekst });
     await userEvent.click(oppstartsvalg);
     expect(oppstartsvalg).toBeChecked();
@@ -285,13 +287,15 @@ describe('Fordeling - MorAleneomsorgDekning80EttBarnFør1Okt2021', () => {
     const mellomlagreSøknadOgNaviger = vi.fn();
 
     it('skal vise riktig informasjon til mor med aleneomsorg der barnet er født før 1 oktober 2021', async () => {
-        await MorAleneomsorgDekning80EttBarnFør1Okt2021.run({
-            args: {
-                ...MorAleneomsorgDekning80EttBarnFør1Okt2021.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorAleneomsorgDekning80EttBarnFør1Okt2021.run({
+                args: {
+                    ...MorAleneomsorgDekning80EttBarnFør1Okt2021.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('56 + 3 uker til deg')).toBeInTheDocument();
         expect(screen.getAllByText('3 uker', { exact: false })).toHaveLength(2);
@@ -337,13 +341,15 @@ describe('Fordeling - MorAleneomsorgDekning80EttBarnFør1Okt2021', () => {
     });
 
     it('skal vise riktig informasjon når mor starter på fødselsdato og mister all periode før fødsel', async () => {
-        await MorAleneomsorgDekning80EttBarnFør1Okt2021.run({
-            args: {
-                ...MorAleneomsorgDekning80EttBarnFør1Okt2021.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorAleneomsorgDekning80EttBarnFør1Okt2021.run({
+                args: {
+                    ...MorAleneomsorgDekning80EttBarnFør1Okt2021.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         await userEvent.click(await screen.findByText('Jeg vil velge en annen dato'));
         const oppstart = screen.getByLabelText('Hvilken dato vil du starte?');
@@ -355,13 +361,15 @@ describe('Fordeling - MorAleneomsorgDekning80EttBarnFør1Okt2021', () => {
     });
 
     it('skal vise riktig informasjon om mor skal trekkes noen uker og dager av fellesperioden', async () => {
-        await MorAleneomsorgDekning80EttBarnFør1Okt2021.run({
-            args: {
-                ...MorAleneomsorgDekning80EttBarnFør1Okt2021.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorAleneomsorgDekning80EttBarnFør1Okt2021.run({
+                args: {
+                    ...MorAleneomsorgDekning80EttBarnFør1Okt2021.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         await userEvent.click(await screen.findByText('Jeg vil velge en annen dato'));
         const oppstart = screen.getByLabelText('Hvilken dato vil du starte?');
@@ -391,13 +399,15 @@ describe('Fordeling - MorAleneomsorgDekning80EttBarnFør1Okt2021', () => {
     ])(
         'skal vise riktig informasjon når mor starter permisjon $fom',
         async ({ fom, forventetPeriode, forventetKonsekvens }) => {
-            await MorAleneomsorgDekning80EttBarnFør1Okt2021.run({
-                args: {
-                    ...MorAleneomsorgDekning80EttBarnFør1Okt2021.composed.args,
-                    gåTilNesteSide,
-                    mellomlagreSøknadOgNaviger,
-                },
-            });
+            await act(() =>
+                MorAleneomsorgDekning80EttBarnFør1Okt2021.run({
+                    args: {
+                        ...MorAleneomsorgDekning80EttBarnFør1Okt2021.composed.args,
+                        gåTilNesteSide,
+                        mellomlagreSøknadOgNaviger,
+                    },
+                }),
+            );
             expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
             await userEvent.click(await screen.findByText('Jeg vil velge en annen dato'));
             const oppstart = screen.getByLabelText('Hvilken dato vil du starte?');
@@ -409,13 +419,15 @@ describe('Fordeling - MorAleneomsorgDekning80EttBarnFør1Okt2021', () => {
     );
 
     it('kan ikke angi feil format for oppstartdato', async () => {
-        await MorAleneomsorgDekning80EttBarnFør1Okt2021.run({
-            args: {
-                ...MorAleneomsorgDekning80EttBarnFør1Okt2021.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorAleneomsorgDekning80EttBarnFør1Okt2021.run({
+                args: {
+                    ...MorAleneomsorgDekning80EttBarnFør1Okt2021.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         await userEvent.click(screen.getByText('Jeg vil velge en annen dato'));
         const oppstart = screen.getByLabelText('Hvilken dato vil du starte?');
@@ -447,13 +459,15 @@ describe('Fordeling - MorAleneomsorgDekning80EttBarnFør1Okt2021', () => {
             forventetFeilmelding: 'Oppstartsdato for foreldrepenger må være en ukedag.',
         },
     ])('kan ikke angi $beskrivelse', async ({ fom, forventetFeilmelding }) => {
-        await MorAleneomsorgDekning80EttBarnFør1Okt2021.run({
-            args: {
-                ...MorAleneomsorgDekning80EttBarnFør1Okt2021.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorAleneomsorgDekning80EttBarnFør1Okt2021.run({
+                args: {
+                    ...MorAleneomsorgDekning80EttBarnFør1Okt2021.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         await userEvent.click(screen.getByText('Jeg vil velge en annen dato'));
         const oppstart = screen.getByLabelText('Hvilken dato vil du starte?');
@@ -471,13 +485,15 @@ describe('Fordeling - MorAleneomsorgEttBarnPrematurFødsel', () => {
     const mellomlagreSøknadOgNaviger = vi.fn();
 
     it('skal vise riktig informasjon til mor med aleneomsorg der barnet er født prematurt etter 1 okt 2021', async () => {
-        await MorAleneomsorgEttBarnPrematurFødsel.run({
-            args: {
-                ...MorAleneomsorgEttBarnPrematurFødsel.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorAleneomsorgEttBarnPrematurFødsel.run({
+                args: {
+                    ...MorAleneomsorgEttBarnPrematurFødsel.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('58 uker og 4 dager + 3 uker til deg')).toBeInTheDocument();
         expect(screen.getByText('kan kun brukes før fødsel.', { exact: false })).toBeInTheDocument();
@@ -515,13 +531,15 @@ describe('Fordeling - MorAleneomsorgEttBarnPrematurFødsel', () => {
     });
 
     it('kan ikke angi for sen oppstartsdato', async () => {
-        await MorAleneomsorgEttBarnPrematurFødsel.run({
-            args: {
-                ...MorAleneomsorgEttBarnPrematurFødsel.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorAleneomsorgEttBarnPrematurFødsel.run({
+                args: {
+                    ...MorAleneomsorgEttBarnPrematurFødsel.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         const oppstart = screen.getByLabelText('Når vil du starte permisjonen din med foreldrepenger?');
         await userEvent.type(oppstart, '22.09.2023');
@@ -533,13 +551,15 @@ describe('Fordeling - MorAleneomsorgEttBarnPrematurFødsel', () => {
     });
 
     it('kan ikke angi for tidlig oppstartsdato', async () => {
-        await MorAleneomsorgEttBarnPrematurFødsel.run({
-            args: {
-                ...MorAleneomsorgEttBarnPrematurFødsel.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorAleneomsorgEttBarnPrematurFødsel.run({
+                args: {
+                    ...MorAleneomsorgEttBarnPrematurFødsel.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         const oppstart = screen.getByLabelText('Når vil du starte permisjonen din med foreldrepenger?');
         await userEvent.type(oppstart, '20.09.2023');
@@ -556,13 +576,15 @@ describe('Fordeling - MorAleneomsorgAdopsjonTrillinger', () => {
     const mellomlagreSøknadOgNaviger = vi.fn();
 
     it('skal vise riktig informasjon til mor med aleneomsorg der tre barn er adoptert', async () => {
-        await MorAleneomsorgAdopsjonTrillinger.run({
-            args: {
-                ...MorAleneomsorgAdopsjonTrillinger.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorAleneomsorgAdopsjonTrillinger.run({
+                args: {
+                    ...MorAleneomsorgAdopsjonTrillinger.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('92 uker til deg')).toBeInTheDocument();
         expect(
@@ -588,13 +610,15 @@ describe('Fordeling - MorAleneomsorgAdopsjonTrillinger', () => {
     });
 
     it('skal ikke kunne starte før adopsjonsdatoen', async () => {
-        await MorAleneomsorgAdopsjonTrillinger.run({
-            args: {
-                ...MorAleneomsorgAdopsjonTrillinger.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorAleneomsorgAdopsjonTrillinger.run({
+                args: {
+                    ...MorAleneomsorgAdopsjonTrillinger.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         await userEvent.click(screen.getByText('Jeg vil velge en annen dato'));
         const oppstart = screen.getByLabelText('Hvilken dato vil du starte?');
@@ -612,13 +636,15 @@ describe('Fordeling - FarMedmorAleneomsorgFødtTvillinger', () => {
     const mellomlagreSøknadOgNaviger = vi.fn();
 
     it('skal vise riktig informasjon til far med aleneomsorg med fødte tvillinger', async () => {
-        await FarMedmorAleneomsorgFødtTvillinger.run({
-            args: {
-                ...FarMedmorAleneomsorgFødtTvillinger.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FarMedmorAleneomsorgFødtTvillinger.run({
+                args: {
+                    ...FarMedmorAleneomsorgFødtTvillinger.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('77 uker til deg')).toBeInTheDocument();
         expect(screen.getByText('Disse ukene kan brukes når som helst før barna fyller 3 år.')).toBeInTheDocument();
@@ -640,13 +666,15 @@ describe('Fordeling - FarMedmorAleneomsorgFødtTvillinger', () => {
     });
 
     it('skal ikke kunne starte før datoen for alenomsorg', async () => {
-        await FarMedmorAleneomsorgFødtTvillinger.run({
-            args: {
-                ...FarMedmorAleneomsorgFødtTvillinger.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FarMedmorAleneomsorgFødtTvillinger.run({
+                args: {
+                    ...FarMedmorAleneomsorgFødtTvillinger.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         await userEvent.click(screen.getByText('Jeg vil velge en annen dato'));
         const oppstart = screen.getByLabelText('Hvilken dato vil du starte?');
@@ -664,13 +692,15 @@ describe('Fordeling - FarMedmorAleneomsorgFødtFireBarnFør1Okt2021', () => {
     const mellomlagreSøknadOgNaviger = vi.fn();
 
     it('skal vise riktig informasjon til far med aleneomsorg med fire barn født før 1 okt 2021', async () => {
-        await FarMedmorAleneomsorgFødtFireBarnFør1Okt2021.run({
-            args: {
-                ...FarMedmorAleneomsorgFødtFireBarnFør1Okt2021.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FarMedmorAleneomsorgFødtFireBarnFør1Okt2021.run({
+                args: {
+                    ...FarMedmorAleneomsorgFødtFireBarnFør1Okt2021.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('92 uker til deg')).toBeInTheDocument();
         expect(
@@ -702,13 +732,15 @@ describe('Fordeling - FarMedmorAleneomsorgFødtTreBarnFørWLB', () => {
     const mellomlagreSøknadOgNaviger = vi.fn();
 
     it('skal vise riktig informasjon til far med aleneomsorg med tre barn født før 2 august 2022', async () => {
-        await FarMedmorAleneomsorgFødtTreBarnFørWLB.run({
-            args: {
-                ...FarMedmorAleneomsorgFødtTreBarnFørWLB.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FarMedmorAleneomsorgFødtTreBarnFørWLB.run({
+                args: {
+                    ...FarMedmorAleneomsorgFødtTreBarnFørWLB.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('92 uker til deg')).toBeInTheDocument();
         expect(screen.getByText('Disse ukene kan brukes når som helst før barna fyller 3 år.')).toBeInTheDocument();
@@ -729,13 +761,15 @@ describe('Fordeling - FarMedmorAleneomsorgEttBarnTerminEtterWLB', () => {
     it('skal vise riktig informasjon til far med aleneomsorg med fødte tvillinger', async () => {
         vi.setSystemTime(new Date('2024-09-12'));
 
-        await FarMedmorAleneomsorgEttBarnTerminEtterWLB.run({
-            args: {
-                ...FarMedmorAleneomsorgEttBarnTerminEtterWLB.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FarMedmorAleneomsorgEttBarnTerminEtterWLB.run({
+                args: {
+                    ...FarMedmorAleneomsorgEttBarnTerminEtterWLB.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
 
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('46 uker til deg')).toBeInTheDocument();
@@ -760,13 +794,15 @@ describe('Fordeling - FarMedmorAleneomsorgPrematurtFødtBarn', () => {
     const mellomlagreSøknadOgNaviger = vi.fn();
 
     it('skal vise riktig informasjon til far med aleneomsorg der barnet er født prematurt', async () => {
-        await FarMedmorAleneomsorgPrematurtFødtBarn.run({
-            args: {
-                ...FarMedmorAleneomsorgPrematurtFødtBarn.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FarMedmorAleneomsorgPrematurtFødtBarn.run({
+                args: {
+                    ...FarMedmorAleneomsorgPrematurtFødtBarn.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('54 uker og 3 dager til deg')).toBeInTheDocument();
         expect(screen.getByText('Disse ukene kan brukes når som helst før barnet fyller 3 år.')).toBeInTheDocument();
@@ -793,13 +829,15 @@ describe('Fordeling - FarMedmorAleneomsorgAdopsjonFireBarn', () => {
     const mellomlagreSøknadOgNaviger = vi.fn();
 
     it('skal vise riktig informasjon til far med aleneomsorg der barna er adopterte', async () => {
-        await FarMedmorAleneomsorgAdopsjonFireBarn.run({
-            args: {
-                ...FarMedmorAleneomsorgAdopsjonFireBarn.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FarMedmorAleneomsorgAdopsjonFireBarn.run({
+                args: {
+                    ...FarMedmorAleneomsorgAdopsjonFireBarn.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('92 uker til deg')).toBeInTheDocument();
         expect(screen.getAllByText('92 uker', { exact: false })).toHaveLength(2);
@@ -812,13 +850,15 @@ describe('Fordeling - FarMedmorAleneomsorgAdopsjonFireBarn', () => {
     });
 
     it('skal ikke kunne starte foreldrepengene før adopsjonsdatoen', async () => {
-        await FarMedmorAleneomsorgAdopsjonFireBarn.run({
-            args: {
-                ...FarMedmorAleneomsorgAdopsjonFireBarn.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FarMedmorAleneomsorgAdopsjonFireBarn.run({
+                args: {
+                    ...FarMedmorAleneomsorgAdopsjonFireBarn.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         await userEvent.click(screen.getByText('Jeg vil velge en annen dato'));
         const oppstart = screen.getByLabelText('Hvilken dato vil du starte?');
@@ -836,13 +876,15 @@ describe('Fordeling - MorDeltUttakEttBarnPrematurFødsel', () => {
     const mellomlagreSøknadOgNaviger = vi.fn();
 
     it('skal vise riktig informasjon til mor med delt uttak der barnet er født prematurt', async () => {
-        await MorDeltUttakEttBarnPrematurFødsel.run({
-            args: {
-                ...MorDeltUttakEttBarnPrematurFødsel.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorDeltUttakEttBarnPrematurFødsel.run({
+                args: {
+                    ...MorDeltUttakEttBarnPrematurFødsel.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('Fødsel')).toBeInTheDocument();
         expect(screen.getByText('Din del')).toBeInTheDocument();
@@ -895,13 +937,15 @@ describe('Fordeling - MorDeltUttakEttBarnPrematurFødsel', () => {
     });
 
     it('skal ikke kunne gå videre med ikke utfylt informasjon', async () => {
-        await MorDeltUttakEttBarnPrematurFødsel.run({
-            args: {
-                ...MorDeltUttakEttBarnPrematurFødsel.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorDeltUttakEttBarnPrematurFødsel.run({
+                args: {
+                    ...MorDeltUttakEttBarnPrematurFødsel.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         await userEvent.click(screen.getByText('Neste steg'));
         expect(screen.getByText('Du må rette opp i følgende feil:')).toBeInTheDocument();
@@ -913,13 +957,15 @@ describe('Fordeling - MorDeltUttakEttBarnPrematurFødsel', () => {
     });
 
     it('skal ikke kunne skrive inn for mange uker for antall uker hun ønsker av fellesperioden', async () => {
-        await MorDeltUttakEttBarnPrematurFødsel.run({
-            args: {
-                ...MorDeltUttakEttBarnPrematurFødsel.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorDeltUttakEttBarnPrematurFødsel.run({
+                args: {
+                    ...MorDeltUttakEttBarnPrematurFødsel.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('Jeg vil velge hvor mye av fellesperioden jeg skal ha')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Jeg vil velge hvor mye av fellesperioden jeg skal ha'));
@@ -935,13 +981,15 @@ describe('Fordeling - MorDeltUttakEttBarnPrematurFødsel', () => {
         { beskrivelse: 'skrive inn desimaltall', ukerVerdi: '1,5' },
         { beskrivelse: 'skrive inn et negativt tall', ukerVerdi: '-1' },
     ])('skal ikke kunne $beskrivelse for antall uker hun ønsker av fellesperioden', async ({ ukerVerdi }) => {
-        await MorDeltUttakEttBarnPrematurFødsel.run({
-            args: {
-                ...MorDeltUttakEttBarnPrematurFødsel.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorDeltUttakEttBarnPrematurFødsel.run({
+                args: {
+                    ...MorDeltUttakEttBarnPrematurFødsel.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('Jeg vil velge hvor mye av fellesperioden jeg skal ha')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Jeg vil velge hvor mye av fellesperioden jeg skal ha'));
@@ -955,13 +1003,15 @@ describe('Fordeling - MorDeltUttakEttBarnPrematurFødsel', () => {
     });
 
     it('skal få figur over fordeling når hun velger gyldig antall uker hun ønsker av fellesperioden', async () => {
-        await MorDeltUttakEttBarnPrematurFødsel.run({
-            args: {
-                ...MorDeltUttakEttBarnPrematurFødsel.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorDeltUttakEttBarnPrematurFødsel.run({
+                args: {
+                    ...MorDeltUttakEttBarnPrematurFødsel.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('Jeg vil velge hvor mye av fellesperioden jeg skal ha')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Jeg vil velge hvor mye av fellesperioden jeg skal ha'));
@@ -976,13 +1026,15 @@ describe('Fordeling - MorDeltUttakEttBarnPrematurFødsel', () => {
     });
 
     it('skal få informasjon når hun ønsker å hoppe over fordeling av fellesperioden', async () => {
-        await MorDeltUttakEttBarnPrematurFødsel.run({
-            args: {
-                ...MorDeltUttakEttBarnPrematurFødsel.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorDeltUttakEttBarnPrematurFødsel.run({
+                args: {
+                    ...MorDeltUttakEttBarnPrematurFødsel.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('Jeg vil velge hvor mye av fellesperioden jeg skal ha')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Jeg ønsker ikke å legge til fellesperiode nå'));
@@ -1000,13 +1052,15 @@ describe('Fordeling - MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning', () 
     const mellomlagreSøknadOgNaviger = vi.fn();
 
     it('skal vise input for dager med fellesperiode når bruker svarer at de vil velge fordeling av fellesperioden', async () => {
-        await MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.run({
-            args: {
-                ...MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.run({
+                args: {
+                    ...MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText(/Hvordan vil dere fordele fellesperioden på/)).toBeInTheDocument();
         await userEvent.click(screen.getByText('Jeg vil velge hvor mye av fellesperioden jeg skal ha'));
@@ -1015,13 +1069,15 @@ describe('Fordeling - MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning', () 
         expect(screen.getByText('Dager')).toBeInTheDocument();
     });
     it('skal ikke kunne gå videre uten å oppgi antall uker eller dager av fellesperioden', async () => {
-        await MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.run({
-            args: {
-                ...MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.run({
+                args: {
+                    ...MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText(/Hvordan vil dere fordele fellesperioden på/)).toBeInTheDocument();
         await userEvent.click(screen.getByText('Jeg vil velge hvor mye av fellesperioden jeg skal ha'));
@@ -1033,13 +1089,15 @@ describe('Fordeling - MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning', () 
         await userEvent.type(dagerInput, '1');
     });
     it('skal kunne gå videre uten å oppgi antall uker hvis man oppgir dager i fordelingen av fellesperioden', async () => {
-        await MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.run({
-            args: {
-                ...MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.run({
+                args: {
+                    ...MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText(/Hvordan vil dere fordele fellesperioden på/)).toBeInTheDocument();
         await userEvent.click(screen.getByText('Jeg vil velge hvor mye av fellesperioden jeg skal ha'));
@@ -1050,13 +1108,15 @@ describe('Fordeling - MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning', () 
         expect(screen.queryByText('Du må oppgi en lengde på fellesperioden din.')).not.toBeInTheDocument();
     });
     it('skal kunne gå videre uten å oppgi antall dager hvis man oppgir uker i fordelingen av fellesperioden', async () => {
-        await MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.run({
-            args: {
-                ...MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.run({
+                args: {
+                    ...MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText(/Hvordan vil dere fordele fellesperioden på/)).toBeInTheDocument();
         await userEvent.click(screen.getByText('Jeg vil velge hvor mye av fellesperioden jeg skal ha'));
@@ -1071,13 +1131,15 @@ describe('Fordeling - MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning', () 
         { beskrivelse: 'tekst', dagerVerdi: 'to' },
         { beskrivelse: 'negativt tall', dagerVerdi: '-2' },
     ])('skal ikke kunne oppgi $beskrivelse som antall dager', async ({ dagerVerdi }) => {
-        await MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.run({
-            args: {
-                ...MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.run({
+                args: {
+                    ...MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText(/Hvordan vil dere fordele fellesperioden på/)).toBeInTheDocument();
         await userEvent.click(screen.getByText('Jeg vil velge hvor mye av fellesperioden jeg skal ha'));
@@ -1091,13 +1153,15 @@ describe('Fordeling - MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning', () 
         ).toHaveLength(2);
     });
     it('skal ikke kunne overskride antall dager  tilgjengelig', async () => {
-        await MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.run({
-            args: {
-                ...MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.run({
+                args: {
+                    ...MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText(/Hvordan vil dere fordele fellesperioden på/)).toBeInTheDocument();
         await userEvent.click(screen.getByText('Jeg vil velge hvor mye av fellesperioden jeg skal ha'));
@@ -1109,13 +1173,15 @@ describe('Fordeling - MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning', () 
         expect(screen.getAllByText('Fellesperioden kan være maksimalt 20 uker og 1 dag lang.')).toHaveLength(2);
     });
     it('skal ikke kunne overskride antall uker og dager tilgjengelig', async () => {
-        await MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.run({
-            args: {
-                ...MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.run({
+                args: {
+                    ...MorDeltUttakEttBarnetter1Juli2024Med80ProsentDekning.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText(/Hvordan vil dere fordele fellesperioden på/)).toBeInTheDocument();
         await userEvent.click(screen.getByText('Jeg vil velge hvor mye av fellesperioden jeg skal ha'));
@@ -1135,13 +1201,15 @@ describe('Fordeling - MorDeltUttakEttBarnTermin', () => {
     const mellomlagreSøknadOgNaviger = vi.fn();
 
     it('skal vise riktig informasjon til mor med delt uttak som søker på termin', async () => {
-        await MorDeltUttakEttBarnTermin.run({
-            args: {
-                ...MorDeltUttakEttBarnTermin.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorDeltUttakEttBarnTermin.run({
+                args: {
+                    ...MorDeltUttakEttBarnTermin.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.queryByText('Fødsel')).not.toBeInTheDocument();
         expect(screen.getByText('Termin')).toBeInTheDocument();
@@ -1191,13 +1259,15 @@ describe('Fordeling - MorDeltUttakEttBarnTermin', () => {
         expect(gåTilNesteSide).toHaveBeenCalled();
     });
     it('skal vise riktig informasjon til mor ønsker å starte dagen før termin', async () => {
-        await MorDeltUttakEttBarnTermin.run({
-            args: {
-                ...MorDeltUttakEttBarnTermin.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorDeltUttakEttBarnTermin.run({
+                args: {
+                    ...MorDeltUttakEttBarnTermin.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         await userEvent.click(screen.getByText('Jeg vil velge en annen dato'));
         const oppstart = screen.getByLabelText('Hvilken dato vil du starte?');
@@ -1209,13 +1279,15 @@ describe('Fordeling - MorDeltUttakEttBarnTermin', () => {
     });
 
     it('skal vise riktig informasjon til mor skal bruke 1 dag av fellesperioden', async () => {
-        await MorDeltUttakEttBarnTermin.run({
-            args: {
-                ...MorDeltUttakEttBarnTermin.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorDeltUttakEttBarnTermin.run({
+                args: {
+                    ...MorDeltUttakEttBarnTermin.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         await userEvent.click(screen.getByText('Jeg vil ha hele fellesperioden'));
         await userEvent.click(screen.getByText('Jeg vil velge en annen dato'));
@@ -1229,13 +1301,15 @@ describe('Fordeling - MorDeltUttakEttBarnTermin', () => {
         expect(gåTilNesteSide).toHaveBeenCalled();
     });
     it('kan ikke angi for sen oppstartsdato', async () => {
-        await MorDeltUttakEttBarnTermin.run({
-            args: {
-                ...MorDeltUttakEttBarnTermin.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorDeltUttakEttBarnTermin.run({
+                args: {
+                    ...MorDeltUttakEttBarnTermin.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         await userEvent.click(screen.getByText('Jeg vil velge en annen dato'));
         const oppstart = screen.getByLabelText('Hvilken dato vil du starte?');
@@ -1247,13 +1321,15 @@ describe('Fordeling - MorDeltUttakEttBarnTermin', () => {
         expect(screen.getAllByText('Oppstartsdato for foreldrepenger kan være senest 21.06.2024.')).toHaveLength(2);
     });
     it('kan ikke angi for tidlig oppstartsdato', async () => {
-        await MorDeltUttakEttBarnTermin.run({
-            args: {
-                ...MorDeltUttakEttBarnTermin.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorDeltUttakEttBarnTermin.run({
+                args: {
+                    ...MorDeltUttakEttBarnTermin.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         await userEvent.click(screen.getByText('Jeg vil velge en annen dato'));
         const oppstart = screen.getByLabelText('Hvilken dato vil du starte?');
@@ -1271,13 +1347,15 @@ describe('Fordeling - MorDeltUttakTvillingerFødt', () => {
     const mellomlagreSøknadOgNaviger = vi.fn();
 
     it('skal vise riktig informasjon til mor med delt uttak som søker på fødsel av tvillinger', async () => {
-        await MorDeltUttakTvillingerFødt.run({
-            args: {
-                ...MorDeltUttakTvillingerFødt.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorDeltUttakTvillingerFødt.run({
+                args: {
+                    ...MorDeltUttakTvillingerFødt.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.queryByText('Termin')).not.toBeInTheDocument();
         expect(screen.getByText('Fødsel')).toBeInTheDocument();
@@ -1309,13 +1387,15 @@ describe('Fordeling - MorDeltUttakFarSøkteMorsKvoteOgFellesperiode', () => {
     const mellomlagreSøknadOgNaviger = vi.fn();
 
     it('skal vise riktig informasjon til mor med delt uttak som søker på termin etter far', async () => {
-        await MorDeltUttakFarSøkteMorsKvoteOgFellesperiode.run({
-            args: {
-                ...MorDeltUttakFarSøkteMorsKvoteOgFellesperiode.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorDeltUttakFarSøkteMorsKvoteOgFellesperiode.run({
+                args: {
+                    ...MorDeltUttakFarSøkteMorsKvoteOgFellesperiode.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.queryByText('Fødsel')).not.toBeInTheDocument();
         expect(screen.getByText('Termin')).toBeInTheDocument();
@@ -1348,13 +1428,15 @@ describe('Fordeling - FarMedmorSøkerDeltUttakEttBarnFødtFør1Okt2021', () => {
     const mellomlagreSøknadOgNaviger = vi.fn();
 
     it('skal vise riktig informasjon til far med delt uttak som søker på et barn født før 1 okt 2021', async () => {
-        await FarMedmorSøkerDeltUttakEttBarnFødtFør1Okt2021.run({
-            args: {
-                ...FarMedmorSøkerDeltUttakEttBarnFødtFør1Okt2021.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FarMedmorSøkerDeltUttakEttBarnFødtFør1Okt2021.run({
+                args: {
+                    ...FarMedmorSøkerDeltUttakEttBarnFødtFør1Okt2021.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('Fødsel')).toBeInTheDocument();
         expect(screen.getByText('Hannes del')).toBeInTheDocument();
@@ -1388,13 +1470,15 @@ describe('Fordeling - FarMedmorSøkerDeltUttakEttBarnFødtFør1Okt2021', () => {
     });
 
     it('skal gå videre uten å oppgi startdato når fristen er passert', async () => {
-        await FarMedmorSøkerDeltUttakEttBarnFødtFør1Okt2021.run({
-            args: {
-                ...FarMedmorSøkerDeltUttakEttBarnFødtFør1Okt2021.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FarMedmorSøkerDeltUttakEttBarnFødtFør1Okt2021.run({
+                args: {
+                    ...FarMedmorSøkerDeltUttakEttBarnFødtFør1Okt2021.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(
             screen.queryByLabelText('Når vil du starte permisjonen din med foreldrepenger?'),
@@ -1409,13 +1493,15 @@ describe('Fordeling - FarMedmorSøkerDeltUttakTrillingerFødtFørWLB', () => {
     const mellomlagreSøknadOgNaviger = vi.fn();
 
     it('skal vise riktig informasjon til far med delt uttak som søker på trillinger født før 2 aug. 2022', async () => {
-        await FarMedmorSøkerDeltUttakTrillingerFødtFørWLB.run({
-            args: {
-                ...FarMedmorSøkerDeltUttakTrillingerFødtFørWLB.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FarMedmorSøkerDeltUttakTrillingerFødtFørWLB.run({
+                args: {
+                    ...FarMedmorSøkerDeltUttakTrillingerFødtFørWLB.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('Fødsel')).toBeInTheDocument();
         expect(screen.getByText('Hannes del')).toBeInTheDocument();
@@ -1439,13 +1525,15 @@ describe('Fordeling - FarMedmorSøkerDeltUttakTrillingerFødtFørWLB', () => {
     });
 
     it('skal gå videre uten å oppgi startdato når fristen er passert', async () => {
-        await FarMedmorSøkerDeltUttakTrillingerFødtFørWLB.run({
-            args: {
-                ...FarMedmorSøkerDeltUttakTrillingerFødtFørWLB.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FarMedmorSøkerDeltUttakTrillingerFødtFørWLB.run({
+                args: {
+                    ...FarMedmorSøkerDeltUttakTrillingerFødtFørWLB.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(
             screen.queryByLabelText('Når vil du starte permisjonen din med foreldrepenger?'),
@@ -1465,17 +1553,19 @@ describe('Fordeling - FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB', () => {
 
     it.each(['2024-04-14', '2024-04-15'])('viser fødselsvalget til og med tremånedersgrensen %s', async (iDag) => {
         vi.setSystemTime(new Date(iDag));
-        await FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.run({
-            args: {
-                ...FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.composed.args,
-                barnet: {
-                    type: BarnType.FØDT,
-                    antallBarn: 4,
-                    fødselsdatoer: ['2024-01-15'],
-                    termindato: '2024-01-15',
+        await act(() =>
+            FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.run({
+                args: {
+                    ...FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.composed.args,
+                    barnet: {
+                        type: BarnType.FØDT,
+                        antallBarn: 4,
+                        fødselsdatoer: ['2024-01-15'],
+                        termindato: '2024-01-15',
+                    },
                 },
-            },
-        });
+            }),
+        );
 
         expect(
             await screen.findByText('Vil du bruke to uker av fedrekvoten i forbindelse med fødselen?'),
@@ -1485,18 +1575,20 @@ describe('Fordeling - FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB', () => {
 
     it.each(['far', 'medmor'] as const)('skjuler fødselsvalget for %s etter tre måneder', async (rolle) => {
         vi.setSystemTime(new Date('2024-04-16'));
-        await FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.run({
-            args: {
-                ...FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.composed.args,
-                søkersituasjon: { situasjon: 'fødsel', rolle },
-                barnet: {
-                    type: BarnType.FØDT,
-                    antallBarn: 4,
-                    fødselsdatoer: ['2024-01-15'],
-                    termindato: '2024-01-15',
+        await act(() =>
+            FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.run({
+                args: {
+                    ...FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.composed.args,
+                    søkersituasjon: { situasjon: 'fødsel', rolle },
+                    barnet: {
+                        type: BarnType.FØDT,
+                        antallBarn: 4,
+                        fødselsdatoer: ['2024-01-15'],
+                        termindato: '2024-01-15',
+                    },
                 },
-            },
-        });
+            }),
+        );
 
         expect(await screen.findByText('Vi vet ikke når mor har sin siste dag med foreldrepenger')).toBeInTheDocument();
         expect(screen.queryByRole('radiogroup')).not.toBeInTheDocument();
@@ -1505,13 +1597,15 @@ describe('Fordeling - FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB', () => {
     });
 
     it('skal vise riktig informasjon til far med delt uttak som søker på trillinger født før 2 aug. 2022', async () => {
-        await FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.run({
-            args: {
-                ...FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.run({
+                args: {
+                    ...FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('15 uker til deg')).toBeInTheDocument();
         expect(screen.getByText('2 av disse ukene')).toBeInTheDocument();
@@ -1534,12 +1628,14 @@ describe('Fordeling - FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB', () => {
     });
 
     it('skal bruke medmors kvote i spørsmål og valideringsfeil når søker er medmor', async () => {
-        await FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.run({
-            args: {
-                ...FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.composed.args,
-                søkersituasjon: { situasjon: 'fødsel', rolle: 'medmor' },
-            },
-        });
+        await act(() =>
+            FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.run({
+                args: {
+                    ...FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.composed.args,
+                    søkersituasjon: { situasjon: 'fødsel', rolle: 'medmor' },
+                },
+            }),
+        );
 
         expect(
             await screen.findByText('Vil du bruke to uker av medmors kvote i forbindelse med fødselen?'),
@@ -1556,13 +1652,15 @@ describe('Fordeling - FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB', () => {
     });
 
     it('skal kreve svar og ikke vise datofelt ved valg av ja eller nei før termin', async () => {
-        await FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.run({
-            args: {
-                ...FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.run({
+                args: {
+                    ...FarMedmorSøkerDeltUttakFireBarnTerminEtterWLB.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         await userEvent.click(screen.getByText('Neste steg'));
         expect(
@@ -1585,13 +1683,15 @@ describe('Fordeling - FarMedmorSøkerDeltUttakEttBarnFødtPrematurt', () => {
 
     it('skal vise riktig informasjon til far med delt uttak der barnet er født prematurt', async () => {
         vi.setSystemTime(new Date('2024-02-25'));
-        await FarMedmorSøkerDeltUttakEttBarnFødtPrematurt.run({
-            args: {
-                ...FarMedmorSøkerDeltUttakEttBarnFødtPrematurt.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FarMedmorSøkerDeltUttakEttBarnFødtPrematurt.run({
+                args: {
+                    ...FarMedmorSøkerDeltUttakEttBarnFødtPrematurt.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('20 uker kan deles, fellesperiode')).toBeInTheDocument();
         expect(screen.getByText('12 uker og 4 dager av disse', { exact: false })).toBeInTheDocument();
@@ -1622,13 +1722,15 @@ describe('Fordeling - FarMedmorSøkerDeltUttakEttBarnFødtPrematurt', () => {
 
     it('skal kunne velge nei uten å oppgi dato for prematurt født barn', async () => {
         vi.setSystemTime(new Date('2024-02-25'));
-        await FarMedmorSøkerDeltUttakEttBarnFødtPrematurt.run({
-            args: {
-                ...FarMedmorSøkerDeltUttakEttBarnFødtPrematurt.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FarMedmorSøkerDeltUttakEttBarnFødtPrematurt.run({
+                args: {
+                    ...FarMedmorSøkerDeltUttakEttBarnFødtPrematurt.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         await userEvent.click(screen.getByRole('radio', { name: 'Nei, jeg vil ikke ha foreldrepenger i disse ukene' }));
         expect(screen.queryByLabelText('Hvilken dato vil du starte?')).not.toBeInTheDocument();
@@ -1652,13 +1754,15 @@ describe('Fordeling - FarSøkerDerMorHarTattUtFedrekvoteOgFellesperiode', () => 
 
     it('skal vise riktig informasjon til far søker etter mor og mor har tatt ut deler av fellesperiode og hans kvote', async () => {
         vi.setSystemTime(new Date('2024-02-25'));
-        await FarSøkerDerMorHarTattUtFedrekvoteOgFellesperiode.run({
-            args: {
-                ...FarSøkerDerMorHarTattUtFedrekvoteOgFellesperiode.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FarSøkerDerMorHarTattUtFedrekvoteOgFellesperiode.run({
+                args: {
+                    ...FarSøkerDerMorHarTattUtFedrekvoteOgFellesperiode.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('15 + 3 uker til Hanne')).toBeInTheDocument();
         expect(screen.getByText('16 uker kan deles, fellesperiode')).toBeInTheDocument();
@@ -1692,13 +1796,15 @@ describe('Fordeling - MorSøkerAdopsjonTreBarnFraUtlandetFør1Okt2021Dekningsgra
     const mellomlagreSøknadOgNaviger = vi.fn();
 
     it('skal vise riktige oppstartsvalg til mor som søker adopsjon for tre barn adoptert fra utlandet før 1 okt 2021', async () => {
-        await MorSøkerAdopsjonTreBarnFraUtlandetFør1Okt2021Dekningsgrad80.run({
-            args: {
-                ...MorSøkerAdopsjonTreBarnFraUtlandetFør1Okt2021Dekningsgrad80.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorSøkerAdopsjonTreBarnFraUtlandetFør1Okt2021Dekningsgrad80.run({
+                args: {
+                    ...MorSøkerAdopsjonTreBarnFraUtlandetFør1Okt2021Dekningsgrad80.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('Når vil du starte permisjonen din med foreldrepenger?')).toBeInTheDocument();
         expect(screen.getByText('På omsorgsovertakelsen, 21. februar 2021')).toBeInTheDocument();
@@ -1712,13 +1818,15 @@ describe('Fordeling - MorSøkerFarHarRettIEØSTerminDekningsgrad80', () => {
     const mellomlagreSøknadOgNaviger = vi.fn();
 
     it('skal vise riktig EØS informasjon til mor som søker med far som har rett i EØS, dekningsgrad 80', async () => {
-        await MorSøkerFarHarRettIEØSTerminDekningsgrad80.run({
-            args: {
-                ...MorSøkerFarHarRettIEØSTerminDekningsgrad80.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorSøkerFarHarRettIEØSTerminDekningsgrad80.run({
+                args: {
+                    ...MorSøkerFarHarRettIEØSTerminDekningsgrad80.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('19 + 3 uker til deg')).toBeInTheDocument();
         expect(screen.getByText("18 uker som påvirkes av Hans' foreldrepenger")).toBeInTheDocument();
@@ -1740,13 +1848,15 @@ describe('Fordeling - FarMedmorSøkerMorHarRettIEØSAdopsjon', () => {
     const mellomlagreSøknadOgNaviger = vi.fn();
 
     it('skal vise riktig EØS informasjon til far som søker på adopsjon og med mor som har rett i EØS', async () => {
-        await FarMedmorSøkerMorHarRettIEØSAdopsjon.run({
-            args: {
-                ...FarMedmorSøkerMorHarRettIEØSAdopsjon.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FarMedmorSøkerMorHarRettIEØSAdopsjon.run({
+                args: {
+                    ...FarMedmorSøkerMorHarRettIEØSAdopsjon.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('19 uker til deg')).toBeInTheDocument();
         expect(
@@ -1770,13 +1880,15 @@ describe('Fordeling - BareMorHarRettTermin', () => {
     const mellomlagreSøknadOgNaviger = vi.fn();
 
     it('skal vise riktig informasjon til mor søker på termin, kun mor har rett', async () => {
-        await BareMorHarRettTermin.run({
-            args: {
-                ...BareMorHarRettTermin.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            BareMorHarRettTermin.run({
+                args: {
+                    ...BareMorHarRettTermin.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('43 + 3 uker til deg')).toBeInTheDocument();
         expect(screen.getByText('6 uker')).toBeInTheDocument();
@@ -1793,13 +1905,15 @@ describe('Fordeling - BareMorHarRettAdopsjon', () => {
     const mellomlagreSøknadOgNaviger = vi.fn();
 
     it('skal vise riktig informasjon til mor søker på adopsjon, kun mor har rett', async () => {
-        await BareMorHarRettAdopsjon.run({
-            args: {
-                ...BareMorHarRettAdopsjon.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            BareMorHarRettAdopsjon.run({
+                args: {
+                    ...BareMorHarRettAdopsjon.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('46 uker til deg')).toBeInTheDocument();
         expect(
@@ -1825,13 +1939,15 @@ describe('Fordeling - BareFarHarRettOgMorErUførTermin4Barn', () => {
     const mellomlagreSøknadOgNaviger = vi.fn();
 
     it('skal vise riktig informasjon til far søker på termin, kun far har rett, mor er ufør, fire barn', async () => {
-        await BareFarHarRettOgMorErUførTermin4Barn.run({
-            args: {
-                ...BareFarHarRettOgMorErUførTermin4Barn.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            BareFarHarRettOgMorErUførTermin4Barn.run({
+                args: {
+                    ...BareFarHarRettOgMorErUførTermin4Barn.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('106 uker til deg')).toBeInTheDocument();
         expect(screen.getByText('75 uker', { exact: false })).toBeInTheDocument();
@@ -1876,13 +1992,15 @@ describe('Fordeling - BareFarHarRettOgMorErIkkeUførFødtBarn', () => {
 
     it('skal vise riktig informasjon til far søker på fødsel, kun far har rett, mor er ikke ufør, ett barn', async () => {
         vi.setSystemTime(new Date('2024-02-21'));
-        await BareFarHarRettOgMorErIkkeUførFødtBarn.run({
-            args: {
-                ...BareFarHarRettOgMorErIkkeUførFødtBarn.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            BareFarHarRettOgMorErIkkeUførFødtBarn.run({
+                args: {
+                    ...BareFarHarRettOgMorErIkkeUførFødtBarn.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('50 uker til deg')).toBeInTheDocument();
         expect(screen.getByText('8 uker')).toBeInTheDocument();
@@ -1913,13 +2031,15 @@ describe('Fordeling - BareFarHarRettOgMorErIkkeUførFødtBarn', () => {
     });
     it('kan ikke starte tidligere enn 2 uker før fødsel', async () => {
         vi.setSystemTime(new Date('2024-02-21'));
-        await BareFarHarRettOgMorErIkkeUførFødtBarn.run({
-            args: {
-                ...BareFarHarRettOgMorErIkkeUførFødtBarn.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            BareFarHarRettOgMorErIkkeUførFødtBarn.run({
+                args: {
+                    ...BareFarHarRettOgMorErIkkeUførFødtBarn.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         await userEvent.click(screen.getByText('Jeg vil velge en annen dato'));
         const oppstart = screen.getByLabelText('Hvilken dato vil du starte?');
@@ -1941,13 +2061,15 @@ describe('Fordeling - BareFarHarRettTvillingerFødtFør1Okt2021', () => {
     });
 
     it('skal vise riktig informasjon til far, kun far har rett, tvillinger født før 1 okt 2021', async () => {
-        await BareFarHarRettTvillingerFødtFør1Okt2021.run({
-            args: {
-                ...BareFarHarRettTvillingerFødtFør1Okt2021.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            BareFarHarRettTvillingerFødtFør1Okt2021.run({
+                args: {
+                    ...BareFarHarRettTvillingerFødtFør1Okt2021.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('57 uker til deg')).toBeInTheDocument();
         expect(screen.getByText('kan brukes av deg hvis Hanne er i aktivitet.', { exact: false })).toBeInTheDocument();
@@ -1968,13 +2090,15 @@ describe('Fordeling - BareFarHarRettAdopsjonMorErUfør', () => {
     const mellomlagreSøknadOgNaviger = vi.fn();
 
     it('skal vise riktig informasjon til far, kun far har rett, mor er ufør og barnet er adoptert', async () => {
-        await BareFarHarRettAdopsjonMorErUfør.run({
-            args: {
-                ...BareFarHarRettAdopsjonMorErUfør.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            BareFarHarRettAdopsjonMorErUfør.run({
+                args: {
+                    ...BareFarHarRettAdopsjonMorErUfør.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('40 uker til deg')).toBeInTheDocument();
         expect(screen.getByText('Når vil du starte permisjonen din med foreldrepenger?')).toBeInTheDocument();
@@ -1983,13 +2107,15 @@ describe('Fordeling - BareFarHarRettAdopsjonMorErUfør', () => {
     });
 
     it('kan ikke starte tidligere enn adopsjonsdatoen', async () => {
-        await BareFarHarRettAdopsjonMorErUfør.run({
-            args: {
-                ...BareFarHarRettAdopsjonMorErUfør.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            BareFarHarRettAdopsjonMorErUfør.run({
+                args: {
+                    ...BareFarHarRettAdopsjonMorErUfør.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
         expect(await screen.findAllByText('Fordeling av foreldrepenger')).toHaveLength(2);
         await userEvent.click(screen.getByText('Jeg vil velge en annen dato'));
         const oppstart = screen.getByLabelText('Hvilken dato vil du starte?');

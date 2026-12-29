@@ -1,5 +1,5 @@
 import { QueryClient } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect } from 'vitest';
 
@@ -31,7 +31,7 @@ vi.mock('react-router', async () => {
 
 describe('<EttersendingPage>', () => {
     it('skal laste opp dokument uten feil', async () => {
-        await SkalIkkeFeileOpplasting.run();
+        await act(() => SkalIkkeFeileOpplasting.run());
 
         expect(
             await screen.findByText(
@@ -52,7 +52,7 @@ describe('<EttersendingPage>', () => {
     });
 
     it('skal få feil ved opplasting av dokument', async () => {
-        await SkalFeileOpplasting.run();
+        await act(() => SkalFeileOpplasting.run());
 
         expect(
             await screen.findByText(
@@ -73,7 +73,7 @@ describe('<EttersendingPage>', () => {
     });
 
     it('skal få ES-relevante dokumentvalg', async () => {
-        await SkalIkkeFeileOpplasting.run();
+        await act(() => SkalIkkeFeileOpplasting.run());
 
         expect(
             await screen.findByText(
@@ -95,7 +95,7 @@ describe('<EttersendingPage>', () => {
     });
 
     it('skal sortere annet dokument nederst', async () => {
-        await SkalIkkeFeileOpplasting.run();
+        await act(() => SkalIkkeFeileOpplasting.run());
 
         expect(
             await screen.findByText(
@@ -136,7 +136,7 @@ describe('<EttersendingPage>', () => {
     });
 
     it('skal lese opp kvittering i en statusregion som finnes før innsending', async () => {
-        await SkalSendeEttersending.run();
+        await act(() => SkalSendeEttersending.run());
 
         const statusregion = await screen.findByRole('status');
         expect(statusregion).toBeEmptyDOMElement();
@@ -149,7 +149,7 @@ describe('<EttersendingPage>', () => {
 
     it('skal invalidere saker og sakens dokumenter, tidslinje og manglende vedlegg etter vellykket innsending', async () => {
         const invalidateQueries = vi.spyOn(QueryClient.prototype, 'invalidateQueries');
-        await SkalSendeEttersending.run();
+        await act(() => SkalSendeEttersending.run());
 
         await lastOppOgSend();
 
@@ -162,7 +162,7 @@ describe('<EttersendingPage>', () => {
 
     it('skal varsle med alert når innsending feiler', async () => {
         const invalidateQueries = vi.spyOn(QueryClient.prototype, 'invalidateQueries');
-        await SkalFeileInnsending.run();
+        await act(() => SkalFeileInnsending.run());
 
         await lastOppOgSend();
 

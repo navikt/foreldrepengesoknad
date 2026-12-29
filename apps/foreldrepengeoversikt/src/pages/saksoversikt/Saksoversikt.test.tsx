@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { vi } from 'vitest';
 
@@ -35,7 +35,7 @@ const finnTidslinjeSeksjon = async () => {
 
 describe('<Saksoversikt>', () => {
     it('skal vise hvor mye engangsstønad en har rett på', async () => {
-        await Engangsstønad.run();
+        await act(() => Engangsstønad.run());
 
         expect(await screen.findByText('Dette har du søkt om')).toBeInTheDocument();
 
@@ -45,13 +45,13 @@ describe('<Saksoversikt>', () => {
     });
 
     it('skal vise samlet engangsstønad for alle barna ved flerlingefødsel', async () => {
-        await EngangsstønadTvillinger.run();
+        await act(() => EngangsstønadTvillinger.run());
 
         expect(await screen.findByText('Engangsstønad på 185 296 kr for 2 barn')).toBeInTheDocument();
     });
 
     it('skal lenke til endring av planen i kjøremiljøet for foreldrepenger', async () => {
-        await Foreldrepenger.run();
+        await act(() => Foreldrepenger.run());
         expect(await screen.findByRole('link', { name: 'Endre planen din' })).toHaveAttribute(
             'href',
             getLenker().foreldrepengesoknad,
@@ -59,7 +59,7 @@ describe('<Saksoversikt>', () => {
     });
 
     it('skal ikke vise feilmelding når det ikke finnes noen uttaksplan', async () => {
-        await ForeldrepengerUtenUttaksplan.run();
+        await act(() => ForeldrepengerUtenUttaksplan.run());
 
         const dinPlanOverskrift = await screen.findByText('Din plan');
         const dinPlanSeksjon = notEmpty(dinPlanOverskrift.closest('section'));
@@ -72,13 +72,13 @@ describe('<Saksoversikt>', () => {
     });
 
     it('skal vise feilmelding når henting av uttaksplan feiler', async () => {
-        await ForeldrepengerFeilVedHentingAvUttaksplan.run();
+        await act(() => ForeldrepengerFeilVedHentingAvUttaksplan.run());
 
         expect(await screen.findByText('Noe gikk galt. Prøv igjen senere')).toBeInTheDocument();
     });
 
     it('skal vise feilmelding i stedet for tom tidslinje når henting av tidslinjehendelser feiler', async () => {
-        await ForeldrepengerFeilVedHentingAvTidslinje.run();
+        await act(() => ForeldrepengerFeilVedHentingAvTidslinje.run());
 
         const tidslinjeSeksjon = await finnTidslinjeSeksjon();
         expect(
@@ -91,7 +91,7 @@ describe('<Saksoversikt>', () => {
     });
 
     it('skal hente tidslinjehendelser på nytt og vise tidslinjen når bruker trykker prøv igjen', async () => {
-        await ForeldrepengerTidslinjeFeilerFørsteGang.run();
+        await act(() => ForeldrepengerTidslinjeFeilerFørsteGang.run());
 
         const tidslinjeSeksjon = await finnTidslinjeSeksjon();
         await userEvent.click(await within(tidslinjeSeksjon).findByRole('button', { name: 'Prøv igjen' }));
@@ -103,7 +103,7 @@ describe('<Saksoversikt>', () => {
     });
 
     it('skal vise feilmelding når henting av manglende vedlegg feiler', async () => {
-        await ForeldrepengerFeilVedHentingAvManglendeVedlegg.run();
+        await act(() => ForeldrepengerFeilVedHentingAvManglendeVedlegg.run());
 
         const tidslinjeSeksjon = await finnTidslinjeSeksjon();
         expect(
@@ -119,14 +119,14 @@ describe('<Saksoversikt>', () => {
     });
 
     it('skal ha en h1 når saken ikke finnes', async () => {
-        await UkjentSak.run();
+        await act(() => UkjentSak.run());
 
         expect(await screen.findByText('Vi finner ingen sak med saksnummer: 999999999')).toBeInTheDocument();
         expect(screen.getByRole('heading', { level: 1, name: 'Din sak' })).toBeInTheDocument();
     });
 
     it('skal IKKE vise Endre plan lenke for svangerskapspenger', async () => {
-        await Svangerskapspenger.run();
+        await act(() => Svangerskapspenger.run());
 
         // Sjekk at innholdet er på plass sånn at vi vet siden har lastet ...
         expect(await screen.findByText('Ettersend dokumenter')).toBeInTheDocument();
@@ -138,7 +138,7 @@ describe('<Saksoversikt>', () => {
     });
 
     it('skal IKKE vise Endre plan lenke for engangsstønad', async () => {
-        await Engangsstønad.run();
+        await act(() => Engangsstønad.run());
 
         // Sjekk at innholdet er på plass sånn at vi vet siden har lastet ...
         expect(await screen.findByText('Ettersend dokumenter')).toBeInTheDocument();
@@ -165,47 +165,47 @@ describe('<Saksoversikt>', () => {
         });
 
         it('skal vise undersøkelsen for førstegangssøker innen 5 minutter på bokmål', async () => {
-            await ForeldrepengerTestAvSkyraNyligInnsending.run();
+            await act(() => ForeldrepengerTestAvSkyraNyligInnsending.run());
 
             expect(await screen.findByText('Frivillig spørreundersøkelse')).toBeInTheDocument();
         });
 
         it('skal IKKE vise undersøkelsen for førstegangssøknad eldre enn 5 minutter', async () => {
-            await ForeldrepengerTestAvSkyraGammelInnsending.run();
+            await act(() => ForeldrepengerTestAvSkyraGammelInnsending.run());
 
             expect(await screen.findByText('Ettersend dokumenter')).toBeInTheDocument();
             expect(screen.queryByText('Frivillig spørreundersøkelse')).not.toBeInTheDocument();
         });
 
         it('skal vise undersøkelsen for førstegangssøker innen 5 minutter på nynorsk', async () => {
-            await ForeldrepengerSkyraNN.run();
+            await act(() => ForeldrepengerSkyraNN.run());
 
             expect(await screen.findByText('Frivillig spørjeundersøking')).toBeInTheDocument();
         });
 
         it('skal IKKE vise undersøkelsen på engelsk', async () => {
-            await ForeldrepengerSkyraEN.run();
+            await act(() => ForeldrepengerSkyraEN.run());
 
             expect(await screen.findByText('Submit additional documents')).toBeInTheDocument();
             expect(screen.queryByText('Optional survey')).not.toBeInTheDocument();
         });
 
         it('skal IKKE vise undersøkelsen for endringssøknad selv om den er nylig', async () => {
-            await ForeldrepengerEndringssøknad.run();
+            await act(() => ForeldrepengerEndringssøknad.run());
 
             expect(await screen.findByText('Ettersend dokumenter')).toBeInTheDocument();
             expect(screen.queryByText('Frivillig spørreundersøkelse')).not.toBeInTheDocument();
         });
 
         it('skal IKKE vise undersøkelsen for engangsstønad selv om den er nylig', async () => {
-            await EngangsstønadTestAvSkyraNyligInnsending.run();
+            await act(() => EngangsstønadTestAvSkyraNyligInnsending.run());
 
             expect(await screen.findByText('Ettersend dokumenter')).toBeInTheDocument();
             expect(screen.queryByText('Frivillig spørreundersøkelse')).not.toBeInTheDocument();
         });
 
         it('skal IKKE vise undersøkelsen for svangerskapspenger selv om den er nylig!', async () => {
-            await SvangerskapspengerTestAvSkyraNyligInnsending.run();
+            await act(() => SvangerskapspengerTestAvSkyraNyligInnsending.run());
 
             expect(await screen.findByText('Ettersend dokumenter')).toBeInTheDocument();
             expect(screen.queryByText('Frivillig spørreundersøkelse')).not.toBeInTheDocument();

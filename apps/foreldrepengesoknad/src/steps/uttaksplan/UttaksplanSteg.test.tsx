@@ -1,5 +1,5 @@
 import { composeStory } from '@storybook/react-vite';
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/FpDataContext';
 import { saker } from 'storybookData/saker';
@@ -59,22 +59,24 @@ describe('<UttaksplanSteg>', () => {
         it('skal ta med uendrede farsperioder og fjerne tidligere ja når planen ikke kan justeres', async () => {
             const gåTilNesteSide = vi.fn();
 
-            await FødselFarBeggeHarRettStarterPåTermin.run({
-                args: {
-                    ...FødselFarBeggeHarRettStarterPåTermin.composed.args,
-                    erEndringssøknad: true,
-                    harJustertUttakVedFødsel: true,
-                    gåTilNesteSide,
-                    uttaksplan: [
-                        terminperiode,
-                        {
-                            fom: '2024-07-22',
-                            tom: '2024-07-26',
-                            søker: { ...fedrekvote, resultat: innvilgetResultat },
-                        },
-                    ],
-                },
-            });
+            await act(() =>
+                FødselFarBeggeHarRettStarterPåTermin.run({
+                    args: {
+                        ...FødselFarBeggeHarRettStarterPåTermin.composed.args,
+                        erEndringssøknad: true,
+                        harJustertUttakVedFødsel: true,
+                        gåTilNesteSide,
+                        uttaksplan: [
+                            terminperiode,
+                            {
+                                fom: '2024-07-22',
+                                tom: '2024-07-26',
+                                søker: { ...fedrekvote, resultat: innvilgetResultat },
+                            },
+                        ],
+                    },
+                }),
+            );
 
             expect(await screen.findAllByText('Din plan med foreldrepenger')).toHaveLength(2);
             expect(screen.queryByRole('radiogroup', { name: justeringsspørsmål })).not.toBeInTheDocument();
@@ -97,17 +99,19 @@ describe('<UttaksplanSteg>', () => {
                 resultat: innvilgetResultat,
             };
 
-            await FødselFarBeggeHarRettStarterPåTermin.run({
-                args: {
-                    ...FødselFarBeggeHarRettStarterPåTermin.composed.args,
-                    erEndringssøknad: true,
-                    gåTilNesteSide,
-                    uttaksplan: [
-                        { ...terminperiode, annenPart: mødrekvote },
-                        { fom: '2024-07-15', tom: '2024-08-09', annenPart: mødrekvote },
-                    ],
-                },
-            });
+            await act(() =>
+                FødselFarBeggeHarRettStarterPåTermin.run({
+                    args: {
+                        ...FødselFarBeggeHarRettStarterPåTermin.composed.args,
+                        erEndringssøknad: true,
+                        gåTilNesteSide,
+                        uttaksplan: [
+                            { ...terminperiode, annenPart: mødrekvote },
+                            { fom: '2024-07-15', tom: '2024-08-09', annenPart: mødrekvote },
+                        ],
+                    },
+                }),
+            );
 
             const spørsmål = await screen.findByRole('radiogroup', { name: justeringsspørsmål });
             await userEvent.click(within(spørsmål).getByRole('radio', { name: 'Ja' }));
@@ -128,22 +132,24 @@ describe('<UttaksplanSteg>', () => {
         it('skal beholde tidligere ja når terminperioden er uendret og far endrer en senere periode', async () => {
             const gåTilNesteSide = vi.fn();
 
-            await FødselFarBeggeHarRettStarterPåTermin.run({
-                args: {
-                    ...FødselFarBeggeHarRettStarterPåTermin.composed.args,
-                    erEndringssøknad: true,
-                    harJustertUttakVedFødsel: true,
-                    gåTilNesteSide,
-                    uttaksplan: [
-                        { ...terminperiode, søker: { ...fedrekvote, resultat: innvilgetResultat } },
-                        {
-                            fom: '2024-09-02',
-                            tom: '2024-09-13',
-                            søker: { ...fedrekvote, samtidigUttak: undefined },
-                        },
-                    ],
-                },
-            });
+            await act(() =>
+                FødselFarBeggeHarRettStarterPåTermin.run({
+                    args: {
+                        ...FødselFarBeggeHarRettStarterPåTermin.composed.args,
+                        erEndringssøknad: true,
+                        harJustertUttakVedFødsel: true,
+                        gåTilNesteSide,
+                        uttaksplan: [
+                            { ...terminperiode, søker: { ...fedrekvote, resultat: innvilgetResultat } },
+                            {
+                                fom: '2024-09-02',
+                                tom: '2024-09-13',
+                                søker: { ...fedrekvote, samtidigUttak: undefined },
+                            },
+                        ],
+                    },
+                }),
+            );
 
             const spørsmål = await screen.findByRole('radiogroup', { name: justeringsspørsmål });
             expect(within(spørsmål).getByRole('radio', { name: 'Ja' })).toBeChecked();
@@ -162,13 +168,15 @@ describe('<UttaksplanSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await FødselMorOgFarBeggeHarRett.run({
-            args: {
-                ...FødselMorOgFarBeggeHarRett.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FødselMorOgFarBeggeHarRett.run({
+                args: {
+                    ...FødselMorOgFarBeggeHarRett.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
 
         expect(await screen.findAllByText('Din plan med foreldrepenger')).toHaveLength(2);
 
@@ -201,19 +209,21 @@ describe('<UttaksplanSteg>', () => {
     ])('skal $beskrivelse', async ({ tom, erOvertrukket }) => {
         const gåTilNesteSide = vi.fn();
 
-        await FødselMorOgFarBeggeHarRett.run({
-            args: {
-                ...FødselMorOgFarBeggeHarRett.composed.args,
-                gåTilNesteSide,
-                uttaksplan: [
-                    {
-                        fom: '2024-07-01',
-                        tom,
-                        søker: { forelder: 'MOR', kontoType: 'MØDREKVOTE', flerbarnsdager: false },
-                    },
-                ],
-            },
-        });
+        await act(() =>
+            FødselMorOgFarBeggeHarRett.run({
+                args: {
+                    ...FødselMorOgFarBeggeHarRett.composed.args,
+                    gåTilNesteSide,
+                    uttaksplan: [
+                        {
+                            fom: '2024-07-01',
+                            tom,
+                            søker: { forelder: 'MOR', kontoType: 'MØDREKVOTE', flerbarnsdager: false },
+                        },
+                    ],
+                },
+            }),
+        );
 
         expect(await screen.findAllByText('Din plan med foreldrepenger')).toHaveLength(2);
         await userEvent.click(screen.getByRole('button', { name: 'Neste steg' }));
@@ -228,24 +238,26 @@ describe('<UttaksplanSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const varseltekst = 'Du må velge hvor du skal jobbe samtidig som du har foreldrepenger i de markerte periodene';
 
-        await FødselFarSøkerEtterAtMorHarSøkt.run({
-            args: {
-                ...FødselFarSøkerEtterAtMorHarSøkt.composed.args,
-                gåTilNesteSide,
-                uttaksplan: [
-                    {
-                        fom: '2024-08-05',
-                        tom: '2024-08-09',
-                        søker: {
-                            forelder: 'FAR_MEDMOR',
-                            kontoType: 'FEDREKVOTE',
-                            gradering: { arbeidstidprosent: 50 },
-                            flerbarnsdager: false,
+        await act(() =>
+            FødselFarSøkerEtterAtMorHarSøkt.run({
+                args: {
+                    ...FødselFarSøkerEtterAtMorHarSøkt.composed.args,
+                    gåTilNesteSide,
+                    uttaksplan: [
+                        {
+                            fom: '2024-08-05',
+                            tom: '2024-08-09',
+                            søker: {
+                                forelder: 'FAR_MEDMOR',
+                                kontoType: 'FEDREKVOTE',
+                                gradering: { arbeidstidprosent: 50 },
+                                flerbarnsdager: false,
+                            },
                         },
-                    },
-                ],
-            },
-        });
+                    ],
+                },
+            }),
+        );
 
         expect(await screen.findByText(varseltekst)).toBeInTheDocument();
 
@@ -259,23 +271,25 @@ describe('<UttaksplanSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const varseltekst = 'Du må fylle ut informasjon om mors aktivitet i de markerte periodene';
 
-        await FødselFarSøkerEtterAtMorHarSøkt.run({
-            args: {
-                ...FødselFarSøkerEtterAtMorHarSøkt.composed.args,
-                gåTilNesteSide,
-                uttaksplan: [
-                    {
-                        fom: '2024-08-05',
-                        tom: '2024-08-09',
-                        søker: {
-                            forelder: 'FAR_MEDMOR',
-                            kontoType: 'FELLESPERIODE',
-                            flerbarnsdager: false,
+        await act(() =>
+            FødselFarSøkerEtterAtMorHarSøkt.run({
+                args: {
+                    ...FødselFarSøkerEtterAtMorHarSøkt.composed.args,
+                    gåTilNesteSide,
+                    uttaksplan: [
+                        {
+                            fom: '2024-08-05',
+                            tom: '2024-08-09',
+                            søker: {
+                                forelder: 'FAR_MEDMOR',
+                                kontoType: 'FELLESPERIODE',
+                                flerbarnsdager: false,
+                            },
                         },
-                    },
-                ],
-            },
-        });
+                    ],
+                },
+            }),
+        );
 
         expect(await screen.findByText(varseltekst)).toBeInTheDocument();
 
@@ -289,13 +303,15 @@ describe('<UttaksplanSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await FødselMorOgFarBeggeHarRettAnnenPartTomtVedtak.run({
-            args: {
-                ...FødselMorOgFarBeggeHarRettAnnenPartTomtVedtak.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FødselMorOgFarBeggeHarRettAnnenPartTomtVedtak.run({
+                args: {
+                    ...FødselMorOgFarBeggeHarRettAnnenPartTomtVedtak.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
 
         // Planen er lastet med perioder (ikke tom)
         expect(await screen.findAllByText('Din plan med foreldrepenger')).toHaveLength(2);
@@ -318,13 +334,15 @@ describe('<UttaksplanSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await FødselMorOgFarBeggeHarRett.run({
-            args: {
-                ...FødselMorOgFarBeggeHarRett.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FødselMorOgFarBeggeHarRett.run({
+                args: {
+                    ...FødselMorOgFarBeggeHarRett.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
 
         expect(await screen.findAllByText('Din plan med foreldrepenger')).toHaveLength(2);
 
@@ -342,7 +360,7 @@ describe('<UttaksplanSteg>', () => {
     });
 
     it('skal skjule info-teksten når annen forelder ikke har rett', async () => {
-        await FødselMorOgFarKunMorHarRett.run();
+        await act(() => FødselMorOgFarKunMorHarRett.run());
 
         expect(await screen.findAllByText('Din plan med foreldrepenger')).toHaveLength(2);
         expect(screen.queryByText(infoTekst)).not.toBeInTheDocument();
@@ -352,13 +370,15 @@ describe('<UttaksplanSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await FødselMorOgFarBeggeHarRett.run({
-            args: {
-                ...FødselMorOgFarBeggeHarRett.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FødselMorOgFarBeggeHarRett.run({
+                args: {
+                    ...FødselMorOgFarBeggeHarRett.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
 
         expect(await screen.findAllByText('Din plan med foreldrepenger')).toHaveLength(2);
 
@@ -393,13 +413,15 @@ describe('<UttaksplanSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await FødselMorOgFarBeggeHarRett.run({
-            args: {
-                ...FødselMorOgFarBeggeHarRett.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FødselMorOgFarBeggeHarRett.run({
+                args: {
+                    ...FødselMorOgFarBeggeHarRett.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
 
         expect(await screen.findAllByText('Din plan med foreldrepenger')).toHaveLength(2);
 
@@ -434,13 +456,15 @@ describe('<UttaksplanSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await NySøknadFørVedtakMedEksisterendeSak.run({
-            args: {
-                ...NySøknadFørVedtakMedEksisterendeSak.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            NySøknadFørVedtakMedEksisterendeSak.run({
+                args: {
+                    ...NySøknadFørVedtakMedEksisterendeSak.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
 
         expect(await screen.findAllByText('Din plan med foreldrepenger')).toHaveLength(2);
 
@@ -460,14 +484,16 @@ describe('<UttaksplanSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await NySøknadFørVedtakMedEksisterendeSak.run({
-            args: {
-                ...NySøknadFørVedtakMedEksisterendeSak.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-                erEndringssøknad: true,
-            },
-        });
+        await act(() =>
+            NySøknadFørVedtakMedEksisterendeSak.run({
+                args: {
+                    ...NySøknadFørVedtakMedEksisterendeSak.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                    erEndringssøknad: true,
+                },
+            }),
+        );
 
         expect(await screen.findAllByText('Din plan med foreldrepenger')).toHaveLength(2);
 
@@ -479,17 +505,19 @@ describe('<UttaksplanSteg>', () => {
     it('skal stoppe endringssøknad når søker har fjernet alle sine perioder med "Fjern alt"', async () => {
         const gåTilNesteSide = vi.fn();
 
-        await NySøknadFørVedtakMedEksisterendeSak.run({
-            args: {
-                ...NySøknadFørVedtakMedEksisterendeSak.composed.args,
-                gåTilNesteSide,
-                erEndringssøknad: true,
-                opprinneligUttaksplan: {
-                    saksnummer: NySøknadFørVedtakMedEksisterendeSak.composed.args.valgtEksisterendeSaksnr!,
-                    perioder: NySøknadFørVedtakMedEksisterendeSak.composed.args.uttaksplan!,
+        await act(() =>
+            NySøknadFørVedtakMedEksisterendeSak.run({
+                args: {
+                    ...NySøknadFørVedtakMedEksisterendeSak.composed.args,
+                    gåTilNesteSide,
+                    erEndringssøknad: true,
+                    opprinneligUttaksplan: {
+                        saksnummer: NySøknadFørVedtakMedEksisterendeSak.composed.args.valgtEksisterendeSaksnr!,
+                        perioder: NySøknadFørVedtakMedEksisterendeSak.composed.args.uttaksplan!,
+                    },
                 },
-            },
-        });
+            }),
+        );
 
         expect(await screen.findAllByText('Din plan med foreldrepenger')).toHaveLength(2);
         await userEvent.click(screen.getByText('Start redigering'));
@@ -515,14 +543,16 @@ describe('<UttaksplanSteg>', () => {
             søker: { forelder: 'MOR', utsettelseÅrsak: 'FERIE', flerbarnsdager: false },
         };
 
-        await NySøknadFørVedtakMedEksisterendeSak.run({
-            args: {
-                ...NySøknadFørVedtakMedEksisterendeSak.composed.args,
-                gåTilNesteSide,
-                erEndringssøknad: true,
-                uttaksplan: [...eksisterendePlan, ferie],
-            },
-        });
+        await act(() =>
+            NySøknadFørVedtakMedEksisterendeSak.run({
+                args: {
+                    ...NySøknadFørVedtakMedEksisterendeSak.composed.args,
+                    gåTilNesteSide,
+                    erEndringssøknad: true,
+                    uttaksplan: [...eksisterendePlan, ferie],
+                },
+            }),
+        );
 
         expect(await screen.findAllByText('Din plan med foreldrepenger')).toHaveLength(2);
 
@@ -546,14 +576,16 @@ describe('<UttaksplanSteg>', () => {
             søker: { forelder: 'MOR', utsettelseÅrsak: 'FERIE', flerbarnsdager: false },
         };
 
-        await NySøknadFørVedtakMedEksisterendeSak.run({
-            args: {
-                ...NySøknadFørVedtakMedEksisterendeSak.composed.args,
-                gåTilNesteSide,
-                erEndringssøknad: true,
-                uttaksplan: [foreldrepengerFørFødsel!, { ...mødrekvote!, tom: '2024-09-13' }, ferie],
-            },
-        });
+        await act(() =>
+            NySøknadFørVedtakMedEksisterendeSak.run({
+                args: {
+                    ...NySøknadFørVedtakMedEksisterendeSak.composed.args,
+                    gåTilNesteSide,
+                    erEndringssøknad: true,
+                    uttaksplan: [foreldrepengerFørFødsel!, { ...mødrekvote!, tom: '2024-09-13' }, ferie],
+                },
+            }),
+        );
 
         expect(await screen.findAllByText('Din plan med foreldrepenger')).toHaveLength(2);
 
@@ -569,13 +601,15 @@ describe('<UttaksplanSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await FødselFarAleneOmOmsorgKunAnnenPartsPerioder.run({
-            args: {
-                ...FødselFarAleneOmOmsorgKunAnnenPartsPerioder.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FødselFarAleneOmOmsorgKunAnnenPartsPerioder.run({
+                args: {
+                    ...FødselFarAleneOmOmsorgKunAnnenPartsPerioder.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
 
         expect(await screen.findAllByText('Din plan med foreldrepenger')).toHaveLength(2);
 
@@ -593,13 +627,15 @@ describe('<UttaksplanSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await FødselMorOgFarBeggeHarRettOverførtFraPlanlegger.run({
-            args: {
-                ...FødselMorOgFarBeggeHarRettOverførtFraPlanlegger.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FødselMorOgFarBeggeHarRettOverførtFraPlanlegger.run({
+                args: {
+                    ...FødselMorOgFarBeggeHarRettOverførtFraPlanlegger.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
 
         // Den overførte planen er vist (ikkje tom)
         expect(await screen.findAllByText('Din plan med foreldrepenger')).toHaveLength(2);
@@ -640,23 +676,25 @@ describe('<UttaksplanSteg>', () => {
         async (gjenbruk) => {
             const onDispatch = vi.fn();
             const args = NySøknadFørVedtakMedEksisterendeSak.composed.args;
-            await NySøknadFørVedtakMedEksisterendeSak.run({
-                args: {
-                    ...args,
-                    gåTilNesteSide: onDispatch,
-                    foreldrepengerSaker: [
-                        {
-                            ...saker.foreldrepenger[0]!,
+            await act(() =>
+                NySøknadFørVedtakMedEksisterendeSak.run({
+                    args: {
+                        ...args,
+                        gåTilNesteSide: onDispatch,
+                        foreldrepengerSaker: [
+                            {
+                                ...saker.foreldrepenger[0]!,
+                                saksnummer: args.valgtEksisterendeSaksnr!,
+                                gjeldendeVedtak: gjenbruk ? undefined : { perioder: [] },
+                            },
+                        ],
+                        opprinneligUttaksplan: {
                             saksnummer: args.valgtEksisterendeSaksnr!,
-                            gjeldendeVedtak: gjenbruk ? undefined : { perioder: [] },
+                            perioder: args.uttaksplan!,
                         },
-                    ],
-                    opprinneligUttaksplan: {
-                        saksnummer: args.valgtEksisterendeSaksnr!,
-                        perioder: args.uttaksplan!,
                     },
-                },
-            });
+                }),
+            );
             expect(await screen.findAllByText('Din plan med foreldrepenger')).toHaveLength(2);
             await userEvent.click(screen.getByText('Start redigering'));
             await userEvent.click(screen.getByRole('tab', { name: 'Liste' }));
@@ -687,13 +725,15 @@ describe('<UttaksplanSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await FødselMorOgFarBeggeHarRett.run({
-            args: {
-                ...FødselMorOgFarBeggeHarRett.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FødselMorOgFarBeggeHarRett.run({
+                args: {
+                    ...FødselMorOgFarBeggeHarRett.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
 
         expect(await screen.findAllByText('Din plan med foreldrepenger')).toHaveLength(2);
 
@@ -708,13 +748,15 @@ describe('<UttaksplanSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await FødselFarBeggeHarRettStarterPåTermin.run({
-            args: {
-                ...FødselFarBeggeHarRettStarterPåTermin.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FødselFarBeggeHarRettStarterPåTermin.run({
+                args: {
+                    ...FødselFarBeggeHarRettStarterPåTermin.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
 
         expect(await screen.findAllByText('Din plan med foreldrepenger')).toHaveLength(2);
 
@@ -754,9 +796,11 @@ describe('<UttaksplanSteg>', () => {
     ])(
         'skal respektere annenPartRedigerbar=$annenPartRedigerbar for mor sine søkte perioder',
         async ({ annenPartRedigerbar, kanRedigere }) => {
-            await FødselFarSøkerEtterAtMorHarSøkt.run({
-                args: { ...FødselFarSøkerEtterAtMorHarSøkt.composed.args, annenPartRedigerbar },
-            });
+            await act(() =>
+                FødselFarSøkerEtterAtMorHarSøkt.run({
+                    args: { ...FødselFarSøkerEtterAtMorHarSøkt.composed.args, annenPartRedigerbar },
+                }),
+            );
 
             expect(await screen.findAllByText('Din plan med foreldrepenger')).toHaveLength(2);
             expect(

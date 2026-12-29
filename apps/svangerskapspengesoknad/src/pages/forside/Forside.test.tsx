@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/SvpDataContext';
 import { SøknadRoute } from 'appData/routes';
@@ -13,9 +13,11 @@ describe('<Forside>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await Default.run({
-            args: { ...Default.composed.args, setHarGodkjentVilkår, gåTilNesteSide, mellomlagreSøknadOgNaviger },
-        });
+        await act(() =>
+            Default.run({
+                args: { ...Default.composed.args, setHarGodkjentVilkår, gåTilNesteSide, mellomlagreSøknadOgNaviger },
+            }),
+        );
 
         expect(await screen.findByText('Søknad om svangerskapspenger')).toBeInTheDocument();
 
@@ -41,7 +43,7 @@ describe('<Forside>', () => {
     });
 
     it('skal vise avrundet minimumOpptjening uten desimaler', async () => {
-        await Default.run();
+        await act(() => Default.run());
 
         const punkt = await screen.findByText(/Du må ha tjent minst/);
         expect(punkt).toBeInTheDocument();
@@ -52,9 +54,16 @@ describe('<Forside>', () => {
         const setHarGodkjentVilkår = vi.fn();
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
-        await MedEksisterendeSøknad.run({
-            args: { ...MedEksisterendeSøknad.composed.args, setHarGodkjentVilkår, gåTilNesteSide, mellomlagreSøknadOgNaviger },
-        });
+        await act(() =>
+            MedEksisterendeSøknad.run({
+                args: {
+                    ...MedEksisterendeSøknad.composed.args,
+                    setHarGodkjentVilkår,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
 
         expect(await screen.findByText('Søknad om svangerskapspenger')).toBeInTheDocument();
         expect(await screen.findByText(/Du har en søknad til behandling/)).toBeInTheDocument();

@@ -8,7 +8,7 @@ const { FeilVedHentingAvMinidialog, FeilVedBakgrunnshentingAvMinidialog } = stor
 
 describe('<MinidialogPage>', () => {
     it('skal vise feilmelding med mulighet for å prøve igjen når henting av oppgaven feiler', async () => {
-        await FeilVedHentingAvMinidialog.run();
+        await act(() => FeilVedHentingAvMinidialog.run());
 
         expect(await screen.findByRole('alert')).toHaveTextContent('Vi har problemer med å hente oppgaven din.');
         expect(screen.queryByText('Ønsker du å uttale deg i saken før vi behandler den?')).not.toBeInTheDocument();
@@ -21,7 +21,7 @@ describe('<MinidialogPage>', () => {
 
     it('skal beholde påbegynt svar når en bakgrunnshenting av oppgaven feiler', async () => {
         const getQueryCache = vi.spyOn(QueryClient.prototype, 'getQueryCache');
-        await FeilVedBakgrunnshentingAvMinidialog.run();
+        await act(() => FeilVedBakgrunnshentingAvMinidialog.run());
 
         await userEvent.click(await screen.findByRole('radio', { name: 'Ja' }));
         await userEvent.type(screen.getByRole('textbox'), 'Mitt svar');

@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 
 import * as stories from './BeregningPage.stories.tsx';
 
@@ -15,7 +15,7 @@ const {
 
 describe('<BeregningPage>', () => {
     it('BeregningDelvisRefusjon', async () => {
-        await BeregningDelvisRefusjon.run();
+        await act(() => BeregningDelvisRefusjon.run());
 
         expect(await screen.findByText('Beregning av foreldrepenger')).toBeInTheDocument();
         expect(await screen.findByText('Dagsats: 3 004 kr')).toBeInTheDocument();
@@ -44,7 +44,7 @@ describe('<BeregningPage>', () => {
     });
 
     it('BeregningDirekteUtbetaling', async () => {
-        await BeregningDirekteUtbetaling.run();
+        await act(() => BeregningDirekteUtbetaling.run());
 
         expect(await screen.findByText('Nav har fastsatt årsinntekten din til:', { exact: false })).toBeInTheDocument();
         expect(await screen.findByText('960 000 kr', { exact: false })).toBeInTheDocument();
@@ -66,7 +66,7 @@ describe('<BeregningPage>', () => {
     });
 
     it('BeregningSvpDirekteUtbetaling', async () => {
-        await BeregningSvpDirekteUtbetaling.run();
+        await act(() => BeregningSvpDirekteUtbetaling.run());
 
         // SVP-specific heading
         expect(await screen.findByText('Beregning av svangerskapspenger')).toBeInTheDocument();
@@ -92,7 +92,7 @@ describe('<BeregningPage>', () => {
     });
 
     it('BeregningDagpenger - viser forenklet visning med vedtakslenke', async () => {
-        await BeregningDagpenger.run();
+        await act(() => BeregningDagpenger.run());
 
         expect(await screen.findByText('Beregning')).toBeInTheDocument();
         expect(await screen.findByRole('link', { name: 'I vedtaksbrevet ditt' })).toBeInTheDocument();
@@ -100,7 +100,7 @@ describe('<BeregningPage>', () => {
     });
 
     it('BeregningAAP - viser forenklet visning med vedtakslenke', async () => {
-        await BeregningAAP.run();
+        await act(() => BeregningAAP.run());
 
         expect(await screen.findByText('Beregning')).toBeInTheDocument();
         expect(await screen.findByRole('link', { name: 'I vedtaksbrevet ditt' })).toBeInTheDocument();
@@ -108,7 +108,7 @@ describe('<BeregningPage>', () => {
     });
 
     it('BeregningKunYtelse - viser forenklet visning med vedtakslenke', async () => {
-        await BeregningKunYtelse.run();
+        await act(() => BeregningKunYtelse.run());
 
         expect(await screen.findByText('Beregning')).toBeInTheDocument();
         expect(await screen.findByRole('link', { name: 'I vedtaksbrevet ditt' })).toBeInTheDocument();
@@ -116,14 +116,14 @@ describe('<BeregningPage>', () => {
     });
 
     it('BeregningMedNaturalytelser - viser kulepunkt om naturalytelser', async () => {
-        await BeregningMedNaturalytelser.run();
+        await act(() => BeregningMedNaturalytelser.run());
 
         expect(await screen.findByText('Beregning av foreldrepenger')).toBeInTheDocument();
         expect(await screen.findByRole('link', { name: 'inntektsmeldingen' })).toBeInTheDocument();
     });
 
     it('BeregningCrossYear - months spanning two years are not merged', async () => {
-        await BeregningCrossYear.run();
+        await act(() => BeregningCrossYear.run());
 
         const utbetalingsplanHeading = await screen.findByText('Utbetalingsplan');
         expect(utbetalingsplanHeading).toBeInTheDocument();

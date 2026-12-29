@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { uttaksplanOptions } from 'api/queries';
 import { ContextDataMap, ContextDataType, FpDataContext, useContextGetData } from 'appData/FpDataContext';
@@ -79,9 +79,11 @@ describe('<AnnenForelderSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await AnnenForelderFraOppgittBarn.run({
-            args: { ...AnnenForelderFraOppgittBarn.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
-        });
+        await act(() =>
+            AnnenForelderFraOppgittBarn.run({
+                args: { ...AnnenForelderFraOppgittBarn.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
+            }),
+        );
 
         expect(await screen.findByText('LEALAUS BÆREPOSE')).toBeInTheDocument();
         expect(screen.getByText('Fødselsnummer: 12038517080')).toBeInTheDocument();
@@ -124,9 +126,11 @@ describe('<AnnenForelderSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await AnnenForelderFraOppgittBarn.run({
-            args: { ...AnnenForelderFraOppgittBarn.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
-        });
+        await act(() =>
+            AnnenForelderFraOppgittBarn.run({
+                args: { ...AnnenForelderFraOppgittBarn.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
+            }),
+        );
 
         expect(await screen.findByText('LEALAUS BÆREPOSE')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Forrige steg'));
@@ -145,9 +149,11 @@ describe('<AnnenForelderSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await AnnenForelderFraOppgittBarn.run({
-            args: { ...AnnenForelderFraOppgittBarn.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
-        });
+        await act(() =>
+            AnnenForelderFraOppgittBarn.run({
+                args: { ...AnnenForelderFraOppgittBarn.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
+            }),
+        );
 
         expect(await screen.findByText('LEALAUS BÆREPOSE')).toBeInTheDocument();
         expect(screen.getByText('Fødselsnummer: 12038517080')).toBeInTheDocument();
@@ -195,9 +201,11 @@ describe('<AnnenForelderSteg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await AnnenForelderFraOppgittBarn.run({
-            args: { ...AnnenForelderFraOppgittBarn.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
-        });
+        await act(() =>
+            AnnenForelderFraOppgittBarn.run({
+                args: { ...AnnenForelderFraOppgittBarn.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
+            }),
+        );
 
         expect(await screen.findByText('LEALAUS BÆREPOSE')).toBeInTheDocument();
         expect(screen.getByText('Fødselsnummer: 12038517080')).toBeInTheDocument();
@@ -251,7 +259,7 @@ describe('<AnnenForelderSteg>', () => {
     });
 
     it('skal fylle ut at en ikke har aleneomsorg for barnet og at en har rett til foreldrepenger og har ikke orientert annen part', async () => {
-        await AnnenForelderFraOppgittBarn.run();
+        await act(() => AnnenForelderFraOppgittBarn.run());
 
         expect(await screen.findByText('LEALAUS BÆREPOSE')).toBeInTheDocument();
         expect(screen.getByText('Fødselsnummer: 12038517080')).toBeInTheDocument();
@@ -278,9 +286,11 @@ describe('<AnnenForelderSteg>', () => {
     it('skal fylle ut at en ikke har aleneomsorg for barnet og at en har rett til foreldrepenger og har orientert annen part', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
-        await AnnenForelderFraOppgittBarn.run({
-            args: { ...AnnenForelderFraOppgittBarn.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
-        });
+        await act(() =>
+            AnnenForelderFraOppgittBarn.run({
+                args: { ...AnnenForelderFraOppgittBarn.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
+            }),
+        );
 
         expect(await screen.findByText('LEALAUS BÆREPOSE')).toBeInTheDocument();
         expect(screen.getByText('Fødselsnummer: 12038517080')).toBeInTheDocument();
@@ -323,9 +333,11 @@ describe('<AnnenForelderSteg>', () => {
     it('skal velge at en ikke kan oppgi personalia til den andre forelderen', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
-        await SkalOppgiPersonalia.run({
-            args: { ...SkalOppgiPersonalia.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
-        });
+        await act(() =>
+            SkalOppgiPersonalia.run({
+                args: { ...SkalOppgiPersonalia.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
+            }),
+        );
 
         expect(await screen.findAllByText('Den andre forelderen')).toHaveLength(2);
 
@@ -353,9 +365,11 @@ describe('<AnnenForelderSteg>', () => {
     it('skal oppgi personalia til den andre forelderen og velge at han har utenlandsk fødselsnummer', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
-        await SkalOppgiPersonalia.run({
-            args: { ...SkalOppgiPersonalia.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
-        });
+        await act(() =>
+            SkalOppgiPersonalia.run({
+                args: { ...SkalOppgiPersonalia.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
+            }),
+        );
 
         expect(await screen.findAllByText('Den andre forelderen')).toHaveLength(2);
 
@@ -404,9 +418,11 @@ describe('<AnnenForelderSteg>', () => {
     it('skal søke som far og ha aleneomsorg for barnet', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
-        await ForFar.run({
-            args: { ...ForFar.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
-        });
+        await act(() =>
+            ForFar.run({
+                args: { ...ForFar.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
+            }),
+        );
 
         expect(await screen.findByText('TALENTFULL MYGG')).toBeInTheDocument();
         expect(screen.getByText('Fødselsnummer: 12038517080')).toBeInTheDocument();
@@ -445,9 +461,11 @@ describe('<AnnenForelderSteg>', () => {
     it('skal søke som far når mor har hatt opphold, men ikke har rett til foreldrepenger i EØS', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
-        await ForFar.run({
-            args: { ...ForFar.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
-        });
+        await act(() =>
+            ForFar.run({
+                args: { ...ForFar.composed.args, gåTilNesteSide, mellomlagreSøknadOgNaviger },
+            }),
+        );
 
         expect(await screen.findByText('TALENTFULL MYGG')).toBeInTheDocument();
 
@@ -507,7 +525,7 @@ describe('<AnnenForelderSteg>', () => {
 
     it('skal søke som far når mor har rett til foreldrepenger i EØS', async () => {
         const gåTilNesteSide = vi.fn();
-        await ForFar.run({ args: { ...ForFar.composed.args, gåTilNesteSide } });
+        await act(() => ForFar.run({ args: { ...ForFar.composed.args, gåTilNesteSide } }));
 
         const svar = async (spørsmål: string, alternativ: 'Ja' | 'Nei') =>
             userEvent.click(
@@ -542,7 +560,7 @@ describe('<AnnenForelderSteg>', () => {
     });
 
     it('skal ikke spørre om annenpart har rett hvis annenpart har vedtak', async () => {
-        await FarFødtBarnMorHarVedtak.run();
+        await act(() => FarFødtBarnMorHarVedtak.run());
 
         expect(await screen.findAllByText('Den andre forelderen')).toHaveLength(2);
         await waitFor(() => {
@@ -553,7 +571,7 @@ describe('<AnnenForelderSteg>', () => {
     });
 
     it('skal ikke spørre om annenpart har rett hvis annenpart har søkt uten vedtak', async () => {
-        await FarFødtBarnMorHarSøktUtenVedtak.run();
+        await act(() => FarFødtBarnMorHarSøktUtenVedtak.run());
 
         expect(await screen.findAllByText('Den andre forelderen')).toHaveLength(2);
         await waitFor(() => {
@@ -565,7 +583,9 @@ describe('<AnnenForelderSteg>', () => {
 
     it('skal ikke sette at annenpart har rett når far har aleneomsorg og mor har vedtak', async () => {
         const gåTilNesteSide = vi.fn();
-        await FarFødtBarnMorHarVedtak.run({ args: { ...FarFødtBarnMorHarVedtak.composed.args, gåTilNesteSide } });
+        await act(() =>
+            FarFødtBarnMorHarVedtak.run({ args: { ...FarFødtBarnMorHarVedtak.composed.args, gåTilNesteSide } }),
+        );
 
         expect(await screen.findAllByText('Den andre forelderen')).toHaveLength(2);
         await userEvent.click(screen.getByText('Nei, jeg har aleneomsorg'));
@@ -584,7 +604,7 @@ describe('<AnnenForelderSteg>', () => {
     });
 
     it('skal spørre om annenpart har rett hvis annenpart har avslått vedtak', async () => {
-        await FarFødtBarnMorHarAvslåttVedtak.run();
+        await act(() => FarFødtBarnMorHarAvslåttVedtak.run());
 
         expect(await screen.findAllByText('Den andre forelderen')).toHaveLength(2);
         expect(

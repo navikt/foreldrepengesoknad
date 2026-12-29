@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/FpDataContext';
 import { SøknadRoutes } from 'appData/routes';
@@ -25,13 +25,15 @@ describe('<ManglendeVedlegg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await Termindatodokumentasjon.run({
-            args: {
-                ...Termindatodokumentasjon.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            Termindatodokumentasjon.run({
+                args: {
+                    ...Termindatodokumentasjon.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
 
         expect(await screen.findByText('Dokumentasjon av termindato')).toBeInTheDocument();
 
@@ -72,13 +74,15 @@ describe('<ManglendeVedlegg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await Termindatodokumentasjon.run({
-            args: {
-                ...Termindatodokumentasjon.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            Termindatodokumentasjon.run({
+                args: {
+                    ...Termindatodokumentasjon.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
 
         expect(await screen.findByText('Dokumentasjon av termindato')).toBeInTheDocument();
 
@@ -121,13 +125,15 @@ describe('<ManglendeVedlegg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await Omsorgsovertakelsedokumentasjon.run({
-            args: {
-                ...Omsorgsovertakelsedokumentasjon.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            Omsorgsovertakelsedokumentasjon.run({
+                args: {
+                    ...Omsorgsovertakelsedokumentasjon.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
 
         expect(await screen.findByText('Dokumentasjon om omsorgsovertakelse')).toBeInTheDocument();
 
@@ -168,13 +174,15 @@ describe('<ManglendeVedlegg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await Omsorgsovertakelsedokumentasjon.run({
-            args: {
-                ...Omsorgsovertakelsedokumentasjon.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            Omsorgsovertakelsedokumentasjon.run({
+                args: {
+                    ...Omsorgsovertakelsedokumentasjon.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
 
         expect(await screen.findByText('Dokumentasjon om omsorgsovertakelse')).toBeInTheDocument();
 
@@ -217,13 +225,15 @@ describe('<ManglendeVedlegg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await Aleneomsorgdokumentasjon.run({
-            args: {
-                ...Aleneomsorgdokumentasjon.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            Aleneomsorgdokumentasjon.run({
+                args: {
+                    ...Aleneomsorgdokumentasjon.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
 
         expect(await screen.findByText('Dokumentasjon av aleneomsorg')).toBeInTheDocument();
 
@@ -264,13 +274,15 @@ describe('<ManglendeVedlegg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await Aleneomsorgdokumentasjon.run({
-            args: {
-                ...Aleneomsorgdokumentasjon.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            Aleneomsorgdokumentasjon.run({
+                args: {
+                    ...Aleneomsorgdokumentasjon.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
 
         expect(await screen.findByText('Dokumentasjon av aleneomsorg')).toBeInTheDocument();
 
@@ -313,13 +325,15 @@ describe('<ManglendeVedlegg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await FarSøkerMorJobberMerEnn75ProsentMåIkkeDokumentereArbeid.run({
-            args: {
-                ...FarSøkerMorJobberMerEnn75ProsentMåIkkeDokumentereArbeid.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FarSøkerMorJobberMerEnn75ProsentMåIkkeDokumentereArbeid.run({
+                args: {
+                    ...FarSøkerMorJobberMerEnn75ProsentMåIkkeDokumentereArbeid.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
 
         // Verifiser at "Ingen dokumentasjon påkrevd" melding vises
         expect(await screen.findByText('Dokumentasjon på at mor er i arbeid')).toBeInTheDocument();
@@ -344,13 +358,15 @@ describe('<ManglendeVedlegg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await FarSøkerMorJobberMindreEnn75ProsentMåDokumentereArbeid.run({
-            args: {
-                ...FarSøkerMorJobberMindreEnn75ProsentMåDokumentereArbeid.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FarSøkerMorJobberMindreEnn75ProsentMåDokumentereArbeid.run({
+                args: {
+                    ...FarSøkerMorJobberMindreEnn75ProsentMåDokumentereArbeid.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
 
         expect(await screen.findByText('Dokumentasjon på at mor er i arbeid')).toBeInTheDocument();
         expect(
@@ -373,12 +389,14 @@ describe('<ManglendeVedlegg>', () => {
     it('skal ikke kunne gå videre mens en opplasting pågår', async () => {
         const gåTilNesteSide = vi.fn();
 
-        await MorsArbeidMedTregOpplasting.run({
-            args: {
-                ...MorsArbeidMedTregOpplasting.composed.args,
-                gåTilNesteSide,
-            },
-        });
+        await act(() =>
+            MorsArbeidMedTregOpplasting.run({
+                args: {
+                    ...MorsArbeidMedTregOpplasting.composed.args,
+                    gåTilNesteSide,
+                },
+            }),
+        );
 
         const fileInput = await screen.findByLabelText('Dokumentasjon på at mor er i arbeid');
         await userEvent.upload(fileInput, new File(['hello'], 'hello.png', { type: 'image/png' }));
@@ -411,13 +429,15 @@ describe('<ManglendeVedlegg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await BareFarHarRettSøkerMorJobberMerEnn75ProsentMåIkkeDokumentereArbeid.run({
-            args: {
-                ...BareFarHarRettSøkerMorJobberMerEnn75ProsentMåIkkeDokumentereArbeid.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            BareFarHarRettSøkerMorJobberMerEnn75ProsentMåIkkeDokumentereArbeid.run({
+                args: {
+                    ...BareFarHarRettSøkerMorJobberMerEnn75ProsentMåIkkeDokumentereArbeid.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
 
         // Verifiser at "Ingen dokumentasjon påkrevd" melding vises
         expect(await screen.findByText('Dokumentasjon på at mor er i arbeid')).toBeInTheDocument();
@@ -442,13 +462,15 @@ describe('<ManglendeVedlegg>', () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
 
-        await KreverIngenDokumentasjonMenHarOpplastetVedlegg.run({
-            args: {
-                ...KreverIngenDokumentasjonMenHarOpplastetVedlegg.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            KreverIngenDokumentasjonMenHarOpplastetVedlegg.run({
+                args: {
+                    ...KreverIngenDokumentasjonMenHarOpplastetVedlegg.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
 
         // Steget skal rendre uten å kaste «Ingen valgte steg funnet» fordi det finnes
         // et opplastet vedlegg, selv om uttaksplanen ikke lenger krever dokumentasjon.
@@ -470,20 +492,22 @@ describe('<ManglendeVedlegg>', () => {
             uuid: `uuid-${skjemanummer}`,
         });
 
-        await Aleneomsorgdokumentasjon.run({
-            args: {
-                ...Aleneomsorgdokumentasjon.composed.args,
-                gåTilNesteSide,
-                vedlegg: {
-                    [Skjemanummer.TERMINBEKREFTELSE]: [
-                        lagVedlegg(Skjemanummer.TERMINBEKREFTELSE, AttachmentType.TERMINBEKREFTELSE),
-                    ],
-                    [Skjemanummer.OMSORGSOVERTAKELSE]: [
-                        lagVedlegg(Skjemanummer.OMSORGSOVERTAKELSE, AttachmentType.OMSORGSOVERTAKELSE),
-                    ],
+        await act(() =>
+            Aleneomsorgdokumentasjon.run({
+                args: {
+                    ...Aleneomsorgdokumentasjon.composed.args,
+                    gåTilNesteSide,
+                    vedlegg: {
+                        [Skjemanummer.TERMINBEKREFTELSE]: [
+                            lagVedlegg(Skjemanummer.TERMINBEKREFTELSE, AttachmentType.TERMINBEKREFTELSE),
+                        ],
+                        [Skjemanummer.OMSORGSOVERTAKELSE]: [
+                            lagVedlegg(Skjemanummer.OMSORGSOVERTAKELSE, AttachmentType.OMSORGSOVERTAKELSE),
+                        ],
+                    },
                 },
-            },
-        });
+            }),
+        );
 
         expect(await screen.findByText('Dokumentasjon av aleneomsorg')).toBeInTheDocument();
         expect(screen.queryByText('Dokumentasjon av termindato')).not.toBeInTheDocument();
