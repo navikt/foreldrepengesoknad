@@ -1,4 +1,4 @@
-import { screen, within } from '@testing-library/react';
+import { act, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 
 import * as stories from './Tidslinje.stories.tsx';
@@ -21,7 +21,7 @@ const {
 
 describe('<Tidslinje>', () => {
     it('FP - Adopsjon', async () => {
-        await FPAdopsjon.run();
+        await act(() => FPAdopsjon.run());
         const container = document.body;
 
         const button = await screen.findByRole('button', { name: 'Vis hele prosessen' });
@@ -47,7 +47,7 @@ describe('<Tidslinje>', () => {
     });
 
     it('FP - Adopsjon - visHeleTidslinjen=false', async () => {
-        await FPAdopsjon.run();
+        await act(() => FPAdopsjon.run());
         const container = document.body;
 
         expect(await screen.findByRole('button', { name: 'Vis hele prosessen' })).toBeInTheDocument();
@@ -60,13 +60,13 @@ describe('<Tidslinje>', () => {
     });
 
     it('FP - dokument uten tittel får reservetekst som lenketekst', async () => {
-        await FPEttersendingUtenTittel.run();
+        await act(() => FPEttersendingUtenTittel.run());
 
         expect(await screen.findByRole('link', { name: 'Dokument uten tittel' })).toBeInTheDocument();
     });
 
     it('FP- Termin innvilget', async () => {
-        await FPTerminInnvilget.run();
+        await act(() => FPTerminInnvilget.run());
         const container = document.body;
 
         const button = await screen.findByRole('button', { name: 'Vis hele prosessen' });
@@ -84,7 +84,7 @@ describe('<Tidslinje>', () => {
     });
 
     it('FP - Med tilbakekreving', async () => {
-        await FPMedTilbakekreving.run();
+        await act(() => FPMedTilbakekreving.run());
         const container = document.body;
 
         const button = await screen.findByRole('button', { name: 'Vis hele prosessen' });
@@ -103,7 +103,7 @@ describe('<Tidslinje>', () => {
     });
 
     it('FP - Med tilbakekreving - visHeleTidslinjen=false', async () => {
-        await FPMedTilbakekreving.run();
+        await act(() => FPMedTilbakekreving.run());
         const container = document.body;
 
         expect(await screen.findByRole('button', { name: 'Vis hele prosessen' })).toBeInTheDocument();
@@ -119,7 +119,7 @@ describe('<Tidslinje>', () => {
     });
 
     it('FP - Etterlys IM', async () => {
-        await FPEtterlysIM.run();
+        await act(() => FPEtterlysIM.run());
         const container = document.body;
 
         const button = await screen.findByRole('button', { name: 'Vis hele prosessen' });
@@ -137,7 +137,7 @@ describe('<Tidslinje>', () => {
     });
 
     it('FP - For tidlig søknad', async () => {
-        await FPForTidligSøknad.run();
+        await act(() => FPForTidligSøknad.run());
         const container = document.body;
 
         const button = await screen.findByRole('button', { name: 'Vis hele prosessen' });
@@ -152,7 +152,7 @@ describe('<Tidslinje>', () => {
     });
 
     it('FP - Mangler dokumentasjon', async () => {
-        await FPManglerDokumentasjon.run();
+        await act(() => FPManglerDokumentasjon.run());
         const container = document.body;
 
         const visHeleProsessenButton = await screen.findByRole('button', { name: 'Vis hele prosessen' });
@@ -181,7 +181,7 @@ describe('<Tidslinje>', () => {
     });
 
     it('FP - Mangler dokumentasjon - visHeleTidslinjen=false', async () => {
-        await FPManglerDokumentasjon.run();
+        await act(() => FPManglerDokumentasjon.run());
         const container = document.body;
 
         expect(await screen.findByRole('button', { name: 'Vis hele prosessen' })).toBeInTheDocument();
@@ -194,7 +194,7 @@ describe('<Tidslinje>', () => {
     });
 
     it('FP - Ny søknad', async () => {
-        await FPNySøknad.run();
+        await act(() => FPNySøknad.run());
         const container = document.body;
 
         const button = await screen.findByRole('button', { name: 'Vis hele prosessen' });
@@ -211,7 +211,7 @@ describe('<Tidslinje>', () => {
     });
 
     it('SVP - Innvilget', async () => {
-        await SVPInnvilget.run();
+        await act(() => SVPInnvilget.run());
         const container = document.body;
 
         const button = await screen.findByRole('button', { name: 'Vis hele prosessen' });
@@ -227,7 +227,7 @@ describe('<Tidslinje>', () => {
     });
 
     it('SVP - Under behandling', async () => {
-        await SVPUnderBehandling.run();
+        await act(() => SVPUnderBehandling.run());
         const container = document.body;
 
         const button = await screen.findByRole('button', { name: 'Vis hele prosessen' });
@@ -245,7 +245,7 @@ describe('<Tidslinje>', () => {
     });
 
     it('ES - adopsjon innvilget', async () => {
-        await ESAdopsjonInnvilget.run();
+        await act(() => ESAdopsjonInnvilget.run());
         const container = document.body;
 
         const button = await screen.findByRole('button', { name: 'Vis hele prosessen' });
@@ -259,9 +259,11 @@ describe('<Tidslinje>', () => {
     });
 
     it('ES - adopsjon innvilget - senere dato', async () => {
-        await ESAdopsjonInnvilget.run({
-            args: { ...ESAdopsjonInnvilget.composed.args, mockDate: new Date('2025-12-31').getTime() },
-        });
+        await act(() =>
+            ESAdopsjonInnvilget.run({
+                args: { ...ESAdopsjonInnvilget.composed.args, mockDate: new Date('2025-12-31').getTime() },
+            }),
+        );
         const container = document.body;
 
         const button = await screen.findByRole('button', { name: 'Vis hele prosessen' });
@@ -275,7 +277,7 @@ describe('<Tidslinje>', () => {
     });
 
     it('ES - adopsjon avslag', async () => {
-        await ESAdopsjonAvslag.run();
+        await act(() => ESAdopsjonAvslag.run());
         const container = document.body;
 
         const button = await screen.findByRole('button', { name: 'Vis hele prosessen' });
@@ -289,7 +291,7 @@ describe('<Tidslinje>', () => {
     });
 
     it('ES - under behandling', async () => {
-        await ESUnderBehandling.run();
+        await act(() => ESUnderBehandling.run());
         const container = document.body;
 
         const button = await screen.findByRole('button', { name: 'Vis hele prosessen' });
@@ -303,7 +305,7 @@ describe('<Tidslinje>', () => {
     });
 
     it('ES - under behandling - visHeleTidslinjen=false', async () => {
-        await ESUnderBehandling.run();
+        await act(() => ESUnderBehandling.run());
         const container = document.body;
 
         expect(await screen.findByRole('button', { name: 'Vis hele prosessen' })).toBeInTheDocument();

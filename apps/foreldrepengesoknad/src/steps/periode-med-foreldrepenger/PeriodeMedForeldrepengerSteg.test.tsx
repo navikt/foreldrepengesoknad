@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ContextDataType } from 'appData/FpDataContext';
 import { SøknadRoutes } from 'appData/routes';
@@ -25,13 +25,15 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
     it('skal søke som far eller medmor og ha aleneomsorg', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
-        await FarEllerMedmorAleneomsorgFødsel.run({
-            args: {
-                ...FarEllerMedmorAleneomsorgFødsel.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FarEllerMedmorAleneomsorgFødsel.run({
+                args: {
+                    ...FarEllerMedmorAleneomsorgFødsel.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
 
         expect(await screen.findAllByText('Periode med foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('Hvor lang periode med foreldrepenger vil du ha?')).toBeInTheDocument();
@@ -64,13 +66,15 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
     it('skal søke som far eller medmor der begge har rett', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
-        await FarEllerMedmorFødselBeggeHarRett.run({
-            args: {
-                ...FarEllerMedmorFødselBeggeHarRett.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FarEllerMedmorFødselBeggeHarRett.run({
+                args: {
+                    ...FarEllerMedmorFødselBeggeHarRett.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
 
         expect(await screen.findAllByText('Periode med foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('Hvor lang periode med foreldrepenger vil dere ha?')).toBeInTheDocument();
@@ -102,13 +106,15 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
     it('skal søke adopsjon som mor med aleneomsorg', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
-        await MorSøkerAdopsjonMedAleneomsorg.run({
-            args: {
-                ...MorSøkerAdopsjonMedAleneomsorg.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorSøkerAdopsjonMedAleneomsorg.run({
+                args: {
+                    ...MorSøkerAdopsjonMedAleneomsorg.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
 
         expect(await screen.findAllByText('Periode med foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('Hvor lang periode med foreldrepenger vil du ha?')).toBeInTheDocument();
@@ -146,13 +152,15 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
     it('skal søke adopsjon som mor med delt uttak', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
-        await MorSøkerAdopsjonMedDeltUttak.run({
-            args: {
-                ...MorSøkerAdopsjonMedDeltUttak.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorSøkerAdopsjonMedDeltUttak.run({
+                args: {
+                    ...MorSøkerAdopsjonMedDeltUttak.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
 
         expect(await screen.findAllByText('Periode med foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('Hvor lang periode med foreldrepenger vil dere ha?')).toBeInTheDocument();
@@ -190,13 +198,15 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
     it('skal søke som mor delt uttak for prematur fødsel', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
-        await MorFødselDeltUttakPrematurFødsel.run({
-            args: {
-                ...MorFødselDeltUttakPrematurFødsel.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorFødselDeltUttakPrematurFødsel.run({
+                args: {
+                    ...MorFødselDeltUttakPrematurFødsel.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
 
         expect(await screen.findAllByText('Periode med foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('Hvor lang periode med foreldrepenger vil dere ha?')).toBeInTheDocument();
@@ -232,13 +242,15 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
     it('skal søke som mor ved fødsel av tvillinger', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
-        await MorFødselMedTvillingFlerbarnsuker.run({
-            args: {
-                ...MorFødselMedTvillingFlerbarnsuker.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorFødselMedTvillingFlerbarnsuker.run({
+                args: {
+                    ...MorFødselMedTvillingFlerbarnsuker.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
 
         expect(await screen.findAllByText('Periode med foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('Hvor lang periode med foreldrepenger vil dere ha?')).toBeInTheDocument();
@@ -274,13 +286,15 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
     it('skal søke som mor ved fødsel av trillinger', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
-        await MorFødselAleneomsorgMedTrillingFlerbarnsuker.run({
-            args: {
-                ...MorFødselAleneomsorgMedTrillingFlerbarnsuker.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            MorFødselAleneomsorgMedTrillingFlerbarnsuker.run({
+                args: {
+                    ...MorFødselAleneomsorgMedTrillingFlerbarnsuker.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
 
         expect(await screen.findAllByText('Periode med foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('Hvor lang periode med foreldrepenger vil du ha?')).toBeInTheDocument();
@@ -316,13 +330,15 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
     it('skal søke som far der mor allerede har laget uttaksplan', async () => {
         const gåTilNesteSide = vi.fn();
         const mellomlagreSøknadOgNaviger = vi.fn();
-        await FarEllerMedmorSøkerOgMorHarLagetUttaksplan.run({
-            args: {
-                ...FarEllerMedmorSøkerOgMorHarLagetUttaksplan.composed.args,
-                gåTilNesteSide,
-                mellomlagreSøknadOgNaviger,
-            },
-        });
+        await act(() =>
+            FarEllerMedmorSøkerOgMorHarLagetUttaksplan.run({
+                args: {
+                    ...FarEllerMedmorSøkerOgMorHarLagetUttaksplan.composed.args,
+                    gåTilNesteSide,
+                    mellomlagreSøknadOgNaviger,
+                },
+            }),
+        );
 
         expect(await screen.findAllByText('Periode med foreldrepenger')).toHaveLength(2);
 
@@ -352,12 +368,14 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
 
     it('skal la far velge dekningsgrad når mor har søkt, men ikke fått vedtak', async () => {
         const gåTilNesteSide = vi.fn();
-        await FarEllerMedmorSøkerOgMorHarSøktUtenVedtak.run({
-            args: {
-                ...FarEllerMedmorSøkerOgMorHarSøktUtenVedtak.composed.args,
-                gåTilNesteSide,
-            },
-        });
+        await act(() =>
+            FarEllerMedmorSøkerOgMorHarSøktUtenVedtak.run({
+                args: {
+                    ...FarEllerMedmorSøkerOgMorHarSøktUtenVedtak.composed.args,
+                    gåTilNesteSide,
+                },
+            }),
+        );
 
         expect(await screen.findAllByText('Periode med foreldrepenger')).toHaveLength(2);
         expect(screen.getByText('Hvor lang periode med foreldrepenger vil dere ha?')).toBeInTheDocument();
@@ -379,12 +397,14 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
 
     it('skal vise advarsel ved ulik dekningsgrad, men la far fortsette med valget', async () => {
         const gåTilNesteSide = vi.fn();
-        await FarEllerMedmorSøkerOgMorHarSøktUtenVedtak.run({
-            args: {
-                ...FarEllerMedmorSøkerOgMorHarSøktUtenVedtak.composed.args,
-                gåTilNesteSide,
-            },
-        });
+        await act(() =>
+            FarEllerMedmorSøkerOgMorHarSøktUtenVedtak.run({
+                args: {
+                    ...FarEllerMedmorSøkerOgMorHarSøktUtenVedtak.composed.args,
+                    gåTilNesteSide,
+                },
+            }),
+        );
 
         await screen.findByText('Hvor lang periode med foreldrepenger vil dere ha?');
         await userEvent.click(screen.getByText(/80 prosent foreldrepenger/));
@@ -409,15 +429,17 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
         if (!annenForelder || annenForelder.kanIkkeOppgis) {
             throw new Error('Testen trenger en oppgitt annen forelder');
         }
-        await FarEllerMedmorSøkerOgMorHarSøktUtenVedtak.run({
-            args: {
-                ...FarEllerMedmorSøkerOgMorHarSøktUtenVedtak.composed.args,
-                annenForelder: {
-                    ...annenForelder,
-                    erAleneOmOmsorg: true,
+        await act(() =>
+            FarEllerMedmorSøkerOgMorHarSøktUtenVedtak.run({
+                args: {
+                    ...FarEllerMedmorSøkerOgMorHarSøktUtenVedtak.composed.args,
+                    annenForelder: {
+                        ...annenForelder,
+                        erAleneOmOmsorg: true,
+                    },
                 },
-            },
-        });
+            }),
+        );
 
         await screen.findByText('Hvor lang periode med foreldrepenger vil du ha?');
         await userEvent.click(screen.getByText(/80 prosent foreldrepenger/));
@@ -426,7 +448,7 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
     });
 
     it('skal fjerne advarselen når dekningsgraden endres tilbake til 100 prosent', async () => {
-        await FarEllerMedmorSøkerOgMorHarSøktUtenVedtak.run();
+        await act(() => FarEllerMedmorSøkerOgMorHarSøktUtenVedtak.run());
         await screen.findByText('Hvor lang periode med foreldrepenger vil dere ha?');
 
         await userEvent.click(screen.getByText(/80 prosent foreldrepenger/));
@@ -437,7 +459,7 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
     });
 
     it('skal vise advarsel når den andre forelderen har valgt 80 prosent og far velger 100 prosent', async () => {
-        await FarEllerMedmorSøkerOgMorHarSøktUtenVedtak80.run();
+        await act(() => FarEllerMedmorSøkerOgMorHarSøktUtenVedtak80.run());
         await screen.findByText('Hvor lang periode med foreldrepenger vil dere ha?');
 
         await userEvent.click(screen.getByText(/100 prosent foreldrepenger/));
@@ -451,7 +473,7 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
     });
 
     it('skal vise eksempel på utbetaling når søker åpner «Hva lønner seg for oss?»', async () => {
-        await FarEllerMedmorFødselBeggeHarRett.run();
+        await act(() => FarEllerMedmorFødselBeggeHarRett.run());
 
         const knapp = await screen.findByRole('button', { name: 'Hva lønner seg for oss?' });
         expect(knapp).toHaveAttribute('aria-expanded', 'false');
@@ -463,7 +485,7 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
     });
 
     it('skal vise at 100 % gir høyere utbetaling når barnet er født før 1. juli 2024', async () => {
-        await MorFødselBeggeHarRettFødselFør1Juli2024.run();
+        await act(() => MorFødselBeggeHarRettFødselFør1Juli2024.run());
 
         expect(
             await screen.findByText(/Den totale utbetalingen blir høyere ved å velge 100 % foreldrepenger/),
@@ -474,7 +496,7 @@ describe('<PeriodeMedForeldrepengerSteg>', () => {
         ['ufødt barn med termin før 1. juli 2024', FarEllerMedmorFødselBeggeHarRettTerminFør1Juli2024],
         ['adopsjon fra 1. juli 2024', MorBeggeHarRettAdopsjonEtter1Juli2024],
     ])('skal vise at utbetalingen blir omtrent lik ved %s', async (_beskrivelse, story) => {
-        await story.run();
+        await act(() => story.run());
 
         expect(
             await screen.findByText(/Den totale utbetalingen blir omtrent lik om man velger 100 % eller 80 %/),

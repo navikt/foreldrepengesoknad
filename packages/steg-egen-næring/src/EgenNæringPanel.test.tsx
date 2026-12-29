@@ -5,7 +5,7 @@ import dayjs from 'dayjs';
 import { Button } from '@navikt/ds-react';
 
 import { formHookMessages } from '@navikt/fp-form-hooks';
-import { IntlProvider } from '@navikt/fp-ui';
+import { IntlProvider, uiMessages } from '@navikt/fp-ui';
 
 import { EgenNæringForm } from './EgenNæringPanel';
 import * as stories from './EgenNæringPanel.stories';
@@ -16,7 +16,10 @@ const { Default } = stories;
 describe('<Arbeid som selvstendig næringsdrivende>', () => {
     it('skal vise og låse navn, organisasjonsnummer og type fra registeret', () => {
         const { container } = render(
-            <IntlProvider locale="nb" messagesGroupedByLocale={{ nb: { ...formHookMessages.nb, ...nbMessages } }}>
+            <IntlProvider
+                locale="nb"
+                messagesGroupedByLocale={{ nb: { ...uiMessages.nb, ...formHookMessages.nb, ...nbMessages } }}
+            >
                 <EgenNæringForm
                     registrerteNæringer={[
                         {
@@ -45,7 +48,10 @@ describe('<Arbeid som selvstendig næringsdrivende>', () => {
 
     it('skal forklare at svarene gjelder samlet når flere næringer er registrert', () => {
         render(
-            <IntlProvider locale="nb" messagesGroupedByLocale={{ nb: { ...formHookMessages.nb, ...nbMessages } }}>
+            <IntlProvider
+                locale="nb"
+                messagesGroupedByLocale={{ nb: { ...uiMessages.nb, ...formHookMessages.nb, ...nbMessages } }}
+            >
                 <EgenNæringForm
                     registrerteNæringer={[
                         {
@@ -78,7 +84,10 @@ describe('<Arbeid som selvstendig næringsdrivende>', () => {
         const onSubmit = vi.fn();
 
         render(
-            <IntlProvider locale="nb" messagesGroupedByLocale={{ nb: { ...formHookMessages.nb, ...nbMessages } }}>
+            <IntlProvider
+                locale="nb"
+                messagesGroupedByLocale={{ nb: { ...uiMessages.nb, ...formHookMessages.nb, ...nbMessages } }}
+            >
                 <EgenNæringForm
                     fixedNæringstype="FISKE"
                     egenNæring={{
@@ -117,7 +126,10 @@ describe('<Arbeid som selvstendig næringsdrivende>', () => {
         const onSubmit = vi.fn();
 
         render(
-            <IntlProvider locale="nb" messagesGroupedByLocale={{ nb: { ...formHookMessages.nb, ...nbMessages } }}>
+            <IntlProvider
+                locale="nb"
+                messagesGroupedByLocale={{ nb: { ...uiMessages.nb, ...formHookMessages.nb, ...nbMessages } }}
+            >
                 <EgenNæringForm
                     fixedRegistrertINorge={false}
                     egenNæring={{
@@ -159,7 +171,10 @@ describe('<Arbeid som selvstendig næringsdrivende>', () => {
         const onSubmit = vi.fn();
 
         render(
-            <IntlProvider locale="nb" messagesGroupedByLocale={{ nb: { ...formHookMessages.nb, ...nbMessages } }}>
+            <IntlProvider
+                locale="nb"
+                messagesGroupedByLocale={{ nb: { ...uiMessages.nb, ...formHookMessages.nb, ...nbMessages } }}
+            >
                 <EgenNæringForm
                     egenNæring={{
                         fom: '2023-04-30',

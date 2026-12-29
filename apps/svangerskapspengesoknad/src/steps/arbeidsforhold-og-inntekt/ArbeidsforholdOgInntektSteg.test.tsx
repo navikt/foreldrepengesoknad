@@ -7,6 +7,7 @@ import { MemoryRouter } from 'react-router';
 
 import { AttachmentType, Skjemanummer } from '@navikt/fp-constants';
 import { formHookMessages } from '@navikt/fp-form-hooks';
+import { arbeidsforholdOgInntektMessages } from '@navikt/fp-steg-arbeidsforhold-og-inntekt';
 import { EksternArbeidsforholdDto_fpoversikt, FRILANS_ID } from '@navikt/fp-types';
 import { IntlProvider, uiMessages } from '@navikt/fp-ui';
 
@@ -172,7 +173,14 @@ describe('<ArbeidsforholdOgInntektSteg>', () => {
                 wrapper: ({ children }: { children: ReactNode }) => (
                     <IntlProvider
                         locale="nb"
-                        messagesGroupedByLocale={{ nb: { ...nbMessages, ...uiMessages.nb, ...formHookMessages.nb } }}
+                        messagesGroupedByLocale={{
+                            nb: {
+                                ...nbMessages,
+                                ...uiMessages.nb,
+                                ...formHookMessages.nb,
+                                ...arbeidsforholdOgInntektMessages.nb,
+                            },
+                        }}
                     >
                         <MemoryRouter initialEntries={[SøknadRoute.ARBEIDSFORHOLD_OG_INNTEKT]}>
                             <SvpDataContext initialState={initialState}>

@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 
 import { forventIngenUuFeil } from '@navikt/fp-utils-test/a11y';
 
@@ -46,7 +46,7 @@ describe('tilgjengelegheit', () => {
     it.each(SIDER)(
         '%s skal ikkje ha tilgjengelegheitsbrot',
         async (_navn, side) => {
-            await side.run();
+            await act(() => side.run());
 
             // Vent til sida faktisk er rendra – nokre steg hentar data (t.d. stønadskontoar)
             // før dei viser noko anna enn ein spinner.

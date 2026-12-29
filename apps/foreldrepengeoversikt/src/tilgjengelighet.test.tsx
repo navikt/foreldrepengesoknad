@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 
 import { forventIngenUuFeil } from '@navikt/fp-utils-test/a11y';
 
@@ -32,13 +32,13 @@ describe('tilgjengelegheit', () => {
     it.each(SIDER)(
         '%s skal ikkje ha tilgjengelegheitsbrot',
         async (_navn, side) => {
-            await side.run();
+            await act(() => side.run());
 
             // Vent til sida faktisk er rendra – nokre sider hentar data
             // før dei viser noko anna enn ein spinner.
             await screen.findAllByRole('heading', undefined, { timeout: 15_000 });
 
-            await forventIngenUuFeil();
+            await act(() => forventIngenUuFeil());
         },
         30_000,
     );

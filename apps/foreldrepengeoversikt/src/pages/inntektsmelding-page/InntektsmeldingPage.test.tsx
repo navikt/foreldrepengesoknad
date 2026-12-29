@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react';
+import { act, screen } from '@testing-library/react';
 
 import * as stories from './InntektsmeldingPage.stories';
 
@@ -16,7 +16,7 @@ const {
 
 describe('<InntektsmeldingPage>', () => {
     it('Uten Refusjon', async () => {
-        await UtenRefusjon.run();
+        await act(() => UtenRefusjon.run());
 
         expect(await screen.findByText('Din inntekt rapportert av Laksinor')).toBeInTheDocument();
         expect(await screen.findByText('Hvordan utbetales foreldrepengene?')).toBeInTheDocument();
@@ -26,7 +26,7 @@ describe('<InntektsmeldingPage>', () => {
     });
 
     it('Med Refusjon', async () => {
-        await MedRefusjon.run();
+        await act(() => MedRefusjon.run());
 
         expect(await screen.findByText('Hvordan utbetales foreldrepengene?')).toBeInTheDocument();
         expect(
@@ -35,7 +35,7 @@ describe('<InntektsmeldingPage>', () => {
     });
 
     it('Delvis Refusjon', async () => {
-        await DelvisRefusjon.run();
+        await act(() => DelvisRefusjon.run());
 
         expect(await screen.findByText('Hvordan utbetales svangerskapspengene?')).toBeInTheDocument();
         expect(
@@ -44,7 +44,7 @@ describe('<InntektsmeldingPage>', () => {
     });
 
     it('Flere refusjonsperioder', async () => {
-        await Refusjonsperioder.run();
+        await act(() => Refusjonsperioder.run());
 
         expect(await screen.findByText('Hvordan utbetales foreldrepengene?')).toBeInTheDocument();
         expect(
@@ -66,7 +66,7 @@ describe('<InntektsmeldingPage>', () => {
     });
 
     it('En bortfalt naturalytelse', async () => {
-        await EnBortfaltNaturalytelse.run();
+        await act(() => EnBortfaltNaturalytelse.run());
 
         expect(await screen.findByText('Naturalytelser eller “frynsegoder” under permisjonen')).toBeInTheDocument();
         expect(
@@ -75,7 +75,7 @@ describe('<InntektsmeldingPage>', () => {
     });
 
     it('Flere bortfalte naturalytelser', async () => {
-        await FlereBortfalteNaturalytelser.run();
+        await act(() => FlereBortfalteNaturalytelser.run());
 
         expect(await screen.findByText('Naturalytelser eller “frynsegoder” under permisjonen')).toBeInTheDocument();
         expect(
@@ -94,7 +94,7 @@ describe('<InntektsmeldingPage>', () => {
     });
 
     it('skal ha en h1 mens inntektsmeldingen lastes', async () => {
-        await LasterInntektsmelding.run();
+        await act(() => LasterInntektsmelding.run());
 
         expect(await screen.findByText('Henter inntektsmelding…')).toBeInTheDocument();
         expect(
@@ -103,7 +103,7 @@ describe('<InntektsmeldingPage>', () => {
     });
 
     it('skal ha en h1 når henting av inntektsmelding feiler', async () => {
-        await FeilVedHentingAvInntektsmelding.run();
+        await act(() => FeilVedHentingAvInntektsmelding.run());
 
         expect(await screen.findByText('Noe gikk galt. Prøv igjen senere')).toBeInTheDocument();
         expect(
@@ -112,7 +112,7 @@ describe('<InntektsmeldingPage>', () => {
     });
 
     it('skal beholde samme h1 når inntektsmeldingen er lastet, slik at fokus ikke forsvinner', async () => {
-        await InntektsmeldingLastesTregt.run();
+        await act(() => InntektsmeldingLastesTregt.run());
 
         const lasteoverskrift = await screen.findByRole('heading', {
             level: 1,

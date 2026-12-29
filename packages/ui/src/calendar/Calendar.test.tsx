@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, within } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { ReactElement } from 'react';
 
@@ -51,7 +51,7 @@ describe('<Calendar>', () => {
 
         expect(screen.getByRole('button', { name: 'fredag 1. mars 2024, Uke 9' })).toHaveFocus();
 
-        screen.getByRole('button', { name: 'tirsdag 2. januar 2024, Uke 1' }).focus();
+        act(() => screen.getByRole('button', { name: 'tirsdag 2. januar 2024, Uke 1' }).focus());
         rerender(kalender(forespørsel, [{ fom: '2024-01-08', tom: '2024-01-12', color: 'BLUE' }]));
 
         expect(screen.getByRole('button', { name: 'tirsdag 2. januar 2024, Uke 1' })).toHaveFocus();
@@ -131,7 +131,7 @@ describe('<Calendar>', () => {
         await userEvent.keyboard('{ArrowRight}');
         expect(screen.getByRole('button', { name: 'tirsdag 2. januar 2024, Uke 1' })).toHaveFocus();
 
-        screen.getByRole('button', { name: 'onsdag 31. januar 2024, Uke 5' }).focus();
+        act(() => screen.getByRole('button', { name: 'onsdag 31. januar 2024, Uke 5' }).focus());
         await userEvent.keyboard('{ArrowDown}');
         expect(screen.getByRole('button', { name: 'onsdag 7. februar 2024, Uke 6' })).toHaveFocus();
     });
@@ -142,7 +142,7 @@ describe('<Calendar>', () => {
             <Calendar periods={[]} firstDateInCalendar="2024-01-01" setSelectedPeriods={setSelectedPeriods} />,
         );
 
-        screen.getByRole('button', { name: 'fredag 5. januar 2024, Uke 1' }).focus();
+        act(() => screen.getByRole('button', { name: 'fredag 5. januar 2024, Uke 1' }).focus());
         await userEvent.keyboard('{ArrowRight}');
 
         const lørdag = screen.getByRole('button', {
@@ -184,7 +184,7 @@ describe('<Calendar>', () => {
         const dagenEtter = screen.getByRole('button', { name: 'tirsdag 9. mai 2028, Uke 19, kan ikke velges' });
         expect(dagenEtter).toHaveAttribute('aria-disabled', 'true');
         await userEvent.click(dagenEtter);
-        dagenEtter.focus();
+        act(() => dagenEtter.focus());
         await userEvent.keyboard('{Enter}');
         expect(setSelectedPeriods).toHaveBeenCalledTimes(1);
     });
@@ -255,12 +255,12 @@ describe('<Calendar>', () => {
             { key: 'ArrowRight', ctrlKey: true },
         ]) {
             const event = new KeyboardEvent('keydown', { bubbles: true, cancelable: true, ...options });
-            førsteDag.dispatchEvent(event);
+            fireEvent(førsteDag, event);
             expect(event.defaultPrevented).toBe(false);
         }
 
         const pilHøyre = new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true, cancelable: true });
-        førsteDag.dispatchEvent(pilHøyre);
+        fireEvent(førsteDag, pilHøyre);
         expect(pilHøyre.defaultPrevented).toBe(true);
     });
 
