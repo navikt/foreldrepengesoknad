@@ -7,7 +7,7 @@ import { useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { AnnenForelder, isAnnenForelderOppgitt } from 'types/AnnenForelder';
 import { getAktiveArbeidsforhold } from 'utils/arbeidsforholdUtils';
-import { getFamiliehendelsedato } from 'utils/barnUtils';
+import { getFamiliehendelsedato, getTermindato } from 'utils/barnUtils';
 import { getErSøkerFarEllerMedmor, getKjønnFromFnrString, getNavnPåForeldre } from 'utils/personUtils';
 
 import { Alert, Heading, Link } from '@navikt/ds-react';
@@ -100,6 +100,7 @@ export const OppsummeringSteg = (props: Props) => {
         søkersituasjon.situasjon === 'adopsjon',
         søkerErFarEllerMedmor,
         getFamiliehendelsedato(barn),
+        getTermindato(barn),
     );
 
     const visInfoboksOmFarskapsportal = skalViseInfoOmFarskapsportal(

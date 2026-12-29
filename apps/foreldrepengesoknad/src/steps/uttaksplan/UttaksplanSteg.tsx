@@ -9,6 +9,7 @@ import { ReactNode, useCallback, useRef, useState } from 'react';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { isAnnenForelderOppgitt } from 'types/AnnenForelder';
 import { getAktiveArbeidsforhold } from 'utils/arbeidsforholdUtils';
+import { getTermindato } from 'utils/barnUtils';
 import { isFarEllerMedmor } from 'utils/isFarEllerMedmor';
 import { getErFarOgFar, getErSøkerFarEllerMedmor, getKjønnFromFnr, getNavnPåForeldre } from 'utils/personUtils';
 
@@ -179,6 +180,7 @@ export const UttaksplanSteg = ({
         søkersituasjon.situasjon === 'adopsjon',
         erSøkerFarEllerMedmor,
         getFamiliehendelsedato(barn),
+        getTermindato(barn),
     );
 
     return (

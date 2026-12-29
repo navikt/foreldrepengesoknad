@@ -4,6 +4,7 @@ import { useFpNavigator } from 'appData/useFpNavigator';
 import { useStepConfig } from 'appData/useStepConfig';
 import { FormattedMessage } from 'react-intl';
 import { getAktiveArbeidsforhold } from 'utils/arbeidsforholdUtils';
+import { getTermindato } from 'utils/barnUtils';
 import { isFarEllerMedmor } from 'utils/isFarEllerMedmor';
 
 import { ArbeidsforholdOgInntektPanel } from '@navikt/fp-steg-arbeidsforhold-og-inntekt';
@@ -50,6 +51,7 @@ export const ArbeidsforholdOgInntektSteg = ({ mellomlagreSøknadOgNaviger, avbry
         erAdopsjon,
         isFarEllerMedmor(søkersituasjon.rolle),
         getFamiliehendelsedato(barn),
+        getTermindato(barn),
     );
 
     const onSubmit = (values: ArbeidsforholdOgInntekt) => {

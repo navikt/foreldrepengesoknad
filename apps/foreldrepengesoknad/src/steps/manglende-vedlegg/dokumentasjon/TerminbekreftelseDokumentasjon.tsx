@@ -2,6 +2,7 @@ import { useIntl } from 'react-intl';
 import { AnnenForelder, isAnnenForelderOppgitt } from 'types/AnnenForelder';
 import { GyldigeSkjemanummer } from 'types/GyldigeSkjemanummer';
 import { getAktiveArbeidsforhold } from 'utils/arbeidsforholdUtils';
+import { getTermindato } from 'utils/barnUtils';
 import { isFarEllerMedmor } from 'utils/isFarEllerMedmor.ts';
 import { getFarMedmorErAleneOmOmsorg, getMorHarRettPåForeldrepengerINorgeEllerEØS } from 'utils/personUtils.ts';
 
@@ -116,6 +117,7 @@ const harIngenAktiveArbeidsforhold = (
         søkersituasjon.situasjon === 'adopsjon',
         isFarEllerMedmor(søkersituasjon.rolle),
         getFamiliehendelsedato(barn),
+        getTermindato(barn),
     );
     return aktiveArbeidsforhold.length === 0;
 };
