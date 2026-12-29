@@ -3,6 +3,7 @@ import { SøknadRoutes } from 'appData/routes';
 import { useFpNavigator } from 'appData/useFpNavigator';
 import { useStepConfig } from 'appData/useStepConfig';
 import { FormattedMessage } from 'react-intl';
+import { Navigate } from 'react-router';
 
 import { skalViseEgenNæringSteg } from '@navikt/fp-steg-egen-naering';
 import { FrilansPanel, getForhåndsutfyltOppstart } from '@navikt/fp-steg-frilans';
@@ -29,9 +30,15 @@ export const FrilansSteg = ({ mellomlagreSøknadOgNaviger, avbrytSøknad, søker
 
     const frilans = useContextGetData(ContextDataType.FRILANS);
     const egenNæring = useContextGetData(ContextDataType.EGEN_NÆRING);
-    const arbeidsforholdOgInntekt = notEmpty(useContextGetData(ContextDataType.ARBEIDSFORHOLD_OG_INNTEKT));
+    const lagretArbeidsforholdOgInntekt = useContextGetData(ContextDataType.ARBEIDSFORHOLD_OG_INNTEKT);
 
     const oppdaterFrilans = useContextSaveData(ContextDataType.FRILANS);
+
+    if (stepConfig.every((step) => step.id !== SøknadRoutes.FRILANS)) {
+        return <Navigate to={SøknadRoutes.ARBEID_OG_INNTEKT} replace />;
+    }
+
+    const arbeidsforholdOgInntekt = notEmpty(lagretArbeidsforholdOgInntekt);
 
     const onSubmit = (values: Frilans) => {
         oppdaterFrilans(values);

@@ -1,7 +1,9 @@
 import { ContextDataType, useContextGetData, useContextSaveData } from 'appData/SvpDataContext';
+import { SøknadRoute } from 'appData/routes';
 import { useStepConfig } from 'appData/useStepConfig';
 import { useSvpNavigator } from 'appData/useSvpNavigator';
 import { FormattedMessage } from 'react-intl';
+import { Navigate } from 'react-router';
 import { getRuteVelgArbeidEllerSkjema as getRuteSkjemaEllerVelgArbeid } from 'utils/tilretteleggingUtils';
 
 import { EgenNæringPanel } from '@navikt/fp-steg-egen-naering';
@@ -19,8 +21,8 @@ export const EgenNæringSteg = ({ mellomlagreSøknadOgNaviger, avbrytSøknad, s�
     const { arbeidsforhold, selvstendigNæring: registrerteNæringer } = søkerInfo;
 
     const egenNæring = useContextGetData(ContextDataType.EGEN_NÆRING);
-    const arbeidsforholdOgInntekt = notEmpty(useContextGetData(ContextDataType.ARBEIDSFORHOLD_OG_INNTEKT));
-    const barnet = notEmpty(useContextGetData(ContextDataType.OM_BARNET));
+    const lagretArbeidsforholdOgInntekt = useContextGetData(ContextDataType.ARBEIDSFORHOLD_OG_INNTEKT);
+    const lagretBarnet = useContextGetData(ContextDataType.OM_BARNET);
 
     const oppdaterEgenNæring = useContextSaveData(ContextDataType.EGEN_NÆRING);
 
@@ -31,6 +33,13 @@ export const EgenNæringSteg = ({ mellomlagreSøknadOgNaviger, avbrytSøknad, s�
         arbeidsforhold,
         harRegistrertNæring,
     });
+
+    if (stepConfig.every((step) => !step.isSelected)) {
+        return <Navigate to={SøknadRoute.ARBEIDSFORHOLD_OG_INNTEKT} replace />;
+    }
+
+    const arbeidsforholdOgInntekt = notEmpty(lagretArbeidsforholdOgInntekt);
+    const barnet = notEmpty(lagretBarnet);
 
     const onSubmit = (values: NæringDto) => {
         oppdaterEgenNæring({

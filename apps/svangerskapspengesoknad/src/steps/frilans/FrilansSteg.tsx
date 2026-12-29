@@ -3,6 +3,7 @@ import { SøknadRoute } from 'appData/routes';
 import { useStepConfig } from 'appData/useStepConfig';
 import { useSvpNavigator } from 'appData/useSvpNavigator';
 import { FormattedMessage } from 'react-intl';
+import { Navigate } from 'react-router';
 import { getRuteVelgArbeidEllerSkjema } from 'utils/tilretteleggingUtils';
 
 import { skalViseEgenNæringSteg } from '@navikt/fp-steg-egen-naering';
@@ -22,8 +23,8 @@ export const FrilansSteg = ({ mellomlagreSøknadOgNaviger, avbrytSøknad, søker
 
     const frilans = useContextGetData(ContextDataType.FRILANS);
     const egenNæring = useContextGetData(ContextDataType.EGEN_NÆRING);
-    const arbeidsforholdOgInntekt = notEmpty(useContextGetData(ContextDataType.ARBEIDSFORHOLD_OG_INNTEKT));
-    const barnet = notEmpty(useContextGetData(ContextDataType.OM_BARNET));
+    const lagretArbeidsforholdOgInntekt = useContextGetData(ContextDataType.ARBEIDSFORHOLD_OG_INNTEKT);
+    const lagretBarnet = useContextGetData(ContextDataType.OM_BARNET);
 
     const harRegistrertNæring = selvstendigNæring.length > 0;
     const stepConfig = useStepConfig({ arbeidsforhold, harRegistrertNæring });
@@ -34,6 +35,13 @@ export const FrilansSteg = ({ mellomlagreSøknadOgNaviger, avbrytSøknad, søker
     });
 
     const oppdaterFrilans = useContextSaveData(ContextDataType.FRILANS);
+
+    if (stepConfig.every((step) => !step.isSelected)) {
+        return <Navigate to={SøknadRoute.ARBEIDSFORHOLD_OG_INNTEKT} replace />;
+    }
+
+    const arbeidsforholdOgInntekt = notEmpty(lagretArbeidsforholdOgInntekt);
+    const barnet = notEmpty(lagretBarnet);
 
     const onSubmit = (values: Frilans) => {
         oppdaterFrilans(values);

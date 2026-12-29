@@ -1,7 +1,9 @@
 import { ContextDataType, useContextGetData, useContextSaveData } from 'appData/SvpDataContext';
+import { SøknadRoute } from 'appData/routes';
 import { useStepConfig } from 'appData/useStepConfig';
 import { useSvpNavigator } from 'appData/useSvpNavigator';
 import { FormattedMessage } from 'react-intl';
+import { Navigate } from 'react-router';
 
 import { SenereUtenlandsoppholdPanel } from '@navikt/fp-steg-utenlandsopphold';
 import { EksternArbeidsforholdDto_fpoversikt, UtenlandsoppholdPeriode } from '@navikt/fp-types';
@@ -30,6 +32,10 @@ export const SenereUtenlandsoppholdSteg = ({
     const senereUtenlandsopphold = useContextGetData(ContextDataType.UTENLANDSOPPHOLD_SENERE);
 
     const oppdaterSenereUtenlandsopphold = useContextSaveData(ContextDataType.UTENLANDSOPPHOLD_SENERE);
+
+    if (stepConfig.every((step) => !step.isSelected)) {
+        return <Navigate to={SøknadRoute.UTENLANDSOPPHOLD} replace />;
+    }
 
     const save = (values: UtenlandsoppholdPeriode[]) => {
         oppdaterSenereUtenlandsopphold(values);

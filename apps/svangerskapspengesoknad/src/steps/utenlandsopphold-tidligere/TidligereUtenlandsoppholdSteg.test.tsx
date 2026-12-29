@@ -1,12 +1,16 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { ContextDataType } from 'appData/SvpDataContext';
+import { ContextDataType, SvpDataContext } from 'appData/SvpDataContext';
 import { SøknadRoute } from 'appData/routes';
 import dayjs from 'dayjs';
+import { MemoryRouter, Route, Routes } from 'react-router';
 
 import { DDMMYYYY_DATE_FORMAT, ISO_DATE_FORMAT } from '@navikt/fp-constants';
 import { UtenlandsoppholdPeriode } from '@navikt/fp-types';
+import { IntlProvider } from '@navikt/fp-ui';
 
+import nbMessages from '../../intl/nb_NO.json';
+import { TidligereUtenlandsoppholdSteg } from './TidligereUtenlandsoppholdSteg';
 import * as stories from './TidligereUtenlandsoppholdSteg.stories';
 
 const { Default } = stories;
@@ -127,5 +131,39 @@ describe('<TidligereUtenlandsoppholdSteg>', () => {
             key: ContextDataType.APP_ROUTE,
             type: 'update',
         });
+    });
+
+    it('skal sende brukeren tilbake til utenlandsopphold når steget ikke er i steglisten', () => {
+        render(
+            <IntlProvider locale="nb" messagesGroupedByLocale={{ nb: nbMessages }}>
+                <SvpDataContext
+                    initialState={{
+                        [ContextDataType.UTENLANDSOPPHOLD]: {
+                            harBoddUtenforNorgeSiste12Mnd: false,
+                            skalBoUtenforNorgeNeste12Mnd: false,
+                        },
+                    }}
+                >
+                    <MemoryRouter initialEntries={[SøknadRoute.HAR_BODD_I_UTLANDET]}>
+                        <Routes>
+                            <Route
+                                path={SøknadRoute.HAR_BODD_I_UTLANDET}
+                                element={
+                                    <TidligereUtenlandsoppholdSteg
+                                        arbeidsforhold={[]}
+                                        harRegistrertNæring={false}
+                                        mellomlagreSøknadOgNaviger={vi.fn()}
+                                        avbrytSøknad={vi.fn()}
+                                    />
+                                }
+                            />
+                            <Route path={SøknadRoute.UTENLANDSOPPHOLD} element={<div>Utenlandsopphold</div>} />
+                        </Routes>
+                    </MemoryRouter>
+                </SvpDataContext>
+            </IntlProvider>,
+        );
+
+        expect(screen.getByText('Utenlandsopphold')).toBeInTheDocument();
     });
 });
