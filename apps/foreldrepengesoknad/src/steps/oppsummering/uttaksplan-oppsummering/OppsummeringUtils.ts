@@ -5,31 +5,46 @@ import { getEndringstidspunktNy } from 'utils/dateUtils';
 import { ISO_DATE_FORMAT } from '@navikt/fp-constants';
 import { Aktivitet_fpoversikt, EksternArbeidsforholdDto_fpoversikt, UttakPeriodeDto } from '@navikt/fp-types';
 
-const getValgtArbeidsgiverNavn = (arbeidsforhold: EksternArbeidsforholdDto_fpoversikt[], orgnr?: string) => {
-    if (orgnr) {
-        const valgtArbeidsgiver = arbeidsforhold.find(
-            ({ arbeidsgiverId, arbeidsgiverIdType }) => arbeidsgiverIdType === 'orgnr' && arbeidsgiverId === orgnr,
-        );
-        if (valgtArbeidsgiver) {
-            return valgtArbeidsgiver.arbeidsgiverNavn;
-        }
-    }
-    return '';
-};
-
 export const getAktivitetTekst = (
     intl: IntlShape,
     aktivitet: Aktivitet_fpoversikt,
     arbeidsforhold?: EksternArbeidsforholdDto_fpoversikt[],
 ) => {
     const type = aktivitet.type;
-    const orgnummer = aktivitet.arbeidsgiver?.id;
-
-    if (type === 'ORDINÆRT_ARBEID' && orgnummer !== undefined && arbeidsforhold && arbeidsforhold.length > 0) {
-        const arbeidsgiverNavn = getValgtArbeidsgiverNavn(arbeidsforhold, orgnummer);
-        return intl.formatMessage({ id: `oppsummering.uttak.arbeidstaker` }, { orgnr: orgnummer, arbeidsgiverNavn });
-    }
     switch (type) {
+        case 'ORDINÆRT_ARBEID': {
+            const råArbeidsgiverId = aktivitet.arbeidsgiver?.id?.trim();
+            const arbeidsgiverId =
+                råArbeidsgiverId && råArbeidsgiverId !== 'ORDINÆRT_ARBEID' ? råArbeidsgiverId : undefined;
+            const valgtArbeidsgiver = arbeidsgiverId
+                ? arbeidsforhold?.find((a) => a.arbeidsgiverId === arbeidsgiverId)
+                : undefined;
+            const arbeidsgiverNavn =
+                valgtArbeidsgiver?.arbeidsgiverNavn.trim() || aktivitet.arbeidsgiverNavn?.trim() || '';
+            const erKjentOrgnr =
+                aktivitet.arbeidsgiver?.type === 'ORGANISASJON' || valgtArbeidsgiver?.arbeidsgiverIdType === 'orgnr';
+            const erPrivatArbeidsgiver =
+                aktivitet.arbeidsgiver?.type === 'PRIVAT' ||
+                (valgtArbeidsgiver !== undefined && valgtArbeidsgiver.arbeidsgiverIdType !== 'orgnr');
+            const orgnummer =
+                !erPrivatArbeidsgiver && arbeidsgiverId && (erKjentOrgnr || /^\d{9}$/.test(arbeidsgiverId))
+                    ? arbeidsgiverId
+                    : undefined;
+
+            if (arbeidsgiverNavn && orgnummer) {
+                return intl.formatMessage(
+                    { id: 'oppsummering.uttak.arbeidstaker' },
+                    { orgnr: orgnummer, arbeidsgiverNavn },
+                );
+            }
+            if (arbeidsgiverNavn) {
+                return intl.formatMessage({ id: 'oppsummering.uttak.arbeidstaker.utenOrgnr' }, { arbeidsgiverNavn });
+            }
+            if (orgnummer) {
+                return intl.formatMessage({ id: 'oppsummering.uttak.arbeidstaker.utenNavn' }, { orgnr: orgnummer });
+            }
+            return intl.formatMessage({ id: 'oppsummering.uttak.arbeidstaker.utenArbeidsgiver' });
+        }
         case 'SELVSTENDIG_NÆRINGSDRIVENDE': {
             return intl.formatMessage({ id: 'oppsummering.uttak.selvstendig_næringsdrivende' });
         }
