@@ -13,6 +13,7 @@ const {
     FarFarMockaStønadskvoterOgSatser,
     MedValidertKontoKall,
     MedUgyldigLenke,
+    MedUgyldigStegForData,
     MedLenkeUtenData,
     MedGammelLenkeMedNavn,
 } = stories;
@@ -57,6 +58,12 @@ describe('<Planlegger>', () => {
         expect(
             screen.queryByText('Vi kunne ikke lese planen fra lenken. Du kan lage en ny plan nedenfor.'),
         ).not.toBeInTheDocument();
+    });
+
+    it('skal gå til forrige gyldige steg når fordelingssteget ikke er aktivt', async () => {
+        await MedUgyldigStegForData.run();
+
+        expect(await screen.findByRole('heading', { name: 'Hvor lenge' })).toBeInTheDocument();
     });
 
     it('skal gå rett til oppsummering når ingen av foreldrene har rett', async () => {

@@ -112,9 +112,10 @@ export const useStepData = (): Array<ProgressStep<PlanleggerRoutes>> => {
     const labelMap = getLabelConfig(intl);
 
     const currentPath = useMemo(() => {
+        const normalisertPathname = decodeURIComponent(location.pathname).replace(/\/+$/, '') || '/';
         const route = Object.values(PlanleggerRoutes).find(
             // eslint-disable-next-line unicorn/no-useless-coercion
-            (v) => v.toString() === decodeURIComponent(location.pathname),
+            (v) => v.toString() === normalisertPathname,
         );
         return route ?? PlanleggerRoutes.OM_PLANLEGGEREN;
     }, [location.pathname]);

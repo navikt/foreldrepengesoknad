@@ -1,5 +1,6 @@
 import { PlanleggerDataContext } from 'appData/PlanleggerDataContext';
 import { PlanleggerRoutes } from 'appData/routes';
+import dayjs from 'dayjs';
 import { HttpResponse } from 'msw';
 import { ComponentProps, StrictMode } from 'react';
 import { MemoryRouter, useLocation } from 'react-router';
@@ -142,6 +143,38 @@ export const MedUgyldigLenke = meta.story({
             <PlanleggerDataInit />
         </MemoryRouter>
     ),
+});
+
+export const MedUgyldigStegForData = meta.story({
+    ...DefaultMockaStønadskvoterOgSatser.input,
+    render: () => {
+        const dato = dayjs().subtract(20, 'day').format('YYYY-MM-DD');
+
+        return (
+            <MemoryRouter
+                initialEntries={[
+                    `${PlanleggerRoutes.FORDELING}?data=${compressToUrl(
+                        JSON.stringify({
+                            HVEM_PLANLEGGER: { type: 'morOgFar' },
+                            OM_BARNET: {
+                                erFødsel: true,
+                                erBarnetFødt: true,
+                                antallBarn: '1',
+                                fødselsdato: dato,
+                                termindato: dato,
+                            },
+                            ARBEIDSSITUASJON: { status: 'jobber', jobberAnnenPart: false },
+                            HVOR_LANG_PERIODE: { dekningsgrad: '100' },
+                        }),
+                    )}`,
+                ]}
+            >
+                <ErrorBoundary appName="planlegger" retryCallback={() => {}}>
+                    <PlanleggerDataInit />
+                </ErrorBoundary>
+            </MemoryRouter>
+        );
+    },
 });
 
 export const MedLenkeUtenData = meta.story({
