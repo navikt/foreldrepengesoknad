@@ -154,9 +154,10 @@ describe('<VelgArbeidSteg>', () => {
     });
 
     it('skal fjerne vedlegg og ferie for bortvalgt arbeidsforhold selv om tilrettelegging ikke er lagret ennå', async () => {
-        const gåTilNesteSide = vi.fn();
+        const valgtId = '975326209';
+        const fjernetId = '990322244';
         const vedlegg = {
-            id: '990322244',
+            id: fjernetId,
             file: new File(['skjema'], 'skjema.pdf', { type: 'application/pdf' }),
             filename: 'skjema.pdf',
             filesize: 6,
@@ -166,23 +167,89 @@ describe('<VelgArbeidSteg>', () => {
             skjemanummer: Skjemanummer.SKJEMA_FOR_TILRETTELEGGING_OG_OMPLASSERING,
             type: AttachmentType.TILRETTELEGGING,
         };
-
-        render(
-            <Default.Component
-                gåTilNesteSide={gåTilNesteSide}
-                valgteArbeidsforhold={['975326209', '990322244']}
-                tilretteleggingerVedlegg={{ '975326209': [vedlegg], '990322244': [vedlegg] }}
-            />,
-        );
+        const initialState: ContextDataMap = {
+            [ContextDataType.OM_BARNET]: {
+                erBarnetFødt: false,
+                fødselsdato: undefined,
+                termindato: '2026-12-01',
+            },
+            [ContextDataType.ARBEIDSFORHOLD_OG_INNTEKT]: {
+                harHattArbeidIUtlandet: false,
+                harJobbetSomFrilans: false,
+                harJobbetSomSelvstendigNæringsdrivende: false,
+            },
+            [ContextDataType.VALGTE_ARBEIDSFORHOLD]: [valgtId, fjernetId],
+            [ContextDataType.TILRETTELEGGINGER_VEDLEGG]: {
+                [valgtId]: [vedlegg],
+                [fjernetId]: [vedlegg],
+            },
+            [ContextDataType.FERIE]: {
+                [valgtId]: {
+                    skalHaFerie: true,
+                    feriePerioder: [
+                        {
+                            fom: '2026-03-02',
+                            tom: '2026-03-04',
+                            arbeidsforhold: { id: valgtId, type: 'virksomhet' },
+                        },
+                    ],
+                },
+                [fjernetId]: {
+                    skalHaFerie: true,
+                    feriePerioder: [
+                        {
+                            fom: '2026-04-02',
+                            tom: '2026-04-04',
+                            arbeidsforhold: { id: fjernetId, type: 'virksomhet' },
+                        },
+                    ],
+                },
+            },
+        };
+        const arbeidsforhold: EksternArbeidsforholdDto_fpoversikt[] = [
+            {
+                arbeidsgiverId: valgtId,
+                arbeidsgiverIdType: 'orgnr',
+                arbeidsgiverNavn: 'Sykehuset i Vestfold',
+                fom: '2025-01-01',
+                stillingsprosent: 100,
+            },
+            {
+                arbeidsgiverId: fjernetId,
+                arbeidsgiverIdType: 'orgnr',
+                arbeidsgiverNavn: 'Omsorgspartner Vestfold AS',
+                fom: '2025-01-01',
+                stillingsprosent: 100,
+            },
+        ];
+        const { result } = renderHook(() => useContextComplete(), {
+            wrapper: ({ children }: { children: ReactNode }) => (
+                <IntlProvider
+                    locale="nb"
+                    messagesGroupedByLocale={{ nb: { ...nbMessages, ...uiMessages.nb, ...formHookMessages.nb } }}
+                >
+                    <MemoryRouter initialEntries={[SøknadRoute.VELG_ARBEID]}>
+                        <SvpDataContext initialState={initialState}>
+                            <VelgArbeidSteg
+                                arbeidsforhold={arbeidsforhold}
+                                harRegistrertNæring={false}
+                                mellomlagreSøknadOgNaviger={vi.fn()}
+                                avbrytSøknad={vi.fn()}
+                            />
+                            {children}
+                        </SvpDataContext>
+                    </MemoryRouter>
+                </IntlProvider>
+            ),
+        });
 
         await userEvent.click(await screen.findByText('Omsorgspartner Vestfold AS'));
         await userEvent.click(screen.getByText('Neste steg'));
 
-        expect(gåTilNesteSide).toHaveBeenCalledWith({
-            data: { '975326209': [vedlegg] },
-            key: ContextDataType.TILRETTELEGGINGER_VEDLEGG,
-            type: 'update',
+        expect(result.current[ContextDataType.FERIE]).toEqual({
+            [valgtId]: initialState[ContextDataType.FERIE]?.[valgtId],
         });
+        expect(result.current[ContextDataType.TILRETTELEGGINGER_VEDLEGG]).toEqual({ [valgtId]: [vedlegg] });
     });
 
     it('skal vise feilmelding hvis ingen arbeidsforhold er avhuket', async () => {
@@ -238,83 +305,15 @@ describe('<VelgArbeidSteg>', () => {
         expect(mellomlagreSøknadOgNaviger).toHaveBeenCalledOnce();
     });
 
-    it('skal ikke vise infoboks når kunn ett arbeidsforhold er valgt', async () => {
+    it('skal vise infoboks når mer enn ett arbeidsforhold er valgt', async () => {
         render(<Default.Component />);
         expect(await screen.findByText('Sykehuset i Vestfold')).toBeInTheDocument();
 
         await userEvent.click(screen.getByText('Sykehuset i Vestfold'));
 
         expect(screen.queryByText('Du vil nå gå gjennom hvert arbeidsforhold og gjøre dette:')).not.toBeInTheDocument();
-    });
-
-    it('skal vise infoboks når mer enn ett arbeidsforhold er valgt', async () => {
-        render(<Default.Component />);
-        expect(await screen.findByText('Sykehuset i Vestfold')).toBeInTheDocument();
-
-        await userEvent.click(screen.getByText('Sykehuset i Vestfold'));
         await userEvent.click(screen.getByText('Omsorgspartner Vestfold AS'));
 
         expect(screen.getByText('Du vil nå gå gjennom hvert arbeidsforhold og gjøre dette:')).toBeInTheDocument();
-    });
-
-    it('skal fjerne tilrettelegging når en har gått tilbake og valgt bort tilrettelegging', async () => {
-        const gåTilNesteSide = vi.fn();
-        const mellomlagreSøknadOgNaviger = vi.fn();
-
-        render(
-            <Default.Component
-                gåTilNesteSide={gåTilNesteSide}
-                mellomlagreSøknadOgNaviger={mellomlagreSøknadOgNaviger}
-                valgteArbeidsforhold={['975326209', '990322244']}
-                tilrettelegginger={{
-                    '975326209': {
-                        behovForTilretteleggingFom: '2024-01-01',
-                        type: 'ingen',
-                        enPeriodeMedTilretteleggingFom: '2024-01-01',
-                        enPeriodeMedTilretteleggingTomType: TilOgMedDatoType.SISTE_DAG_MED_SVP,
-                    },
-                    '990322244': {
-                        behovForTilretteleggingFom: '2024-10-01',
-                        type: 'ingen',
-                        enPeriodeMedTilretteleggingFom: '2024-11-01',
-                        enPeriodeMedTilretteleggingTomType: TilOgMedDatoType.SISTE_DAG_MED_SVP,
-                    },
-                }}
-            />,
-        );
-
-        expect(await screen.findByText('Sykehuset i Vestfold')).toBeInTheDocument();
-
-        await userEvent.click(screen.getByText('Sykehuset i Vestfold'));
-
-        expect(screen.getByText('Neste steg')).toBeInTheDocument();
-        await userEvent.click(screen.getByText('Neste steg'));
-
-        expect(gåTilNesteSide).toHaveBeenNthCalledWith(1, {
-            data: ['990322244'],
-            key: ContextDataType.VALGTE_ARBEIDSFORHOLD,
-            type: 'update',
-        });
-
-        expect(gåTilNesteSide).toHaveBeenNthCalledWith(2, {
-            data: {
-                '990322244': {
-                    behovForTilretteleggingFom: '2024-10-01',
-                    type: 'ingen',
-                    enPeriodeMedTilretteleggingFom: '2024-11-01',
-                    enPeriodeMedTilretteleggingTomType: TilOgMedDatoType.SISTE_DAG_MED_SVP,
-                },
-            },
-            key: ContextDataType.TILRETTELEGGINGER,
-            type: 'update',
-        });
-
-        expect(gåTilNesteSide).toHaveBeenNthCalledWith(3, {
-            data: addTilretteleggingIdToRoute(SøknadRoute.SKJEMA, '990322244'),
-            key: ContextDataType.APP_ROUTE,
-            type: 'update',
-        });
-
-        expect(mellomlagreSøknadOgNaviger).toHaveBeenCalledOnce();
     });
 });

@@ -55,7 +55,9 @@ const FeriePeriodeOppsummering = ({ avtaltFerie }: { avtaltFerie: AvtaltFerieDto
                 <FormSummary.Label>
                     <FormattedMessage id="ferie.harDuPlanlagtFerie.label" />
                 </FormSummary.Label>
-                <JaNeiTekst ja={avtaltFerie.length > 0} />
+                <FormSummary.Value>
+                    <JaNeiTekst ja={avtaltFerie.length > 0} />
+                </FormSummary.Value>
             </FormSummary.Answer>
             {avtaltFerie.length > 0 && (
                 <>

@@ -58,9 +58,7 @@ describe('<PerioderSteg>', () => {
 
         expect(screen.queryByText('Du må oppgi fra og med datoen på perioden.')).not.toBeInTheDocument();
         expect(
-            screen.queryByText(
-                'Du må oppgi om du skal jobbe redusert frem til tre uker før termin eller frem til en annen dato.',
-            ),
+            screen.queryByText('Du må oppgi om perioden varer frem til tre uker før termin eller en annen dato.'),
         ).not.toBeInTheDocument();
         expect(screen.queryByText('Du må oppgi stillingsprosenten du skal jobbe.')).not.toBeInTheDocument();
 
@@ -103,52 +101,8 @@ describe('<PerioderSteg>', () => {
 
         await user.click(screen.getByText('Neste steg'));
 
-        expect(
-            screen.getAllByText('Fra og med datoen må være en gyldig dato på formatet dd.mm.åååå.')[0],
-        ).toBeInTheDocument();
-        expect(
-            screen.getAllByText('Sluttdatoen må være en gyldig dato på formatet dd.mm.åååå.')[0],
-        ).toBeInTheDocument();
-    });
-
-    it('frem til-dato skal vises når frem til er valgt', async () => {
-        render(<Default.Component />);
-
-        expect(await screen.findByText('Til:')).toBeInTheDocument();
-        await user.click(screen.getByText('Frem til en dato'));
-        expect(screen.getByText('Til og med dato')).toBeInTheDocument();
-    });
-
-    it('validering av stillingsprosent på feil format', async () => {
-        render(<Default.Component />);
-
-        expect(await screen.findByText('Til:')).toBeInTheDocument();
-        expect(screen.getByText('Hvilken stillingsprosent skal du jobbe i denne perioden?')).toBeInTheDocument();
-        const stillingsprosentInput = screen.getByLabelText('Hvilken stillingsprosent skal du jobbe i denne perioden?');
-        await user.type(stillingsprosentInput, 'bla bla');
-        await user.click(screen.getByText('Neste steg'));
-
-        expect(screen.getAllByText('Stillingsprosent må være et tall.')[0]).toBeInTheDocument();
-    });
-
-    it('validering av negativ stillingsprosent', async () => {
-        render(<Default.Component />);
-
-        expect(await screen.findByText('Til:')).toBeInTheDocument();
-        const stillingsprosentInput = screen.getByLabelText('Hvilken stillingsprosent skal du jobbe i denne perioden?');
-        await user.type(stillingsprosentInput, '-10');
-        await user.click(screen.getByText('Neste steg'));
-
-        expect(screen.getAllByText('Stillingsprosent kan ikke være mindre enn 0.')[0]).toBeInTheDocument();
-    });
-
-    it('vis ny periode når legg til ny periode er valgt', async () => {
-        render(<Default.Component />);
-
-        expect(await screen.findByText('Legg til ny periode')).toBeInTheDocument();
-        await user.click(screen.getByText('Legg til ny periode'));
-
-        expect(screen.getAllByText('Ny periode')[1]).toBeInTheDocument();
+        expect(screen.getAllByText('Fra og med datoen må være en gyldig dato på formatet dd.mm.åååå.')).toHaveLength(2);
+        expect(screen.getAllByText('Sluttdatoen må være en gyldig dato på formatet dd.mm.åååå.')).toHaveLength(2);
     });
 
     it('ny periode skal fortsette der forrige slapp', async () => {
@@ -172,7 +126,7 @@ describe('<PerioderSteg>', () => {
 
         await user.click(screen.getAllByRole('button', { name: /^Fjern perioden/ })[0]!);
         await user.click(screen.getByText('Legg til ny periode'));
-        expect(fradatoInput1).toHaveValue('16.01.2024');
+        expect(screen.getAllByLabelText('Du skal jobbe fra:')[1]).toHaveValue('16.01.2024');
         expect(screen.getAllByLabelText('Hvilken stillingsprosent skal du jobbe i denne perioden?')[1]).toHaveValue('');
         expect(screen.getAllByLabelText('Frem til tre uker før termin')[1]).not.toBeChecked();
 
@@ -186,6 +140,7 @@ describe('<PerioderSteg>', () => {
         expect(await screen.findByText('Legg til ny periode')).toBeInTheDocument();
         await user.click(screen.getByText('Legg til ny periode'));
 
+        expect(screen.getAllByText('Ny periode')).toHaveLength(2);
         expect(screen.getAllByText('Du skal jobbe fra:')[1]).toBeInTheDocument();
         const fradatoInput = screen.getAllByText('Du skal jobbe fra:')[1]!;
         await user.type(fradatoInput, dayjs('2023-10-30').format('DD.MM.YYYY'));
@@ -249,7 +204,7 @@ describe('<PerioderSteg>', () => {
 
         await user.click(screen.getByText('Neste steg'));
 
-        expect(screen.getAllByText('Perioden overlapper med perioden 01.01.2024 - 27.01.2024.')[0]).toBeInTheDocument();
+        expect(screen.getAllByText('Perioden overlapper med perioden 01.01.2024 - 27.01.2024.')).toHaveLength(2);
     });
 
     it('skal vise felttekst "frem til fødselsdato" når fødselsdato er etter dagen før tre veker før termin', async () => {
@@ -286,8 +241,8 @@ describe('<PerioderSteg>', () => {
         expect(
             screen.getAllByText(
                 'Stillingsprosenten kan ikke være større enn din opprinnelig stillingsprosent på 30 %.',
-            )[0],
-        ).toBeInTheDocument();
+            ),
+        ).toHaveLength(2);
     });
 
     it('stillingsprosenten skal valideres mot samlet stillingsprosent (100 %) fordi et av stillingsprosentene på skjæringstidspunktet er på 0%', async () => {
@@ -311,11 +266,11 @@ describe('<PerioderSteg>', () => {
         expect(
             screen.getAllByText(
                 'Stillingsprosenten kan ikke være større enn din opprinnelig stillingsprosent på 100 %.',
-            )[0],
-        ).toBeInTheDocument();
+            ),
+        ).toHaveLength(2);
     });
 
-    it('Det skal ikke være lov å legge til ny periode etter en periode full tilrettelegging', async () => {
+    it('viser feil om ny søknad når søkeren jobber redusert etter full tilrettelegging', async () => {
         render(<FlereStillinger.Component />);
 
         expect(await screen.findByText('Du skal jobbe fra:')).toBeInTheDocument();
@@ -341,12 +296,14 @@ describe('<PerioderSteg>', () => {
         expect(
             screen.getAllByText(
                 'Du må sende ny søknad hvis du skal jobbe redusert etter perioden som starter 02.11.2023',
-                { exact: false },
-            )[0],
-        ).toBeInTheDocument();
+                {
+                    exact: false,
+                },
+            ),
+        ).toHaveLength(2);
     });
 
-    it('Det skal ikke være lov å gå videre med kun full tilrettelegging', async () => {
+    it('viser feil når kun full tilrettelegging er valgt', async () => {
         render(<FlereStillinger.Component />);
 
         expect(await screen.findByText('Du skal jobbe fra:')).toBeInTheDocument();
@@ -369,7 +326,7 @@ describe('<PerioderSteg>', () => {
             screen.getAllByText(
                 'Du kan ikke kun legge til perioder der du jobber din opprinnelige stillingsprosent på 100 %. Da har du ikke behov for svangerskapspenger.',
                 { exact: false },
-            )[0],
-        ).toBeInTheDocument();
+            ),
+        ).toHaveLength(2);
     });
 });

@@ -1,7 +1,7 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import { API_URLS } from 'appData/queries';
-import ky, { ResponsePromise } from 'ky';
+import ky, { HTTPError, ResponsePromise } from 'ky';
 import { ReactNode } from 'react';
 import { MemoryRouter } from 'react-router';
 import { ArbeidIUtlandet, ArbeidIUtlandetType } from 'types/ArbeidIUtlandet';
@@ -15,6 +15,7 @@ import {
 } from 'types/Tilrettelegging';
 
 import { AttachmentType, Skjemanummer } from '@navikt/fp-constants';
+import { ApiError } from '@navikt/fp-observability';
 import { EGEN_NÆRING_ID } from '@navikt/fp-steg-egen-naering';
 import {
     Attachment,
@@ -197,7 +198,76 @@ describe('useSendSøknad', () => {
     afterEach(() => {
         vi.restoreAllMocks();
         vi.clearAllMocks();
+        vi.unstubAllGlobals();
         queryClient.clear();
+    });
+
+    it.each([401, 403])('skal kaste videre samme HTTP-feil ved status %s', async (status) => {
+        const feilData = { callId: 'abc123456789' };
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(feilData, { status })));
+        const deleteMock = vi.spyOn(ky, 'delete');
+        const { result } = renderHook(() => useSendSøknad(DEFAULT_SØKER_INFO), {
+            wrapper: getWrapper({}, {}),
+        });
+
+        let kastetFeil: unknown;
+        await act(async () => {
+            try {
+                await result.current.sendSøknad();
+            } catch (error: unknown) {
+                kastetFeil = error;
+            }
+        });
+
+        expect(kastetFeil).toBeInstanceOf(HTTPError);
+        expect(kastetFeil).not.toBeInstanceOf(ApiError);
+        expect(kastetFeil).toMatchObject({ data: feilData });
+        expect(deleteMock).not.toHaveBeenCalled();
+    });
+
+    it('skal forkorte en lang feil-id i meldingen for andre HTTP-feil', async () => {
+        const feilData = { callId: 'abc123456789' };
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json(feilData, { status: 500 })));
+        const { result } = renderHook(() => useSendSøknad(DEFAULT_SØKER_INFO), {
+            wrapper: getWrapper({}, {}),
+        });
+
+        let kastetFeil: unknown;
+        await act(async () => {
+            try {
+                await result.current.sendSøknad();
+            } catch (error: unknown) {
+                kastetFeil = error;
+            }
+        });
+
+        expect(kastetFeil).toBeInstanceOf(ApiError);
+        expect(kastetFeil).toMatchObject({
+            message:
+                'Det har oppstått et problem med innsending av søknaden. Vennligst prøv igjen senere. Hvis problemet vedvarer, kontakt oss og oppgi feil-id: abc123',
+        });
+    });
+
+    it('skal bruke standardmeldingen når HTTP-feilen ikke har feil-id', async () => {
+        vi.stubGlobal('fetch', vi.fn().mockResolvedValue(Response.json({ title: 'Ukjent feil' }, { status: 500 })));
+        const { result } = renderHook(() => useSendSøknad(DEFAULT_SØKER_INFO), {
+            wrapper: getWrapper({}, {}),
+        });
+
+        let kastetFeil: unknown;
+        await act(async () => {
+            try {
+                await result.current.sendSøknad();
+            } catch (error: unknown) {
+                kastetFeil = error;
+            }
+        });
+
+        expect(kastetFeil).toBeInstanceOf(ApiError);
+        expect(kastetFeil).toMatchObject({
+            message:
+                'Det har oppstått et problem med innsending av søknaden. Vennligst prøv igjen senere. Hvis problemet vedvarer, ta kontakt med oss.',
+        });
     });
 
     it('skal sende inn tilrettelegging for to arbeidsforhold', async () => {

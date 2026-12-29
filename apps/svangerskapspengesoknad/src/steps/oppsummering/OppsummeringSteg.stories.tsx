@@ -5,6 +5,7 @@ import { ComponentProps } from 'react';
 import { MemoryRouter } from 'react-router';
 import { action } from 'storybook/actions';
 import { ArbeidIUtlandetType } from 'types/ArbeidIUtlandet';
+import { AvtaltFeriePerArbeidsgiver } from 'types/AvtaltFerie';
 import { DelivisTilretteleggingPeriodeType, TilOgMedDatoType } from 'types/Tilrettelegging';
 
 import { AttachmentType, ISO_DATE_FORMAT, Skjemanummer } from '@navikt/fp-constants';
@@ -98,38 +99,38 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
                         [ContextDataType.TILRETTELEGGINGER]: {
                             [ARBEIDSFORHOLD_ID]: {
                                 type: 'ingen',
-                                behovForTilretteleggingFom: '2024-0101',
+                                behovForTilretteleggingFom: '2024-01-01',
                                 enPeriodeMedTilretteleggingTomType: TilOgMedDatoType.SISTE_DAG_MED_SVP,
-                                enPeriodeMedTilretteleggingFom: '2024-0101',
+                                enPeriodeMedTilretteleggingFom: '2024-01-01',
                             },
                             [ANNEN_ARBEIDSFORHOLD_ID]: {
                                 type: 'delvis',
                                 enPeriodeMedTilretteleggingStillingsprosent: '50',
-                                behovForTilretteleggingFom: '2024-0101',
+                                behovForTilretteleggingFom: '2024-01-01',
                                 enPeriodeMedTilretteleggingTomType: TilOgMedDatoType.SISTE_DAG_MED_SVP,
-                                enPeriodeMedTilretteleggingFom: '2024-0101',
+                                enPeriodeMedTilretteleggingFom: '2024-01-01',
                                 delvisTilretteleggingPeriodeType:
                                     DelivisTilretteleggingPeriodeType.SAMMME_PERIODE_FREM_TIL_TERMIN,
                             },
                             [TREDJE_ARBEIDSFORHOLD_ID]: {
                                 type: 'delvis',
-                                behovForTilretteleggingFom: '2024-0101',
+                                behovForTilretteleggingFom: '2024-01-01',
                                 enPeriodeMedTilretteleggingTomType: TilOgMedDatoType.SISTE_DAG_MED_SVP,
                                 delvisTilretteleggingPeriodeType: DelivisTilretteleggingPeriodeType.VARIERTE_PERIODER,
                             },
                             [EGEN_NÆRING_ID]: {
                                 type: 'delvis',
-                                behovForTilretteleggingFom: '2024-0101',
+                                behovForTilretteleggingFom: '2024-01-01',
                                 enPeriodeMedTilretteleggingTomType: TilOgMedDatoType.SISTE_DAG_MED_SVP,
-                                enPeriodeMedTilretteleggingFom: '2024-0101',
+                                enPeriodeMedTilretteleggingFom: '2024-01-01',
                                 delvisTilretteleggingPeriodeType:
                                     DelivisTilretteleggingPeriodeType.SAMMME_PERIODE_FREM_TIL_TERMIN,
                             },
                             [FRILANS_ID]: {
                                 type: 'delvis',
-                                behovForTilretteleggingFom: '2024-0101',
+                                behovForTilretteleggingFom: '2024-01-01',
                                 enPeriodeMedTilretteleggingTomType: TilOgMedDatoType.SISTE_DAG_MED_SVP,
-                                enPeriodeMedTilretteleggingFom: '2024-0101',
+                                enPeriodeMedTilretteleggingFom: '2024-01-01',
                                 delvisTilretteleggingPeriodeType:
                                     DelivisTilretteleggingPeriodeType.SAMMME_PERIODE_FREM_TIL_TERMIN,
                             },
@@ -209,6 +210,21 @@ const meta = preview.type<{ args: StoryArgs }>().meta({
                                 },
                             ],
                         },
+                        [ContextDataType.FERIE]: {
+                            [ARBEIDSFORHOLD_ID]: {
+                                skalHaFerie: true,
+                                feriePerioder: [
+                                    {
+                                        arbeidsforhold: {
+                                            type: 'virksomhet',
+                                            id: ARBEIDSFORHOLD_ID,
+                                        },
+                                        fom: '2024-09-10',
+                                        tom: '2024-10-10',
+                                    },
+                                ],
+                            },
+                        } satisfies AvtaltFeriePerArbeidsgiver,
                         [ContextDataType.FRILANS]: {
                             tom: '2023-06-01',
                             oppstart: '2023-01-01',
