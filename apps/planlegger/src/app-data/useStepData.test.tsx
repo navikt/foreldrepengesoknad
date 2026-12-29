@@ -20,7 +20,7 @@ const MESSAGES_GROUPED_BY_LOCALE = {
 };
 const getWrapper =
     (
-        route: PlanleggerRoutes,
+        route: string,
         {
             barnet,
             hvemPlanlegger,
@@ -48,6 +48,26 @@ const getWrapper =
     );
 
 describe('useStepData', () => {
+    it('skal markere fordeling som valgt når adressen har avsluttende skråstrek', async () => {
+        const hvemPlanlegger = {
+            type: HvemPlanleggerType.MOR_OG_FAR,
+            navnPåMor: 'Helga Utvikler',
+            navnPåFar: 'Espen Utvikler',
+        };
+        const arbeidssituasjon = {
+            status: Arbeidsstatus.JOBBER,
+            jobberAnnenPart: true,
+        };
+
+        const { result } = renderHook(() => useStepData(), {
+            wrapper: getWrapper('/fordeling/', { hvemPlanlegger, arbeidssituasjon }),
+        });
+
+        await waitFor(() =>
+            expect(result.current.find((step) => step.id === PlanleggerRoutes.FORDELING)?.isSelected).toBe(true),
+        );
+    });
+
     it('skal finne default-steg når ingen data er satt i context', async () => {
         const { result } = renderHook(() => useStepData(), { wrapper: getWrapper(PlanleggerRoutes.OM_PLANLEGGEREN) });
 

@@ -10,7 +10,7 @@ import { useForm } from 'react-hook-form';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { Arbeidsstatus } from 'types/Arbeidssituasjon';
 import { HvemPlanleggerType } from 'types/HvemPlanlegger';
-import { erAlenesøker as erAlene, getTekstForDeSomHarRett } from 'utils/HvemPlanleggerUtils';
+import { erAlenesøker as erAlene, erFlereSøkere, getTekstForDeSomHarRett } from 'utils/HvemPlanleggerUtils';
 import { erBarnetAdoptert } from 'utils/barnetUtils';
 import { utledHvemSomHarRett } from 'utils/hvemHarRettUtils';
 import { finnAntallUkerOgDagerMedForeldrepenger, finnUttaksdata } from 'utils/uttakUtils';
@@ -63,7 +63,7 @@ export const HvorLangPeriodeSteg = ({ stønadskvoter }: Props) => {
         const erFarOgFar = hvemPlanlegger.type === HvemPlanleggerType.FAR_OG_FAR;
         const beggeHarRett = arbeidssituasjon.status === Arbeidsstatus.JOBBER && !!arbeidssituasjon.jobberAnnenPart;
         const nextRoute =
-            beggeHarRett && !(erFarOgFar && barnet.erFødsel)
+            beggeHarRett && erFlereSøkere(hvemPlanlegger) && !(erFarOgFar && barnet.erFødsel)
                 ? PlanleggerRoutes.FORDELING
                 : PlanleggerRoutes.PLANEN_DERES;
 
