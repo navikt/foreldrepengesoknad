@@ -1,12 +1,31 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { ContextDataType } from 'appData/FpDataContext';
+import { ContextDataType, FpDataContext } from 'appData/FpDataContext';
 import { SøknadRoutes } from 'appData/routes';
 import dayjs from 'dayjs';
+import { MemoryRouter, Route, Routes } from 'react-router';
 
+import { FpPersonopplysningerDto_fpoversikt } from '@navikt/fp-types';
+import { IntlProvider } from '@navikt/fp-ui';
+
+import nbMessages from '../../intl/nb_NO.json';
+import { EgenNæringSteg } from './EgenNæringSteg';
 import * as stories from './EgenNæringSteg.stories';
 
 const { Default } = stories;
+
+const søkerInfo: FpPersonopplysningerDto_fpoversikt = {
+    arbeidsforhold: [],
+    barn: [],
+    erGift: false,
+    fnr: '12345678901',
+    fødselsdato: '1990-01-01',
+    kjønn: 'K',
+    navn: { fornavn: 'Kari', etternavn: 'Nordmann' },
+    frilansoppdrag: [],
+    selvstendigNæring: [],
+};
 
 describe('<EgenNæringSteg>', () => {
     it('skal gå til neste steg når informasjon er korrekt', async () => {
@@ -70,5 +89,42 @@ describe('<EgenNæringSteg>', () => {
         });
 
         expect(mellomlagreSøknadOgNaviger).toHaveBeenCalledOnce();
+    });
+
+    it('skal sende brukeren tilbake til arbeid og inntekt når steget ikke er i steglisten', () => {
+        const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+
+        render(
+            <QueryClientProvider client={queryClient}>
+                <IntlProvider locale="nb" messagesGroupedByLocale={{ nb: nbMessages }}>
+                    <FpDataContext
+                        initialState={{
+                            [ContextDataType.ARBEIDSFORHOLD_OG_INNTEKT]: {
+                                harJobbetSomFrilans: false,
+                                harJobbetSomSelvstendigNæringsdrivende: false,
+                            },
+                        }}
+                    >
+                        <MemoryRouter initialEntries={[SøknadRoutes.EGEN_NÆRING]}>
+                            <Routes>
+                                <Route
+                                    path={SøknadRoutes.EGEN_NÆRING}
+                                    element={
+                                        <EgenNæringSteg
+                                            søkerInfo={søkerInfo}
+                                            mellomlagreSøknadOgNaviger={vi.fn()}
+                                            avbrytSøknad={vi.fn()}
+                                        />
+                                    }
+                                />
+                                <Route path={SøknadRoutes.ARBEID_OG_INNTEKT} element={<div>Arbeid og inntekt</div>} />
+                            </Routes>
+                        </MemoryRouter>
+                    </FpDataContext>
+                </IntlProvider>
+            </QueryClientProvider>,
+        );
+
+        expect(screen.getByText('Arbeid og inntekt')).toBeInTheDocument();
     });
 });

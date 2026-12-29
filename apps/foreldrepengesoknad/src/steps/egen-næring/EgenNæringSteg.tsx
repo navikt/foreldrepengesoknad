@@ -1,7 +1,9 @@
 import { ContextDataType, useContextGetData, useContextSaveData } from 'appData/FpDataContext';
+import { SøknadRoutes } from 'appData/routes';
 import { useFpNavigator } from 'appData/useFpNavigator';
 import { useStepConfig } from 'appData/useStepConfig';
 import { FormattedMessage } from 'react-intl';
+import { Navigate } from 'react-router';
 
 import { EgenNæringPanel } from '@navikt/fp-steg-egen-naering';
 import { FpPersonopplysningerDto_fpoversikt, NæringDto } from '@navikt/fp-types';
@@ -26,6 +28,10 @@ export const EgenNæringSteg = ({ mellomlagreSøknadOgNaviger, avbrytSøknad, s�
 
     const egenNæring = useContextGetData(ContextDataType.EGEN_NÆRING);
     const oppdaterEgenNæring = useContextSaveData(ContextDataType.EGEN_NÆRING);
+
+    if (stepConfig.every((step) => step.id !== SøknadRoutes.EGEN_NÆRING)) {
+        return <Navigate to={SøknadRoutes.ARBEID_OG_INNTEKT} replace />;
+    }
 
     const onSubmit = (values: NæringDto) => {
         oppdaterEgenNæring({

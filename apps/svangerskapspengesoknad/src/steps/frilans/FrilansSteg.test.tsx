@@ -1,14 +1,28 @@
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { ContextDataType } from 'appData/SvpDataContext';
+import { ContextDataType, SvpDataContext } from 'appData/SvpDataContext';
 import { SøknadRoute, addTilretteleggingIdToRoute } from 'appData/routes';
 import dayjs from 'dayjs';
+import { MemoryRouter, Route, Routes } from 'react-router';
 
-import { FRILANS_ID } from '@navikt/fp-types';
+import { FRILANS_ID, SvpPersonopplysningerDto_fpoversikt } from '@navikt/fp-types';
+import { IntlProvider } from '@navikt/fp-ui';
 
+import nbMessages from '../../intl/nb_NO.json';
+import { FrilansSteg } from './FrilansSteg';
 import * as stories from './FrilansSteg.stories';
 
 const { Default } = stories;
+
+const søkerInfo: SvpPersonopplysningerDto_fpoversikt = {
+    arbeidsforhold: [],
+    fnr: '12345678901',
+    fødselsdato: '1990-01-01',
+    kjønn: 'K',
+    navn: { fornavn: 'Kari', etternavn: 'Nordmann' },
+    frilansoppdrag: [],
+    selvstendigNæring: [],
+};
 
 describe('<FrilansSteg>', () => {
     it('skal forhåndsutfylle startdato fra registeroppdrag', async () => {
@@ -65,5 +79,42 @@ describe('<FrilansSteg>', () => {
         });
 
         expect(mellomlagreSøknadOgNaviger).toHaveBeenCalledOnce();
+    });
+
+    it('skal sende brukeren tilbake til arbeid og inntekt når steget ikke er i steglisten', () => {
+        render(
+            <IntlProvider locale="nb" messagesGroupedByLocale={{ nb: nbMessages }}>
+                <SvpDataContext
+                    initialState={{
+                        [ContextDataType.ARBEIDSFORHOLD_OG_INNTEKT]: {
+                            harJobbetSomFrilans: false,
+                            harJobbetSomSelvstendigNæringsdrivende: false,
+                            harHattArbeidIUtlandet: false,
+                        },
+                    }}
+                >
+                    <MemoryRouter initialEntries={[SøknadRoute.FRILANS]}>
+                        <Routes>
+                            <Route
+                                path={SøknadRoute.FRILANS}
+                                element={
+                                    <FrilansSteg
+                                        søkerInfo={søkerInfo}
+                                        mellomlagreSøknadOgNaviger={vi.fn()}
+                                        avbrytSøknad={vi.fn()}
+                                    />
+                                }
+                            />
+                            <Route
+                                path={SøknadRoute.ARBEIDSFORHOLD_OG_INNTEKT}
+                                element={<div>Arbeid og inntekt</div>}
+                            />
+                        </Routes>
+                    </MemoryRouter>
+                </SvpDataContext>
+            </IntlProvider>,
+        );
+
+        expect(screen.getByText('Arbeid og inntekt')).toBeInTheDocument();
     });
 });
