@@ -5,7 +5,13 @@ import { PlanleggerRoutes } from 'appData/routes';
 import { decompressFromUrl } from '@navikt/fp-utils';
 import { DELT_UTTAK_80_TO_BARN, DELT_UTTAK_100_TO_BARN } from '@navikt/fp-utils-test';
 
-import { endreFordelingMedSlider } from '../../../vitest/testHelpers';
+import {
+    antallDager,
+    endreFordelingMedSlider,
+    forventKunPerioderUtenAktivitetskrav,
+    hentFordelingPåSlider,
+    hentMåned,
+} from '../../../vitest/testHelpers';
 import * as stories from './PlanenDeresSteg_Fødsel.stories';
 
 vi.mock('react-router', async () => {
@@ -44,37 +50,32 @@ describe('<PlanenDeresSteg - fødsel>', () => {
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
-        expect(screen.getByText('100 % i 49 uker').closest('button')?.getAttribute('aria-checked')).toBe('true');
-        expect(screen.getByText('80 % i 61 uker + 1 dag').closest('button')?.getAttribute('aria-checked')).toBe(
-            'false',
-        );
-        // Verifiserer at slideren viser 0 uker for mor og 16 uker for far
-        const sliderHeadings = screen.getAllByRole('heading', { level: 4 });
-        expect(sliderHeadings.some((heading) => heading.textContent === '0 uker')).toBe(true);
-        expect(sliderHeadings.some((heading) => heading.textContent === '16 uker')).toBe(true);
+        expect(screen.getByRole('radio', { name: '100 % i 49 uker', checked: true })).toBeInTheDocument();
+        expect(screen.getByRole('radio', { name: '80 % i 61 uker + 1 dag', checked: false })).toBeInTheDocument();
+        expect(hentFordelingPåSlider()).toEqual(['0 uker', '16 uker']);
 
         expect(screen.getByText('Mors periode')).toBeInTheDocument();
         expect(screen.getByText('Fars periode')).toBeInTheDocument();
         expect(screen.getByText('Termin')).toBeInTheDocument();
 
-        const juni = screen.getByTestId('year:2024;month:5');
-        expect(within(juni).getByTestId('day:10;dayColor:BLUE')).toBeInTheDocument();
-        expect(within(juni).getAllByTestId('dayColor:BLUE', { exact: false })).toHaveLength(15);
+        const juni = hentMåned('Juni 2024');
+        expect(juni.getByTestId('day:10;dayColor:BLUE')).toBeInTheDocument();
+        expect(antallDager(juni, 'BLUE')).toBe(15);
 
-        const juli = screen.getByTestId('year:2024;month:6');
-        expect(within(juli).getByTestId('day:1;dayColor:BLUE;with-icon')).toBeInTheDocument();
-        expect(within(juli).getByTestId('day:2;dayColor:BLUE')).toBeInTheDocument();
-        expect(within(juli).getAllByTestId('dayColor:BLUE', { exact: false })).toHaveLength(23);
+        const juli = hentMåned('Juli 2024');
+        expect(juli.getByTestId('day:1;dayColor:BLUE;with-icon')).toBeInTheDocument();
+        expect(juli.getByTestId('day:2;dayColor:BLUE')).toBeInTheDocument();
+        expect(antallDager(juli, 'BLUE')).toBe(23);
 
-        const oktober = screen.getByTestId('year:2024;month:9');
-        expect(within(oktober).getByTestId('day:11;dayColor:BLUE')).toBeInTheDocument();
-        expect(within(oktober).getByTestId('day:14;dayColor:GREEN')).toBeInTheDocument();
-        expect(within(oktober).getAllByTestId('dayColor:BLUE', { exact: false })).toHaveLength(9);
-        expect(within(oktober).getAllByTestId('dayColor:GREEN', { exact: false })).toHaveLength(14);
+        const oktober = hentMåned('Oktober 2024');
+        expect(oktober.getByTestId('day:11;dayColor:BLUE')).toBeInTheDocument();
+        expect(oktober.getByTestId('day:14;dayColor:GREEN')).toBeInTheDocument();
+        expect(antallDager(oktober, 'BLUE')).toBe(9);
+        expect(antallDager(oktober, 'GREEN')).toBe(14);
 
-        const mai2025 = screen.getByTestId('year:2025;month:4');
-        expect(within(mai2025).getByTestId('day:16;dayColor:GREEN;with-icon')).toBeInTheDocument();
-        expect(within(mai2025).getAllByTestId('dayColor:GREEN', { exact: false })).toHaveLength(12);
+        const mai2025 = hentMåned('Mai 2025');
+        expect(mai2025.getByTestId('day:16;dayColor:GREEN;with-icon')).toBeInTheDocument();
+        expect(antallDager(mai2025, 'GREEN')).toBe(12);
     });
 
     it('skal vise korrekt data for fødsel - mor og far - kun mor har rett', async () => {
@@ -82,27 +83,25 @@ describe('<PlanenDeresSteg - fødsel>', () => {
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
-        expect(screen.getByText('100 % i 49 uker').closest('button')?.getAttribute('aria-checked')).toBe('true');
-        expect(screen.getByText('80 % i 61 uker + 1 dag').closest('button')?.getAttribute('aria-checked')).toBe(
-            'false',
-        );
-        expect(screen.queryByRole('option')).not.toBeInTheDocument();
+        expect(screen.getByRole('radio', { name: '100 % i 49 uker', checked: true })).toBeInTheDocument();
+        expect(screen.getByRole('radio', { name: '80 % i 61 uker + 1 dag', checked: false })).toBeInTheDocument();
+        expect(screen.queryByRole('slider')).not.toBeInTheDocument();
 
         expect(screen.getByText('Din periode')).toBeInTheDocument();
         expect(screen.getByText('Termin')).toBeInTheDocument();
 
-        const juni = screen.getByTestId('year:2024;month:5');
-        expect(within(juni).getByTestId('day:10;dayColor:BLUE')).toBeInTheDocument();
-        expect(within(juni).getAllByTestId('dayColor:BLUE', { exact: false })).toHaveLength(15);
+        const juni = hentMåned('Juni 2024');
+        expect(juni.getByTestId('day:10;dayColor:BLUE')).toBeInTheDocument();
+        expect(antallDager(juni, 'BLUE')).toBe(15);
 
-        const juli = screen.getByTestId('year:2024;month:6');
-        expect(within(juli).getByTestId('day:1;dayColor:BLUE;with-icon')).toBeInTheDocument();
-        expect(within(juli).getByTestId('day:2;dayColor:BLUE')).toBeInTheDocument();
-        expect(within(juli).getAllByTestId('dayColor:BLUE', { exact: false })).toHaveLength(23);
+        const juli = hentMåned('Juli 2024');
+        expect(juli.getByTestId('day:1;dayColor:BLUE;with-icon')).toBeInTheDocument();
+        expect(juli.getByTestId('day:2;dayColor:BLUE')).toBeInTheDocument();
+        expect(antallDager(juli, 'BLUE')).toBe(23);
 
-        const mai2025 = screen.getByTestId('year:2025;month:4');
-        expect(within(mai2025).getByTestId('day:16;dayColor:BLUE')).toBeInTheDocument();
-        expect(within(mai2025).getAllByTestId('dayColor:BLUE', { exact: false })).toHaveLength(12);
+        const mai2025 = hentMåned('Mai 2025');
+        expect(mai2025.getByTestId('day:16;dayColor:BLUE')).toBeInTheDocument();
+        expect(antallDager(mai2025, 'BLUE')).toBe(12);
     });
 
     it('skal vise korrekt data for fødsel - mor og far - kun far har rett fordi mor er ufør', async () => {
@@ -110,36 +109,30 @@ describe('<PlanenDeresSteg - fødsel>', () => {
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
-        expect(screen.getByText('100 % i 40 uker').closest('button')?.getAttribute('aria-checked')).toBe('true');
-        expect(screen.getByText('80 % i 52 uker + 1 dag').closest('button')?.getAttribute('aria-checked')).toBe(
-            'false',
-        );
+        expect(screen.getByRole('radio', { name: '100 % i 40 uker', checked: true })).toBeInTheDocument();
+        expect(screen.getByRole('radio', { name: '80 % i 52 uker + 1 dag', checked: false })).toBeInTheDocument();
 
-        // Verifiserer at slideren ikke vises når kun én har rett
         expect(screen.queryByRole('slider')).not.toBeInTheDocument();
 
-        // Siden mor ikke har rett, skal kun foreldrepenger uten aktivitetskrav (aktivitetsfri kvote)
-        // foreslås, ikke foreldrepenger med aktivitetskrav (som ville krevd at mors aktivitet ble oppgitt).
-        expect(screen.getByText('Dine foreldrepenger uten aktivitetskrav')).toBeInTheDocument();
-        expect(screen.queryByText('Dine foreldrepenger med aktivitetskrav')).not.toBeInTheDocument();
+        forventKunPerioderUtenAktivitetskrav();
         expect(screen.getByText('Termin')).toBeInTheDocument();
 
-        const juli = screen.getByTestId('year:2024;month:6');
-        expect(within(juli).getByTestId('day:1;dayColor:NONE;with-icon')).toBeInTheDocument();
-        expect(within(juli).getByTestId('day:2;dayColor:NONE')).toBeInTheDocument();
-        expect(within(juli).queryAllByTestId('dayColor:GREENOUTLINE', { exact: false })).toHaveLength(0);
+        const juli = hentMåned('Juli 2024');
+        expect(juli.getByTestId('day:1;dayColor:NONE;with-icon')).toBeInTheDocument();
+        expect(juli.getByTestId('day:2;dayColor:NONE')).toBeInTheDocument();
+        expect(antallDager(juli, 'GREENOUTLINE')).toBe(0);
 
-        const august = screen.getByTestId('year:2024;month:7');
-        expect(within(august).getByTestId('day:12;dayColor:GREENOUTLINE')).toBeInTheDocument();
-        expect(within(august).queryAllByTestId('dayColor:GREENOUTLINE', { exact: false })).toHaveLength(15);
+        const august = hentMåned('August 2024');
+        expect(august.getByTestId('day:12;dayColor:GREENOUTLINE')).toBeInTheDocument();
+        expect(antallDager(august, 'GREENOUTLINE')).toBe(15);
 
-        const oktober = screen.getByTestId('year:2024;month:9');
-        expect(within(oktober).getByTestId('day:1;dayColor:GREENOUTLINE')).toBeInTheDocument();
-        expect(within(oktober).getByTestId('day:31;dayColor:GREENOUTLINE')).toBeInTheDocument();
-        expect(within(oktober).getAllByTestId('dayColor:GREENOUTLINE', { exact: false })).toHaveLength(23);
+        const oktober = hentMåned('Oktober 2024');
+        expect(oktober.getByTestId('day:1;dayColor:GREENOUTLINE')).toBeInTheDocument();
+        expect(oktober.getByTestId('day:31;dayColor:GREENOUTLINE')).toBeInTheDocument();
+        expect(antallDager(oktober, 'GREENOUTLINE')).toBe(23);
 
-        const desember = screen.getByTestId('year:2024;month:11');
-        expect(within(desember).queryAllByTestId('dayColor:GREENOUTLINE', { exact: false })).toHaveLength(0);
+        const desember = hentMåned('Desember 2024');
+        expect(antallDager(desember, 'GREENOUTLINE')).toBe(0);
     });
 
     it('skal vise korrekt data for fødsel - mor og far - kun far har rett', async () => {
@@ -147,36 +140,30 @@ describe('<PlanenDeresSteg - fødsel>', () => {
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
-        expect(screen.getByText('100 % i 40 uker').closest('button')?.getAttribute('aria-checked')).toBe('true');
-        expect(screen.getByText('80 % i 52 uker + 1 dag').closest('button')?.getAttribute('aria-checked')).toBe(
-            'false',
-        );
+        expect(screen.getByRole('radio', { name: '100 % i 40 uker', checked: true })).toBeInTheDocument();
+        expect(screen.getByRole('radio', { name: '80 % i 52 uker + 1 dag', checked: false })).toBeInTheDocument();
 
-        // Verifiserer at slideren ikke vises når kun én har rett
         expect(screen.queryByRole('slider')).not.toBeInTheDocument();
 
-        // Siden mor ikke har rett, skal kun foreldrepenger uten aktivitetskrav (aktivitetsfri kvote)
-        // foreslås, ikke foreldrepenger med aktivitetskrav (som ville krevd at mors aktivitet ble oppgitt).
-        expect(screen.getByText('Dine foreldrepenger uten aktivitetskrav')).toBeInTheDocument();
-        expect(screen.queryByText('Dine foreldrepenger med aktivitetskrav')).not.toBeInTheDocument();
+        forventKunPerioderUtenAktivitetskrav();
         expect(screen.getByText('Termin')).toBeInTheDocument();
 
-        const juli = screen.getByTestId('year:2024;month:6');
-        expect(within(juli).getByTestId('day:1;dayColor:NONE;with-icon')).toBeInTheDocument();
-        expect(within(juli).getByTestId('day:2;dayColor:NONE')).toBeInTheDocument();
-        expect(within(juli).queryAllByTestId('dayColor:GREENOUTLINE', { exact: false })).toHaveLength(0);
+        const juli = hentMåned('Juli 2024');
+        expect(juli.getByTestId('day:1;dayColor:NONE;with-icon')).toBeInTheDocument();
+        expect(juli.getByTestId('day:2;dayColor:NONE')).toBeInTheDocument();
+        expect(antallDager(juli, 'GREENOUTLINE')).toBe(0);
 
-        const august = screen.getByTestId('year:2024;month:7');
-        expect(within(august).getByTestId('day:12;dayColor:GREENOUTLINE')).toBeInTheDocument();
-        expect(within(august).queryAllByTestId('dayColor:GREENOUTLINE', { exact: false })).toHaveLength(15);
+        const august = hentMåned('August 2024');
+        expect(august.getByTestId('day:12;dayColor:GREENOUTLINE')).toBeInTheDocument();
+        expect(antallDager(august, 'GREENOUTLINE')).toBe(15);
 
-        const oktober = screen.getByTestId('year:2024;month:9');
-        expect(within(oktober).getByTestId('day:1;dayColor:GREENOUTLINE')).toBeInTheDocument();
-        expect(within(oktober).getByTestId('day:18;dayColor:GREENOUTLINE')).toBeInTheDocument();
-        expect(within(oktober).queryAllByTestId('dayColor:GREENOUTLINE', { exact: false })).toHaveLength(14);
+        const oktober = hentMåned('Oktober 2024');
+        expect(oktober.getByTestId('day:1;dayColor:GREENOUTLINE')).toBeInTheDocument();
+        expect(oktober.getByTestId('day:18;dayColor:GREENOUTLINE')).toBeInTheDocument();
+        expect(antallDager(oktober, 'GREENOUTLINE')).toBe(14);
 
-        const november = screen.getByTestId('year:2024;month:10');
-        expect(within(november).queryAllByTestId('dayColor:GREENOUTLINE', { exact: false })).toHaveLength(0);
+        const november = hentMåned('November 2024');
+        expect(antallDager(november, 'GREENOUTLINE')).toBe(0);
     });
 
     it('skal vise korrekt data for fødsel - mor og medmor - begge har rett', async () => {
@@ -184,37 +171,32 @@ describe('<PlanenDeresSteg - fødsel>', () => {
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
-        expect(screen.getByText('100 % i 49 uker').closest('button')?.getAttribute('aria-checked')).toBe('true');
-        expect(screen.getByText('80 % i 61 uker + 1 dag').closest('button')?.getAttribute('aria-checked')).toBe(
-            'false',
-        );
+        expect(screen.getByRole('radio', { name: '100 % i 49 uker', checked: true })).toBeInTheDocument();
+        expect(screen.getByRole('radio', { name: '80 % i 61 uker + 1 dag', checked: false })).toBeInTheDocument();
 
-        // Verifiserer fordelingen på slideren
-        const sliderHeadings = screen.getAllByRole('heading', { level: 4 });
-        expect(sliderHeadings.some((heading) => heading.textContent === '0 uker')).toBe(true);
-        expect(sliderHeadings.some((heading) => heading.textContent === '16 uker')).toBe(true);
+        expect(hentFordelingPåSlider()).toEqual(['0 uker', '16 uker']);
 
         expect(screen.getByText('Mors periode')).toBeInTheDocument();
         expect(screen.getByText('Medmors periode')).toBeInTheDocument();
         expect(screen.getByText('Termin')).toBeInTheDocument();
 
-        const juni = screen.getByTestId('year:2024;month:5');
-        expect(within(juni).getByTestId('day:10;dayColor:BLUE')).toBeInTheDocument();
-        expect(within(juni).queryAllByTestId('dayColor:BLUE', { exact: false })).toHaveLength(15);
+        const juni = hentMåned('Juni 2024');
+        expect(juni.getByTestId('day:10;dayColor:BLUE')).toBeInTheDocument();
+        expect(antallDager(juni, 'BLUE')).toBe(15);
 
-        const juli = screen.getByTestId('year:2024;month:6');
-        expect(within(juli).getByTestId('day:1;dayColor:BLUE;with-icon')).toBeInTheDocument();
-        expect(within(juli).getByTestId('day:2;dayColor:BLUE')).toBeInTheDocument();
-        expect(within(juli).getAllByTestId('dayColor:BLUE', { exact: false })).toHaveLength(23);
+        const juli = hentMåned('Juli 2024');
+        expect(juli.getByTestId('day:1;dayColor:BLUE;with-icon')).toBeInTheDocument();
+        expect(juli.getByTestId('day:2;dayColor:BLUE')).toBeInTheDocument();
+        expect(antallDager(juli, 'BLUE')).toBe(23);
 
-        const oktober = screen.getByTestId('year:2024;month:9');
-        expect(within(oktober).getByTestId('day:11;dayColor:BLUE')).toBeInTheDocument();
-        expect(within(oktober).getByTestId('day:14;dayColor:GREEN')).toBeInTheDocument();
-        expect(within(oktober).queryAllByTestId('dayColor:BLUE', { exact: false })).toHaveLength(9);
-        expect(within(oktober).queryAllByTestId('dayColor:GREEN', { exact: false })).toHaveLength(14);
+        const oktober = hentMåned('Oktober 2024');
+        expect(oktober.getByTestId('day:11;dayColor:BLUE')).toBeInTheDocument();
+        expect(oktober.getByTestId('day:14;dayColor:GREEN')).toBeInTheDocument();
+        expect(antallDager(oktober, 'BLUE')).toBe(9);
+        expect(antallDager(oktober, 'GREEN')).toBe(14);
 
-        const mai2025 = screen.getByTestId('year:2025;month:4');
-        expect(within(mai2025).getAllByTestId('dayColor:GREEN', { exact: false })).toHaveLength(12);
+        const mai2025 = hentMåned('Mai 2025');
+        expect(antallDager(mai2025, 'GREEN')).toBe(12);
     });
 
     it('skal vise korrekt data for fødsel - mor og medmor - kun mor har rett', async () => {
@@ -222,29 +204,26 @@ describe('<PlanenDeresSteg - fødsel>', () => {
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
-        expect(screen.getByText('100 % i 49 uker').closest('button')?.getAttribute('aria-checked')).toBe('true');
-        expect(screen.getByText('80 % i 61 uker + 1 dag').closest('button')?.getAttribute('aria-checked')).toBe(
-            'false',
-        );
+        expect(screen.getByRole('radio', { name: '100 % i 49 uker', checked: true })).toBeInTheDocument();
+        expect(screen.getByRole('radio', { name: '80 % i 61 uker + 1 dag', checked: false })).toBeInTheDocument();
 
-        // Verifiserer at slideren ikke vises når kun én har rett
         expect(screen.queryByRole('slider')).not.toBeInTheDocument();
 
         expect(screen.getByText('Din periode')).toBeInTheDocument();
         expect(screen.getByText('Termin')).toBeInTheDocument();
 
-        const juni = screen.getByTestId('year:2024;month:5');
-        expect(within(juni).getByTestId('day:10;dayColor:BLUE')).toBeInTheDocument();
-        expect(within(juni).queryAllByTestId('dayColor:BLUE', { exact: false })).toHaveLength(15);
+        const juni = hentMåned('Juni 2024');
+        expect(juni.getByTestId('day:10;dayColor:BLUE')).toBeInTheDocument();
+        expect(antallDager(juni, 'BLUE')).toBe(15);
 
-        const juli = screen.getByTestId('year:2024;month:6');
-        expect(within(juli).getByTestId('day:1;dayColor:BLUE;with-icon')).toBeInTheDocument();
-        expect(within(juli).getByTestId('day:2;dayColor:BLUE')).toBeInTheDocument();
-        expect(within(juli).getAllByTestId('dayColor:BLUE', { exact: false })).toHaveLength(23);
+        const juli = hentMåned('Juli 2024');
+        expect(juli.getByTestId('day:1;dayColor:BLUE;with-icon')).toBeInTheDocument();
+        expect(juli.getByTestId('day:2;dayColor:BLUE')).toBeInTheDocument();
+        expect(antallDager(juli, 'BLUE')).toBe(23);
 
-        const mai2025 = screen.getByTestId('year:2025;month:4');
-        expect(within(mai2025).getByTestId('day:16;dayColor:BLUE')).toBeInTheDocument();
-        expect(within(mai2025).getAllByTestId('dayColor:BLUE', { exact: false })).toHaveLength(12);
+        const mai2025 = hentMåned('Mai 2025');
+        expect(mai2025.getByTestId('day:16;dayColor:BLUE')).toBeInTheDocument();
+        expect(antallDager(mai2025, 'BLUE')).toBe(12);
     });
 
     it('skal vise korrekt data for fødsel - mor og medmor - kun medmor har rett fordi mor er ufør', async () => {
@@ -252,37 +231,31 @@ describe('<PlanenDeresSteg - fødsel>', () => {
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
-        expect(screen.getByText('100 % i 40 uker').closest('button')?.getAttribute('aria-checked')).toBe('true');
-        expect(screen.getByText('80 % i 52 uker + 1 dag').closest('button')?.getAttribute('aria-checked')).toBe(
-            'false',
-        );
+        expect(screen.getByRole('radio', { name: '100 % i 40 uker', checked: true })).toBeInTheDocument();
+        expect(screen.getByRole('radio', { name: '80 % i 52 uker + 1 dag', checked: false })).toBeInTheDocument();
 
-        // Verifiserer at slideren ikke vises når kun én har rett
         expect(screen.queryByRole('slider')).not.toBeInTheDocument();
 
-        // Siden mor ikke har rett, skal kun foreldrepenger uten aktivitetskrav (aktivitetsfri kvote)
-        // foreslås, ikke foreldrepenger med aktivitetskrav (som ville krevd at mors aktivitet ble oppgitt).
-        expect(screen.getByText('Dine foreldrepenger uten aktivitetskrav')).toBeInTheDocument();
-        expect(screen.queryByText('Dine foreldrepenger med aktivitetskrav')).not.toBeInTheDocument();
+        forventKunPerioderUtenAktivitetskrav();
         expect(screen.getByText('Termin')).toBeInTheDocument();
 
-        const juli = screen.getByTestId('year:2024;month:6');
-        expect(within(juli).getByTestId('day:1;dayColor:NONE;with-icon')).toBeInTheDocument();
-        expect(within(juli).getByTestId('day:2;dayColor:NONE')).toBeInTheDocument();
-        expect(within(juli).queryAllByTestId('dayColor:GREENOUTLINE', { exact: false })).toHaveLength(0);
+        const juli = hentMåned('Juli 2024');
+        expect(juli.getByTestId('day:1;dayColor:NONE;with-icon')).toBeInTheDocument();
+        expect(juli.getByTestId('day:2;dayColor:NONE')).toBeInTheDocument();
+        expect(antallDager(juli, 'GREENOUTLINE')).toBe(0);
 
-        const august = screen.getByTestId('year:2024;month:7');
-        expect(within(august).getByTestId('day:9;dayColor:NONE')).toBeInTheDocument();
-        expect(within(august).getByTestId('day:12;dayColor:GREENOUTLINE')).toBeInTheDocument();
-        expect(within(august).getAllByTestId('dayColor:GREENOUTLINE', { exact: false })).toHaveLength(15);
+        const august = hentMåned('August 2024');
+        expect(august.getByTestId('day:9;dayColor:NONE')).toBeInTheDocument();
+        expect(august.getByTestId('day:12;dayColor:GREENOUTLINE')).toBeInTheDocument();
+        expect(antallDager(august, 'GREENOUTLINE')).toBe(15);
 
-        const oktober = screen.getByTestId('year:2024;month:9');
-        expect(within(oktober).getByTestId('day:1;dayColor:GREENOUTLINE')).toBeInTheDocument();
-        expect(within(oktober).getByTestId('day:31;dayColor:GREENOUTLINE')).toBeInTheDocument();
-        expect(within(oktober).getAllByTestId('dayColor:GREENOUTLINE', { exact: false })).toHaveLength(23);
+        const oktober = hentMåned('Oktober 2024');
+        expect(oktober.getByTestId('day:1;dayColor:GREENOUTLINE')).toBeInTheDocument();
+        expect(oktober.getByTestId('day:31;dayColor:GREENOUTLINE')).toBeInTheDocument();
+        expect(antallDager(oktober, 'GREENOUTLINE')).toBe(23);
 
-        const desember = screen.getByTestId('year:2024;month:11');
-        expect(within(desember).queryAllByTestId('dayColor:GREENOUTLINE', { exact: false })).toHaveLength(0);
+        const desember = hentMåned('Desember 2024');
+        expect(antallDager(desember, 'GREENOUTLINE')).toBe(0);
     });
 
     it('skal vise korrekt data for fødsel - mor og medmor - kun medmor har rett', async () => {
@@ -290,36 +263,30 @@ describe('<PlanenDeresSteg - fødsel>', () => {
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
-        expect(screen.getByText('100 % i 40 uker').closest('button')?.getAttribute('aria-checked')).toBe('true');
-        expect(screen.getByText('80 % i 52 uker + 1 dag').closest('button')?.getAttribute('aria-checked')).toBe(
-            'false',
-        );
+        expect(screen.getByRole('radio', { name: '100 % i 40 uker', checked: true })).toBeInTheDocument();
+        expect(screen.getByRole('radio', { name: '80 % i 52 uker + 1 dag', checked: false })).toBeInTheDocument();
 
-        // Verifiserer at slideren ikke vises når kun én har rett
         expect(screen.queryByRole('slider')).not.toBeInTheDocument();
 
-        // Siden mor ikke har rett, skal kun foreldrepenger uten aktivitetskrav (aktivitetsfri kvote)
-        // foreslås, ikke foreldrepenger med aktivitetskrav (som ville krevd at mors aktivitet ble oppgitt).
-        expect(screen.getByText('Dine foreldrepenger uten aktivitetskrav')).toBeInTheDocument();
-        expect(screen.queryByText('Dine foreldrepenger med aktivitetskrav')).not.toBeInTheDocument();
+        forventKunPerioderUtenAktivitetskrav();
         expect(screen.getByText('Termin')).toBeInTheDocument();
 
-        const juli = screen.getByTestId('year:2024;month:6');
-        expect(within(juli).getByTestId('day:1;dayColor:NONE;with-icon')).toBeInTheDocument();
-        expect(within(juli).getByTestId('day:2;dayColor:NONE')).toBeInTheDocument();
-        expect(within(juli).queryAllByTestId('dayColor:GREENOUTLINE', { exact: false })).toHaveLength(0);
+        const juli = hentMåned('Juli 2024');
+        expect(juli.getByTestId('day:1;dayColor:NONE;with-icon')).toBeInTheDocument();
+        expect(juli.getByTestId('day:2;dayColor:NONE')).toBeInTheDocument();
+        expect(antallDager(juli, 'GREENOUTLINE')).toBe(0);
 
-        const august = screen.getByTestId('year:2024;month:7');
-        expect(within(august).getByTestId('day:12;dayColor:GREENOUTLINE')).toBeInTheDocument();
-        expect(within(august).getAllByTestId('dayColor:GREENOUTLINE', { exact: false })).toHaveLength(15);
+        const august = hentMåned('August 2024');
+        expect(august.getByTestId('day:12;dayColor:GREENOUTLINE')).toBeInTheDocument();
+        expect(antallDager(august, 'GREENOUTLINE')).toBe(15);
 
-        const oktober = screen.getByTestId('year:2024;month:9');
-        expect(within(oktober).getByTestId('day:1;dayColor:GREENOUTLINE')).toBeInTheDocument();
-        expect(within(oktober).getByTestId('day:18;dayColor:GREENOUTLINE')).toBeInTheDocument();
-        expect(within(oktober).getAllByTestId('dayColor:GREENOUTLINE', { exact: false })).toHaveLength(14);
+        const oktober = hentMåned('Oktober 2024');
+        expect(oktober.getByTestId('day:1;dayColor:GREENOUTLINE')).toBeInTheDocument();
+        expect(oktober.getByTestId('day:18;dayColor:GREENOUTLINE')).toBeInTheDocument();
+        expect(antallDager(oktober, 'GREENOUTLINE')).toBe(14);
 
-        const november = screen.getByTestId('year:2024;month:10');
-        expect(within(november).queryAllByTestId('dayColor:GREENOUTLINE', { exact: false })).toHaveLength(0);
+        const november = hentMåned('November 2024');
+        expect(antallDager(november, 'GREENOUTLINE')).toBe(0);
     });
 
     it('skal vise korrekt data for fødsel - mor søker og har rett', async () => {
@@ -327,29 +294,26 @@ describe('<PlanenDeresSteg - fødsel>', () => {
 
         expect(await screen.findByText('Planen din')).toBeInTheDocument();
 
-        expect(screen.getByText('100 % i 49 uker').closest('button')?.getAttribute('aria-checked')).toBe('true');
-        expect(screen.getByText('80 % i 61 uker + 1 dag').closest('button')?.getAttribute('aria-checked')).toBe(
-            'false',
-        );
+        expect(screen.getByRole('radio', { name: '100 % i 49 uker', checked: true })).toBeInTheDocument();
+        expect(screen.getByRole('radio', { name: '80 % i 61 uker + 1 dag', checked: false })).toBeInTheDocument();
 
-        // Verifiserer at slideren ikke vises når kun én søker
         expect(screen.queryByRole('slider')).not.toBeInTheDocument();
 
         expect(screen.getByText('Din periode')).toBeInTheDocument();
         expect(screen.getByText('Termin')).toBeInTheDocument();
 
-        const juni = screen.getByTestId('year:2024;month:5');
-        expect(within(juni).getByTestId('day:10;dayColor:BLUE')).toBeInTheDocument();
-        expect(within(juni).queryAllByTestId('dayColor:BLUE', { exact: false })).toHaveLength(15);
+        const juni = hentMåned('Juni 2024');
+        expect(juni.getByTestId('day:10;dayColor:BLUE')).toBeInTheDocument();
+        expect(antallDager(juni, 'BLUE')).toBe(15);
 
-        const juli = screen.getByTestId('year:2024;month:6');
-        expect(within(juli).getByTestId('day:1;dayColor:BLUE;with-icon')).toBeInTheDocument();
-        expect(within(juli).getByTestId('day:2;dayColor:BLUE')).toBeInTheDocument();
-        expect(within(juli).getAllByTestId('dayColor:BLUE', { exact: false })).toHaveLength(23);
+        const juli = hentMåned('Juli 2024');
+        expect(juli.getByTestId('day:1;dayColor:BLUE;with-icon')).toBeInTheDocument();
+        expect(juli.getByTestId('day:2;dayColor:BLUE')).toBeInTheDocument();
+        expect(antallDager(juli, 'BLUE')).toBe(23);
 
-        const mai2025 = screen.getByTestId('year:2025;month:4');
-        expect(within(mai2025).getByTestId('day:16;dayColor:BLUE')).toBeInTheDocument();
-        expect(within(mai2025).getAllByTestId('dayColor:BLUE', { exact: false })).toHaveLength(12);
+        const mai2025 = hentMåned('Mai 2025');
+        expect(mai2025.getByTestId('day:16;dayColor:BLUE')).toBeInTheDocument();
+        expect(antallDager(mai2025, 'BLUE')).toBe(12);
     });
 
     it('skal vise korrekt data for fødsel - far søker og har rett', async () => {
@@ -357,23 +321,20 @@ describe('<PlanenDeresSteg - fødsel>', () => {
 
         expect(await screen.findByText('Planen din')).toBeInTheDocument();
 
-        expect(screen.getByText('100 % i 46 uker').closest('button')?.getAttribute('aria-checked')).toBe('true');
-        expect(screen.getByText('80 % i 58 uker + 1 dag').closest('button')?.getAttribute('aria-checked')).toBe(
-            'false',
-        );
+        expect(screen.getByRole('radio', { name: '100 % i 46 uker', checked: true })).toBeInTheDocument();
+        expect(screen.getByRole('radio', { name: '80 % i 58 uker + 1 dag', checked: false })).toBeInTheDocument();
 
-        // Verifiserer at slideren ikke vises når kun én søker
         expect(screen.queryByRole('slider')).not.toBeInTheDocument();
 
         expect(screen.getByText('Din periode')).toBeInTheDocument();
         expect(screen.getByText('Termin')).toBeInTheDocument();
 
-        const juli = screen.getByTestId('year:2024;month:6');
-        expect(within(juli).getByTestId('day:2;dayColor:GREEN')).toBeInTheDocument();
-        expect(within(juli).getAllByTestId('dayColor:GREEN', { exact: false })).toHaveLength(23);
+        const juli = hentMåned('Juli 2024');
+        expect(juli.getByTestId('day:2;dayColor:GREEN')).toBeInTheDocument();
+        expect(antallDager(juli, 'GREEN')).toBe(23);
 
-        const mai2025 = screen.getByTestId('year:2025;month:4');
-        expect(within(mai2025).getAllByTestId('dayColor:GREEN', { exact: false })).toHaveLength(12);
+        const mai2025 = hentMåned('Mai 2025');
+        expect(antallDager(mai2025, 'GREEN')).toBe(12);
     });
 
     it('skal vise korrekt data for fødsel - far og far søker - begge har rett', async () => {
@@ -382,21 +343,18 @@ describe('<PlanenDeresSteg - fødsel>', () => {
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
         expect(screen.getByText('Dere har oppgitt at dere begge har rett til foreldrepenger')).toBeInTheDocument();
 
-        expect(screen.getByText('100 % i 40 uker').closest('button')?.getAttribute('aria-checked')).toBe('true');
-        expect(screen.getByText('80 % i 52 uker + 1 dag').closest('button')?.getAttribute('aria-checked')).toBe(
-            'false',
-        );
+        expect(screen.getByRole('radio', { name: '100 % i 40 uker', checked: true })).toBeInTheDocument();
+        expect(screen.getByRole('radio', { name: '80 % i 52 uker + 1 dag', checked: false })).toBeInTheDocument();
 
-        // Verifiserer at slideren ikke vises når kun én søker
         expect(screen.queryByRole('slider')).not.toBeInTheDocument();
 
         expect(screen.getByText('Dine foreldrepenger uten aktivitetskrav')).toBeInTheDocument();
         expect(screen.getByText('Termin')).toBeInTheDocument();
 
-        const juli = screen.getByTestId('year:2024;month:6');
-        expect(within(juli).getByTestId('day:1;dayColor:GREENOUTLINE;with-icon')).toBeInTheDocument();
-        expect(within(juli).getByTestId('day:2;dayColor:GREENOUTLINE')).toBeInTheDocument();
-        expect(within(juli).getAllByTestId('dayColor:GREENOUTLINE', { exact: false })).toHaveLength(23);
+        const juli = hentMåned('Juli 2024');
+        expect(juli.getByTestId('day:1;dayColor:GREENOUTLINE;with-icon')).toBeInTheDocument();
+        expect(juli.getByTestId('day:2;dayColor:GREENOUTLINE')).toBeInTheDocument();
+        expect(antallDager(juli, 'GREENOUTLINE')).toBe(23);
     });
 
     it('skal vise korrekt data for fødsel - far og far søker - kun biologisk far har rett', async () => {
@@ -405,21 +363,18 @@ describe('<PlanenDeresSteg - fødsel>', () => {
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
         expect(screen.getByText('Dere har oppgitt at kun én av dere har rett til foreldrepenger')).toBeInTheDocument();
 
-        expect(screen.getByText('100 % i 40 uker').closest('button')?.getAttribute('aria-checked')).toBe('true');
-        expect(screen.getByText('80 % i 52 uker + 1 dag').closest('button')?.getAttribute('aria-checked')).toBe(
-            'false',
-        );
+        expect(screen.getByRole('radio', { name: '100 % i 40 uker', checked: true })).toBeInTheDocument();
+        expect(screen.getByRole('radio', { name: '80 % i 52 uker + 1 dag', checked: false })).toBeInTheDocument();
 
-        // Verifiserer at slideren ikke vises når kun én har rett
         expect(screen.queryByRole('slider')).not.toBeInTheDocument();
 
         expect(screen.getByText('Dine foreldrepenger uten aktivitetskrav')).toBeInTheDocument();
         expect(screen.getByText('Termin')).toBeInTheDocument();
 
-        const juli = screen.getByTestId('year:2024;month:6');
-        expect(within(juli).getByTestId('day:1;dayColor:GREENOUTLINE;with-icon')).toBeInTheDocument();
-        expect(within(juli).getByTestId('day:2;dayColor:GREENOUTLINE')).toBeInTheDocument();
-        expect(within(juli).getAllByTestId('dayColor:GREENOUTLINE', { exact: false })).toHaveLength(23);
+        const juli = hentMåned('Juli 2024');
+        expect(juli.getByTestId('day:1;dayColor:GREENOUTLINE;with-icon')).toBeInTheDocument();
+        expect(juli.getByTestId('day:2;dayColor:GREENOUTLINE')).toBeInTheDocument();
+        expect(antallDager(juli, 'GREENOUTLINE')).toBe(23);
     });
 
     it('skal vise korrekt data for fødsel - far og far søker - kun medfar har rett', async () => {
@@ -428,22 +383,19 @@ describe('<PlanenDeresSteg - fødsel>', () => {
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
         expect(screen.getByText('Dere har oppgitt at kun én av dere har rett til foreldrepenger')).toBeInTheDocument();
 
-        expect(screen.getByText('100 % i 40 uker').closest('button')?.getAttribute('aria-checked')).toBe('true');
-        expect(screen.getByText('80 % i 52 uker + 1 dag').closest('button')?.getAttribute('aria-checked')).toBe(
-            'false',
-        );
+        expect(screen.getByRole('radio', { name: '100 % i 40 uker', checked: true })).toBeInTheDocument();
+        expect(screen.getByRole('radio', { name: '80 % i 52 uker + 1 dag', checked: false })).toBeInTheDocument();
 
-        // Verifiserer at slideren ikke vises når kun én har rett
         expect(screen.queryByRole('slider')).not.toBeInTheDocument();
 
         expect(screen.getByText('Dine foreldrepenger uten aktivitetskrav')).toBeInTheDocument();
         expect(screen.getByText('Termin')).toBeInTheDocument();
         expect(screen.getAllByText('Barnehageplass')[0]).toBeInTheDocument();
 
-        const juli = screen.getByTestId('year:2024;month:6');
-        expect(within(juli).getByTestId('day:1;dayColor:GREENOUTLINE;with-icon')).toBeInTheDocument();
-        expect(within(juli).getByTestId('day:2;dayColor:GREENOUTLINE')).toBeInTheDocument();
-        expect(within(juli).getAllByTestId('dayColor:GREENOUTLINE', { exact: false })).toHaveLength(23);
+        const juli = hentMåned('Juli 2024');
+        expect(juli.getByTestId('day:1;dayColor:GREENOUTLINE;with-icon')).toBeInTheDocument();
+        expect(juli.getByTestId('day:2;dayColor:GREENOUTLINE')).toBeInTheDocument();
+        expect(antallDager(juli, 'GREENOUTLINE')).toBe(23);
     });
 
     it('skal vise korrekt data for fødsel - barnet er født dagen etter termindato', async () => {
@@ -451,40 +403,35 @@ describe('<PlanenDeresSteg - fødsel>', () => {
 
         expect(await screen.findByText('Planen deres')).toBeInTheDocument();
 
-        expect(screen.getByText('100 % i 49 uker').closest('button')?.getAttribute('aria-checked')).toBe('true');
-        expect(screen.getByText('80 % i 61 uker + 1 dag').closest('button')?.getAttribute('aria-checked')).toBe(
-            'false',
-        );
+        expect(screen.getByRole('radio', { name: '100 % i 49 uker', checked: true })).toBeInTheDocument();
+        expect(screen.getByRole('radio', { name: '80 % i 61 uker + 1 dag', checked: false })).toBeInTheDocument();
 
-        // Verifiserer fordelingen på slideren
-        const sliderHeadings = screen.getAllByRole('heading', { level: 4 });
-        expect(sliderHeadings.some((heading) => heading.textContent === '0 uker')).toBe(true);
-        expect(sliderHeadings.some((heading) => heading.textContent === '16 uker')).toBe(true);
+        expect(hentFordelingPåSlider()).toEqual(['0 uker', '16 uker']);
 
         expect(screen.getByText('Mors periode')).toBeInTheDocument();
         expect(screen.getByText('Fars periode')).toBeInTheDocument();
         expect(screen.getByText('Fødsel')).toBeInTheDocument();
         expect(screen.getAllByText('Barnehageplass')[0]).toBeInTheDocument();
 
-        const mars = screen.getByTestId('year:2024;month:2');
-        expect(within(mars).getByTestId('day:22;dayColor:BLUE')).toBeInTheDocument();
-        expect(within(mars).getAllByTestId('dayColor:BLUE', { exact: false })).toHaveLength(6);
+        const mars = hentMåned('Mars 2024');
+        expect(mars.getByTestId('day:22;dayColor:BLUE')).toBeInTheDocument();
+        expect(antallDager(mars, 'BLUE')).toBe(6);
 
-        const april = screen.getByTestId('year:2024;month:3');
-        expect(within(april).getByTestId('day:11;dayColor:BLUE')).toBeInTheDocument();
-        expect(within(april).getByTestId('day:12;dayColor:BLUE;with-icon')).toBeInTheDocument();
-        expect(within(april).getByTestId('day:15;dayColor:BLUE')).toBeInTheDocument();
-        expect(within(april).getAllByTestId('dayColor:BLUE', { exact: false })).toHaveLength(22);
+        const april = hentMåned('April 2024');
+        expect(april.getByTestId('day:11;dayColor:BLUE')).toBeInTheDocument();
+        expect(april.getByTestId('day:12;dayColor:BLUE;with-icon')).toBeInTheDocument();
+        expect(april.getByTestId('day:15;dayColor:BLUE')).toBeInTheDocument();
+        expect(antallDager(april, 'BLUE')).toBe(22);
 
-        const juli = screen.getByTestId('year:2024;month:6');
-        expect(within(juli).getByTestId('day:25;dayColor:BLUE')).toBeInTheDocument();
-        expect(within(juli).getByTestId('day:26;dayColor:GREEN')).toBeInTheDocument();
-        expect(within(juli).getAllByTestId('dayColor:BLUE', { exact: false })).toHaveLength(19);
-        expect(within(juli).getAllByTestId('dayColor:GREEN', { exact: false })).toHaveLength(4);
+        const juli = hentMåned('Juli 2024');
+        expect(juli.getByTestId('day:25;dayColor:BLUE')).toBeInTheDocument();
+        expect(juli.getByTestId('day:26;dayColor:GREEN')).toBeInTheDocument();
+        expect(antallDager(juli, 'BLUE')).toBe(19);
+        expect(antallDager(juli, 'GREEN')).toBe(4);
 
-        const feb2025 = screen.getByTestId('year:2025;month:1');
-        expect(within(feb2025).getByTestId('day:27;dayColor:GREEN;with-icon')).toBeInTheDocument();
-        expect(within(feb2025).getAllByTestId('dayColor:GREEN', { exact: false })).toHaveLength(19);
+        const feb2025 = hentMåned('Februar 2025');
+        expect(feb2025.getByTestId('day:27;dayColor:GREEN;with-icon')).toBeInTheDocument();
+        expect(antallDager(feb2025, 'GREEN')).toBe(19);
     });
 
     it('skal endre dekningsgrad til 80%', async () => {
@@ -494,32 +441,29 @@ describe('<PlanenDeresSteg - fødsel>', () => {
 
         await userEvent.click(screen.getByText('80 % i 61 uker + 1 dag'));
 
-        expect(screen.getByText('100 % i 49 uker').closest('button')?.getAttribute('aria-checked')).toBe('false');
-        expect(screen.getByText('80 % i 61 uker + 1 dag').closest('button')?.getAttribute('aria-checked')).toBe('true');
+        expect(screen.getByRole('radio', { name: '100 % i 49 uker', checked: false })).toBeInTheDocument();
+        expect(screen.getByRole('radio', { name: '80 % i 61 uker + 1 dag', checked: true })).toBeInTheDocument();
 
-        // Verifiserer at slideren viser 0 uker for mor og 16 uker for far
-        const sliderHeadings = screen.getAllByRole('heading', { level: 4 });
-        expect(sliderHeadings.some((heading) => heading.textContent === '0 uker')).toBe(true);
-        expect(sliderHeadings.some((heading) => heading.textContent === '20 uker')).toBe(true);
+        expect(hentFordelingPåSlider()).toEqual(['0 uker', '20 uker']);
 
         expect(screen.getByText('Mors periode')).toBeInTheDocument();
         expect(screen.getByText('Fars periode')).toBeInTheDocument();
         expect(screen.getByText('Termin')).toBeInTheDocument();
         expect(screen.getAllByText('Barnehageplass')[0]).toBeInTheDocument();
 
-        const juni = screen.getByTestId('year:2024;month:5');
-        expect(within(juni).getAllByTestId('dayColor:BLUE', { exact: false })).toHaveLength(15);
+        const juni = hentMåned('Juni 2024');
+        expect(antallDager(juni, 'BLUE')).toBe(15);
 
-        const juli = screen.getByTestId('year:2024;month:6');
-        expect(within(juli).getByTestId('day:1;dayColor:BLUE;with-icon')).toBeInTheDocument();
-        expect(within(juli).getByTestId('day:2;dayColor:BLUE')).toBeInTheDocument();
-        expect(within(juli).getAllByTestId('dayColor:BLUE', { exact: false })).toHaveLength(23);
+        const juli = hentMåned('Juli 2024');
+        expect(juli.getByTestId('day:1;dayColor:BLUE;with-icon')).toBeInTheDocument();
+        expect(juli.getByTestId('day:2;dayColor:BLUE')).toBeInTheDocument();
+        expect(antallDager(juli, 'BLUE')).toBe(23);
 
-        const nov = screen.getByTestId('year:2024;month:10');
-        expect(within(nov).getByTestId('day:8;dayColor:BLUE')).toBeInTheDocument();
-        expect(within(nov).getByTestId('day:11;dayColor:GREEN')).toBeInTheDocument();
-        expect(within(nov).getAllByTestId('dayColor:BLUE', { exact: false })).toHaveLength(6);
-        expect(within(nov).getAllByTestId('dayColor:GREEN', { exact: false })).toHaveLength(15);
+        const nov = hentMåned('November 2024');
+        expect(nov.getByTestId('day:8;dayColor:BLUE')).toBeInTheDocument();
+        expect(nov.getByTestId('day:11;dayColor:GREEN')).toBeInTheDocument();
+        expect(antallDager(nov, 'BLUE')).toBe(6);
+        expect(antallDager(nov, 'GREEN')).toBe(15);
     });
 
     it('skal endre fordeling av fellesperiode sånn at de får 8 uker hver', async () => {
@@ -530,33 +474,30 @@ describe('<PlanenDeresSteg - fødsel>', () => {
         // Endrer fordelingen med slideren til 8 uker hver (40 dager)
         await endreFordelingMedSlider(utils, 40);
 
-        // Verifiserer fordelingen på slideren
-        const sliderHeadings = screen.getAllByRole('heading', { level: 4 });
-        expect(sliderHeadings.some((heading) => heading.textContent === '8 uker')).toBe(true);
-        expect(sliderHeadings.filter((heading) => heading.textContent === '8 uker')).toHaveLength(2);
+        expect(hentFordelingPåSlider()).toEqual(['8 uker', '8 uker']);
 
         expect(screen.getByText('Mors periode')).toBeInTheDocument();
         expect(screen.getByText('Fars periode')).toBeInTheDocument();
         expect(screen.getByText('Termin')).toBeInTheDocument();
         expect(screen.getAllByText('Barnehageplass')[0]).toBeInTheDocument();
 
-        const juni = screen.getByTestId('year:2024;month:5');
-        expect(within(juni).getAllByTestId('dayColor:BLUE', { exact: false })).toHaveLength(15);
+        const juni = hentMåned('Juni 2024');
+        expect(antallDager(juni, 'BLUE')).toBe(15);
 
-        const juli = screen.getByTestId('year:2024;month:6');
-        expect(within(juli).getByTestId('day:1;dayColor:BLUE;with-icon')).toBeInTheDocument();
-        expect(within(juli).getByTestId('day:2;dayColor:BLUE')).toBeInTheDocument();
-        expect(within(juli).getByTestId('day:31;dayColor:BLUE')).toBeInTheDocument();
-        expect(within(juli).getAllByTestId('dayColor:BLUE', { exact: false })).toHaveLength(23);
+        const juli = hentMåned('Juli 2024');
+        expect(juli.getByTestId('day:1;dayColor:BLUE;with-icon')).toBeInTheDocument();
+        expect(juli.getByTestId('day:2;dayColor:BLUE')).toBeInTheDocument();
+        expect(juli.getByTestId('day:31;dayColor:BLUE')).toBeInTheDocument();
+        expect(antallDager(juli, 'BLUE')).toBe(23);
 
-        const desember = screen.getByTestId('year:2024;month:11');
-        expect(within(desember).getByTestId('day:6;dayColor:BLUE')).toBeInTheDocument();
-        expect(within(desember).getByTestId('day:9;dayColor:GREEN')).toBeInTheDocument();
-        expect(within(desember).getAllByTestId('dayColor:BLUE', { exact: false })).toHaveLength(5);
-        expect(within(desember).getAllByTestId('dayColor:GREEN', { exact: false })).toHaveLength(17);
+        const desember = hentMåned('Desember 2024');
+        expect(desember.getByTestId('day:6;dayColor:BLUE')).toBeInTheDocument();
+        expect(desember.getByTestId('day:9;dayColor:GREEN')).toBeInTheDocument();
+        expect(antallDager(desember, 'BLUE')).toBe(5);
+        expect(antallDager(desember, 'GREEN')).toBe(17);
 
-        const mai2025 = screen.getByTestId('year:2025;month:4');
-        expect(within(mai2025).getAllByTestId('dayColor:GREEN', { exact: false })).toHaveLength(12);
+        const mai2025 = hentMåned('Mai 2025');
+        expect(antallDager(mai2025, 'GREEN')).toBe(12);
     });
 
     it('skal oppdatere data i url-en med ny dekningsgrad og fordeling', async () => {

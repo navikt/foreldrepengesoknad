@@ -25,7 +25,7 @@ const STØNADSKVOTER_FALLBACK = {
         kontoer: [
             { konto: 'MØDREKVOTE', dager: 95 },
             { konto: 'FEDREKVOTE', dager: 95 },
-            { konto: 'FELLESPERIODE', dager: 90 },
+            { konto: 'FELLESPERIODE', dager: 101 },
             { konto: 'FORELDREPENGER_FØR_FØDSEL', dager: 15 },
         ],
         minsteretter: {
@@ -89,6 +89,6 @@ export const HvorMyeVeiviser = meta.story();
 
 export const HvorMyeVeiviserMockaStønadskvoterOgSatser = meta.story({
     beforeEach({ msw }) {
-        msw.use(createKontoHandler());
+        msw.use(mockHttp.post('konto', () => HttpResponse.json(STØNADSKVOTER_FALLBACK)));
     },
 });

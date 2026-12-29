@@ -16,237 +16,182 @@ const {
     FødselMorOgFarBeggeHarRettTvilling,
 } = stories;
 
+const ALLE_PUNKTER = [
+    'Dette kan du ikke endre:',
+    'Tre uker før termin:',
+    'Seks uker etter fødsel:',
+    'To uker rundt fødsel',
+    'Legge til ferie',
+    'Når far tar fellesperiode',
+    'Når medmor tar fellesperiode',
+    'Jobbe samtidig',
+    'Foreldrepenger samtidig',
+    '2 uker rundt fødsel:',
+    'Flerbarnsdager opptil 200 %:',
+    'Opptil 100 %:',
+    'Til sammen 100 %:',
+    'Opptil 150 %:',
+    'Foreldrepenger uten aktivitetskrav',
+    'Foreldrepenger med aktivitetskrav',
+];
+
+const hentSynligePunkter = () => ALLE_PUNKTER.filter((punkt) => screen.queryByText(punkt));
+
 describe('<HvaErMulig>', () => {
     it('skal gi kortet et tilgjengelig navn fra den synlige tittelen', async () => {
         render(<FødselMorOgFarBeggeHarRett.Component />);
         expect(await screen.findByRole('region', { name: 'Hva er mulig å endre i søknaden' })).toBeInTheDocument();
+        expect(screen.getByText('Det er mye du kan endre på i planen')).toBeInTheDocument();
     });
-    //Fødsel
-    //MorOgFar
-    it('skal vise info for mor og far fødsel hvor begge har rett', async () => {
+
+    it('skal vise info for mor og far fødsel hvor begge har rett', () => {
         render(<FødselMorOgFarBeggeHarRett.Component />);
-        expect(await screen.findByText('Hva er mulig å endre i søknaden')).toBeInTheDocument();
 
-        expect(screen.getByText('Det er mye du kan endre på i planen')).toBeInTheDocument();
-        expect(screen.getByText('Dette kan du ikke endre:')).toBeInTheDocument();
-        expect(screen.getByText('Tre uker før termin:')).toBeInTheDocument();
-        expect(screen.getByText('Seks uker etter fødsel:')).toBeInTheDocument();
-        expect(screen.getByText('Legge til ferie')).toBeInTheDocument();
-        expect(screen.getByText('Når far tar fellesperiode')).toBeInTheDocument();
-        expect(screen.getByText('Jobbe samtidig')).toBeInTheDocument();
-        expect(screen.getByText('Foreldrepenger samtidig')).toBeInTheDocument();
-        expect(screen.getByText('2 uker rundt fødsel:')).toBeInTheDocument();
-        expect(screen.getByText('Opptil 100 %:')).toBeInTheDocument();
-        expect(screen.getByText('Til sammen 100 %:')).toBeInTheDocument();
-        expect(screen.getByText('Opptil 150 %:')).toBeInTheDocument();
+        expect(hentSynligePunkter()).toEqual([
+            'Dette kan du ikke endre:',
+            'Tre uker før termin:',
+            'Seks uker etter fødsel:',
+            'Legge til ferie',
+            'Når far tar fellesperiode',
+            'Jobbe samtidig',
+            'Foreldrepenger samtidig',
+            '2 uker rundt fødsel:',
+            'Opptil 100 %:',
+            'Til sammen 100 %:',
+            'Opptil 150 %:',
+        ]);
     });
-    it('skal vise info for mor og far fødsel hvor kun mor har rett', async () => {
+
+    it('skal vise info for mor og far fødsel hvor kun mor har rett', () => {
         render(<FødselMorOgFarKunMorHarRett.Component />);
-        expect(await screen.findByText('Hva er mulig å endre i søknaden')).toBeInTheDocument();
 
-        expect(screen.getByText('Det er mye du kan endre på i planen')).toBeInTheDocument();
-        expect(screen.getByText('Dette kan du ikke endre:')).toBeInTheDocument();
-        expect(screen.getByText('Tre uker før termin:')).toBeInTheDocument();
-        expect(screen.getByText('Seks uker etter fødsel:')).toBeInTheDocument();
-        expect(screen.getByText('Legge til ferie')).toBeInTheDocument();
-        expect(screen.getByText('Jobbe samtidig')).toBeInTheDocument();
-        expect(screen.queryByText('Foreldrepenger samtidig')).not.toBeInTheDocument();
-        expect(screen.queryByText('2 uker rundt fødsel:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Opptil 100 %:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Til sammen 100 %:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Opptil 150 %:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Når far tar fellesperiode')).not.toBeInTheDocument();
+        expect(hentSynligePunkter()).toEqual([
+            'Dette kan du ikke endre:',
+            'Tre uker før termin:',
+            'Seks uker etter fødsel:',
+            'Legge til ferie',
+            'Jobbe samtidig',
+        ]);
     });
-    it('skal vise info for mor og far fødsel hvor kun far har rett', async () => {
+
+    it('skal vise info for mor og far fødsel hvor kun far har rett', () => {
         render(<FødselMorOgFarKunFarHarRett.Component />);
-        expect(await screen.findByText('Hva er mulig å endre i søknaden')).toBeInTheDocument();
 
-        expect(screen.getByText('Det er mye du kan endre på i planen')).toBeInTheDocument();
-
-        expect(screen.queryByText('Dette kan du ikke endre:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Tre uker før termin:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Seks uker etter fødsel:')).not.toBeInTheDocument();
-
-        expect(screen.getByText('To uker rundt fødsel')).toBeInTheDocument();
-
-        expect(screen.getByText('Legge til ferie')).toBeInTheDocument();
-
-        expect(screen.getByText('Foreldrepenger uten aktivitetskrav')).toBeInTheDocument();
+        expect(hentSynligePunkter()).toEqual([
+            'To uker rundt fødsel',
+            'Legge til ferie',
+            'Foreldrepenger uten aktivitetskrav',
+            'Foreldrepenger med aktivitetskrav',
+        ]);
         expect(screen.queryByText(/mor som føder er i aktivitet/)).not.toBeInTheDocument();
-        expect(screen.getByText('Foreldrepenger med aktivitetskrav')).toBeInTheDocument();
         expect(screen.getByText(/Mor må være i/)).toBeInTheDocument();
-
-        expect(screen.queryByText('Jobbe samtidig')).not.toBeInTheDocument();
-        expect(screen.queryByText('Foreldrepenger samtidig')).not.toBeInTheDocument();
-        expect(screen.queryByText('2 uker rundt fødsel:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Opptil 100 %:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Til sammen 100 %:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Opptil 150 %:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Når far tar fellesperiode')).not.toBeInTheDocument();
     });
-    it('skal vise info for mor og far fødsel hvor begge har rett - tvilling og trilling', async () => {
+
+    it('skal vise info for mor og far fødsel hvor begge har rett - tvilling og trilling', () => {
         render(<FødselMorOgFarBeggeHarRettTvilling.Component />);
-        expect(await screen.findByText('Hva er mulig å endre i søknaden')).toBeInTheDocument();
 
-        expect(screen.getByText('Det er mye du kan endre på i planen')).toBeInTheDocument();
-        expect(screen.getByText('Dette kan du ikke endre:')).toBeInTheDocument();
-        expect(screen.getByText('Tre uker før termin:')).toBeInTheDocument();
-        expect(screen.getByText('Seks uker etter fødsel:')).toBeInTheDocument();
-        expect(screen.getByText('Legge til ferie')).toBeInTheDocument();
-        expect(screen.getByText('Når far tar fellesperiode')).toBeInTheDocument();
-        expect(screen.getByText('Jobbe samtidig')).toBeInTheDocument();
-        expect(screen.getByText('Foreldrepenger samtidig')).toBeInTheDocument();
-        expect(screen.getByText('2 uker rundt fødsel:')).toBeInTheDocument();
-        expect(screen.getByText('Flerbarnsdager opptil 200 %:')).toBeInTheDocument();
-        expect(screen.getByText('Opptil 100 %:')).toBeInTheDocument();
-        expect(screen.getByText('Til sammen 100 %:')).toBeInTheDocument();
-        expect(screen.getByText('Opptil 150 %:')).toBeInTheDocument();
+        expect(hentSynligePunkter()).toEqual([
+            'Dette kan du ikke endre:',
+            'Tre uker før termin:',
+            'Seks uker etter fødsel:',
+            'Legge til ferie',
+            'Når far tar fellesperiode',
+            'Jobbe samtidig',
+            'Foreldrepenger samtidig',
+            '2 uker rundt fødsel:',
+            'Flerbarnsdager opptil 200 %:',
+            'Opptil 100 %:',
+            'Til sammen 100 %:',
+            'Opptil 150 %:',
+        ]);
     });
-    //MorOgMedmor
-    it('skal vise info for mor og medmor fødsel hvor begge har rett', async () => {
+
+    it('skal vise info for mor og medmor fødsel hvor begge har rett', () => {
         render(<FødselMorOgMedmorBeggeHarRett.Component />);
-        expect(await screen.findByText('Hva er mulig å endre i søknaden')).toBeInTheDocument();
 
-        expect(screen.getByText('Det er mye du kan endre på i planen')).toBeInTheDocument();
-        expect(screen.getByText('Dette kan du ikke endre:')).toBeInTheDocument();
-        expect(screen.getByText('Tre uker før termin:')).toBeInTheDocument();
-        expect(screen.getByText('Seks uker etter fødsel:')).toBeInTheDocument();
-        expect(screen.getByText('Legge til ferie')).toBeInTheDocument();
-        expect(screen.getByText('Når medmor tar fellesperiode')).toBeInTheDocument();
-        expect(screen.getByText('Jobbe samtidig')).toBeInTheDocument();
-        expect(screen.getByText('Foreldrepenger samtidig')).toBeInTheDocument();
-        expect(screen.getByText('2 uker rundt fødsel:')).toBeInTheDocument();
-        expect(screen.getByText('Opptil 100 %:')).toBeInTheDocument();
-        expect(screen.getByText('Til sammen 100 %:')).toBeInTheDocument();
-        expect(screen.getByText('Opptil 150 %:')).toBeInTheDocument();
+        expect(hentSynligePunkter()).toEqual([
+            'Dette kan du ikke endre:',
+            'Tre uker før termin:',
+            'Seks uker etter fødsel:',
+            'Legge til ferie',
+            'Når medmor tar fellesperiode',
+            'Jobbe samtidig',
+            'Foreldrepenger samtidig',
+            '2 uker rundt fødsel:',
+            'Opptil 100 %:',
+            'Til sammen 100 %:',
+            'Opptil 150 %:',
+        ]);
     });
-    it('skal vise info for mor og medmor fødsel hvor kun mor har rett', async () => {
+
+    it('skal vise info for mor og medmor fødsel hvor kun mor har rett', () => {
         render(<FødselMorOgMedmorKunMorHarRett.Component />);
-        expect(await screen.findByText('Hva er mulig å endre i søknaden')).toBeInTheDocument();
 
-        expect(screen.getByText('Det er mye du kan endre på i planen')).toBeInTheDocument();
-        expect(screen.getByText('Dette kan du ikke endre:')).toBeInTheDocument();
-        expect(screen.getByText('Tre uker før termin:')).toBeInTheDocument();
-        expect(screen.getByText('Seks uker etter fødsel:')).toBeInTheDocument();
-        expect(screen.getByText('Legge til ferie')).toBeInTheDocument();
-        expect(screen.getByText('Jobbe samtidig')).toBeInTheDocument();
-        expect(screen.queryByText('Foreldrepenger samtidig')).not.toBeInTheDocument();
-        expect(screen.queryByText('2 uker rundt fødsel:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Opptil 100 %:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Til sammen 100 %:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Opptil 150 %:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Når medmor tar fellesperiode')).not.toBeInTheDocument();
+        expect(hentSynligePunkter()).toEqual([
+            'Dette kan du ikke endre:',
+            'Tre uker før termin:',
+            'Seks uker etter fødsel:',
+            'Legge til ferie',
+            'Jobbe samtidig',
+        ]);
     });
-    it('skal vise info for mor og medmor fødsel hvor kun medmor har rett', async () => {
+
+    it('skal vise info for mor og medmor fødsel hvor kun medmor har rett', () => {
         render(<FødselMorOgMedmorKunMedmorHarRett.Component />);
-        expect(await screen.findByText('Hva er mulig å endre i søknaden')).toBeInTheDocument();
 
-        expect(screen.getByText('Det er mye du kan endre på i planen')).toBeInTheDocument();
-
-        expect(screen.queryByText('Dette kan du ikke endre:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Tre uker før termin:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Seks uker etter fødsel:')).not.toBeInTheDocument();
-
-        expect(screen.getByText('To uker rundt fødsel')).toBeInTheDocument();
-
-        expect(screen.getByText('Legge til ferie')).toBeInTheDocument();
-        expect(screen.getByText('Foreldrepenger uten aktivitetskrav')).toBeInTheDocument();
+        expect(hentSynligePunkter()).toEqual([
+            'To uker rundt fødsel',
+            'Legge til ferie',
+            'Foreldrepenger uten aktivitetskrav',
+            'Foreldrepenger med aktivitetskrav',
+        ]);
         expect(screen.getByText(/mor som føder er i aktivitet/)).toBeInTheDocument();
-        expect(screen.getByText('Foreldrepenger med aktivitetskrav')).toBeInTheDocument();
         expect(screen.getByText(/Mor som føder/)).toBeInTheDocument();
-
-        expect(screen.queryByText('Jobbe samtidig')).not.toBeInTheDocument();
-        expect(screen.queryByText('Foreldrepenger samtidig')).not.toBeInTheDocument();
-        expect(screen.queryByText('2 uker rundt fødsel:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Opptil 100 %:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Til sammen 100 %:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Opptil 150 %:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Når medmor tar fellesperiode')).not.toBeInTheDocument();
     });
-    //FarOgFar
-    it('skal vise info for far og far fødsel hvor begge har rett', async () => {
+
+    it('skal vise info for far og far fødsel hvor begge har rett', () => {
         render(<FødselFarOgFarBeggeHarRett.Component />);
-        expect(await screen.findByText('Hva er mulig å endre i søknaden')).toBeInTheDocument();
 
-        expect(screen.getByText('Det er mye du kan endre på i planen')).toBeInTheDocument();
-        expect(screen.getByText('To uker rundt fødsel')).toBeInTheDocument();
+        expect(hentSynligePunkter()).toEqual([
+            'To uker rundt fødsel',
+            'Legge til ferie',
+            'Jobbe samtidig',
+            'Foreldrepenger samtidig',
+        ]);
         expect(screen.getByText(/Fedre får ofte permisjon dekket/)).toBeInTheDocument();
-        expect(screen.getByText('Legge til ferie')).toBeInTheDocument();
-        expect(screen.getByText('Jobbe samtidig')).toBeInTheDocument();
-
-        expect(screen.getByText('Foreldrepenger samtidig')).toBeInTheDocument();
         expect(screen.getByText(/Dere kan ha foreldrepenger/)).toBeInTheDocument();
-
-        expect(screen.queryByText('2 uker rundt fødsel:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Opptil 100 %:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Til sammen 100 %:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Opptil 150 %:')).not.toBeInTheDocument();
-
-        expect(screen.queryByText('Dette kan du ikke endre:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Tre uker før termin:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Seks uker etter fødsel:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Når medmor tar fellesperiode')).not.toBeInTheDocument();
     });
-    it('skal vise info for far og far fødsel hvor kun far1 har rett', async () => {
+
+    it('skal vise info for far og far fødsel hvor kun far1 har rett', () => {
         render(<FødselFarOgFarKunFar1HarRett.Component />);
 
-        expect(await screen.findByText('Hva er mulig å endre i søknaden')).toBeInTheDocument();
-
-        expect(screen.getByText('Det er mye du kan endre på i planen')).toBeInTheDocument();
-        expect(screen.getByText('To uker rundt fødsel')).toBeInTheDocument();
+        expect(hentSynligePunkter()).toEqual(['To uker rundt fødsel', 'Legge til ferie', 'Jobbe samtidig']);
         expect(screen.getByText(/Fedre får ofte permisjon/)).toBeInTheDocument();
-        expect(screen.getByText('Legge til ferie')).toBeInTheDocument();
-        expect(screen.getByText('Jobbe samtidig')).toBeInTheDocument();
-
-        expect(screen.queryByText('Foreldrepenger samtidig')).not.toBeInTheDocument();
-        expect(screen.queryByText('Dette kan du ikke endre:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Tre uker før termin:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Seks uker etter fødsel:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Når medmor tar fellesperiode')).not.toBeInTheDocument();
-        expect(screen.queryByText('2 uker rundt fødsel:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Opptil 100 %:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Til sammen 100 %:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Opptil 150 %:')).not.toBeInTheDocument();
     });
-    //Aleneforsørger mor
-    it('skal vise info for aleneforsørger mor fødsel', async () => {
+
+    it('skal vise info for aleneforsørger mor fødsel', () => {
         render(<FødselAleneforsørgerMor.Component />);
 
-        expect(await screen.findByText('Hva er mulig å endre i søknaden')).toBeInTheDocument();
-
-        expect(screen.getByText('Det er mye du kan endre på i planen')).toBeInTheDocument();
-        expect(screen.getByText('Dette kan du ikke endre:')).toBeInTheDocument();
-        expect(screen.getByText('Tre uker før termin:')).toBeInTheDocument();
-        expect(screen.getByText('Seks uker etter fødsel:')).toBeInTheDocument();
-        expect(screen.getByText('Legge til ferie')).toBeInTheDocument();
-        expect(screen.getByText('Jobbe samtidig')).toBeInTheDocument();
-
-        expect(screen.queryByText('Foreldrepenger samtidig')).not.toBeInTheDocument();
-        expect(screen.queryByText('2 uker rundt fødsel:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Opptil 100 %:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Til sammen 100 %:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Opptil 150 %:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Når far tar fellesperiode')).not.toBeInTheDocument();
+        expect(hentSynligePunkter()).toEqual([
+            'Dette kan du ikke endre:',
+            'Tre uker før termin:',
+            'Seks uker etter fødsel:',
+            'Legge til ferie',
+            'Jobbe samtidig',
+        ]);
     });
-    // Aleneomsorg far
 
-    //Adopsjon
-    //Mor og far
-    it('skal vise info for mor og far adopsjon hvor begge har rett', async () => {
+    it('skal vise info for mor og far adopsjon hvor begge har rett', () => {
         render(<AdopsjonMorOgFarBeggeHarRett.Component />);
-        expect(await screen.findByText('Hva er mulig å endre i søknaden')).toBeInTheDocument();
 
-        expect(screen.getByText('Det er mye du kan endre på i planen')).toBeInTheDocument();
-        expect(screen.queryByText('Dette kan du ikke endre:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Tre uker før termin:')).not.toBeInTheDocument();
-        expect(screen.queryByText('Seks uker etter fødsel:')).not.toBeInTheDocument();
-        expect(screen.getByText('Legge til ferie')).toBeInTheDocument();
-        expect(screen.getByText('Når far tar fellesperiode')).toBeInTheDocument();
-        expect(screen.getByText('Jobbe samtidig')).toBeInTheDocument();
-        expect(screen.getByText('Foreldrepenger samtidig')).toBeInTheDocument();
-        expect(screen.queryByText('2 uker rundt fødsel:')).not.toBeInTheDocument();
-        expect(screen.getByText('Opptil 100 %:')).toBeInTheDocument();
-        expect(screen.getByText('Til sammen 100 %:')).toBeInTheDocument();
-        expect(screen.getByText('Opptil 150 %:')).toBeInTheDocument();
+        expect(hentSynligePunkter()).toEqual([
+            'Legge til ferie',
+            'Når far tar fellesperiode',
+            'Jobbe samtidig',
+            'Foreldrepenger samtidig',
+            'Opptil 100 %:',
+            'Til sammen 100 %:',
+            'Opptil 150 %:',
+        ]);
     });
 });

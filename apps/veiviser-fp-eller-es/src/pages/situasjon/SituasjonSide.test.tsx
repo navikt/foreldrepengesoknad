@@ -23,6 +23,9 @@ const borDuINorge = 'Bor du i Norge?';
 const jobberDuINorge = 'Jobber du i Norge?';
 const harAndreInntektskilder = 'Har du andre inntektskilder?';
 
+const oppgiMånedslønn = (lønn: string) =>
+    userEvent.type(screen.getByLabelText('Omtrent hvor mye tjener du i måneden før skatt?'), lønn);
+
 describe('<SituasjonSide>', () => {
     it('setter sidetittelen for situasjonssiden', async () => {
         render(
@@ -35,458 +38,135 @@ describe('<SituasjonSide>', () => {
         expect(document.title).toBe('Hvem er du? – Foreldrepenger eller engangsstønad?');
     });
 
-    it('skal ha rett til foreldrepenger når mor er i arbeid, har inntekt over grensen og bor i Norge', async () => {
-        const setFpEllerEsSituasjon = vi.fn();
-        const utils = render(<Default.Component setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
-
-        expect(await screen.findByText('Foreldrepenger eller engangsstønad')).toBeInTheDocument();
-
-        expect(screen.getByText('Hvem er du?')).toBeInTheDocument();
-        await userEvent.click(screen.getByText('Mor'));
-
-        expect(
-            screen.getByText(
-                'Er du arbeidstaker, frilanser, selvstendig næringsdrivende eller mottar du utbetalinger fra Nav?',
-            ),
-        ).toBeInTheDocument();
-        await velgSvar(arbeidEllerNav, 'Ja');
-
-        expect(screen.getByText('Har du hatt inntekt 6 av de 10 siste månedene?')).toBeInTheDocument();
-        await velgSvar(harHattInntekt, 'Ja');
-
-        const hvorMye = utils.getByLabelText('Omtrent hvor mye tjener du i måneden før skatt?');
-        await userEvent.type(hvorMye, '50000');
-
-        expect(screen.getByText('Bor du i Norge?')).toBeInTheDocument();
-        await velgSvar(borDuINorge, 'Ja');
-
-        await userEvent.click(screen.getByText('Se resultatet'));
-
-        expect(setFpEllerEsSituasjon).toHaveBeenNthCalledWith(1, {
-            borDuINorge: true,
-            erIArbeid: true,
-            harHattInntekt: true,
-            lønnPerMåned: '50000',
-            situasjon: 'mor',
-            harHattAndreInntekter: null,
-            jobberDuINorge: null,
-        });
-    });
-
-    it('skal ha rett til foreldrepenger når en ikke bor i Norge men er medlem av folketrygden', async () => {
-        const setFpEllerEsSituasjon = vi.fn();
-        const utils = render(<Default.Component setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
-
-        expect(await screen.findByText('Foreldrepenger eller engangsstønad')).toBeInTheDocument();
-
-        expect(screen.getByText('Hvem er du?')).toBeInTheDocument();
-        await userEvent.click(screen.getByText('Mor'));
-
-        expect(
-            screen.getByText(
-                'Er du arbeidstaker, frilanser, selvstendig næringsdrivende eller mottar du utbetalinger fra Nav?',
-            ),
-        ).toBeInTheDocument();
-        await velgSvar(arbeidEllerNav, 'Ja');
-
-        expect(screen.getByText('Har du hatt inntekt 6 av de 10 siste månedene?')).toBeInTheDocument();
-        await velgSvar(harHattInntekt, 'Ja');
-
-        const hvorMye = utils.getByLabelText('Omtrent hvor mye tjener du i måneden før skatt?');
-        await userEvent.type(hvorMye, '50000');
-
-        expect(screen.getByText('Bor du i Norge?')).toBeInTheDocument();
-        await velgSvar(borDuINorge, 'Nei');
-
-        expect(screen.getByText('Jobber du i Norge?')).toBeInTheDocument();
-        await velgSvar(jobberDuINorge, 'Ja');
-
-        await userEvent.click(screen.getByText('Se resultatet'));
-
-        expect(setFpEllerEsSituasjon).toHaveBeenNthCalledWith(1, {
-            borDuINorge: false,
-            jobberDuINorge: true,
-            erIArbeid: true,
-            harHattInntekt: true,
-            lønnPerMåned: '50000',
-            situasjon: 'mor',
-            harHattAndreInntekter: null,
-        });
-    });
-
-    it('skal ikke ha rett til foreldrepenger når en ikke bor i Norge og ikke er medlem av folketrygden', async () => {
-        const setFpEllerEsSituasjon = vi.fn();
-        const utils = render(<Default.Component setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
-
-        expect(await screen.findByText('Foreldrepenger eller engangsstønad')).toBeInTheDocument();
-
-        expect(screen.getByText('Hvem er du?')).toBeInTheDocument();
-        await userEvent.click(screen.getByText('Mor'));
-
-        expect(
-            screen.getByText(
-                'Er du arbeidstaker, frilanser, selvstendig næringsdrivende eller mottar du utbetalinger fra Nav?',
-            ),
-        ).toBeInTheDocument();
-        await velgSvar(arbeidEllerNav, 'Ja');
-
-        expect(screen.getByText('Har du hatt inntekt 6 av de 10 siste månedene?')).toBeInTheDocument();
-        await velgSvar(harHattInntekt, 'Ja');
-
-        const hvorMye = utils.getByLabelText('Omtrent hvor mye tjener du i måneden før skatt?');
-        await userEvent.type(hvorMye, '50000');
-
-        expect(screen.getByText('Bor du i Norge?')).toBeInTheDocument();
-        await velgSvar(borDuINorge, 'Nei');
-
-        expect(screen.getByText('Jobber du i Norge?')).toBeInTheDocument();
-        await velgSvar(jobberDuINorge, 'Nei');
-
-        expect(
-            screen.getByText(
-                'For å kunne ha rett til foreldrepenger eller engangsstønad må man være medlem av folketrygden',
-            ),
-        ).toBeInTheDocument();
-
-        await userEvent.click(screen.getByText('Se resultatet'));
-
-        expect(setFpEllerEsSituasjon).toHaveBeenNthCalledWith(1, {
-            borDuINorge: false,
-            jobberDuINorge: false,
-            erIArbeid: true,
-            harHattInntekt: true,
-            lønnPerMåned: '50000',
-            situasjon: 'mor',
-            harHattAndreInntekter: null,
-        });
-    });
-
-    it('skal har rett til engangsstønad når mor har inntekt under grensen og bor i Norge', async () => {
-        const setFpEllerEsSituasjon = vi.fn();
-        const utils = render(<Default.Component setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
-
-        expect(await screen.findByText('Foreldrepenger eller engangsstønad')).toBeInTheDocument();
-
-        expect(screen.getByText('Hvem er du?')).toBeInTheDocument();
-        await userEvent.click(screen.getByText('Mor'));
-
-        expect(
-            screen.getByText(
-                'Er du arbeidstaker, frilanser, selvstendig næringsdrivende eller mottar du utbetalinger fra Nav?',
-            ),
-        ).toBeInTheDocument();
-        await velgSvar(arbeidEllerNav, 'Ja');
-
-        expect(screen.getByText('Har du hatt inntekt 6 av de 10 siste månedene?')).toBeInTheDocument();
-        await velgSvar(harHattInntekt, 'Ja');
-
-        const hvorMye = utils.getByLabelText('Omtrent hvor mye tjener du i måneden før skatt?');
-        await userEvent.type(hvorMye, '5000');
-
-        expect(screen.getByText('Bor du i Norge?')).toBeInTheDocument();
-        await velgSvar(borDuINorge, 'Ja');
-
-        await userEvent.click(screen.getByText('Se resultatet'));
-
-        expect(setFpEllerEsSituasjon).toHaveBeenNthCalledWith(1, {
-            borDuINorge: true,
-            erIArbeid: true,
-            harHattInntekt: true,
-            lønnPerMåned: '5000',
-            situasjon: 'mor',
-            harHattAndreInntekter: null,
-            jobberDuINorge: null,
-        });
-    });
-
-    it('skal har rett til engangsstønad når mor har inntekt under grensen, ikke bor i Norge men har medlemskap i folketrygden', async () => {
-        const setFpEllerEsSituasjon = vi.fn();
-        const utils = render(<Default.Component setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
-
-        expect(await screen.findByText('Foreldrepenger eller engangsstønad')).toBeInTheDocument();
-
-        expect(screen.getByText('Hvem er du?')).toBeInTheDocument();
-        await userEvent.click(screen.getByText('Mor'));
-
-        expect(
-            screen.getByText(
-                'Er du arbeidstaker, frilanser, selvstendig næringsdrivende eller mottar du utbetalinger fra Nav?',
-            ),
-        ).toBeInTheDocument();
-        await velgSvar(arbeidEllerNav, 'Ja');
-
-        expect(screen.getByText('Har du hatt inntekt 6 av de 10 siste månedene?')).toBeInTheDocument();
-        await velgSvar(harHattInntekt, 'Ja');
-
-        const hvorMye = utils.getByLabelText('Omtrent hvor mye tjener du i måneden før skatt?');
-        await userEvent.type(hvorMye, '5000');
-
-        expect(screen.getByText('Bor du i Norge?')).toBeInTheDocument();
-        await velgSvar(borDuINorge, 'Nei');
-
-        expect(screen.getByText('Jobber du i Norge?')).toBeInTheDocument();
-        await velgSvar(jobberDuINorge, 'Ja');
-
-        await userEvent.click(screen.getByText('Se resultatet'));
-
-        expect(setFpEllerEsSituasjon).toHaveBeenNthCalledWith(1, {
-            borDuINorge: false,
-            jobberDuINorge: true,
-            erIArbeid: true,
-            harHattInntekt: true,
-            lønnPerMåned: '5000',
-            situasjon: 'mor',
-            harHattAndreInntekter: null,
-        });
-    });
-
-    it('skal ikke ha rett til engangsstønad når mor har inntekt under grensen, ikke bor i Norge og ikke har medlemskap i folketrygden', async () => {
-        const setFpEllerEsSituasjon = vi.fn();
-        const utils = render(<Default.Component setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
-
-        expect(await screen.findByText('Foreldrepenger eller engangsstønad')).toBeInTheDocument();
-
-        expect(screen.getByText('Hvem er du?')).toBeInTheDocument();
-        await userEvent.click(screen.getByText('Mor'));
-
-        expect(
-            screen.getByText(
-                'Er du arbeidstaker, frilanser, selvstendig næringsdrivende eller mottar du utbetalinger fra Nav?',
-            ),
-        ).toBeInTheDocument();
-        await velgSvar(arbeidEllerNav, 'Ja');
-
-        expect(screen.getByText('Har du hatt inntekt 6 av de 10 siste månedene?')).toBeInTheDocument();
-        await velgSvar(harHattInntekt, 'Ja');
-
-        const hvorMye = utils.getByLabelText('Omtrent hvor mye tjener du i måneden før skatt?');
-        await userEvent.type(hvorMye, '5000');
-
-        expect(screen.getByText('Bor du i Norge?')).toBeInTheDocument();
-        await velgSvar(borDuINorge, 'Nei');
-
-        expect(screen.getByText('Jobber du i Norge?')).toBeInTheDocument();
-        await velgSvar(jobberDuINorge, 'Nei');
-
-        await userEvent.click(screen.getByText('Se resultatet'));
-
-        expect(setFpEllerEsSituasjon).toHaveBeenNthCalledWith(1, {
-            borDuINorge: false,
-            jobberDuINorge: false,
-            erIArbeid: true,
-            harHattInntekt: true,
-            lønnPerMåned: '5000',
-            situasjon: 'mor',
-            harHattAndreInntekter: null,
-        });
-    });
-
-    it('skal ha rett til engangsstønad når en ikke har inntekt de siste 6 av 10 månendene, men bor i Norge', async () => {
-        const setFpEllerEsSituasjon = vi.fn();
-        render(<Default.Component setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
-
-        expect(await screen.findByText('Foreldrepenger eller engangsstønad')).toBeInTheDocument();
-
-        expect(screen.getByText('Hvem er du?')).toBeInTheDocument();
-        await userEvent.click(screen.getByText('Mor'));
-
-        expect(
-            screen.getByText(
-                'Er du arbeidstaker, frilanser, selvstendig næringsdrivende eller mottar du utbetalinger fra Nav?',
-            ),
-        ).toBeInTheDocument();
-        await velgSvar(arbeidEllerNav, 'Ja');
-
-        expect(screen.getByText('Har du hatt inntekt 6 av de 10 siste månedene?')).toBeInTheDocument();
-        await velgSvar(harHattInntekt, 'Nei');
-
-        expect(
-            screen.getByText('For å kunne ha rett til foreldrepenger må man ha jobbet 6 av de 10 siste månedene'),
-        ).toBeInTheDocument();
-
-        expect(screen.getByText('Bor du i Norge?')).toBeInTheDocument();
-        await velgSvar(borDuINorge, 'Ja');
-
-        await userEvent.click(screen.getByText('Se resultatet'));
-
-        expect(setFpEllerEsSituasjon).toHaveBeenNthCalledWith(1, {
-            borDuINorge: true,
-            erIArbeid: true,
-            harHattInntekt: false,
-            situasjon: 'mor',
-            harHattAndreInntekter: null,
-            jobberDuINorge: null,
-            lønnPerMåned: null,
-        });
-    });
-
-    it('skal ha rett til engangsstønad når en ikke har inntekt de siste 6 av 10 månendene, ikke bor i Norge, men har medlemskap i Folketrygden', async () => {
-        const setFpEllerEsSituasjon = vi.fn();
-        render(<Default.Component setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
-
-        expect(await screen.findByText('Foreldrepenger eller engangsstønad')).toBeInTheDocument();
-
-        expect(screen.getByText('Hvem er du?')).toBeInTheDocument();
-        await userEvent.click(screen.getByText('Mor'));
-
-        expect(
-            screen.getByText(
-                'Er du arbeidstaker, frilanser, selvstendig næringsdrivende eller mottar du utbetalinger fra Nav?',
-            ),
-        ).toBeInTheDocument();
-        await velgSvar(arbeidEllerNav, 'Ja');
-
-        expect(screen.getByText('Har du hatt inntekt 6 av de 10 siste månedene?')).toBeInTheDocument();
-        await velgSvar(harHattInntekt, 'Nei');
-
-        expect(
-            screen.getByText('For å kunne ha rett til foreldrepenger må man ha jobbet 6 av de 10 siste månedene'),
-        ).toBeInTheDocument();
-
-        expect(screen.getByText('Bor du i Norge?')).toBeInTheDocument();
-        await velgSvar(borDuINorge, 'Nei');
-
-        expect(screen.getByText('Jobber du i Norge?')).toBeInTheDocument();
-        await velgSvar(jobberDuINorge, 'Nei');
-
-        expect(screen.getByText(/For å kunne ha rett til foreldrepenger eller engangsstønad/)).toBeInTheDocument();
-        await velgSvar(jobberDuINorge, 'Ja');
-
-        await userEvent.click(screen.getByText('Se resultatet'));
-
-        expect(setFpEllerEsSituasjon).toHaveBeenNthCalledWith(1, {
-            borDuINorge: false,
-            jobberDuINorge: true,
-            erIArbeid: true,
-            harHattInntekt: false,
-            situasjon: 'mor',
-            harHattAndreInntekter: null,
-            lønnPerMåned: null,
-        });
-    });
-
-    it(
-        'skal ikke ha rett til engangsstønad når en ikke har inntekt de siste 6 av 10 månendene, ' +
-            'ikke bor i Norge og ikke har medlemskap i Folketrygden',
-        async () => {
-            const setFpEllerEsSituasjon = vi.fn();
-            render(<Default.Component setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
-
-            expect(await screen.findByText('Foreldrepenger eller engangsstønad')).toBeInTheDocument();
-
-            expect(screen.getByText('Hvem er du?')).toBeInTheDocument();
-            await userEvent.click(screen.getByText('Mor'));
-
-            expect(
-                screen.getByText(
-                    'Er du arbeidstaker, frilanser, selvstendig næringsdrivende eller mottar du utbetalinger fra Nav?',
-                ),
-            ).toBeInTheDocument();
-            await velgSvar(arbeidEllerNav, 'Ja');
-
-            expect(screen.getByText('Har du hatt inntekt 6 av de 10 siste månedene?')).toBeInTheDocument();
-            await velgSvar(harHattInntekt, 'Nei');
-
-            expect(
-                screen.getByText('For å kunne ha rett til foreldrepenger må man ha jobbet 6 av de 10 siste månedene'),
-            ).toBeInTheDocument();
-
-            expect(screen.getByText('Bor du i Norge?')).toBeInTheDocument();
-            await velgSvar(borDuINorge, 'Nei');
-
-            expect(screen.getByText('Jobber du i Norge?')).toBeInTheDocument();
-            await velgSvar(jobberDuINorge, 'Nei');
-
-            expect(screen.getByText(/For å kunne ha rett til foreldrepenger eller engangsstønad/)).toBeInTheDocument();
-
-            await userEvent.click(screen.getByText('Se resultatet'));
-
-            expect(setFpEllerEsSituasjon).toHaveBeenNthCalledWith(1, {
+    it.each([
+        {
+            navn: 'i arbeid med inntekt, bor i Norge',
+            besvar: async () => {
+                await velgSvar(arbeidEllerNav, 'Ja');
+                await velgSvar(harHattInntekt, 'Ja');
+                await oppgiMånedslønn('50000');
+                await velgSvar(borDuINorge, 'Ja');
+            },
+            forventet: {
+                erIArbeid: true,
+                harHattAndreInntekter: null,
+                harHattInntekt: true,
+                lønnPerMåned: '50000',
+                borDuINorge: true,
+                jobberDuINorge: null,
+            },
+        },
+        {
+            navn: 'i arbeid med inntekt under 1/2 G, bor i Norge',
+            besvar: async () => {
+                await velgSvar(arbeidEllerNav, 'Ja');
+                await velgSvar(harHattInntekt, 'Ja');
+                await oppgiMånedslønn('5000');
+                await velgSvar(borDuINorge, 'Ja');
+            },
+            forventet: {
+                erIArbeid: true,
+                harHattAndreInntekter: null,
+                harHattInntekt: true,
+                lønnPerMåned: '5000',
+                borDuINorge: true,
+                jobberDuINorge: null,
+            },
+        },
+        {
+            navn: 'i arbeid med inntekt, bor ikke i Norge, men jobber der',
+            besvar: async () => {
+                await velgSvar(arbeidEllerNav, 'Ja');
+                await velgSvar(harHattInntekt, 'Ja');
+                await oppgiMånedslønn('50000');
+                await velgSvar(borDuINorge, 'Nei');
+                await velgSvar(jobberDuINorge, 'Ja');
+            },
+            forventet: {
+                erIArbeid: true,
+                harHattAndreInntekter: null,
+                harHattInntekt: true,
+                lønnPerMåned: '50000',
+                borDuINorge: false,
+                jobberDuINorge: true,
+            },
+        },
+        {
+            navn: 'i arbeid uten nok inntekt, bor i Norge',
+            besvar: async () => {
+                await velgSvar(arbeidEllerNav, 'Ja');
+                await velgSvar(harHattInntekt, 'Nei');
+                await velgSvar(borDuINorge, 'Ja');
+            },
+            forventet: {
+                erIArbeid: true,
+                harHattAndreInntekter: null,
+                harHattInntekt: false,
+                lønnPerMåned: null,
+                borDuINorge: true,
+                jobberDuINorge: null,
+            },
+        },
+        {
+            navn: 'i arbeid uten nok inntekt, verken bor eller jobber i Norge',
+            besvar: async () => {
+                await velgSvar(arbeidEllerNav, 'Ja');
+                await velgSvar(harHattInntekt, 'Nei');
+                await velgSvar(borDuINorge, 'Nei');
+                await velgSvar(jobberDuINorge, 'Nei');
+            },
+            forventet: {
+                erIArbeid: true,
+                harHattAndreInntekter: null,
+                harHattInntekt: false,
+                lønnPerMåned: null,
                 borDuINorge: false,
                 jobberDuINorge: false,
-                harHattInntekt: false,
-                erIArbeid: true,
-                situasjon: 'mor',
-                harHattAndreInntekter: null,
-                lønnPerMåned: null,
-            });
+            },
         },
-    );
-
-    it('skal ha rett til foreldrepenger når en ikke er arbeidstaker men har andre inntektskilder', async () => {
-        const setFpEllerEsSituasjon = vi.fn();
-        const utils = render(<Default.Component setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
-
-        expect(await screen.findByText('Foreldrepenger eller engangsstønad')).toBeInTheDocument();
-
-        expect(screen.getByText('Hvem er du?')).toBeInTheDocument();
-        await userEvent.click(screen.getByText('Mor'));
-
-        expect(
-            screen.getByText(
-                'Er du arbeidstaker, frilanser, selvstendig næringsdrivende eller mottar du utbetalinger fra Nav?',
-            ),
-        ).toBeInTheDocument();
-        await velgSvar(arbeidEllerNav, 'Nei');
-
-        expect(screen.getByText('Har du andre inntektskilder?')).toBeInTheDocument();
-        await velgSvar(harAndreInntektskilder, 'Ja');
-
-        expect(screen.getByText('Har du hatt inntekt 6 av de 10 siste månedene?')).toBeInTheDocument();
-        await velgSvar(harHattInntekt, 'Ja');
-
-        const hvorMye = utils.getByLabelText('Omtrent hvor mye tjener du i måneden før skatt?');
-        await userEvent.type(hvorMye, '50000');
-
-        expect(screen.getByText('Bor du i Norge?')).toBeInTheDocument();
-        await velgSvar(borDuINorge, 'Ja');
-
-        await userEvent.click(screen.getByText('Se resultatet'));
-
-        expect(setFpEllerEsSituasjon).toHaveBeenNthCalledWith(1, {
-            borDuINorge: true,
-            erIArbeid: false,
-            harHattAndreInntekter: true,
-            harHattInntekt: true,
-            lønnPerMåned: '50000',
-            situasjon: 'mor',
-            jobberDuINorge: null,
-        });
-    });
-
-    it('skal ha rett til engangsstønad når en ikke er arbeidstaker og ikke har andre inntektskilder, men bor i Norge', async () => {
+        {
+            navn: 'ikke i arbeid, men har andre inntektskilder',
+            besvar: async () => {
+                await velgSvar(arbeidEllerNav, 'Nei');
+                await velgSvar(harAndreInntektskilder, 'Ja');
+                await velgSvar(harHattInntekt, 'Ja');
+                await oppgiMånedslønn('50000');
+                await velgSvar(borDuINorge, 'Ja');
+            },
+            forventet: {
+                erIArbeid: false,
+                harHattAndreInntekter: true,
+                harHattInntekt: true,
+                lønnPerMåned: '50000',
+                borDuINorge: true,
+                jobberDuINorge: null,
+            },
+        },
+        {
+            navn: 'ikke i arbeid og uten andre inntektskilder',
+            besvar: async () => {
+                await velgSvar(arbeidEllerNav, 'Nei');
+                await velgSvar(harAndreInntektskilder, 'Nei');
+                await velgSvar(borDuINorge, 'Ja');
+            },
+            forventet: {
+                erIArbeid: false,
+                harHattAndreInntekter: false,
+                harHattInntekt: null,
+                lønnPerMåned: null,
+                borDuINorge: true,
+                jobberDuINorge: null,
+            },
+        },
+    ])('skal lagre svarene når bruker er $navn', async ({ besvar, forventet }) => {
         const setFpEllerEsSituasjon = vi.fn();
         render(<Default.Component setFpEllerEsSituasjon={setFpEllerEsSituasjon} />);
 
-        expect(await screen.findByText('Foreldrepenger eller engangsstønad')).toBeInTheDocument();
-
-        expect(screen.getByText('Hvem er du?')).toBeInTheDocument();
-        await userEvent.click(screen.getByText('Mor'));
-
-        expect(
-            screen.getByText(
-                'Er du arbeidstaker, frilanser, selvstendig næringsdrivende eller mottar du utbetalinger fra Nav?',
-            ),
-        ).toBeInTheDocument();
-        await velgSvar(arbeidEllerNav, 'Nei');
-
-        expect(screen.getByText('Har du andre inntektskilder?')).toBeInTheDocument();
-        await velgSvar(harAndreInntektskilder, 'Nei');
-
-        expect(screen.getByText('Bor du i Norge?')).toBeInTheDocument();
-        await velgSvar(borDuINorge, 'Ja');
-
+        await userEvent.click(await screen.findByText('Mor'));
+        await besvar();
         await userEvent.click(screen.getByText('Se resultatet'));
 
-        expect(setFpEllerEsSituasjon).toHaveBeenNthCalledWith(1, {
-            borDuINorge: true,
-            erIArbeid: false,
-            harHattAndreInntekter: false,
-            situasjon: 'mor',
-            harHattInntekt: null,
-            jobberDuINorge: null,
-            lønnPerMåned: null,
-        });
+        expect(setFpEllerEsSituasjon).toHaveBeenCalledExactlyOnceWith({ situasjon: 'mor', ...forventet });
     });
 
     it('Melding om 1/2G skal først vises onBlur, men så skjules hvis man deretter skriver høyere beløp', async () => {

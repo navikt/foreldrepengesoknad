@@ -44,6 +44,9 @@ describe('<OppsummeringSide>', () => {
         expect(await screen.findByText('Oppsummering')).toBeInTheDocument();
 
         expect(screen.getByText('Du får dekket opptil 819 294 kr av din inntekt')).toBeInTheDocument();
+        expect(
+            screen.getByText('Du har oppgitt en inntekt høyere enn dette, men dette dekkes ikke av Nav.'),
+        ).toBeInTheDocument();
 
         expect(screen.getByText('Gjennomsnittlig utbetaling med 100 % foreldrepenger i 49 uker')).toBeInTheDocument();
         expect(
@@ -86,7 +89,7 @@ describe('<OppsummeringSide>', () => {
 
         expect(await screen.findByText('Oppsummering')).toBeInTheDocument();
 
-        expect(screen.queryByText('Du får dekket opptil 780 960 kr av din inntekt')).not.toBeInTheDocument();
+        expect(screen.queryByText(/Du får dekket opptil/)).not.toBeInTheDocument();
 
         expect(screen.getByText('Gjennomsnittlig utbetaling med 100 % foreldrepenger i 49 uker')).toBeInTheDocument();
         expect(

@@ -11,9 +11,53 @@ const {
     FarHarIkkeRett,
     MorHarRettTilEs,
     FarKanHaRettTilFp,
+    FarKanHaRettTilEs,
 } = stories;
 
+const HAR_RETT_FP = 'Du har rett til foreldrepenger';
+const HAR_RETT_FP_ELLER_ES = 'Du har rett til foreldrepenger eller engangsstønad';
+const KAN_HA_RETT_FP = 'Du kan ha rett til foreldrepenger';
+const KAN_HA_RETT_ES = 'Du kan ha rett til engangsstønad';
+const HAR_IKKE_RETT = /Det ser ut som at du verken har rett til foreldrepenger/;
+
 describe('<OppsummeringFpEllerEsSide>', () => {
+    // Grunnbeløp 120 000 gir minstelønn 60 000 i året, altså 5 000 i måneden.
+    it.each([
+        { situasjon: 'mor', lønn: '16667', bor: true, jobber: false, resultat: HAR_RETT_FP },
+        { situasjon: 'mor', lønn: '16666', bor: true, jobber: false, resultat: HAR_RETT_FP_ELLER_ES },
+        { situasjon: 'mor', lønn: '5000', bor: true, jobber: false, resultat: HAR_RETT_FP_ELLER_ES },
+        { situasjon: 'mor', lønn: '4999', bor: true, jobber: false, resultat: KAN_HA_RETT_ES },
+        { situasjon: 'mor', lønn: '', bor: true, jobber: false, resultat: KAN_HA_RETT_ES },
+        { situasjon: 'mor', lønn: '16667', bor: false, jobber: true, resultat: HAR_RETT_FP },
+        { situasjon: 'mor', lønn: '4999', bor: false, jobber: true, resultat: KAN_HA_RETT_ES },
+        { situasjon: 'mor', lønn: '4999', bor: false, jobber: false, resultat: HAR_IKKE_RETT },
+        { situasjon: 'far', lønn: '5000', bor: true, jobber: false, resultat: KAN_HA_RETT_FP },
+        { situasjon: 'far', lønn: '4999', bor: true, jobber: false, resultat: KAN_HA_RETT_ES },
+        { situasjon: 'far', lønn: '16667', bor: false, jobber: false, resultat: HAR_IKKE_RETT },
+        { situasjon: 'medmor', lønn: '5000', bor: false, jobber: true, resultat: KAN_HA_RETT_FP },
+        { situasjon: 'medmor', lønn: '', bor: true, jobber: false, resultat: KAN_HA_RETT_ES },
+    ] as const)(
+        '$situasjon med månedslønn "$lønn" (bor i Norge: $bor, jobber i Norge: $jobber) skal gi: $resultat',
+        async ({ situasjon, lønn, bor, jobber, resultat }) => {
+            render(
+                <FarKanHaRettTilFp.Component
+                    satser={{ ...DEFAULT_SATSER, grunnbeløp: [{ ...DEFAULT_SATSER.grunnbeløp[0]!, verdi: 120_000 }] }}
+                    fpEllerEsSituasjon={{
+                        situasjon,
+                        erIArbeid: true,
+                        harHattAndreInntekter: false,
+                        harHattInntekt: lønn !== '',
+                        lønnPerMåned: lønn,
+                        borDuINorge: bor,
+                        jobberDuINorge: jobber,
+                    }}
+                />,
+            );
+
+            expect(await screen.findByText(resultat)).toBeInTheDocument();
+        },
+    );
+
     it.each([
         [
             'MorHarTjentMerEnn200000OgHarRettTilFp',
@@ -204,7 +248,7 @@ describe('<OppsummeringFpEllerEsSide>', () => {
         expect(await screen.findByText('Resultat')).toBeInTheDocument();
 
         expect(screen.getByText('Du kan ha rett til engangsstønad')).toBeInTheDocument();
-        expect(screen.queryByText('Du har rett til engangsstønad')).not.toBeInTheDocument();
+        expect(screen.queryByText(/Din situasjon som far eller medmor/)).not.toBeInTheDocument();
         expect(screen.getByText('Hva er engangsstønad?')).toBeInTheDocument();
 
         expect(screen.getByText('Hvorfor kan jeg ha rett til engangsstønad?')).toBeInTheDocument();
@@ -223,7 +267,15 @@ describe('<OppsummeringFpEllerEsSide>', () => {
         expect(screen.getByText('Hvorfor har jeg ikke rett til foreldrepenger?')).toBeInTheDocument();
     });
 
-    it('skal vise annen formulering (kan) for far som har rett til engangsstønad', async () => {
+    it('skal vise når far kan ha rett til engangsstønad', async () => {
+        render(<FarKanHaRettTilEs.Component />);
+        expect(await screen.findByText('Resultat')).toBeInTheDocument();
+
+        expect(screen.getByText('Du kan ha rett til engangsstønad')).toBeInTheDocument();
+        expect(screen.getByText(/Din situasjon som far eller medmor/)).toBeInTheDocument();
+    });
+
+    it('skal vise annen formulering (kan) for far som kan ha rett til foreldrepenger', async () => {
         render(<FarKanHaRettTilFp.Component />);
         expect(await screen.findByText('Resultat')).toBeInTheDocument();
 
