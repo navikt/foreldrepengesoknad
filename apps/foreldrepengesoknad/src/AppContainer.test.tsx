@@ -9,6 +9,7 @@ import ky from 'ky';
 import { HttpResponse } from 'msw';
 import { MemoryRouter } from 'react-router';
 import { saker } from 'storybookData/saker';
+import { søkerinfo } from 'storybookData/søkerinfo';
 
 import { BarnType, DDMMYYYY_DATE_FORMAT } from '@navikt/fp-constants';
 import { FellesUttaksplanDto, FpSak_fpoversikt, UttakPeriodeDto } from '@navikt/fp-types';
@@ -829,5 +830,60 @@ describe('<AppContainer>', () => {
             ['2026-11-30', 'FAR_MEDMOR', undefined],
             ['2027-02-23', 'FAR_MEDMOR', undefined],
         ]);
+    });
+
+    it('skal vise varsel om utdaterte opplysninger dersom valgt sak for endringssøknad mangler etter oppdatering', async () => {
+        let gjeldendeSaker = saker;
+        const { Historie } = lagOppstartshistorie(
+            stories.MedMellomlagretEndringssøknad.extend({
+                beforeEach: [
+                    ({ msw }) => {
+                        msw.use(mockHttp.get('saker', () => HttpResponse.json(gjeldendeSaker)));
+                    },
+                ],
+            }),
+            '/',
+        );
+
+        await Historie.run();
+
+        await waitFor(() => expect(screen.getAllByText('Din plan med foreldrepenger')).toHaveLength(2));
+
+        gjeldendeSaker = { ...saker, foreldrepenger: [] };
+        act(() => {
+            focusManager.setFocused(false);
+            focusManager.setFocused(true);
+        });
+
+        expect(await screen.findByText('Opplysninger er endret')).toBeInTheDocument();
+        focusManager.setFocused(undefined);
+    });
+
+    it('skal vise varsel om utdaterte opplysninger dersom innlogget bruker bytter i samme økt', async () => {
+        let gjeldendeSøkerinfo = søkerinfo;
+        const { Historie, slettUtkast } = lagOppstartshistorie(
+            stories.SøkerErMann.extend({
+                beforeEach: [
+                    ({ msw }) => {
+                        msw.use(mockHttp.get('søkerInfo', () => HttpResponse.json(gjeldendeSøkerinfo)));
+                    },
+                ],
+            }),
+            '/',
+        );
+
+        await Historie.run();
+
+        expect(await screen.findByText('Søknad om foreldrepenger')).toBeInTheDocument();
+
+        gjeldendeSøkerinfo = { ...søkerinfo, fnr: '22222222222' };
+        act(() => {
+            focusManager.setFocused(false);
+            focusManager.setFocused(true);
+        });
+
+        expect(await screen.findByText('Opplysninger er endret')).toBeInTheDocument();
+        expect(slettUtkast).not.toHaveBeenCalled();
+        focusManager.setFocused(undefined);
     });
 });

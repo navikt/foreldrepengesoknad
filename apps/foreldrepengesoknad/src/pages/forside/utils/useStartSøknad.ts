@@ -209,7 +209,7 @@ export const useStartSøknad = ({
             ) {
                 nullstillGjenbruktPlan();
             }
-            oppdaterDataIState(ContextDataType.VALGT_EKSISTERENDE_SAKSNR, start.valgteBarn.sak?.saksnummer);
+            oppdaterDataIState(ContextDataType.VALGT_EKSISTERENDE_SAKSNR, start.sak.saksnummer);
             return startEndringssøknad(start.valgteBarn, start.sak);
         }
 

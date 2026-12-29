@@ -104,10 +104,16 @@ const ForeldrepengesøknadInnhold = () => {
                     lagretErEndringssøknad={mellomlagretData?.erEndringssøknad ?? false}
                     lagretHarGodkjentVilkår={!!lagretAppRoute}
                     lagretSøknadGjelderNyttBarn={mellomlagretData?.søknadGjelderEtNyttBarn ?? false}
+                    slettMellomlagringOgLastSidePåNytt={slettMellomlagringOgLastSidePåNytt}
                 />
             </RegisterdataSjekk>
         </FpDataContext>
     );
+};
+
+const lastSidePåNytt = () => {
+    location.reload();
+    return Promise.resolve();
 };
 
 // Renderes inne i FpDataContext slik at useUttaksplanOptions kan lese annenForelder/barn fra context.
@@ -128,6 +134,7 @@ const RegisterdataSjekk = ({
     // ville avmontert rutene og sendt brukeren til lagret steg. Mellomlagringen hentes også på nytt ved vindusfokus,
     // og planen den inneholder kan da gjelde et annet grunnlag enn det som ble sjekket.
     const [oppstart] = useState(() => ({
+        søkerFnr: søkerInfo.fnr,
         uttaksplanOptions,
         lagretFellesUttaksplan: mellomlagretData?.fellesUttaksplan,
     }));
@@ -142,6 +149,16 @@ const RegisterdataSjekk = ({
     if (skalSjekkeFellesUttaksplan && uttaksplanQuery.isSuccess) {
         setFellesUttaksplanErEndret(
             erFellesUttaksplanEndret(notEmpty(oppstart.lagretFellesUttaksplan), uttaksplanQuery.data),
+        );
+    }
+
+    if (søkerInfo.fnr !== oppstart.søkerFnr) {
+        return (
+            <RegisterdataUtdatert
+                slettMellomlagringOgLastSidePåNytt={lastSidePåNytt}
+                appName="foreldrepengesoknad"
+                avvik="brukerByttet"
+            />
         );
     }
 

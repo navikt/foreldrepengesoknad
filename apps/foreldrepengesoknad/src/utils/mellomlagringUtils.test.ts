@@ -48,12 +48,13 @@ describe('Test av mellomlagring', () => {
     );
 
     it.each([SøknadRoutes.UTTAKSPLAN, SøknadRoutes.DOKUMENTASJON, SøknadRoutes.OPPSUMMERING])(
-        'skal gjenoppta endringssøknad på %s med opprinnelig uttaksplan',
+        'skal gjenoppta endringssøknad på %s med opprinnelig uttaksplan og matchende saksnummer',
         (route) => {
             const result = shouldApplyStorage({
                 version: VERSJON_MELLOMLAGRING,
                 erEndringssøknad: true,
                 APP_ROUTE: route,
+                VALGT_EKSISTERENDE_SAKSNR: 'SAK-001',
                 OPPRINNELIG_UTTAKSPLAN: {
                     saksnummer: 'SAK-001',
                     perioder: [],
@@ -63,6 +64,35 @@ describe('Test av mellomlagring', () => {
             expect(result).toBe(true);
         },
     );
+
+    it('skal ikke gjenoppta endringssøknad uten valgt eksisterende saksnummer', () => {
+        const result = shouldApplyStorage({
+            version: VERSJON_MELLOMLAGRING,
+            erEndringssøknad: true,
+            APP_ROUTE: SøknadRoutes.OPPSUMMERING,
+            OPPRINNELIG_UTTAKSPLAN: {
+                saksnummer: 'SAK-001',
+                perioder: [],
+            },
+        });
+
+        expect(result).toBe(false);
+    });
+
+    it('skal ikke gjenoppta endringssøknad når opprinnelig uttaksplan tilhører en annen sak', () => {
+        const result = shouldApplyStorage({
+            version: VERSJON_MELLOMLAGRING,
+            erEndringssøknad: true,
+            APP_ROUTE: SøknadRoutes.OPPSUMMERING,
+            VALGT_EKSISTERENDE_SAKSNR: 'SAK-002',
+            OPPRINNELIG_UTTAKSPLAN: {
+                saksnummer: 'SAK-001',
+                perioder: [],
+            },
+        });
+
+        expect(result).toBe(false);
+    });
 
     it('Burde ikke bruke mellomlagrede data hvis currentRoute er en rute som ikke finnes for endringssøknad', () => {
         let result = shouldApplyStorage({

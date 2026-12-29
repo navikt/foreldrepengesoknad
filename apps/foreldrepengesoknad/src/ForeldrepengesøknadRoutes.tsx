@@ -1,3 +1,4 @@
+import { ContextDataType, useContextGetData } from 'appData/FpDataContext';
 import { SøknadRoutes, isRouteAvailable } from 'appData/routes';
 import { useAvbrytSøknad } from 'appData/useAvbrytSøknad';
 import { useMellomlagreSøknad } from 'appData/useMellomlagreSøknad';
@@ -28,7 +29,7 @@ import { UttaksplanSteg } from 'steps/uttaksplan/UttaksplanSteg';
 import { LocalAlert, VStack } from '@navikt/ds-react';
 
 import { FpPersonopplysningerDto_fpoversikt, FpSak_fpoversikt } from '@navikt/fp-types';
-import { ErrorPage, Spinner, Umyndig } from '@navikt/fp-ui';
+import { ErrorPage, RegisterdataUtdatert, Spinner, Umyndig } from '@navikt/fp-ui';
 import { erMyndig } from '@navikt/fp-utils';
 
 interface SøknadRoutesOptions {
@@ -272,6 +273,7 @@ interface Props {
     currentRoute: SøknadRoutes;
     søkerInfo: FpPersonopplysningerDto_fpoversikt;
     foreldrepengerSaker: FpSak_fpoversikt[];
+    slettMellomlagringOgLastSidePåNytt: () => Promise<void>;
     lagretErEndringssøknad?: boolean;
     lagretHarGodkjentVilkår?: boolean;
     lagretSøknadGjelderNyttBarn?: boolean;
@@ -283,10 +285,17 @@ const STEG_MED_SAMORDNING = new Set<string>([
     SøknadRoutes.UTTAKSPLAN,
 ]);
 
+const AKTIVE_ENDRINGSSØKNAD_STEG = new Set<string>([
+    SøknadRoutes.UTTAKSPLAN,
+    SøknadRoutes.DOKUMENTASJON,
+    SøknadRoutes.OPPSUMMERING,
+]);
+
 export const ForeldrepengesøknadRoutes = ({
     currentRoute,
     søkerInfo,
     foreldrepengerSaker,
+    slettMellomlagringOgLastSidePåNytt,
     lagretErEndringssøknad = false,
     lagretHarGodkjentVilkår = false,
     lagretSøknadGjelderNyttBarn,
@@ -298,6 +307,8 @@ export const ForeldrepengesøknadRoutes = ({
     const [harGodkjentVilkår, setHarGodkjentVilkår] = useState(lagretHarGodkjentVilkår);
     const [erEndringssøknad, setErEndringssøknad] = useState(lagretErEndringssøknad);
     const [søknadGjelderNyttBarn, setSøknadGjelderNyttBarn] = useState(lagretSøknadGjelderNyttBarn);
+
+    const valgtEksisterendeSaksnr = useContextGetData(ContextDataType.VALGT_EKSISTERENDE_SAKSNR);
 
     const { sendSøknad, errorSendSøknad } = useSendSøknad(søkerInfo, erEndringssøknad, foreldrepengerSaker);
 
@@ -349,6 +360,22 @@ export const ForeldrepengesøknadRoutes = ({
                 appName="foreldrepengesoknad"
                 errorMessage={errorSendSøknad.message}
                 retryCallback={() => location.reload()}
+            />
+        );
+    }
+
+    const erPåAktivtEndringssøknadSteg =
+        harGodkjentVilkår && erEndringssøknad && AKTIVE_ENDRINGSSØKNAD_STEG.has(routerLocation.pathname);
+
+    if (
+        erPåAktivtEndringssøknadSteg &&
+        foreldrepengerSaker.every((sak) => sak.saksnummer !== valgtEksisterendeSaksnr)
+    ) {
+        return (
+            <RegisterdataUtdatert
+                slettMellomlagringOgLastSidePåNytt={slettMellomlagringOgLastSidePåNytt}
+                appName="foreldrepengesoknad"
+                avvik="valgtSak"
             />
         );
     }

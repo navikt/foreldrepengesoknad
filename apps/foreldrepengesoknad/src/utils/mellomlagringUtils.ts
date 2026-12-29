@@ -10,7 +10,10 @@ type MellomlagretDataForValidering = Pick<FpMellomlagretData, 'version'> &
     Partial<
         Pick<
             FpMellomlagretData,
-            'erEndringssøknad' | ContextDataType.APP_ROUTE | ContextDataType.OPPRINNELIG_UTTAKSPLAN
+            | 'erEndringssøknad'
+            | ContextDataType.APP_ROUTE
+            | ContextDataType.OPPRINNELIG_UTTAKSPLAN
+            | ContextDataType.VALGT_EKSISTERENDE_SAKSNR
         >
     >;
 
@@ -32,7 +35,12 @@ export const shouldApplyStorage = (storedState: MellomlagretDataForValidering): 
         return false;
     }
 
-    if (storedState.erEndringssøknad && storedState.OPPRINNELIG_UTTAKSPLAN === undefined) {
+    if (
+        storedState.erEndringssøknad &&
+        (storedState.OPPRINNELIG_UTTAKSPLAN === undefined ||
+            storedState.VALGT_EKSISTERENDE_SAKSNR === undefined ||
+            storedState.OPPRINNELIG_UTTAKSPLAN.saksnummer !== storedState.VALGT_EKSISTERENDE_SAKSNR)
+    ) {
         return false;
     }
 
