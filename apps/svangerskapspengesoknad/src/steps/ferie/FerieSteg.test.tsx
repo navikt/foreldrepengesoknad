@@ -74,9 +74,30 @@ describe('<FerieSteg>', () => {
         await user.click(screen.getByText('Neste steg'));
         expect(screen.getAllByText('Fra dato må være før til dato')).toHaveLength(2);
 
+        await user.clear(tildatoInput);
         await user.type(tildatoInput, dayjs('2024-10-31').format('DD.MM.YYYY'));
         await user.tab();
         await user.click(screen.getByText('Neste steg'));
+        expect(screen.queryAllByText('Fra dato må være før til dato')).toHaveLength(0);
+        expect(gåTilNesteSide).toHaveBeenNthCalledWith(1, {
+            data: {
+                '896929119': {
+                    feriePerioder: [
+                        {
+                            arbeidsforhold: {
+                                id: '896929119',
+                                type: 'virksomhet',
+                            },
+                            fom: '2024-10-30',
+                            tom: '2024-10-31',
+                        },
+                    ],
+                    skalHaFerie: true,
+                },
+            },
+            key: 'FERIE',
+            type: 'update',
+        });
     });
 
     it('Svar "ja", fyll ut og gå til neste', async () => {

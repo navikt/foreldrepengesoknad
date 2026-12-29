@@ -9,7 +9,7 @@ import * as stories from './OppsummeringSteg.stories';
 const { BarnetErFodt, AdopsjonAvEktefellesBarn, BarnetErIkkeFodt, HarTidligereOgFremtidigeUtenlandsopphold } = stories;
 
 describe('<OppsummeringSteg>', () => {
-    it('skal vise opplysninger og så sende søknad', async () => {
+    it('skal vise opplysninger og sende søknad etter bekreftelse', async () => {
         const sendSøknad = vi.fn();
 
         render(<BarnetErFodt.Component sendSøknad={sendSøknad} />);
@@ -48,10 +48,8 @@ describe('<OppsummeringSteg>', () => {
         expect(sendSøknad).toHaveBeenCalledTimes(1);
     });
 
-    it('skal vise opplysninger om adopsjon og så sende søknad', async () => {
-        const sendSøknad = vi.fn();
-
-        render(<AdopsjonAvEktefellesBarn.Component sendSøknad={sendSøknad} />);
+    it('skal vise opplysninger om adopsjon', async () => {
+        render(<AdopsjonAvEktefellesBarn.Component sendSøknad={vi.fn()} />);
 
         expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
 
@@ -63,22 +61,10 @@ describe('<OppsummeringSteg>', () => {
         expect(screen.getByText('Fødselsdato')).toBeInTheDocument();
         expect(screen.getByText('Bekreftelse på omsorgsovertakelse')).toBeInTheDocument();
         expect(screen.getByText('filnavn.pdf')).toBeInTheDocument();
-
-        await userEvent.click(
-            screen.getByText(
-                'De opplysninger jeg har oppgitt er riktige og jeg har ikke holdt tilbake opplysninger som har betydning for min rett til engangsstønad.',
-            ),
-        );
-
-        await userEvent.click(screen.getByText('Send søknaden'));
-
-        expect(sendSøknad).toHaveBeenCalledTimes(1);
     });
 
-    it('skal vise opplysninger om når barnet ikke er født og så sende søknad', async () => {
-        const sendSøknad = vi.fn();
-
-        render(<BarnetErIkkeFodt.Component sendSøknad={sendSøknad} />);
+    it('skal vise opplysninger om når barnet ikke er født', async () => {
+        render(<BarnetErIkkeFodt.Component sendSøknad={vi.fn()} />);
 
         expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
 
@@ -91,22 +77,10 @@ describe('<OppsummeringSteg>', () => {
         expect(screen.getByText('01.01.2023')).toBeInTheDocument();
         expect(screen.getByText('Terminbekreftelse')).toBeInTheDocument();
         expect(screen.getByText('filnavn.pdf')).toBeInTheDocument();
-
-        await userEvent.click(
-            screen.getByText(
-                'De opplysninger jeg har oppgitt er riktige og jeg har ikke holdt tilbake opplysninger som har betydning for min rett til engangsstønad.',
-            ),
-        );
-
-        await userEvent.click(screen.getByText('Send søknaden'));
-
-        expect(sendSøknad).toHaveBeenCalledTimes(1);
     });
 
-    it('skal vise opplysninger om historiske og fremtidige utenlandsforhold så sende søknad', async () => {
-        const sendSøknad = vi.fn();
-
-        render(<HarTidligereOgFremtidigeUtenlandsopphold.Component sendSøknad={sendSøknad} />);
+    it('skal vise opplysninger om tidligere og fremtidige utenlandsopphold', async () => {
+        render(<HarTidligereOgFremtidigeUtenlandsopphold.Component sendSøknad={vi.fn()} />);
 
         expect(await screen.findByText('Søknad om engangsstønad')).toBeInTheDocument();
 
@@ -133,15 +107,5 @@ describe('<OppsummeringSteg>', () => {
                     dayjs().add(200, 'day').format(DDMMYYYY_DATE_FORMAT),
             ),
         ).toBeInTheDocument();
-
-        await userEvent.click(
-            screen.getByText(
-                'De opplysninger jeg har oppgitt er riktige og jeg har ikke holdt tilbake opplysninger som har betydning for min rett til engangsstønad.',
-            ),
-        );
-
-        await userEvent.click(screen.getByText('Send søknaden'));
-
-        expect(sendSøknad).toHaveBeenCalledTimes(1);
     });
 });

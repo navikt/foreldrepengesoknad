@@ -9,6 +9,8 @@ import * as stories from './ArbeidIUtlandetSteg.stories';
 const { Default } = stories;
 
 describe('<ArbeidIUtlandetSteg>', () => {
+    afterEach(() => vi.useRealTimers());
+
     it('skal vise feilmelding når ingenting er utfylt', async () => {
         render(<Default.Component />);
         expect(await screen.findByText('Søknad om svangerskapspenger')).toBeInTheDocument();
@@ -16,10 +18,10 @@ describe('<ArbeidIUtlandetSteg>', () => {
 
         await userEvent.click(screen.getByText('Neste steg'));
 
-        expect(screen.getAllByText('Du må oppgi land du har jobbet i.')[0]).toBeInTheDocument();
-        expect(screen.getAllByText('Du må oppgi navn på arbeidsgiver i utlandet.')[0]).toBeInTheDocument();
-        expect(screen.getAllByText('Du må oppgi en startdato.')[0]).toBeInTheDocument();
-        expect(screen.getAllByText('Du må svare på om du fortsatt jobber i utlandet.')[0]).toBeInTheDocument();
+        expect(screen.getAllByText('Du må oppgi land du har jobbet i.')).toHaveLength(2);
+        expect(screen.getAllByText('Du må oppgi navn på arbeidsgiver i utlandet.')).toHaveLength(2);
+        expect(screen.getAllByText('Du må oppgi en startdato.')).toHaveLength(2);
+        expect(screen.getAllByText('Du må svare på om du fortsatt jobber i utlandet.')).toHaveLength(2);
     });
 
     it('skal ikke vise feilmelding, alt er utfylt', async () => {
@@ -89,7 +91,6 @@ describe('<ArbeidIUtlandetSteg>', () => {
         });
 
         expect(mellomlagreSøknadOgNaviger).toHaveBeenCalledOnce();
-        vi.useRealTimers();
     });
 
     it('skal vise feilmelding når dato er i feil format', async () => {
@@ -108,12 +109,8 @@ describe('<ArbeidIUtlandetSteg>', () => {
 
         await userEvent.click(screen.getByText('Neste steg'));
 
-        expect(
-            screen.getAllByText('Startdatoen må være en gyldig dato på formatet dd.mm.åååå.')[0],
-        ).toBeInTheDocument();
-        expect(
-            screen.getAllByText('Sluttdatoen må være en gyldig dato på formatet dd.mm.åååå.')[0],
-        ).toBeInTheDocument();
+        expect(screen.getAllByText('Startdatoen må være en gyldig dato på formatet dd.mm.åååå.')).toHaveLength(2);
+        expect(screen.getAllByText('Sluttdatoen må være en gyldig dato på formatet dd.mm.åååå.')).toHaveLength(2);
     });
 
     it('validering når sluttdato er tidligere enn startdato', async () => {
@@ -132,8 +129,8 @@ describe('<ArbeidIUtlandetSteg>', () => {
 
         await userEvent.click(screen.getByText('Neste steg'));
 
-        expect(screen.getAllByText('Startdatoen må være lik eller før sluttdatoen.')[0]).toBeInTheDocument();
-        expect(screen.getAllByText('Sluttdatoen må være lik eller etter startdatoen.')[0]).toBeInTheDocument();
+        expect(screen.getAllByText('Startdatoen må være lik eller før sluttdatoen.')).toHaveLength(2);
+        expect(screen.getAllByText('Sluttdatoen må være lik eller etter startdatoen.')).toHaveLength(2);
     });
 
     it('validering når startdato er etter dagens dato', async () => {
@@ -145,7 +142,7 @@ describe('<ArbeidIUtlandetSteg>', () => {
 
         await userEvent.click(screen.getByText('Neste steg'));
 
-        expect(screen.getAllByText('Startdatoen må være før eller lik dagens dato.')[0]).toBeInTheDocument();
+        expect(screen.getAllByText('Startdatoen må være før eller lik dagens dato.')).toHaveLength(2);
     });
 
     it('validering når sluttdato er for over 5 måneder siden', async () => {
@@ -168,17 +165,8 @@ describe('<ArbeidIUtlandetSteg>', () => {
         expect(
             screen.getAllByText(
                 'Datoen er før 5 måneder siden. Hvis du sluttet i jobben for mer enn 5 måneder siden, trenger du ikke å oppgi arbeidsforholdet til Nav.',
-            )[0],
-        ).toBeInTheDocument();
-    });
-
-    it('validering når flere arbeidsforhold er lagt til', async () => {
-        render(<Default.Component />);
-
-        expect(await screen.findByText('Legg til flere arbeidsforhold i utlandet')).toBeInTheDocument();
-        await userEvent.click(screen.getByText('Legg til flere arbeidsforhold i utlandet'));
-
-        expect(screen.getAllByText('Hvilket land har du jobbet i?')[1]).toBeInTheDocument();
+            ),
+        ).toHaveLength(2);
     });
 
     it('validering når arbeidsforhold er slettet', async () => {
@@ -189,6 +177,7 @@ describe('<ArbeidIUtlandetSteg>', () => {
         expect(screen.getByText('Legg til flere arbeidsforhold i utlandet')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Legg til flere arbeidsforhold i utlandet'));
 
+        expect(screen.getAllByLabelText('Hvilket land har du jobbet i?')).toHaveLength(2);
         expect(screen.getAllByText('Hva er navnet på arbeidsgiveren din?')[1]).toBeInTheDocument();
         const arbeidsgiverInput = screen.getAllByText('Hva er navnet på arbeidsgiveren din?')[1]!;
         await userEvent.type(arbeidsgiverInput, 'Arbeidsgivernavn');

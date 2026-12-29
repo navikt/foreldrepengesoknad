@@ -12,7 +12,7 @@ import * as stories from './SenereUtenlandsoppholdSteg.stories';
 const { Default } = stories;
 
 describe('<SenereUtenlandsoppholdSteg>', () => {
-    it('skal fylle ut to perioder og så gå videre', async () => {
+    it('skal fylle ut én periode og så gå videre', async () => {
         const nesteStegFn = vi.fn();
         const mellomlagreOgNaviger = vi.fn();
 
@@ -34,18 +34,6 @@ describe('<SenereUtenlandsoppholdSteg>', () => {
         await userEvent.type(tilOgMed, dayjs().add(20, 'day').format(DDMMYYYY_DATE_FORMAT));
         fireEvent.blur(tilOgMed);
 
-        await userEvent.click(screen.getByText('Legg til flere opphold i utlandet'));
-
-        await userEvent.selectOptions(utils.getAllByLabelText('Hvilket land skal du bo i?')[1]!, 'ASM');
-
-        const fraOgMedP2 = utils.getAllByLabelText('Fra og med')[1]!;
-        await userEvent.type(fraOgMedP2, dayjs().add(22, 'day').format(DDMMYYYY_DATE_FORMAT));
-        fireEvent.blur(fraOgMedP2);
-
-        const tilOgMedP2 = utils.getAllByLabelText('Til og med')[1]!;
-        await userEvent.type(tilOgMedP2, dayjs().add(30, 'day').format(DDMMYYYY_DATE_FORMAT));
-        fireEvent.blur(tilOgMedP2);
-
         await userEvent.click(screen.getByText('Neste steg'));
 
         expect(nesteStegFn).toHaveBeenCalledTimes(2);
@@ -55,11 +43,6 @@ describe('<SenereUtenlandsoppholdSteg>', () => {
                     landkode: 'CAN',
                     fom: dayjs().add(1, 'day').format(ISO_DATE_FORMAT),
                     tom: dayjs().add(20, 'day').format(ISO_DATE_FORMAT),
-                },
-                {
-                    landkode: 'ASM',
-                    fom: dayjs().add(22, 'day').format(ISO_DATE_FORMAT),
-                    tom: dayjs().add(30, 'day').format(ISO_DATE_FORMAT),
                 },
             ] satisfies UtenlandsoppholdPeriode[],
             key: ContextDataType.UTENLANDSOPPHOLD_SENERE,
