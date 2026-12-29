@@ -5,7 +5,7 @@ import { FormattedMessage, useIntl } from 'react-intl';
 import { isAnnenForelderOppgitt } from 'types/AnnenForelder';
 import { finnAnnenPartsPlanSomPasserSøknaden } from 'utils/annenForelderUtils';
 import { getTermindato } from 'utils/barnUtils';
-import { getErSøkerFarEllerMedmor } from 'utils/personUtils';
+import { isFarEllerMedmor } from 'utils/isFarEllerMedmor';
 import { getStønadskvoteNavn } from 'utils/stønadskvoterUtils';
 import { isUttaksperiodeFarMedmorPgaFødsel } from 'utils/uttaksplanInfoUtils';
 
@@ -130,7 +130,7 @@ const UttaksplanListe = ({
 
     const ønskerJustertUttakVedFødsel = useContextGetData(ContextDataType.HAR_JUSTERT_UTTAK_VED_FØDSEL);
 
-    const søkerErFarEllerMedmor = getErSøkerFarEllerMedmor(søkersituasjon.rolle);
+    const søkerErFarEllerMedmor = isFarEllerMedmor(søkersituasjon.rolle);
 
     const familiehendelsesdato = notEmpty(getFamiliehendelsedato(barn));
 

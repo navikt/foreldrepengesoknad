@@ -195,6 +195,35 @@ describe('<UttaksplanSteg>', () => {
         expect(await screen.findByText('Du har ikke lagt til noen perioder i planen')).toBeInTheDocument();
     });
 
+    it.each([
+        { beskrivelse: 'stoppe når mor bruker én dag mer enn mødrekvoten', tom: '2024-10-14', erOvertrukket: true },
+        { beskrivelse: 'gå videre når mor bruker nøyaktig hele mødrekvoten', tom: '2024-10-11', erOvertrukket: false },
+    ])('skal $beskrivelse', async ({ tom, erOvertrukket }) => {
+        const gåTilNesteSide = vi.fn();
+
+        await FødselMorOgFarBeggeHarRett.run({
+            args: {
+                ...FødselMorOgFarBeggeHarRett.composed.args,
+                gåTilNesteSide,
+                uttaksplan: [
+                    {
+                        fom: '2024-07-01',
+                        tom,
+                        søker: { forelder: 'MOR', kontoType: 'MØDREKVOTE', flerbarnsdager: false },
+                    },
+                ],
+            },
+        });
+
+        expect(await screen.findAllByText('Din plan med foreldrepenger')).toHaveLength(2);
+        await userEvent.click(screen.getByRole('button', { name: 'Neste steg' }));
+
+        expect(screen.queryAllByText('Du har lagt til for mange dager i planen')).toHaveLength(erOvertrukket ? 1 : 0);
+        expect(gåTilNesteSide.mock.calls.some(([action]) => action.key === ContextDataType.APP_ROUTE)).toBe(
+            !erOvertrukket,
+        );
+    });
+
     it('skal bare vise gult varsel når søker mangler graderingsaktivitet og prøver å gå videre', async () => {
         const gåTilNesteSide = vi.fn();
         const varseltekst = 'Du må velge hvor du skal jobbe samtidig som du har foreldrepenger i de markerte periodene';

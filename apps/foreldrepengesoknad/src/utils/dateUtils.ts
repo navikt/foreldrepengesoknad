@@ -7,7 +7,6 @@ import minMax from 'dayjs/plugin/minMax';
 import timezone from 'dayjs/plugin/timezone';
 import utc from 'dayjs/plugin/utc';
 import { IntlShape } from 'react-intl';
-import { AnnenForelder } from 'types/AnnenForelder';
 
 import { ISO_DATE_FORMAT } from '@navikt/fp-constants';
 import { Barn, FpBarnDto_fpoversikt, UttakDto, UttakPeriodeDto, isAdoptertBarn, isFødtBarn } from '@navikt/fp-types';
@@ -15,7 +14,6 @@ import { Uttaksdagen, isISODateString } from '@navikt/fp-utils';
 import { hasValue } from '@navikt/fp-validation';
 
 import { FeatureToggle } from '../FeatureToggle';
-import { getIsDeltUttak } from './annenForelderUtils';
 import { getFamiliehendelsedato } from './barnUtils';
 import { toggleUtils } from './toggleUtils';
 
@@ -83,9 +81,6 @@ export const førsteJuli2024ReglerGjelder = (barn: Barn): boolean => {
         ? '2024-06-18'
         : '2024-07-01';
 
-    if (dayjs().isBefore(dayjs(førsteJuli2024), 'day')) {
-        return false;
-    }
     const familiehendelsesdato = getFamiliehendelsedato(barn);
     return !((isFødtBarn(barn) || isAdoptertBarn(barn)) && dayjs(familiehendelsesdato).isBefore(førsteJuli2024, 'day'));
 };
@@ -157,17 +152,6 @@ const erLikGradering = (a: UttakDto['gradering'], b: UttakDto['gradering']): boo
         a.arbeidstidprosent === b.arbeidstidprosent &&
         a.aktivitet?.type === b.aktivitet?.type &&
         a.aktivitet?.arbeidsgiver?.id === b.aktivitet?.arbeidsgiver?.id
-    );
-};
-
-export const getVis1Juli2024Info = (barn: Barn, annenForelder: AnnenForelder) => {
-    const familiehendelsesdato = getFamiliehendelsedato(barn);
-    const erDeltUttak = getIsDeltUttak(annenForelder);
-    return (
-        dayjs(familiehendelsesdato).isSameOrAfter(dayjs('2024-07-01'), 'd') &&
-        dayjs().isBefore(dayjs('2024-07-01'), 'd') &&
-        erDeltUttak &&
-        barn.antallBarn === 1
     );
 };
 

@@ -5,8 +5,9 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { FormattedMessage, useIntl } from 'react-intl';
 import { GyldigeSkjemanummer } from 'types/GyldigeSkjemanummer';
+import { isFarEllerMedmor } from 'utils/isFarEllerMedmor';
 import { finnPerioderSomInngårISøknaden, perioderSomKreverVedlegg } from 'utils/manglendeVedleggUtils';
-import { getErSøkerFarEllerMedmor, getNavnPåForeldre } from 'utils/personUtils';
+import { getNavnPåForeldre } from 'utils/personUtils';
 
 import { Alert, BodyLong, Heading, VStack } from '@navikt/ds-react';
 
@@ -108,7 +109,7 @@ export const ManglendeVedlegg = ({
         eksisterendeSak,
     });
 
-    const erFarEllerMedmor = getErSøkerFarEllerMedmor(søkersituasjon.rolle);
+    const erFarEllerMedmor = isFarEllerMedmor(søkersituasjon.rolle);
     const perioderSomManglerVedlegg = perioderSomKreverVedlegg(
         finnPerioderSomInngårISøknaden(uttaksplan, !!eksisterendeSak),
         erFarEllerMedmor,

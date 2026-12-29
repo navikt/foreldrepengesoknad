@@ -1,15 +1,10 @@
 import { createIntl, createIntlCache } from 'react-intl';
 
-import { getIllegalChars } from '@navikt/fp-validation';
-
 import messages from '../intl/nb_NO.json';
 import { validateFødselsnummer } from './validationUtil';
 
 // Create the IntlProvider to retrieve context for wrapping around.
 const cache = createIntlCache();
-
-const GLYF = '\u{2F8A}';
-const ERSTATNINGSTEGN = '\u{FFFD}';
 
 const getIntlMock = () => {
     return createIntl(
@@ -77,7 +72,7 @@ describe('validationUtil', () => {
 
         expect(resultat).toBeNull();
     });
-    it('skal ikke gi feilmelding når frn er utenlandsk og fnr inneholder ulovlige tegn', () => {
+    it('skal gi feilmelding når fnr er utenlandsk og inneholder ulovlige tegn', () => {
         const søkerFnr = '05510552883';
         const erUtenlandskFnr = true;
         const andrePartFnr = '887<>862024';
@@ -86,29 +81,11 @@ describe('validationUtil', () => {
 
         expect(resultat).toBe('<> er ugyldige tegn i feltet "fødselsnummer".');
     });
-});
 
-describe('getIllegalChars', () => {
-    it('should return true for valids tring', () => {
-        const result = getIllegalChars('abcd89217åæø');
-        expect(result).toEqual('');
-    });
-    it('should return invalid chars for invalid string', () => {
-        const result = getIllegalChars('¤Special !@#%^&*()`~<>');
-        expect(result).toEqual('~<>');
-    });
-    it(`should return ${GLYF} (glyphen) as invalid char`, () => {
-        const result = getIllegalChars(`${GLYF}Some text`);
-        expect(result).toEqual(GLYF);
-    });
-    it(`should return ${ERSTATNINGSTEGN} (replacement char) as invalid char`, () => {
-        const result = getIllegalChars(
-            `Albert Åberg og/å Prøysen beholder sine nordiske tegn, mens replacement character ${ERSTATNINGSTEGN}er ikke lov`,
-        );
-        expect(result).toEqual(ERSTATNINGSTEGN);
-    });
-    it('should return empty string if all input is valid', () => {
-        const result = getIllegalChars('Lovlig input.');
-        expect(result).toEqual('');
+    it.each([
+        { lengde: 50, forventet: null },
+        { lengde: 51, forventet: 'Fødselsnummeret kan ikke inneholde mer enn 50 tegn' },
+    ])('skal håndtere utenlandsk fødselsnummer på $lengde tegn', ({ lengde, forventet }) => {
+        expect(validateFødselsnummer(intl, '', 'Fødselsnummer', true)('1'.repeat(lengde))).toBe(forventet);
     });
 });

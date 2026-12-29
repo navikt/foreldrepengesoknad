@@ -55,9 +55,6 @@ describe('<FrilansSteg>', () => {
         await userEvent.click(screen.getByText('Ja'));
         await userEvent.click(screen.getByText('Neste steg'));
 
-        expect(screen.queryByText('Du må oppgi startdatoen for behov for tilrettelegging.')).not.toBeInTheDocument();
-        expect(screen.queryByText('Du må oppgi hvor mye du kan jobbe.')).not.toBeInTheDocument();
-
         expect(gåTilNesteSide).toHaveBeenNthCalledWith(1, {
             data: {
                 oppstart: '2023-12-30',

@@ -165,6 +165,28 @@ describe('mapTilSøknadDto', () => {
         expect(barn.termindato).toEqual(barnMock.termindato);
     });
 
+    it.each([
+        ['stebarn', BarnType.ADOPTERT_STEBARN, true],
+        ['annet barn', BarnType.ADOPTERT_ANNET_BARN, false],
+    ] as const)('skal mappe adopsjon av %s', (_beskrivelse, type, adopsjonAvEktefellesBarn) => {
+        const adoptertBarn = {
+            type,
+            antallBarn: 2,
+            fødselsdatoer: ['2020-03-04', '2021-05-06'],
+            adopsjonsdato: '2022-07-08',
+        } satisfies Barn;
+
+        const adopsjonssøknad = mapTilSøknadDto(getStateMock(annenForelderMock, adoptertBarn, []), DEFAULT_SØKER_INFO);
+
+        expect(adopsjonssøknad.barn).toEqual({
+            type: 'adopsjon',
+            antallBarn: 2,
+            fødselsdatoer: ['2020-03-04', '2021-05-06'],
+            adopsjonsdato: '2022-07-08',
+            adopsjonAvEktefellesBarn,
+        });
+    });
+
     it('skal konvertere rolle til upper case', () => {
         expect(søknad.rolle).toEqual('MOR');
     });

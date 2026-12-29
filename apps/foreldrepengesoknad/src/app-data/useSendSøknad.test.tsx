@@ -1,14 +1,16 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook } from '@testing-library/react';
 import { API_URLS } from 'api/queries';
-import ky, { ResponsePromise } from 'ky';
+import { SøknadRoutes } from 'appData/routes';
+import ky, { HTTPError, ResponsePromise } from 'ky';
 import { ReactNode } from 'react';
-import { MemoryRouter } from 'react-router';
+import { MemoryRouter, useLocation } from 'react-router';
 import { AndreInntektskilder } from 'types/AndreInntektskilder';
 import { AnnenForelder } from 'types/AnnenForelder';
 import { VedleggDataType } from 'types/VedleggDataType';
 
 import { AttachmentType, BarnType, Skjemanummer } from '@navikt/fp-constants';
+import { ApiError } from '@navikt/fp-observability';
 import {
     AnnenInntektDto,
     Barn,
@@ -17,6 +19,7 @@ import {
     ForeldrepengesøknadDto,
     FpPersonopplysningerDto_fpoversikt,
     FpSak_fpoversikt,
+    FpSoknadProblemDetails,
     Frilans,
     NæringDto,
     SelvstendigNæringDto_fpoversikt,
@@ -577,5 +580,76 @@ describe('useFpSendSøknad', () => {
             API_URLS.endreSøknad,
             expect.objectContaining({ json: expect.objectContaining({ endringsdato: '2024-02-01' }) }),
         );
+    });
+
+    describe('når innsendingen feiler', () => {
+        const sendMedFeilsvar = async (status: number, feil?: FpSoknadProblemDetails, erEndringssøknad = false) => {
+            const fetchMock = vi
+                .spyOn(globalThis, 'fetch')
+                .mockImplementation((input) =>
+                    Promise.resolve(
+                        input instanceof Request && input.method === 'DELETE'
+                            ? new Response(null, { status: 204 })
+                            : Response.json(feil ?? {}, { status }),
+                    ),
+                );
+            const { result } = renderHook(
+                () => ({
+                    ...useSendSøknad(DEFAULT_SØKER_INFO, erEndringssøknad, saker),
+                    rute: useLocation().pathname,
+                }),
+                { wrapper: getWrapper() },
+            );
+
+            const utfall = await act(async (): Promise<unknown> => {
+                try {
+                    return await result.current.sendSøknad();
+                } catch (error) {
+                    return error;
+                }
+            });
+
+            const finnKall = (metode: string) =>
+                fetchMock.mock.calls
+                    .map(([input]) => input)
+                    .filter((input) => input instanceof Request)
+                    .filter((request) => request.method === metode)
+                    .map((request) => request.url);
+
+            return { utfall, rute: result.current.rute, finnKall };
+        };
+
+        it.each([
+            ['søknad', false, API_URLS.sendSøknad],
+            ['endringssøknad', true, API_URLS.endreSøknad],
+        ])('skal gå til kvittering når %s allerede er mottatt (409)', async (_beskrivelse, erEndringssøknad, url) => {
+            const { utfall, rute, finnKall } = await sendMedFeilsvar(409, undefined, erEndringssøknad);
+
+            expect(utfall).toBe('SENDT');
+            expect(rute).toBe(SøknadRoutes.KVITTERING);
+            expect(finnKall('POST')).toEqual([new URL(url, location.href).href]);
+            expect(finnKall('DELETE')).toEqual([new URL(API_URLS.mellomlagring, location.href).href]);
+        });
+
+        it.each([401, 403])('skal kaste opprinnelig feil og beholde mellomlagring ved %s', async (status) => {
+            const { utfall, rute, finnKall } = await sendMedFeilsvar(status);
+
+            expect(utfall).toBeInstanceOf(HTTPError);
+            expect(rute).not.toBe(SøknadRoutes.KVITTERING);
+            expect(finnKall('DELETE')).toHaveLength(0);
+        });
+
+        it('skal vise de seks første tegnene av callId og beholde mellomlagring ved andre feil', async () => {
+            const { utfall, rute, finnKall } = await sendMedFeilsvar(500, {
+                feilmelding: 'Intern feil',
+                feilkode: 'GENERELL',
+                callId: 'abcdef123456',
+            });
+
+            expect(utfall).toBeInstanceOf(ApiError);
+            expect(utfall).toHaveProperty('message', expect.stringMatching(/oppgi feil-id: abcdef$/));
+            expect(rute).not.toBe(SøknadRoutes.KVITTERING);
+            expect(finnKall('DELETE')).toHaveLength(0);
+        });
     });
 });

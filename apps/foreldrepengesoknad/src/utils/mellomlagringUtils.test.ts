@@ -64,51 +64,19 @@ describe('Test av mellomlagring', () => {
         },
     );
 
-    it('Burde ikke bruke mellomlagrede data hvis currentRoute er en rute som ikke finnes for endringssøknad', () => {
-        let result = shouldApplyStorage({
+    it.each([
+        SøknadRoutes.SØKERSITUASJON,
+        SøknadRoutes.OM_BARNET,
+        SøknadRoutes.ANNEN_FORELDER,
+        SøknadRoutes.FORDELING,
+        SøknadRoutes.UTENLANDSOPPHOLD,
+        SøknadRoutes.ARBEID_OG_INNTEKT,
+    ])('Burde ikke bruke mellomlagrede data når %s ikke finnes for endringssøknad', (route) => {
+        const result = shouldApplyStorage({
             version: VERSJON_MELLOMLAGRING,
-            APP_ROUTE: SøknadRoutes.SØKERSITUASJON,
+            APP_ROUTE: route,
             erEndringssøknad: true,
-        });
-
-        expect(result).toBe(false);
-
-        result = shouldApplyStorage({
-            version: VERSJON_MELLOMLAGRING,
-            APP_ROUTE: SøknadRoutes.OM_BARNET,
-            erEndringssøknad: true,
-        });
-
-        expect(result).toBe(false);
-
-        result = shouldApplyStorage({
-            version: VERSJON_MELLOMLAGRING,
-            APP_ROUTE: SøknadRoutes.ANNEN_FORELDER,
-            erEndringssøknad: true,
-        });
-
-        expect(result).toBe(false);
-
-        result = shouldApplyStorage({
-            version: VERSJON_MELLOMLAGRING,
-            APP_ROUTE: SøknadRoutes.FORDELING,
-            erEndringssøknad: true,
-        });
-
-        expect(result).toBe(false);
-
-        result = shouldApplyStorage({
-            version: VERSJON_MELLOMLAGRING,
-            APP_ROUTE: SøknadRoutes.UTENLANDSOPPHOLD,
-            erEndringssøknad: true,
-        });
-
-        expect(result).toBe(false);
-
-        result = shouldApplyStorage({
-            version: VERSJON_MELLOMLAGRING,
-            APP_ROUTE: SøknadRoutes.ARBEID_OG_INNTEKT,
-            erEndringssøknad: true,
+            OPPRINNELIG_UTTAKSPLAN: { saksnummer: 'SAK-001', perioder: [] },
         });
 
         expect(result).toBe(false);

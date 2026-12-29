@@ -2,7 +2,7 @@ import { ContextDataType, useContextGetData } from 'appData/FpDataContext';
 import { useIntl } from 'react-intl';
 import { isAnnenForelderOppgitt } from 'types/AnnenForelder';
 import { getEndringstidspunktNy } from 'utils/dateUtils';
-import { getErSøkerFarEllerMedmor } from 'utils/personUtils';
+import { isFarEllerMedmor } from 'utils/isFarEllerMedmor';
 
 import { RettighetType_fpoversikt, UttakPeriodeDto } from '@navikt/fp-types';
 import { Uttaksperioden } from '@navikt/fp-utils';
@@ -35,7 +35,7 @@ export const useFinnFørsteSubmitValideringsregel = ({
     const uttaksplan = useContextGetData(ContextDataType.UTTAKSPLAN);
     const erAntallDagerOvertrukket = useErAntallDagerOvertrukketIUttaksplan();
 
-    const erSøkerFarEllerMedmor = getErSøkerFarEllerMedmor(søkersituasjon.rolle);
+    const erSøkerFarEllerMedmor = isFarEllerMedmor(søkersituasjon.rolle);
     const oppgittAnnenForelder = isAnnenForelderOppgitt(annenForelder) ? annenForelder : undefined;
     const erDeltUttak =
         oppgittAnnenForelder?.harRettPåForeldrepengerINorge === true ||

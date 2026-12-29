@@ -4,7 +4,7 @@ import React, { useEffect } from 'react';
 import { useFormContext } from 'react-hook-form';
 import { GyldigeSkjemanummer } from 'types/GyldigeSkjemanummer';
 import { getTermindato } from 'utils/barnUtils';
-import { getErSøkerFarEllerMedmor } from 'utils/personUtils';
+import { isFarEllerMedmor } from 'utils/isFarEllerMedmor';
 import { addMetadata, lagSendSenereDokument } from 'utils/vedleggUtils';
 
 import { BodyLong } from '@navikt/ds-react';
@@ -47,7 +47,7 @@ export const UttakUploader = ({
     const familiehendelsesdato = getFamiliehendelsedato(barn);
     const termindato = getTermindato(barn);
 
-    const erFarEllerMedmor = getErSøkerFarEllerMedmor(søkersituasjon.rolle);
+    const erFarEllerMedmor = isFarEllerMedmor(søkersituasjon.rolle);
     const erAleneomsorg = !annenForelder.kanIkkeOppgis && !!annenForelder.erAleneOmOmsorg;
 
     const { watch } = useFormContext<ManglendeVedleggFormData>();
