@@ -251,25 +251,62 @@ describe('<AppContainer>', () => {
     it.each([
         { name: 'network error', response: () => HttpResponse.error() },
         { name: 'HTTP error', response: () => new HttpResponse(null, { status: 500 }) },
-    ])('shows the error page when fetching the existing plan fails with a $name', async ({ response }) => {
-        const { Historie, lagreUtkast, slettUtkast } = lagOppstartshistorie(
-            stories.MedMellomlagretEndringssøknad.extend({
-                beforeEach: [
-                    ({ msw }) => {
-                        msw.use(mockHttp.post('uttaksplan', response));
-                    },
-                ],
-            }),
-            '/',
-        );
-        await act(() => Historie.run());
+    ])('shows the error page when fetching the existing plan fails with a $name', async ({ name, response }) => {
+        const forventetFeil = name === 'HTTP error' ? 'HTTPError' : 'NetworkError';
+        // eslint-disable-next-line no-console
+        const originalError = console.error;
+        // eslint-disable-next-line no-console
+        const originalWarn = console.warn;
+        const errorLog = vi.spyOn(console, 'error').mockImplementation((...args) => {
+            const error = args[1];
+            if (!(
+                error instanceof Error &&
+                error.name === forventetFeil &&
+                error.message.includes(API_URLS.uttaksplan)
+            )) {
+                originalError(...args);
+            }
+        });
+        const warnLog = vi.spyOn(console, 'warn').mockImplementation((...args) => {
+            if (typeof args[0] !== 'string' || !args[0].startsWith('[@nais/apm] Called before init();')) {
+                originalWarn(...args);
+            }
+        });
 
-        expect(
-            await screen.findByText(messages['Foreldrepengesøknad.FeilVedHentingAvInformasjon'], { exact: false }),
-        ).toBeInTheDocument();
-        expect(screen.queryByRole('tab', { name: 'Liste' })).not.toBeInTheDocument();
-        expect(lagreUtkast).not.toHaveBeenCalled();
-        expect(slettUtkast).not.toHaveBeenCalled();
+        try {
+            const { Historie, lagreUtkast, slettUtkast } = lagOppstartshistorie(
+                stories.MedMellomlagretEndringssøknad.extend({
+                    beforeEach: [
+                        ({ msw }) => {
+                            msw.use(mockHttp.post('uttaksplan', response));
+                        },
+                    ],
+                }),
+                '/',
+            );
+            await act(() => Historie.run());
+
+            expect(
+                await screen.findByText(messages['Foreldrepengesøknad.FeilVedHentingAvInformasjon'], { exact: false }),
+            ).toBeInTheDocument();
+            expect(screen.queryByRole('tab', { name: 'Liste' })).not.toBeInTheDocument();
+            expect(lagreUtkast).not.toHaveBeenCalled();
+            expect(slettUtkast).not.toHaveBeenCalled();
+            expect(errorLog).toHaveBeenCalledOnce();
+            expect(errorLog.mock.calls[0]?.[1]).toMatchObject({
+                name: forventetFeil,
+                message: expect.stringContaining(API_URLS.uttaksplan),
+                ...(name === 'HTTP error' && { response: { status: 500 } }),
+            });
+        } finally {
+            errorLog.mockRestore();
+            warnLog.mockRestore();
+        }
+
+        // eslint-disable-next-line no-console
+        console.info(
+            `Forventet ${forventetFeil === 'HTTPError' ? 'HTTP 500' : 'nettverksfeil'} fra mock for uttaksplan: feilsiden vises.`,
+        );
     });
 
     it('does not show the error page for a successful response without a plan', async () => {
