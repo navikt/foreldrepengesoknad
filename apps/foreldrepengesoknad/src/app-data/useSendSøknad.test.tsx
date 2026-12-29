@@ -628,7 +628,7 @@ describe('useFpSendSøknad', () => {
             expect(utfall).toBe('SENDT');
             expect(rute).toBe(SøknadRoutes.KVITTERING);
             expect(finnKall('POST')).toEqual([new URL(url, location.href).href]);
-            expect(finnKall('DELETE')).toHaveLength(1);
+            expect(finnKall('DELETE')).toEqual([new URL(API_URLS.mellomlagring, location.href).href]);
         });
 
         it.each([401, 403])('skal kaste opprinnelig feil og beholde mellomlagring ved %s', async (status) => {

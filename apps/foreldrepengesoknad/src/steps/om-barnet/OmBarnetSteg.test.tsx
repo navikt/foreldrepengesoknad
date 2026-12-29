@@ -732,7 +732,8 @@ describe('<OmBarnetSteg>', () => {
         const mockTodayDate = new Date('2022-08-02');
         vi.setSystemTime(mockTodayDate);
 
-        await FarFødsel.run();
+        const gåTilNesteSide = vi.fn();
+        await FarFødsel.run({ args: { ...FarFødsel.composed.args, gåTilNesteSide } });
 
         expect(await screen.findByText('Er barnet født?')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Nei'));
@@ -750,14 +751,21 @@ describe('<OmBarnetSteg>', () => {
         await userEvent.type(termindatoDatertInput, dayjs().format('DD.MM.YYYY'));
         await userEvent.tab();
 
-        expect(screen.getByText('Neste steg')).toBeInTheDocument();
+        await userEvent.click(screen.getByText('Neste steg'));
+
+        expect(gåTilNesteSide).toHaveBeenLastCalledWith({
+            data: SøknadRoutes.UTENLANDSOPPHOLD,
+            key: ContextDataType.APP_ROUTE,
+            type: 'update',
+        });
     });
 
     it('Medmor kan søke på termin hvis WLB regler gjelder', async () => {
         const mockTodayDate = new Date('2022-08-02');
         vi.setSystemTime(mockTodayDate);
 
-        await MedmorFødsel.run();
+        const gåTilNesteSide = vi.fn();
+        await MedmorFødsel.run({ args: { ...MedmorFødsel.composed.args, gåTilNesteSide } });
 
         expect(await screen.findByText('Er barnet født?')).toBeInTheDocument();
         await userEvent.click(screen.getByText('Nei'));
@@ -775,7 +783,13 @@ describe('<OmBarnetSteg>', () => {
         await userEvent.type(termindatoDatertInput, dayjs().format('DD.MM.YYYY'));
         await userEvent.tab();
 
-        expect(screen.getByText('Neste steg')).toBeInTheDocument();
+        await userEvent.click(screen.getByText('Neste steg'));
+
+        expect(gåTilNesteSide).toHaveBeenLastCalledWith({
+            data: SøknadRoutes.UTENLANDSOPPHOLD,
+            key: ContextDataType.APP_ROUTE,
+            type: 'update',
+        });
     });
 
     it(
