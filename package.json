@@ -20,12 +20,12 @@
     },
     "dependencies": {
         "lint-staged": "17.7.1",
-        "turbo": "2.11.17"
+        "turbo": "2.11.18"
     },
     "devDependencies": {
         "@trivago/prettier-plugin-sort-imports": "7.0.0",
         "@types/node": "catalog:",
-        "knip": "6.58.0",
+        "knip": "6.59.0",
         "msw": "3.0.13",
         "msw-storybook-addon": "3.0.4",
         "prettier": "3.10.3",
